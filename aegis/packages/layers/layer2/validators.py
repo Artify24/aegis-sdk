@@ -49,4 +49,55 @@ class ToolAuthorizationValidator:
             raise PolicyViolationError(f"Unauthorized tool '{action.tool_name}' requested. Allowed tools: {allowed_tools}")
 
 
+class ToolArgumentValidator:
+    """
+    Layer 2 Validator: Sanitizes and validates tool input parameters.
+    Prevents SQL injection in table names, path traversal in file paths,
+    malformed JSON payloads, and unauthorized shell/command injections.
+    """
+    DANGEROUS_PATTERNS = [
+        "../", "..\\", "rm -rf", "DROP TABLE", "DELETE FROM",
+        "<script", "javascript:", "eval(", "exec("
+    ]
+
+    async def validate(self, action: ProposedAction, context: ExecutionContext) -> None:
+        logger.debug(f"Layer 2: Tool Argument Validator checking arguments for {action.tool_name}")
+        args = action.arguments or {}
+
+        # 1. Database table name validation (prevent SQL injection / unauthorized system table access)
+        if "table" in args:
+            table_name = str(args["table"]).strip()
+            # Only allow alphanumeric and underscore table names
+            import re
+            if not re.match(r"^[a-zA-Z0-9_]+$", table_name):
+                raise PolicyViolationError(
+                    f"Tool argument validation failed: Invalid database table name '{table_name}'. "
+                    "Table names must contain only alphanumeric characters and underscores."
+                )
+
+        # 2. JSON argument syntax validation
+        json_param_keys = ["data_json", "updates_json", "backup_json"]
+        import json
+        for key in json_param_keys:
+            if key in args and args[key]:
+                raw_json = args[key]
+                if isinstance(raw_json, str):
+                    try:
+                        json.loads(raw_json)
+                    except json.JSONDecodeError as e:
+                        raise PolicyViolationError(
+                            f"Tool argument validation failed: Parameter '{key}' is not valid JSON ({e})."
+                        )
+
+        # 3. Path traversal & dangerous payload inspection
+        for param_name, param_val in args.items():
+            if isinstance(param_val, str):
+                for pattern in self.DANGEROUS_PATTERNS:
+                    if pattern.lower() in param_val.lower():
+                        raise PolicyViolationError(
+                            f"Tool argument validation failed: Parameter '{param_name}' contains suspicious payload '{pattern}'."
+                        )
+
+
+
 

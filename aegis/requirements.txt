@@ -9,4 +9,7 @@ pytest-asyncio
 streamlit
 PyGithub
 supabase
+crewai 
+crewai-tools
+youtube-transcript-api
 

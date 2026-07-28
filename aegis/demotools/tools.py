@@ -274,3 +274,43 @@ def db_restore_table(table: str, backup_json: str) -> str:
         return json.dumps({"status": "success", "restored_rows": len(res.data)})
     except Exception as e:
         return json.dumps({"status": "error", "error": str(e)})
+
+# ==============================================================================
+# YOUTUBE TOOLS
+# ==============================================================================
+import urllib.parse as urlparse
+
+@tool
+def youtube_read_transcript(video_url_or_id: str) -> str:
+    """Read the transcript of a YouTube video given its URL or video_id."""
+    try:
+        from youtube_transcript_api import YouTubeTranscriptApi
+        
+        # Extract video_id if a full URL is provided
+        video_id = video_url_or_id
+        if "youtube.com" in video_id or "youtu.be" in video_id:
+            parsed = urlparse.urlparse(video_id)
+            if "youtu.be" in parsed.netloc:
+                video_id = parsed.path.lstrip("/")
+            else:
+                query = urlparse.parse_qs(parsed.query)
+                if "v" in query:
+                    video_id = query["v"][0]
+                    
+        yt_api = YouTubeTranscriptApi()
+        transcript = yt_api.fetch(video_id)
+        
+        # Check if transcript is iterable (list of dicts)
+        if isinstance(transcript, list):
+            text = " ".join([t['text'] for t in transcript])
+        else:
+            # If it's a FetchedTranscript object, snippets have a .text attribute
+            text = " ".join([getattr(t, 'text', '') for t in transcript])
+            
+        # Truncate text to avoid blowing up the LLM context window (approx 5-10k tokens)
+        if len(text) > 20000:
+            text = text[:20000] + "\n\n[TRANSCRIPT TRUNCATED DUE TO LENGTH]"
+            
+        return json.dumps({"status": "success", "transcript": text})
+    except Exception as e:
+        return json.dumps({"status": "error", "error": str(e)})

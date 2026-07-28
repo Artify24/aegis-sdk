@@ -7,6 +7,7 @@ from .validators import (
     IdentityValidator,
     PermissionValidator,
     ToolAuthorizationValidator,
+    ToolArgumentValidator,
 )
 
 logger = logging.getLogger(__name__)
@@ -22,6 +23,7 @@ class GovernanceEngine:
             IdentityValidator(),
             PermissionValidator(),
             ToolAuthorizationValidator(),
+            ToolArgumentValidator(),
         ]
         
     async def evaluate(self, action: ProposedAction, context: ExecutionContext) -> GovernanceResult:

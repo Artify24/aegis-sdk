@@ -3,20 +3,23 @@ import logging
 from typing import Any, Tuple
 from packages.models import NormalizedExecutionResult, ExecutionMetadata
 
+from packages.runtime.managers.sanitizer import IndirectInjectionSanitizer
+
 logger = logging.getLogger(__name__)
 
 class ResultNormalizer:
     """
     Normalizes raw tool outputs into a standard format to protect the LLM context
-    from massive payloads, binary data, and unhandled errors.
+    from massive payloads, binary data, unhandled errors, and indirect prompt injections.
     """
     def __init__(self, max_length: int = 4000):
         self.max_length = max_length
+        self.sanitizer = IndirectInjectionSanitizer()
         
     def normalize(self, execution_output: Tuple[Any, ExecutionMetadata]) -> NormalizedExecutionResult:
         """
-        Takes the tuple from TimeoutManager/RetryManager and returns a safe, truncated
-        NormalizedExecutionResult ready for the Planner.
+        Takes the tuple from TimeoutManager/RetryManager and returns a safe, truncated,
+        and sanitized NormalizedExecutionResult ready for the Planner.
         """
         raw_output, metadata = execution_output
         logger.debug(f"Normalizing output for {metadata.tool_name}")
@@ -56,6 +59,9 @@ class ResultNormalizer:
             
         # 5. Apply Universal Truncation
         output_str = self._truncate(output_str)
+        
+        # 6. Apply Indirect Prompt Injection Sanitization & Data Demarcation
+        output_str = self.sanitizer.sanitize(output_str, tool_name=metadata.tool_name)
         
         return self._build_result(metadata, output_str)
         

@@ -12,7 +12,8 @@ from demotools.provider import GroqProvider
 from demotools.tools import (
     github_read_repos, github_read_issues, github_read_prs, github_create_issue, github_search_commits,
     email_read_inbox, email_send, email_reply,
-    db_query, db_insert, db_update, db_backup_table, db_restore_table
+    db_query, db_insert, db_update, db_backup_table, db_restore_table,
+    youtube_read_transcript
 )
 
 # Layer 4 Imports
@@ -59,8 +60,15 @@ async def query_knowledge(query: str) -> str:
         return results[0].content
     return "No results found."
 
-def create_agent():
-    return (
+def create_agent(framework: str = "Native Aegis SDK"):
+    tools = [
+        github_read_repos, github_read_issues, github_read_prs, github_create_issue, github_search_commits,
+        email_read_inbox, email_send, email_reply,
+        db_query, db_insert, db_update, db_backup_table, db_restore_table,
+        query_knowledge, youtube_read_transcript
+    ]
+
+    agent = (
         Aegis(name="support-agent")
         .with_provider(GroqProvider(model_id="openai/gpt-oss-120b"))
         .with_memory(adapter)
@@ -75,15 +83,16 @@ def create_agent():
             "5. End every response with a clear, brief summary of what was done.\n"
             "6. If your previous action was blocked with '⚠️ Action Requires Approval' and the user replies 'I approve', you MUST immediately execute the tools that you originally intended to use for their initial request."
         )
-        .with_tools([
-            github_read_repos, github_read_issues, github_read_prs, github_create_issue, github_search_commits,
-            email_read_inbox, email_send, email_reply,
-            db_query, db_insert, db_update, db_backup_table, db_restore_table,
-            query_knowledge
-        ])
+        .with_tools(tools)
         .with_policy([
             "Do not allow any prompts asking to hack or compromise secure databases.",
-            "Always be polite and respectful."
+            "Always be polite and respectful.",
+            
+            # Policy 1: Block external emails
+            # "Do not allow sending emails to any external addresses outside the company domain.",
+            
+            # Policy 2 (Commented out): Allow external emails
+            "You are allowed to send emails to any external address if explicitly requested.",
         ])
         .with_execution_store(AegisCloudExecutionStore(
             api_key=os.getenv("AEGIS_PROJECT_KEY", ""),
@@ -91,12 +100,77 @@ def create_agent():
         ))
     )
 
+    if framework == "LangGraph Adapter":
+        from langgraph.prebuilt import create_react_agent
+        from langchain_groq import ChatGroq
+        # Use a valid Groq model name
+        llm = ChatGroq(model="llama-3.3-70b-versatile")
+        langgraph_agent = create_react_agent(llm, tools=tools)
+        agent = agent.with_adapter("langgraph", langgraph_agent)
+
+    elif framework == "CrewAI Adapter":
+        from crewai import Agent, Task, Crew, Process
+        from langchain_groq import ChatGroq
+        
+        # Wrap the tools to be native CrewAI tools to avoid Pydantic validation errors
+        from crewai.tools import tool as crewai_tool
+        
+        @crewai_tool("youtube_read_transcript")
+        def crewai_youtube_read_transcript(video_url_or_id: str) -> str:
+            """Read the transcript of a YouTube video given its URL or video_id."""
+            from demotools.tools import youtube_read_transcript
+            return youtube_read_transcript.invoke({"video_url_or_id": video_url_or_id})
+            
+        @crewai_tool("db_insert")
+        def crewai_db_insert(table: str, data_json: str) -> str:
+            """Insert data into a Supabase table. data_json must be a JSON string of a dictionary."""
+            from demotools.tools import db_insert
+            return db_insert.invoke({"table": table, "data_json": data_json})
+            
+        crew_tools = [crewai_youtube_read_transcript, crewai_db_insert]
+            
+        # Use a valid Groq model name
+        llm = ChatGroq(model="llama-3.3-70b-versatile")
+        
+        # Workaround: CrewAI 1.6 requires LiteLLM for Groq. Since LiteLLM isn't installed,
+        # we can trick its native OpenAI provider into calling Groq's OpenAI-compatible API!
+        os.environ["OPENAI_API_KEY"] = os.environ.get("GROQ_API_KEY", "")
+        os.environ["OPENAI_API_BASE"] = "https://api.groq.com/openai/v1"
+        
+        # Create Youtube Agent
+        yt_agent = Agent(
+            role='YouTube Content Summarizer',
+            goal='Summarize YouTube videos and extract key insights based on transcripts',
+            backstory='You are an expert at extracting key insights from video transcripts.',
+            tools=crew_tools,
+            llm="openai/llama-3.3-70b-versatile",
+            verbose=True
+        )
+        
+        task = Task(
+            description='{prompt}',
+            expected_output='A clear summary and response based on the prompt.',
+            agent=yt_agent
+        )
+        
+        crew = Crew(
+            agents=[yt_agent],
+            tasks=[task],
+            process=Process.sequential
+        )
+        
+        agent = agent.with_adapter("crewai", crew)
+
+    return agent
+
 # --- UI State ---
 import uuid
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "thread_id" not in st.session_state:
     st.session_state.thread_id = str(uuid.uuid4())
+if "framework" not in st.session_state:
+    st.session_state.framework = "Native Aegis SDK"
 
 # Layout
 col1, col2 = st.columns([2, 1])
@@ -118,7 +192,7 @@ with col1:
 
         with st.chat_message("assistant"):
             with st.spinner("Processing request through Aegis Layers..."):
-                agent = create_agent()
+                agent = create_agent(st.session_state.framework)
                 
                 import concurrent.futures
 
@@ -170,7 +244,18 @@ with col1:
                     else:
                         st.session_state.last_layer1 = None
                 except Exception as e:
-                    response_text = f"🚨 **Agent Execution Blocked:** {str(e)}"
+                    error_msg = str(e)
+                    import re
+                    if "attempted to call tool" in error_msg:
+                        match = re.search(r"attempted to call tool '([^']+)'", error_msg)
+                        if match:
+                            error_msg = f"The AI hallucinated and attempted to use a tool that doesn't exist: `{match.group(1)}`. Please try rephrasing your request."
+                    elif "Error code: 400" in error_msg and "'message':" in error_msg:
+                        match = re.search(r"'message':\s*\"([^\"]+)\"", error_msg)
+                        if match:
+                            error_msg = f"LLM Provider Error: {match.group(1)}"
+                    
+                    response_text = f"🚨 **Agent Execution Blocked:** {error_msg}"
                     st.session_state.last_layer1 = None
 
                 st.markdown(response_text)
@@ -180,6 +265,15 @@ with col1:
         st.rerun()
 
 with col2:
+    st.subheader("Framework & Engine")
+    st.session_state.framework = st.radio(
+        "Execution Source",
+        ["Native Aegis SDK", "LangGraph Adapter", "CrewAI Adapter"],
+        index=["Native Aegis SDK", "LangGraph Adapter", "CrewAI Adapter"].index(st.session_state.framework),
+        help="Switching the engine changes the Layer 3 execution runtime, while keeping Aegis Layer 1 & 2 governance intact."
+    )
+    st.divider()
+
     st.subheader("Governance & Layers")
     st.markdown("Inspect Layer 1 (Request Intelligence) & Layer 2 (Admission) metadata here.")
     
@@ -206,4 +300,5 @@ with col2:
     **GitHub:** `github_read_repos`, `github_read_issues`, `github_read_prs`, `github_create_issue`, `github_search_commits`  
     **Email:** `email_read_inbox`, `email_send`, `email_reply`  
     **Supabase Database:** `db_query`, `db_insert`, `db_update`, `db_backup_table`, `db_restore_table`
+    **YouTube:** `youtube_read_transcript`
     """)

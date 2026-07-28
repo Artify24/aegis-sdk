@@ -256,6 +256,9 @@ class Aegis:
         self._auth: AuthProvider | None = None
         self._system_prompt: str | None = None
         self._execution_store: Any | None = None
+        
+        self._adapter_name: str | None = None
+        self._framework_runtime: Any | None = None
 
         logger.debug("Aegis instance '%s' created (v%s).", name, version)
 
@@ -339,6 +342,27 @@ class Aegis:
         self._assert_state(AegisState.CREATED, "with_runtime")
         self._runtime = runtime
         logger.debug("Runtime provider registered.")
+        return self
+
+    def with_adapter(self, adapter_name: str, framework_runtime: Any) -> Self:
+        """Attach a framework adapter for existing frameworks like LangGraph.
+        
+        Parameters
+        ----------
+        adapter_name:
+            The name of the framework adapter (e.g., 'langgraph').
+        framework_runtime:
+            The initialized graph or runtime for the framework.
+
+        Returns
+        -------
+        Self
+            The same ``Aegis`` instance, for method chaining.
+        """
+        self._assert_state(AegisState.CREATED, "with_adapter")
+        self._adapter_name = adapter_name
+        self._framework_runtime = framework_runtime
+        logger.debug(f"Adapter '{adapter_name}' registered.")
         return self
 
     def with_memory(self, memory: MemoryProvider) -> Self:
@@ -530,7 +554,9 @@ class Aegis:
                 policies=self._policies,
                 memory=self._memory,
                 system_prompt=self._system_prompt,
-                execution_store=self._execution_store
+                execution_store=self._execution_store,
+                adapter_name=self._adapter_name,
+                framework_runtime=self._framework_runtime
             )
 
             self._transition_to(AegisState.INITIALIZED)

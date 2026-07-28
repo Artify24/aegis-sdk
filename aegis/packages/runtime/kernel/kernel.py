@@ -43,10 +43,11 @@ class RuntimeKernel:
     providers, and telemetry.
     """
 
-    def __init__(self, config: AegisConfig, memory: Optional[Any] = None, execution_store: Optional[Any] = None) -> None:
+    def __init__(self, config: AegisConfig, memory: Optional[Any] = None, execution_store: Optional[Any] = None, adapter: Optional[Any] = None) -> None:
             self.config = config
             self.memory = memory
             self.execution_store = execution_store
+            self.adapter = adapter
             self.graph: Optional[CompiledStateGraph] = None
             self.llm: Optional[ChatGroq] = None
             self.hook_manager = HookManager()
@@ -94,16 +95,17 @@ class RuntimeKernel:
             if self.memory is None:
                 self.memory = MemorySaver()
 
-            # 3. Build the Agent Graph
-            self.graph = build_agent_graph(
-                llm=self.llm, 
-                tools=self.config.tools, 
-                memory=self.memory, 
-                event_bus=self.event_bus,
-                hook_manager=self.hook_manager,
-                fallback_llm=fallback_llm,
-                timeout_seconds=self.config.timeout_seconds
-            )
+            # 3. Build the Agent Graph (if no adapter provided)
+            if not self.adapter:
+                self.graph = build_agent_graph(
+                    llm=self.llm, 
+                    tools=self.config.tools, 
+                    memory=self.memory, 
+                    event_bus=self.event_bus,
+                    hook_manager=self.hook_manager,
+                    fallback_llm=fallback_llm,
+                    timeout_seconds=self.config.timeout_seconds
+                )
 
             self.initialized = True
 
@@ -237,99 +239,105 @@ class RuntimeKernel:
                     # ── Invoke the LangGraph planner ─────────────────────
                     report.add_timeline_event("Planner", "Planning Started")
                     planner_start = time.time()
-                    final_state = await self.graph.ainvoke(inputs, config=thread_config)
-                    planner_elapsed = (time.time() - planner_start) * 1000
-                    report.metrics.performance.planner_latency_ms = planner_elapsed
-                    report.planner.latency_ms = planner_elapsed
-                    report.add_timeline_event("Planner", "Planning Finished")
+                    
+                    if self.adapter:
+                        result = await self.adapter.execute(context, inputs, report)
+                        planner_elapsed = (time.time() - planner_start) * 1000
+                        report.add_timeline_event("Planner", "Planning Finished")
+                    else:
+                        final_state = await self.graph.ainvoke(inputs, config=thread_config)
+                        planner_elapsed = (time.time() - planner_start) * 1000
+                        report.metrics.performance.planner_latency_ms = planner_elapsed
+                        report.planner.latency_ms = planner_elapsed
+                        report.add_timeline_event("Planner", "Planning Finished")
 
-                    # ── §4/§5 Extract Execution Plan + Tool Calls ───────
-                    # Use REAL telemetry from ExecutorNode via State
-                    tool_telemetry = final_state.get("tool_telemetry", [])
-                    total_tool_latency = 0.0
+                        # ── §4/§5 Extract Execution Plan + Tool Calls ───────
+                        # Use REAL telemetry from ExecutorNode via State
+                        tool_telemetry = final_state.get("tool_telemetry", [])
+                        total_tool_latency = 0.0
 
-                    for entry in tool_telemetry:
-                        report.tool_calls.append(ToolCallRecord(
-                            tool_call_id=entry.get("tool_call_id", ""),
-                            tool=entry.get("tool", "unknown"),
-                            category=entry.get("category", "general"),
-                            status=entry.get("status", "UNKNOWN"),
-                            started_at=entry.get("started_at"),
-                            finished_at=entry.get("finished_at"),
-                            duration_ms=entry.get("duration_ms", 0.0),
-                            retry_count=entry.get("retry_count", 0),
-                            input_summary=entry.get("input_summary", ""),
-                            output_summary=entry.get("output_summary", ""),
-                            error=entry.get("error"),
-                        ))
-                        total_tool_latency += entry.get("duration_ms", 0.0)
-                        report.add_timeline_event(
-                            "Runtime",
-                            f"Tool Executed: {entry.get('tool', 'unknown')}",
-                            metadata={
-                                "tool_call_id": entry.get("tool_call_id"),
-                                "status": entry.get("status"),
-                                "duration_ms": entry.get("duration_ms", 0.0),
-                            },
+                        for entry in tool_telemetry:
+                            report.tool_calls.append(ToolCallRecord(
+                                tool_call_id=entry.get("tool_call_id", ""),
+                                tool=entry.get("tool", "unknown"),
+                                category=entry.get("category", "general"),
+                                status=entry.get("status", "UNKNOWN"),
+                                started_at=entry.get("started_at"),
+                                finished_at=entry.get("finished_at"),
+                                duration_ms=entry.get("duration_ms", 0.0),
+                                retry_count=entry.get("retry_count", 0),
+                                input_summary=entry.get("input_summary", ""),
+                                output_summary=entry.get("output_summary", ""),
+                                error=entry.get("error"),
+                            ))
+                            total_tool_latency += entry.get("duration_ms", 0.0)
+                            report.add_timeline_event(
+                                "Runtime",
+                                f"Tool Executed: {entry.get('tool', 'unknown')}",
+                                metadata={
+                                    "tool_call_id": entry.get("tool_call_id"),
+                                    "status": entry.get("status"),
+                                    "duration_ms": entry.get("duration_ms", 0.0),
+                                },
+                            )
+
+                        report.metrics.performance.tool_latency_ms = round(total_tool_latency, 2)
+                        report.metrics.resources.tool_calls = len(tool_telemetry)
+
+                        # Build execution plan from AIMessage tool_calls
+                        step_num = 0
+                        total_input_tokens = 0
+                        total_output_tokens = 0
+
+                        for msg in final_state["messages"]:
+                            if isinstance(msg, AIMessage):
+                                report.metrics.resources.llm_calls += 1
+
+                                # Extract real token usage from response_metadata
+                                resp_meta = getattr(msg, "response_metadata", {}) or {}
+                                usage = resp_meta.get("token_usage") or resp_meta.get("usage", {})
+                                if usage:
+                                    total_input_tokens += usage.get("prompt_tokens", 0)
+                                    total_output_tokens += usage.get("completion_tokens", 0)
+
+                                if hasattr(msg, "tool_calls") and msg.tool_calls:
+                                    report.planner.planning_iterations += 1
+                                    for tc in msg.tool_calls:
+                                        step_num += 1
+                                        tool_name = tc.get("name", "unknown")
+                                        args = tc.get("args", {})
+                                        arg_keys = list(args.keys())[:3]
+                                        purpose_hint = ", ".join(arg_keys)
+                                        report.execution_plan.append(ExecutionPlanStep(
+                                            step=step_num,
+                                            tool=tool_name,
+                                            purpose=f"Execute {tool_name}" + (f" ({purpose_hint})" if purpose_hint else ""),
+                                        ))
+
+                        # Populate token metrics
+                        report.planner.input_tokens = total_input_tokens
+                        report.planner.output_tokens = total_output_tokens
+                        report.planner.total_tokens = total_input_tokens + total_output_tokens
+                        report.metrics.cost.input_tokens = total_input_tokens
+                        report.metrics.cost.output_tokens = total_output_tokens
+                        report.metrics.cost.total_tokens = total_input_tokens + total_output_tokens
+
+                        # Total LLM calls for planner
+                        report.planner.total_llm_calls = report.metrics.resources.llm_calls
+
+                        # Extract final AI message
+                        last_message = final_state["messages"][-1]
+
+                        result = ExecutionResult(
+                            output=last_message.content,
+                            tool_calls=[tc.tool for tc in report.tool_calls],
+                            tokens_used=report.planner.total_tokens,
+                            execution_time=planner_elapsed,
+                            metadata={"layer1": context.layer1},
                         )
 
-                    report.metrics.performance.tool_latency_ms = round(total_tool_latency, 2)
-                    report.metrics.resources.tool_calls = len(tool_telemetry)
-
-                    # Build execution plan from AIMessage tool_calls
-                    step_num = 0
-                    total_input_tokens = 0
-                    total_output_tokens = 0
-
-                    for msg in final_state["messages"]:
-                        if isinstance(msg, AIMessage):
-                            report.metrics.resources.llm_calls += 1
-
-                            # Extract real token usage from response_metadata
-                            resp_meta = getattr(msg, "response_metadata", {}) or {}
-                            usage = resp_meta.get("token_usage") or resp_meta.get("usage", {})
-                            if usage:
-                                total_input_tokens += usage.get("prompt_tokens", 0)
-                                total_output_tokens += usage.get("completion_tokens", 0)
-
-                            if hasattr(msg, "tool_calls") and msg.tool_calls:
-                                report.planner.planning_iterations += 1
-                                for tc in msg.tool_calls:
-                                    step_num += 1
-                                    tool_name = tc.get("name", "unknown")
-                                    args = tc.get("args", {})
-                                    arg_keys = list(args.keys())[:3]
-                                    purpose_hint = ", ".join(arg_keys)
-                                    report.execution_plan.append(ExecutionPlanStep(
-                                        step=step_num,
-                                        tool=tool_name,
-                                        purpose=f"Execute {tool_name}" + (f" ({purpose_hint})" if purpose_hint else ""),
-                                    ))
-
-                    # Populate token metrics
-                    report.planner.input_tokens = total_input_tokens
-                    report.planner.output_tokens = total_output_tokens
-                    report.planner.total_tokens = total_input_tokens + total_output_tokens
-                    report.metrics.cost.input_tokens = total_input_tokens
-                    report.metrics.cost.output_tokens = total_output_tokens
-                    report.metrics.cost.total_tokens = total_input_tokens + total_output_tokens
-
-                    # Total LLM calls for planner
-                    report.planner.total_llm_calls = report.metrics.resources.llm_calls
-
-                    # Extract final AI message
-                    last_message = final_state["messages"][-1]
-
-                    result = ExecutionResult(
-                        output=last_message.content,
-                        tool_calls=[tc.tool for tc in report.tool_calls],
-                        tokens_used=report.planner.total_tokens,
-                        execution_time=planner_elapsed,
-                        metadata={"layer1": context.layer1},
-                    )
-
                     await self.hook_manager.after_execution(context, result)
-                    await self.event_bus.publish(ExecutionFinished(result=last_message.content))
+                    await self.event_bus.publish(ExecutionFinished(result=result.output))
 
                     # ── §6 Governance (success path) ─────────────────────
                     report.governance.decision = "ALLOW"

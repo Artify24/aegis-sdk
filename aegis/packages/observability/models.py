@@ -54,6 +54,7 @@ class ReportContext:
     # §5 Multi-agent support (schema only — not implemented yet)
     parent_execution_id: Optional[str] = None
     root_execution_id: Optional[str] = None
+    framework: str = "Native Aegis SDK"
 
 
 # ── Layer 1 Report ──────────────────────────────────────────────────────────
