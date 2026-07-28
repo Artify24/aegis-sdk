@@ -35,6 +35,7 @@ export interface ExecutionRequest {
   riskScore: string;
   governanceScore: number;
   summary: string;
+  framework?: string;
 }
 
 export interface ExecutionDetail extends ExecutionRequest {
@@ -133,6 +134,7 @@ let executions: ExecutionDetail[] = Array.from({ length: 50 }).map((_, i) => {
     riskScore: (isBlocked ? "high" : i % 5 === 0 ? "medium" : "low") as "low" | "medium" | "high",
     governanceScore: isBlocked ? 25 : Math.floor(Math.random() * 20) + 80,
     summary: isBlocked ? "Blocked due to PII leak" : "Customer inquiry about refund policy",
+    framework: i % 2 === 0 ? "LangChain" : "LangGraph",
     prompt: "I bought a coffee machine last week but it arrived broken. Can I get a refund?",
     response: isBlocked ? "" : "I'm sorry to hear your coffee machine arrived broken. Yes, you can absolutely get a refund. Let me help you with that right now.",
     layer1Analysis: {

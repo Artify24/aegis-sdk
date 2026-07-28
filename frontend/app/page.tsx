@@ -278,6 +278,21 @@ export default function LandingPage() {
                 </code>
               </pre>
 
+              <div className="mt-8 pt-6 border-t border-slate-800/50">
+                <h4 className="font-semibold text-slate-200 mb-4 flex items-center gap-2">
+                  <Workflow className="w-4 h-4 text-sky-400" /> Compatible Frameworks
+                </h4>
+                <ul className="grid grid-cols-2 gap-3 text-sm text-slate-400">
+                  <li className="flex items-center gap-2"><span className="text-emerald-400">✅</span> Native Aegis SDK</li>
+                  <li className="flex items-center gap-2"><span className="text-emerald-400">✅</span> LangGraph</li>
+                  <li className="flex items-center gap-2"><span className="text-amber-400">🚧</span> CrewAI</li>
+                  <li className="flex items-center gap-2"><span className="text-amber-400">🚧</span> OpenAI Agents SDK</li>
+                  <li className="flex items-center gap-2"><span className="text-amber-400">🚧</span> AutoGen</li>
+                  <li className="flex items-center gap-2"><span className="text-amber-400">🚧</span> MCP</li>
+                  <li className="flex items-center gap-2"><span className="text-amber-400">🚧</span> Mastra</li>
+                </ul>
+              </div>
+
             </div>
 
           </div>

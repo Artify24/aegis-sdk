@@ -695,3 +695,5 @@ frontend/
 5. **Accessibility**: Proper ARIA labels, keyboard navigation, focus indicators
 6. **Dark mode only**: The entire app is dark theme. No light mode toggle needed.
 7. **Animations**: Subtle Framer Motion transitions on page changes, card hovers (slight scale + shadow lift), list item entrances (stagger fade-in)
+
+https://youtu.be/XewfVdagS_s?si=kXxpXAzsXpOA3YZd

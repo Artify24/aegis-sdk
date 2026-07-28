@@ -49,11 +49,14 @@ const Section = ({ title, icon: Icon, children, defaultOpen = true }: { title: s
 
 export default function RequestDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
-  const { id } = resolvedParams;
+  const id = resolvedParams?.id?.trim();
 
   const { data: req, isLoading } = useQuery<ExecutionDetail>({
     queryKey: ["request", id],
     queryFn: async () => {
+      if (!id || id === "undefined") {
+        throw new Error("Invalid execution ID");
+      }
       const { data } = await api.get(`/executions/${id}`);
 
       const context = data.context || {};
@@ -77,6 +80,7 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
         timestamp: audit.created_at || new Date().toISOString(),
         status: statusMap[data.status || summary.status] || "success",
         model: planner.model || data.model || "GPT-4o",
+        framework: context.framework || "Native Aegis SDK",
         durationMs: metrics.performance?.total_latency_ms || summary.duration_ms || 0,
         tokensTotal: metrics.cost?.total_tokens || planner.total_tokens || summary.tokens_total || 0,
         tokensPrompt: metrics.cost?.input_tokens || planner.input_tokens || summary.tokens_prompt || 0,
@@ -179,6 +183,10 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
               <div className="flex items-center gap-2 bg-slate-950/50 px-3 py-1.5 rounded-lg border border-slate-800">
                 <Cpu className="w-4 h-4 text-slate-400" />
                 <span className="text-slate-300 font-medium">{req.model}</span>
+              </div>
+              <div className="flex items-center gap-2 bg-slate-950/50 px-3 py-1.5 rounded-lg border border-slate-800">
+                <Layers className="w-4 h-4 text-slate-400" />
+                <span className="text-slate-300 font-medium">{req.framework}</span>
               </div>
               <div className="flex items-center gap-2 bg-slate-950/50 px-3 py-1.5 rounded-lg border border-slate-800">
                 <Clock className="w-4 h-4 text-slate-400" />
