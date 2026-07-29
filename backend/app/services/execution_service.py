@@ -42,13 +42,22 @@ def get_report_summary(report: dict) -> dict:
     summary = report.get("summary", {})
     context = report.get("context", {})
     audit = report.get("audit", {})
-    
+    layer1 = report.get("layer1", {})
+    metrics = report.get("metrics", {})
+    planner = report.get("planner", {})
+    governance = report.get("governance", {})
+
+    prompt_str = report.get("prompt") or layer1.get("detected_intent") or (f"Execution: {context.get('execution_id', '')[:8]}" if context.get('execution_id') else "Agent Execution")
+
     return {
         "execution_id": context.get("execution_id"),
-        "status": summary.get("status"),
-        "risk_level": summary.get("risk_level"),
-        "governance": summary.get("governance"),
-        "duration_ms": summary.get("duration_ms"),
-        "tools_used": summary.get("tools_used"),
-        "created_at": audit.get("created_at")
+        "status": report.get("status") or summary.get("status") or "SUCCESS",
+        "risk_level": layer1.get("risk_level") or summary.get("risk_level") or "LOW",
+        "governance": governance.get("governance_score") if isinstance(governance, dict) else (summary.get("governance") or 100),
+        "duration_ms": metrics.get("performance", {}).get("total_latency_ms") or summary.get("duration_ms") or 0,
+        "tools_used": summary.get("tools_used") or [],
+        "created_at": audit.get("created_at") or report.get("created_at") or datetime.now(timezone.utc).isoformat(),
+        "summary": prompt_str,
+        "model": planner.get("model") or "llama3-70b-8192",
+        "tokens_used": planner.get("total_tokens") or metrics.get("cost", {}).get("total_tokens") or 0
     }

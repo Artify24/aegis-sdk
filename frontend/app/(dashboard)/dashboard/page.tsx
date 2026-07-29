@@ -170,11 +170,11 @@ export default function ProjectsPage() {
 
                 <div className="flex flex-wrap items-center gap-2 mb-6">
                   <span className={`px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 ${
-                    project.status === 'active' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 
+                    (project.status || 'active') === 'active' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 
                     'bg-slate-800 text-slate-400 border border-slate-700'
                   }`}>
-                    <span className={`w-1.5 h-1.5 rounded-full ${project.status === 'active' ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'}`} />
-                    {project.status.toUpperCase()}
+                    <span className={`w-1.5 h-1.5 rounded-full ${(project.status || 'active') === 'active' ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'}`} />
+                    {(project.status || 'active').toUpperCase()}
                   </span>
                   
                   <span className={`px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 ${
@@ -182,17 +182,17 @@ export default function ProjectsPage() {
                     'bg-sky-500/10 text-sky-400 border border-sky-500/20'
                   }`}>
                     {project.environment === 'production' ? <Shield className="w-3 h-3" /> : <Database className="w-3 h-3" />}
-                    {project.environment.charAt(0).toUpperCase() + project.environment.slice(1)}
+                    {(project.environment || 'development').charAt(0).toUpperCase() + (project.environment || 'development').slice(1)}
                   </span>
                 </div>
 
                 <div className="pt-4 border-t border-slate-800/50 flex items-center justify-between text-xs text-slate-500">
                   <div className="flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5" />
-                    <span>Updated {new Date(project.updatedAt).toLocaleDateString()}</span>
+                    <span>Updated {project.updatedAt ? new Date(project.updatedAt).toLocaleDateString() : 'Recently'}</span>
                   </div>
                   <div className="font-mono text-slate-400">
-                    {project.requestCount.toLocaleString()} reqs
+                    {(project.requestCount ?? 0).toLocaleString()} reqs
                   </div>
                 </div>
               </motion.div>

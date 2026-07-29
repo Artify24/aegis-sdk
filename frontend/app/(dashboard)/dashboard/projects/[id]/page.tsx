@@ -190,10 +190,10 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                 <p className="font-mono text-sm text-slate-500 mb-6">{project.id}</p>
                 
                 <h3 className="text-lg font-semibold text-slate-200 mb-1">Created</h3>
-                <p className="text-sm text-slate-500 mb-6">{new Date(project.createdAt).toLocaleDateString()}</p>
+                <p className="text-sm text-slate-500 mb-6">{project.createdAt ? new Date(project.createdAt).toLocaleDateString() : 'N/A'}</p>
                 
                 <h3 className="text-lg font-semibold text-slate-200 mb-1">Total Requests</h3>
-                <p className="font-mono text-2xl text-slate-100">{project.requestCount.toLocaleString()}</p>
+                <p className="font-mono text-2xl text-slate-100">{(project.requestCount ?? 0).toLocaleString()}</p>
               </div>
             </div>
           )}

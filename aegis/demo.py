@@ -4,8 +4,8 @@ import logging
 import os
 from dotenv import load_dotenv
 
-# Load environment variables
-load_dotenv()
+# Load environment variables (force override on hot reload)
+load_dotenv(override=True)
 
 from packages.aegis import Aegis
 from demotools.provider import GroqProvider
@@ -123,7 +123,7 @@ def create_agent(framework: str = "Native Aegis SDK"):
             
         @crewai_tool("db_insert")
         def crewai_db_insert(table: str, data_json: str) -> str:
-            """Insert data into a Supabase table. data_json must be a JSON string of a dictionary."""
+            """Insert data into a Supabase table. data_json must be a JSON string of a dictionary (for 'tickets' table, standard columns are 'description', 'title', 'status')."""
             from demotools.tools import db_insert
             return db_insert.invoke({"table": table, "data_json": data_json})
             

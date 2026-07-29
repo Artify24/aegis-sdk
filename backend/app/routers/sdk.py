@@ -20,7 +20,7 @@ async def sdk_auth(request: Request):
         })
         raise HTTPException(status_code=401, detail="Missing or invalid API key")
         
-    raw_key = auth_header.split(" ")[1]
+    raw_key = auth_header.split(" ")[1].strip().strip('"\'')
     key_hash = hash_api_key(raw_key)
     
     db = get_database()

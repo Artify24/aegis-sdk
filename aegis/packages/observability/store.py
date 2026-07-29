@@ -89,13 +89,16 @@ class AegisCloudExecutionStore:
     An ExecutionStore that streams telemetry securely to an Aegis Cloud backend.
     """
     def __init__(self, api_key: str, base_url: str = "http://localhost:8000"):
-        self.api_key = api_key
+        self.api_key = api_key.strip().strip('"\'') if api_key else ""
         self.base_url = base_url.rstrip("/")
         self.sdk_token: Optional[str] = None
         self.project_id: Optional[str] = None
         self._authenticate()
         
     def _authenticate(self):
+        if not self.api_key:
+            print("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
+            return
         try:
             import requests
             response = requests.post(
@@ -103,12 +106,17 @@ class AegisCloudExecutionStore:
                 headers={"Authorization": f"Bearer {self.api_key}"},
                 timeout=10
             )
-            response.raise_for_status()
+            if response.status_code != 200:
+                print(f"[AEGIS SDK AUTH FAILED] Status {response.status_code}: {response.text}")
+                logger.error(f"Failed to authenticate with Aegis Cloud backend: {response.text}")
+                return
             data = response.json()
             self.sdk_token = data.get("sdk_token")
             self.project_id = data.get("project_id")
+            print(f"[AEGIS SDK AUTH SUCCESS] Authenticated for project_id: {self.project_id}")
             logger.info("Successfully authenticated with Aegis Cloud backend.")
         except Exception as e:
+            print(f"[AEGIS SDK AUTH ERROR] {e}")
             logger.error(f"Failed to authenticate with Aegis Cloud backend: {e}")
 
     def save(self, report: ExecutionReport) -> None:

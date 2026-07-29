@@ -9,6 +9,8 @@ from packages.observability.models import ExecutionReport, ToolCallRecord, Execu
 from packages.models import ExecutionResult
 from packages.adapters.base.adapter import FrameworkAdapter
 
+import uuid
+
 class CrewAITelemetryHandler(BaseCallbackHandler):
     """
     Captures synchronous and asynchronous callbacks from CrewAI execution.
@@ -121,6 +123,66 @@ class CrewAIAdapter(FrameworkAdapter):
     def __init__(self, crew: Crew):
         self.crew = crew
 
+    def _wrap_tool(self, tool: Any, report: ExecutionReport) -> Any:
+        tool_name = getattr(tool, "name", str(tool))
+        orig_run = getattr(tool, "_run", None) or getattr(tool, "run", None) or getattr(tool, "func", None)
+        if not orig_run or getattr(tool, "_aegis_wrapped", False):
+            return tool
+
+        step_counter = [len(report.execution_plan) + 1]
+
+        def wrapped_run(*args: Any, **kwargs: Any) -> Any:
+            t_start = time.time()
+            tool_id = str(uuid.uuid4())
+            input_summary = str(kwargs) if kwargs else (str(args) if args else "")
+
+            report.execution_plan.append(ExecutionPlanStep(
+                step=step_counter[0],
+                tool=tool_name,
+                purpose=f"Execute {tool_name}"
+            ))
+            step_counter[0] += 1
+
+            status = "SUCCESS"
+            error_msg = None
+            result = None
+            try:
+                result = orig_run(*args, **kwargs)
+                return result
+            except Exception as e:
+                status = "FAILED"
+                error_msg = str(e)
+                raise e
+            finally:
+                duration_ms = round((time.time() - t_start) * 1000, 2)
+                output_str = str(result) if result is not None else (error_msg or "")
+
+                tc = ToolCallRecord(
+                    tool_call_id=tool_id,
+                    tool=tool_name,
+                    status=status,
+                    duration_ms=duration_ms,
+                    input_summary=input_summary[:300],
+                    output_summary=output_str[:300],
+                    error=error_msg
+                )
+                report.tool_calls.append(tc)
+                report.add_timeline_event(
+                    "Runtime",
+                    f"Tool Executed: {tool_name}" if status == "SUCCESS" else f"Tool Failed: {tool_name}",
+                    metadata={"tool_call_id": tool_id, "status": status, "duration_ms": duration_ms}
+                )
+
+        if hasattr(tool, "_run"):
+            tool._run = wrapped_run
+        elif hasattr(tool, "run"):
+            tool.run = wrapped_run
+        elif hasattr(tool, "func"):
+            tool.func = wrapped_run
+
+        setattr(tool, "_aegis_wrapped", True)
+        return tool
+
     async def execute(
         self, 
         context: ExecutionContext, 
@@ -131,28 +193,30 @@ class CrewAIAdapter(FrameworkAdapter):
         # 1. Setup Telemetry Handler
         handler = CrewAITelemetryHandler(report)
         
-        # 2. Inject handler into CrewAI agents
+        # 2. Inject handler & wrap tools for telemetry capture
         for agent in self.crew.agents:
-            if agent.callbacks is None:
+            if getattr(agent, "callbacks", None) is None:
                 agent.callbacks = []
             agent.callbacks.append(handler)
+
+            if hasattr(agent, "tools") and agent.tools:
+                wrapped_tools = []
+                for tool in agent.tools:
+                    wrapped_tools.append(self._wrap_tool(tool, report))
+                agent.tools = wrapped_tools
         
         report.add_timeline_event("Planner", "CrewAI Execution Started")
         start_time = time.time()
         
         # 3. Clean Inputs
-        # Extract the user prompt string from inputs
-        # CrewAI expects a dictionary of inputs for templating in Task descriptions
         clean_inputs = {}
         if "messages" in inputs and inputs["messages"]:
-            # Assuming standard Aegis inputs containing HumanMessage
             prompt = inputs["messages"][-1].content
             clean_inputs["prompt"] = prompt
         else:
             clean_inputs["prompt"] = context.request.prompt
             
         # 4. Invoke Crew
-        # CrewAI has kickoff_async
         crew_output = await self.crew.kickoff_async(inputs=clean_inputs)
         
         elapsed = (time.time() - start_time) * 1000
@@ -163,21 +227,32 @@ class CrewAIAdapter(FrameworkAdapter):
         # 5. Extract token usage if available from CrewOutput
         if hasattr(crew_output, "token_usage") and crew_output.token_usage:
             usage = crew_output.token_usage
-            report.planner.input_tokens = getattr(usage, "prompt_tokens", 0)
-            report.planner.output_tokens = getattr(usage, "completion_tokens", 0)
-            report.planner.total_tokens = getattr(usage, "total_tokens", 0)
-            
-            report.metrics.cost.input_tokens = report.planner.input_tokens
-            report.metrics.cost.output_tokens = report.planner.output_tokens
-            report.metrics.cost.total_tokens = report.planner.total_tokens
+            if isinstance(usage, dict):
+                p_tokens = usage.get("prompt_tokens", 0) or usage.get("input_tokens", 0)
+                c_tokens = usage.get("completion_tokens", 0) or usage.get("output_tokens", 0)
+                t_tokens = usage.get("total_tokens", 0) or (p_tokens + c_tokens)
+                llm_calls = usage.get("successful_requests", 1)
+            else:
+                p_tokens = getattr(usage, "prompt_tokens", 0) or getattr(usage, "input_tokens", 0)
+                c_tokens = getattr(usage, "completion_tokens", 0) or getattr(usage, "output_tokens", 0)
+                t_tokens = getattr(usage, "total_tokens", 0) or (p_tokens + c_tokens)
+                llm_calls = getattr(usage, "successful_requests", 1)
+
+            report.planner.input_tokens = p_tokens
+            report.planner.output_tokens = c_tokens
+            report.planner.total_tokens = t_tokens
+            report.planner.total_llm_calls = llm_calls if llm_calls else 1
+            report.planner.planning_iterations = max(len(report.execution_plan), 1)
+            report.metrics.resources.llm_calls = report.planner.total_llm_calls
+
+            report.metrics.cost.input_tokens = p_tokens
+            report.metrics.cost.output_tokens = c_tokens
+            report.metrics.cost.total_tokens = t_tokens
                 
         # 6. Finalize tool metrics
         report.metrics.resources.tool_calls = len(report.tool_calls)
         total_tool_latency = sum(tc.duration_ms for tc in report.tool_calls)
         report.metrics.performance.tool_latency_ms = round(total_tool_latency, 2)
-        
-        # Update planner calls metrics 
-        report.planner.total_llm_calls = report.metrics.resources.llm_calls
 
         return ExecutionResult(
             output=output_str,
