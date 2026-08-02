@@ -1,3 +1,4 @@
+import certifi
 from typing import Optional
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 from .config import settings
@@ -14,7 +15,10 @@ def get_database() -> AsyncIOMotorDatabase:  # type: ignore[type-arg]
     return db_helper.db
 
 def connect_to_mongo() -> None:
-    db_helper.client = AsyncIOMotorClient(settings.MONGODB_URL)
+    kwargs = {}
+    if "mongodb+srv" in settings.MONGODB_URL or "tls=true" in settings.MONGODB_URL.lower():
+        kwargs["tlsCAFile"] = certifi.where()
+    db_helper.client = AsyncIOMotorClient(settings.MONGODB_URL, **kwargs)
     db_helper.db = db_helper.client[settings.DATABASE_NAME]
 
 def close_mongo_connection() -> None:
