@@ -4,9 +4,9 @@ from pydantic import BaseModel, Field
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage
 
-from packages.context import ExecutionContext
-from packages.layers.layer1.base import Layer1Stage
-from packages.layers.layer1.exceptions import Layer1ProcessingError
+from ....context import ExecutionContext
+from ..base import Layer1Stage
+from ..exceptions import Layer1ProcessingError
 
 logger = logging.getLogger(__name__)
 
@@ -23,9 +23,9 @@ class IntentAnalysisStage(Layer1Stage):
     Extracts Primary Intent, User Goal, Task Category, Required Capabilities, and Confidence Score.
     """
     def __init__(self, model_id: str = "llama-3.3-70b-versatile"):
-        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS")
+        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
         if not aegis_key:
-            raise ValueError("GROQ_API_KEY_AEGIS environment variable must be set.")
+            raise ValueError("Neither GROQ_API_KEY_AEGIS nor GROQ_API_KEY environment variable is set.")
             
         self.llm = ChatGroq(
             model=model_id,

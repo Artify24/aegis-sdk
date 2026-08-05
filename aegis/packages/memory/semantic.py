@@ -1,6 +1,6 @@
 from typing import List, Dict, Any, Optional
 import logging
-from packages.memory.manager import MemoryManager
+from .manager import MemoryManager
 
 logger = logging.getLogger(__name__)
 

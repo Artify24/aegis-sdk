@@ -2,7 +2,7 @@ import json
 import os
 import logging
 from typing import Protocol, List, Optional
-from packages.observability.models import ExecutionReport
+from .models import ExecutionReport
 
 logger = logging.getLogger(__name__)
 
@@ -88,8 +88,12 @@ class AegisCloudExecutionStore:
     """
     An ExecutionStore that streams telemetry securely to an Aegis Cloud backend.
     """
-    def __init__(self, api_key: str, base_url: str = "http://localhost:8000"):
+    def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None):
+        if not api_key:
+            api_key = os.getenv("AEGIS_PROJECT_KEY", "")
         self.api_key = api_key.strip().strip('"\'') if api_key else ""
+        if not base_url:
+            base_url = os.getenv("AEGIS_BACKEND_URL", "https://aegis-sdk-backend.vercel.app")
         self.base_url = base_url.rstrip("/")
         self.sdk_token: Optional[str] = None
         self.project_id: Optional[str] = None

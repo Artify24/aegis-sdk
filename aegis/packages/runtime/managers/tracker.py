@@ -1,8 +1,8 @@
 import uuid
 import logging
 from typing import Optional
-from packages.runtime.events.bus import RuntimeEventBus
-from packages.runtime.events.models import RuntimeEvent
+from ..events.bus import RuntimeEventBus
+from ..events.models import RuntimeEvent
 
 logger = logging.getLogger(__name__)
 

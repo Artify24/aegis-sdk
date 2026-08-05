@@ -1,8 +1,10 @@
 import axios from "axios";
 import { toast } from "sonner";
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://aegis-sdk-backend.vercel.app/api";
+
 export const api = axios.create({
-  baseURL: "http://localhost:8000/api",
+  baseURL: API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
@@ -34,7 +36,7 @@ api.interceptors.response.use(
         try {
           const refreshToken = localStorage.getItem("aegis_refresh_token");
           if (refreshToken) {
-            const res = await axios.post("http://localhost:8000/api/auth/refresh", null, {
+            const res = await axios.post(`${API_BASE_URL}/auth/refresh`, null, {
               headers: { Authorization: `Bearer ${refreshToken}` }
             });
             const newAccessToken = res.data.access_token;

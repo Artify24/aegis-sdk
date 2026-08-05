@@ -2,7 +2,7 @@ import logging
 import asyncio
 import random
 from typing import Callable, Any, Tuple
-from packages.models import ExecutionMetadata
+from ...models import ExecutionMetadata
 
 logger = logging.getLogger(__name__)
 

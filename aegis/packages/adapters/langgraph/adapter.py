@@ -4,10 +4,10 @@ from langchain_core.callbacks import AsyncCallbackHandler
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.graph.state import CompiledStateGraph
 
-from packages.context import ExecutionContext
-from packages.observability.models import ExecutionReport, ToolCallRecord, ExecutionPlanStep
-from packages.models import ExecutionResult
-from packages.adapters.base.adapter import FrameworkAdapter
+from ...context import ExecutionContext
+from ...observability.models import ExecutionReport, ToolCallRecord, ExecutionPlanStep
+from ...models import ExecutionResult
+from ..base.adapter import FrameworkAdapter
 
 class AegisTelemetryHandler(AsyncCallbackHandler):
     def __init__(self, report: ExecutionReport):

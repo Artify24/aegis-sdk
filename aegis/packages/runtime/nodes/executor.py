@@ -8,20 +8,20 @@ from datetime import datetime, timezone
 from langchain_core.tools import BaseTool
 from langchain_core.messages import ToolMessage
 from langchain_core.runnables import RunnableConfig
-from packages.runtime.kernel.state import State
+from ..kernel.state import State
 
-from packages.models import ProposedAction, GovernanceResult, ExecutionMetadata, NormalizedExecutionResult
-from packages.layers.layer2.engine import GovernanceEngine
+from ...models import ProposedAction, GovernanceResult, ExecutionMetadata, NormalizedExecutionResult
+from ...layers.layer2.engine import GovernanceEngine
 
-from packages.runtime.events.bus import RuntimeEventBus
-from packages.runtime.events.models import ToolStarted, ToolFinished
-from packages.runtime.managers.registry import ToolRegistry
-from packages.runtime.managers.executor import ToolExecutor
-from packages.runtime.managers.retry import RetryManager
-from packages.runtime.managers.timeout import TimeoutManager
-from packages.runtime.managers.normalizer import ResultNormalizer
-from packages.runtime.hooks.base import HookManager
-from packages.context import ExecutionContext
+from ..events.bus import RuntimeEventBus
+from ..events.models import ToolStarted, ToolFinished
+from ..managers.registry import ToolRegistry
+from ..managers.executor import ToolExecutor
+from ..managers.retry import RetryManager
+from ..managers.timeout import TimeoutManager
+from ..managers.normalizer import ResultNormalizer
+from ..hooks.base import HookManager
+from ...context import ExecutionContext
 
 logger = logging.getLogger(__name__)
 
@@ -60,8 +60,8 @@ class ExecutorNode:
             return {"messages": []}
             
         # Context Reconstruction
-        from packages.context import ExecutionContext, Layer1Context
-        from packages.models import AgentRequest
+        from ...context import ExecutionContext, Layer1Context
+        from ...models import AgentRequest
         
         layer1_dict = state.get("layer1_context", {}) if isinstance(state, dict) else getattr(state, "layer1_context", {})
         layer1_ctx = Layer1Context(**layer1_dict) if layer1_dict else Layer1Context()

@@ -1,7 +1,7 @@
 from typing import Dict, Optional
 import logging
-from packages.models import MemorySource
-from packages.memory.provider import BaseMemoryProvider
+from ..models import MemorySource
+from .provider import BaseMemoryProvider
 
 logger = logging.getLogger(__name__)
 

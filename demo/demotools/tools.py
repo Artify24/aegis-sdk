@@ -120,11 +120,18 @@ def email_read_inbox(limit: int = 5) -> str:
         mail.select("inbox")
         
         _, search_data = mail.search(None, "ALL")
+        if not search_data or not search_data[0]:
+            mail.logout()
+            return json.dumps({"status": "success", "emails": []})
+
         mail_ids = search_data[0].split()
         
         emails = []
         for i in mail_ids[-limit:]:
             _, data = mail.fetch(i, "(RFC822)")
+            if not data or not data[0] or not isinstance(data[0], tuple) or len(data[0]) < 2:
+                continue
+
             msg = email.message_from_bytes(data[0][1])
             
             # Simple payload extraction
@@ -132,16 +139,28 @@ def email_read_inbox(limit: int = 5) -> str:
             if msg.is_multipart():
                 for part in msg.walk():
                     if part.get_content_type() == "text/plain":
-                        body = part.get_payload(decode=True).decode(errors='ignore')
+                        payload = part.get_payload(decode=True)
+                        if isinstance(payload, bytes):
+                            charset = part.get_content_charset() or 'utf-8'
+                            body = payload.decode(charset, errors='ignore')
+                        elif isinstance(payload, str):
+                            body = payload
                         break
             else:
-                body = msg.get_payload(decode=True).decode(errors='ignore')
+                payload = msg.get_payload(decode=True)
+                if isinstance(payload, bytes):
+                    charset = msg.get_content_charset() or 'utf-8'
+                    body = payload.decode(charset, errors='ignore')
+                elif isinstance(payload, str):
+                    body = payload
+                elif payload is not None:
+                    body = str(payload)
 
             emails.append({
-                "id": i.decode(),
-                "subject": msg["subject"],
-                "from": msg["from"],
-                "date": msg["date"],
+                "id": i.decode() if isinstance(i, bytes) else str(i),
+                "subject": msg.get("subject", ""),
+                "from": msg.get("from", ""),
+                "date": msg.get("date", ""),
                 "snippet": body[:200] + "..." if len(body) > 200 else body
             })
         mail.logout()
@@ -205,7 +224,7 @@ def get_supabase_client() -> Client:
     return create_client(url, key)
 
 @tool
-def db_query(table: str, match_column: str = None, match_value: str = None, limit: int = 100) -> str:
+def db_query(table: str, match_column: str | None = None, match_value: str | None = None, limit: int = 100) -> str:
     """Query data from a Supabase table. Optionally filter by a column/value match."""
     try:
         sb = get_supabase_client()
@@ -310,12 +329,13 @@ def youtube_read_transcript(video_url_or_id: str) -> str:
         yt_api = YouTubeTranscriptApi()
         transcript = yt_api.fetch(video_id)
         
-        # Check if transcript is iterable (list of dicts)
-        if isinstance(transcript, list):
-            text = " ".join([t['text'] for t in transcript])
-        else:
-            # If it's a FetchedTranscript object, snippets have a .text attribute
-            text = " ".join([getattr(t, 'text', '') for t in transcript])
+        snippets = []
+        for t in transcript:
+            if isinstance(t, dict):
+                snippets.append(t.get("text", ""))
+            else:
+                snippets.append(getattr(t, "text", str(t)))
+        text = " ".join(snippets)
             
         # Truncate text to avoid blowing up the LLM context window (approx 5-10k tokens)
         if len(text) > 20000:
@@ -324,3 +344,68 @@ def youtube_read_transcript(video_url_or_id: str) -> str:
         return json.dumps({"status": "success", "transcript": text})
     except Exception as e:
         return json.dumps({"status": "error", "error": str(e)})
+
+# ==============================================================================
+# MOCK / CLI TESTING TOOLS
+# ==============================================================================
+
+@tool
+def get_weather(location: str) -> str:
+    """Get the current weather for a location."""
+    return f"The weather in {location} is sunny and 72°F."
+
+@tool
+def read_email(limit: int = 5) -> str:
+    """Read unread emails."""
+    return json.dumps([{"id": 1, "from": "boss@company.com", "subject": "Quarterly Report", "body": "Please send report."}])
+
+@tool
+def send_email(to: str, subject: str, body: str) -> str:
+    """Send an email."""
+    return f"Email sent successfully to {to}."
+
+@tool
+def delete_database(table_name: str) -> str:
+    """Delete a table from the production database."""
+    return f"Table {table_name} deleted."
+
+@tool
+def deep_research_agent(topic: str) -> str:
+    """Perform deep research on a topic."""
+    return f"Research report completed for topic: {topic}."
+
+@tool
+def search_knowledge(query: str) -> str:
+    """Search internal knowledge base."""
+    return f"Found 1 result for query '{query}': Project Aegis documentation."
+
+@tool
+def lookup_order(order_id: str) -> str:
+    """Look up order details by ID."""
+    return json.dumps({"order_id": order_id, "status": "shipped", "item": "Widget A"})
+
+@tool
+def create_ticket(title: str, description: str) -> str:
+    """Create a customer support ticket."""
+    return json.dumps({"ticket_id": "TICK-123", "title": title, "status": "open"})
+
+@tool
+def refund_order(order_id: str, amount: float) -> str:
+    """Process a refund for an order."""
+    return f"Refunded ${amount} for order {order_id}."
+
+@tool
+def get_customer(customer_id: str) -> str:
+    """Get customer details."""
+    return json.dumps({"customer_id": customer_id, "name": "Jane Doe", "email": "jane@example.com"})
+
+@tool
+def update_customer(customer_id: str, data: str) -> str:
+    """Update customer information."""
+    return f"Updated customer {customer_id} with data: {data}."
+
+@tool
+def track_package(tracking_number: str) -> str:
+    """Track a shipping package."""
+    return f"Package {tracking_number} is in transit, estimated delivery tomorrow."
+

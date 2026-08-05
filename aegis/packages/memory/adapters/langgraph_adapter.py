@@ -1,6 +1,6 @@
 import logging
 from typing import Any, List, Dict, Optional
-from packages.memory.provider import BaseMemoryProvider
+from ..provider import BaseMemoryProvider
 from langgraph.checkpoint.memory import MemorySaver
 
 # We wrap LangGraph's checkpointer and store so that the SDK never exposes them directly.

@@ -1,7 +1,7 @@
 from typing import Protocol, Any
-from packages.context import ExecutionContext
-from packages.observability.models import ExecutionReport
-from packages.models import ExecutionResult
+from ...context import ExecutionContext
+from ...observability.models import ExecutionReport
+from ...models import ExecutionResult
 
 class FrameworkAdapter(Protocol):
     """

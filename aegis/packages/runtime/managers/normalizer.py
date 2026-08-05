@@ -1,9 +1,8 @@
 import json
 import logging
 from typing import Any, Tuple
-from packages.models import NormalizedExecutionResult, ExecutionMetadata
-
-from packages.runtime.managers.sanitizer import IndirectInjectionSanitizer
+from ...models import NormalizedExecutionResult, ExecutionMetadata
+from .sanitizer import IndirectInjectionSanitizer
 
 logger = logging.getLogger(__name__)
 

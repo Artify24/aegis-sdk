@@ -2,8 +2,8 @@ import logging
 import time
 import asyncio
 from typing import Any
-from packages.models import ExecutionMetadata
-from packages.runtime.managers.registry import ToolRegistry, RegisteredTool
+from ...models import ExecutionMetadata
+from .registry import ToolRegistry, RegisteredTool
 
 logger = logging.getLogger(__name__)
 

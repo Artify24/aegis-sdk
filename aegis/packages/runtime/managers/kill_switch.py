@@ -1,8 +1,8 @@
 import logging
 import asyncio
 from typing import List, Callable
-from packages.runtime.events.bus import RuntimeEventBus
-from packages.runtime.events.models import KillSwitchActivated, ExecutionCancelled
+from ..events.bus import RuntimeEventBus
+from ..events.models import KillSwitchActivated, ExecutionCancelled
 
 logger = logging.getLogger(__name__)
 

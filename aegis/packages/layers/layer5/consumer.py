@@ -1,6 +1,6 @@
 import logging
-from packages.runtime.events.bus import RuntimeEventBus
-from packages.runtime.events.models import RuntimeEvent
+from ...runtime.events.bus import RuntimeEventBus
+from ...runtime.events.models import RuntimeEvent
 
 logger = logging.getLogger(__name__)
 

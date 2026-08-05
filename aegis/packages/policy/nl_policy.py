@@ -5,8 +5,8 @@ from typing import Any
 from pydantic import BaseModel, Field
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage
-from packages.policy.base import PolicyProvider, PolicyViolationError, ApprovalRequiredError
-from packages.runtime.kernel.state import State
+from .base import PolicyProvider, PolicyViolationError, ApprovalRequiredError
+from ..runtime.kernel.state import State
 
 logger = logging.getLogger(__name__)
 
@@ -24,9 +24,9 @@ class NaturalLanguagePolicy(PolicyProvider):
         self.rule = rule
         self.agent_purpose = agent_purpose
         
-        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS")
+        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
         if not aegis_key:
-            raise ValueError("GROQ_API_KEY_AEGIS environment variable must be set.")
+            raise ValueError("Neither GROQ_API_KEY_AEGIS nor GROQ_API_KEY environment variable is set.")
             
         self.llm = ChatGroq(
             model=model_id,

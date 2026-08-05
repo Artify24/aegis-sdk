@@ -1,5 +1,5 @@
 from typing import Sequence, Any, Dict, List
-from packages.models import ToolMetadata, RegisteredTool
+from ...models import ToolMetadata, RegisteredTool
 
 class ToolRegistryError(Exception):
     """Base exception for ToolRegistry errors."""

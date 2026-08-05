@@ -1,7 +1,7 @@
 from typing import Any, Protocol, runtime_checkable
-from packages.context import ExecutionContext
-from packages.runtime.kernel.state import State
-from packages.models import ExecutionResult
+from ...context import ExecutionContext
+from ..kernel.state import State
+from ...models import ExecutionResult
 
 @runtime_checkable
 class RuntimeHook(Protocol):

@@ -1,7 +1,7 @@
 import logging
-from packages.context import ExecutionContext
-from packages.layers.layer1.base import Layer1Stage
-from packages.layers.layer1.exceptions import MemoryValidationError
+from ....context import ExecutionContext
+from ..base import Layer1Stage
+from ..exceptions import MemoryValidationError
 
 logger = logging.getLogger(__name__)
 

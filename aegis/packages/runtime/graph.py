@@ -4,12 +4,12 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.checkpoint.base import BaseCheckpointSaver
 from langchain_core.language_models.chat_models import BaseChatModel
 
-from packages.runtime.kernel.state import State
-from packages.runtime.nodes.planner import PlannerNode
-from packages.runtime.nodes.executor import ExecutorNode
+from .kernel.state import State
+from .nodes.planner import PlannerNode
+from .nodes.executor import ExecutorNode
 
-from packages.runtime.events.bus import RuntimeEventBus
-from packages.runtime.hooks.base import HookManager
+from .events.bus import RuntimeEventBus
+from .hooks.base import HookManager
 
 def build_agent_graph(
     llm: BaseChatModel, 

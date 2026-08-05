@@ -46,8 +46,8 @@ from typing import (
     Self,
     runtime_checkable,
 )
-from packages.context import ExecutionContext
-from packages.models import AgentRequest
+from .context import ExecutionContext
+from .models import AgentRequest
 import uuid
 
 __all__ = [
@@ -365,7 +365,7 @@ class Aegis:
         logger.debug(f"Adapter '{adapter_name}' registered.")
         return self
 
-    def with_memory(self, memory: MemoryProvider) -> Self:
+    def with_memory(self, memory: MemoryProvider | Any) -> Self:
         """Attach a :class:`MemoryProvider` backend.
 
         Returns
@@ -430,14 +430,14 @@ class Aegis:
         
         # Bundle all string policies into a single NaturalLanguagePolicy to save LLM calls
         if str_policies:
-            from packages.policy.nl_policy import NaturalLanguagePolicy
+            from .policy.nl_policy import NaturalLanguagePolicy
             combined_rules = "\n".join([f"- {rule}" for rule in str_policies])
             self._policies.append(NaturalLanguagePolicy(rule=combined_rules))
 
         logger.debug("Policy registered (total: %d).", len(self._policies))
         return self
 
-    def with_tools(self, tools: list[ToolProvider]) -> Self:
+    def with_tools(self, tools: list[Any]) -> Self:
         """Register one or more tools that the agent may invoke.
 
         Calling this method multiple times **appends** to the tool list.
@@ -543,11 +543,15 @@ class Aegis:
             #       packages.control.events when self._event_bus is None.
             
             if self._execution_store is None:
-                from packages.observability.store import JsonExecutionStore
-                self._execution_store = JsonExecutionStore()
+                if os.getenv("AEGIS_PROJECT_KEY"):
+                    from .observability.store import AegisCloudExecutionStore
+                    self._execution_store = AegisCloudExecutionStore()
+                else:
+                    from .observability.store import JsonExecutionStore
+                    self._execution_store = JsonExecutionStore()
 
             # --- Step 3: wire subsystems together ------------------------
-            from packages.runtime.factory import RuntimeFactory
+            from .runtime.factory import RuntimeFactory
             self._runtime = RuntimeFactory.build(
                 provider=self._provider,
                 tools=self._tools,

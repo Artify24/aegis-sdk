@@ -1,7 +1,7 @@
 import logging
 from typing import Dict, List, Any
-from packages.runtime.events.bus import RuntimeEventBus
-from packages.runtime.events.models import RuntimeEvent, ToolStarted, ToolFinished
+from ..events.bus import RuntimeEventBus
+from ..events.models import RuntimeEvent, ToolStarted, ToolFinished
 
 logger = logging.getLogger(__name__)
 

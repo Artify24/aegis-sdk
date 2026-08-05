@@ -1,5 +1,5 @@
 from typing import Any, Dict, List
-from packages.models import ProviderMetadata, RegisteredProvider
+from ...models import ProviderMetadata, RegisteredProvider
 
 class ProviderRegistryError(Exception):
     """Base exception for ProviderRegistry errors."""

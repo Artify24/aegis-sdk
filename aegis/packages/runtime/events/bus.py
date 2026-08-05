@@ -1,7 +1,7 @@
 import asyncio
 import logging
 from typing import Callable, Dict, List, Type, Any, Awaitable
-from packages.runtime.events.models import RuntimeEvent
+from .models import RuntimeEvent
 
 logger = logging.getLogger(__name__)
 

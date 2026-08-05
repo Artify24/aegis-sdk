@@ -1,7 +1,7 @@
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass, field
 import logging
-from packages.memory.semantic import SemanticMemory
+from .semantic import SemanticMemory
 
 logger = logging.getLogger(__name__)
 

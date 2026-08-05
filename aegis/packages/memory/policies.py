@@ -1,5 +1,5 @@
 from typing import Any, Dict, Optional
-from packages.models import MemorySource
+from ..models import MemorySource
 
 class MemoryPolicyException(Exception):
     """Raised when a memory operation violates an established policy."""

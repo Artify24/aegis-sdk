@@ -1,5 +1,5 @@
 from typing import Protocol, runtime_checkable
-from packages.context import ExecutionContext
+from ...context import ExecutionContext
 
 @runtime_checkable
 class Layer1Stage(Protocol):

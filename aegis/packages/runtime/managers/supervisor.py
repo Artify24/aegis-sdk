@@ -3,9 +3,9 @@ import os
 import re
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage
-from packages.runtime.events.bus import RuntimeEventBus
-from packages.runtime.events.models import PlannerStepFinished
-from packages.context import ExecutionContext
+from ..events.bus import RuntimeEventBus
+from ..events.models import PlannerStepFinished
+from ...context import ExecutionContext
 
 logger = logging.getLogger(__name__)
 
@@ -19,7 +19,7 @@ class ExecutionSupervisor:
         self.event_bus = event_bus
         self.context = context
         
-        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS")
+        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
         if aegis_key:
             self.llm = ChatGroq(model=model_id, api_key=aegis_key, temperature=0.0, max_tokens=200)
         else:

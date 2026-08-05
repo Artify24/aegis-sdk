@@ -1,8 +1,8 @@
 import logging
 from typing import Sequence
-from packages.models import ProposedAction, GovernanceResult
-from packages.context import ExecutionContext
-from packages.policy.base import PolicyViolationError
+from ...models import ProposedAction, GovernanceResult
+from ...context import ExecutionContext
+from ...policy.base import PolicyViolationError
 from .validators import (
     IdentityValidator,
     PermissionValidator,

@@ -1,9 +1,9 @@
 from typing import Sequence, Optional
-from packages.config import AegisConfig
-from packages.runtime.kernel.kernel import RuntimeKernel
-from packages.runtime.hooks.policy import PolicyHook
-from packages.policy.base import PolicyProvider
-from packages.aegis import LLMProvider, ToolProvider, MemoryProvider
+from ..config import AegisConfig
+from .kernel.kernel import RuntimeKernel
+from .hooks.policy import PolicyHook
+from ..policy.base import PolicyProvider
+from ..aegis import LLMProvider, ToolProvider, MemoryProvider
 from typing import Any
 
 class RuntimeFactory:
@@ -33,10 +33,10 @@ class RuntimeFactory:
         # 2. Instantiate Adapter if requested
         adapter = None
         if adapter_name == "langgraph" and framework_runtime:
-            from packages.adapters.langgraph.adapter import LangGraphAdapter
+            from ..adapters.langgraph.adapter import LangGraphAdapter
             adapter = LangGraphAdapter(framework_runtime)
         elif adapter_name == "crewai" and framework_runtime:
-            from packages.adapters.crewai.adapter import CrewAIAdapter
+            from ..adapters.crewai.adapter import CrewAIAdapter
             adapter = CrewAIAdapter(framework_runtime)
 
         # 3. Instantiate the Runtime Kernel

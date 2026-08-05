@@ -1,3 +1,14 @@
+import sys
+from pathlib import Path
+
+# Ensure aegis package directory and demo directory are in sys.path
+aegis_dir = Path(__file__).resolve().parent.parent.parent / "aegis"
+if str(aegis_dir) not in sys.path:
+    sys.path.insert(0, str(aegis_dir))
+demo_dir = Path(__file__).resolve().parent.parent
+if str(demo_dir) not in sys.path:
+    sys.path.insert(0, str(demo_dir))
+
 import asyncio
 import logging
 from dataclasses import dataclass
@@ -8,8 +19,9 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from packages.aegis import Aegis
-from demo.provider import GroqProvider
-from demo.tools import get_weather, read_email, send_email, delete_database, deep_research_agent, search_knowledge, lookup_order, create_ticket, refund_order, get_customer, update_customer, track_package
+from demotools.provider import GroqProvider
+from demotools.tools import get_weather, read_email, send_email, delete_database, deep_research_agent, search_knowledge, lookup_order, create_ticket, refund_order, get_customer, update_customer, track_package
+
 
 # Layer 4 Imports
 from packages.models import MemorySource

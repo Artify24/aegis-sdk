@@ -1,35 +1,34 @@
 from __future__ import annotations
 from typing import Optional
-from packages.config import AegisConfig
-from packages.context import ExecutionContext
-from packages.runtime.kernel.state import State
-from packages.models import ExecutionResult
-from packages.runtime.graph import build_agent_graph
+from ...config import AegisConfig
+from ...context import ExecutionContext
+from .state import State
+from ...models import ExecutionResult
+from ..graph import build_agent_graph
 from langchain_groq import ChatGroq
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph.state import CompiledStateGraph
-from packages.runtime.hooks.base import HookManager
-from packages.layers.layer1.stages.request_analyzer import RequestAnalyzerStage
-from packages.layers.layer1.stages.memory_validation import MemoryValidationStage
-from packages.runtime.hooks.base import HookManager
+from ..hooks.base import HookManager
+from ...layers.layer1.stages.request_analyzer import RequestAnalyzerStage
+from ...layers.layer1.stages.memory_validation import MemoryValidationStage
 
-from packages.runtime.events.bus import RuntimeEventBus
-from packages.runtime.events.models import ExecutionStarted, ExecutionFinished, ExecutionFailed
-from packages.runtime.managers.tracker import ExecutionTracker
-from packages.runtime.managers.supervisor import ExecutionSupervisor
-from packages.runtime.managers.monitor import BehaviorMonitor
-from packages.runtime.managers.kill_switch import KillSwitchManager
+from ..events.bus import RuntimeEventBus
+from ..events.models import ExecutionStarted, ExecutionFinished, ExecutionFailed
+from ..managers.tracker import ExecutionTracker
+from ..managers.supervisor import ExecutionSupervisor
+from ..managers.monitor import BehaviorMonitor
+from ..managers.kill_switch import KillSwitchManager
 from typing import Any
 
 from dotenv import load_dotenv
 load_dotenv()
-from packages.observability.models import (
+from ...observability.models import (
     ExecutionReport, ExecutionStatus, ErrorReport, ReportContext,
     GovernanceReport, ValidatorResult, ToolCallRecord, ExecutionPlanStep,
     SecurityReport, SDKInfo, AuditInfo, PrivacyInfo,
 )
-from packages.policy.base import PolicyViolationError, ApprovalRequiredError
+from ...policy.base import PolicyViolationError, ApprovalRequiredError
 from langchain_core.messages import AIMessage, ToolMessage
 from datetime import datetime, timezone
 import time
@@ -180,7 +179,7 @@ class RuntimeKernel:
                     report.layer1.validation_result = {"error": str(e)}
                     report.add_timeline_event("Layer1", f"Validation Failed: {type(e).__name__}")
 
-                    from packages.layers.layer1.exceptions import PromptValidationError
+                    from ...layers.layer1.exceptions import PromptValidationError
                     if isinstance(e, PromptValidationError):
                         report.status = ExecutionStatus.FAILED
                         report.error = ErrorReport(
@@ -207,6 +206,22 @@ class RuntimeKernel:
                     # Hooks (includes NL Policy evaluation)
                     report.add_timeline_event("Layer2", "Governance Started")
                     await self.hook_manager.before_execution(context)
+                    
+                    # Aegis Native HITL Enforcer: Automatically require approval if Layer 1 recommended it or risk is HIGH
+                    if hasattr(context, "layer1") and context.layer1:
+                        rec = getattr(context.layer1, "execution_recommendation", "") or ""
+                        risk_lvl = getattr(context.layer1, "risk_level", "") or ""
+                        if rec == "require_human_approval" or risk_lvl in ["HIGH", "CRITICAL"]:
+                            user_p = context.request.prompt.strip().lower()
+                            approval_phrases = {"i approve", "approve", "yes", "go ahead", "proceed"}
+                            if user_p not in approval_phrases:
+                                report.security.approval_required = True
+                                report.security.approval_given = False
+                                raise ApprovalRequiredError(
+                                    "⚠️ Action Requires Approval: High-risk operation that modifies system state. "
+                                    "Type 'I approve' to proceed."
+                                )
+
                     report.add_timeline_event("Layer2", "Authorization Passed")
                     await self.event_bus.publish(ExecutionStarted(prompt=context.request.prompt))
 

@@ -1,8 +1,8 @@
 import logging
 from typing import Protocol
-from packages.models import ProposedAction, BehaviorState
-from packages.context import ExecutionContext
-from packages.policy.base import PolicyViolationError
+from ...models import ProposedAction, BehaviorState
+from ...context import ExecutionContext
+from ...policy.base import PolicyViolationError
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage
 import os

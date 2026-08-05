@@ -2,9 +2,9 @@ from typing import Any, List, Dict, Optional
 import logging
 import time
 import uuid
-from packages.models import MemoryMetadata
-from packages.memory.registry import MemoryRegistry
-from packages.memory.policies import MemoryPolicyEvaluator, MemoryPolicyException
+from ..models import MemoryMetadata
+from .registry import MemoryRegistry
+from .policies import MemoryPolicyEvaluator, MemoryPolicyException
 
 logger = logging.getLogger(__name__)
 

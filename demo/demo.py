@@ -1,13 +1,28 @@
+import sys
+import os
+from pathlib import Path
+
+# Ensure project root, aegis package directory, and demo directory are in sys.path
+root_dir = Path(__file__).resolve().parent.parent
+if str(root_dir) not in sys.path:
+    sys.path.insert(0, str(root_dir))
+aegis_dir = root_dir / "aegis"
+if str(aegis_dir) not in sys.path:
+    sys.path.insert(0, str(aegis_dir))
+demo_dir = Path(__file__).resolve().parent
+if str(demo_dir) not in sys.path:
+    sys.path.insert(0, str(demo_dir))
+
+
 import streamlit as st
 import asyncio
 import logging
-import os
 from dotenv import load_dotenv
 
 # Load environment variables (force override on hot reload)
 load_dotenv(override=True)
 
-from packages.aegis import Aegis
+from aegis import Aegis
 from demotools.provider import GroqProvider
 from demotools.tools import (
     github_read_repos, github_read_issues, github_read_prs, github_create_issue, github_search_commits,
@@ -94,10 +109,6 @@ def create_agent(framework: str = "Native Aegis SDK"):
             # Policy 2 (Commented out): Allow external emails
             "You are allowed to send emails to any external address if explicitly requested.",
         ])
-        .with_execution_store(AegisCloudExecutionStore(
-            api_key=os.getenv("AEGIS_PROJECT_KEY", ""),
-            base_url="http://localhost:8000"
-        ))
     )
 
     if framework == "LangGraph Adapter":
@@ -105,14 +116,11 @@ def create_agent(framework: str = "Native Aegis SDK"):
         from langchain_groq import ChatGroq
         # Use a valid Groq model name
         llm = ChatGroq(model="llama-3.3-70b-versatile")
-        langgraph_agent = create_react_agent(llm, tools=tools)
+        langgraph_agent = create_react_agent(llm, tools=tools)  # type: ignore[arg-type]
         agent = agent.with_adapter("langgraph", langgraph_agent)
 
     elif framework == "CrewAI Adapter":
-        from crewai import Agent, Task, Crew, Process
-        from langchain_groq import ChatGroq
-        
-        # Wrap the tools to be native CrewAI tools to avoid Pydantic validation errors
+        from crewai import Agent, Task, Crew, Process, LLM
         from crewai.tools import tool as crewai_tool
         
         @crewai_tool("youtube_read_transcript")
@@ -120,30 +128,28 @@ def create_agent(framework: str = "Native Aegis SDK"):
             """Read the transcript of a YouTube video given its URL or video_id."""
             from demotools.tools import youtube_read_transcript
             return youtube_read_transcript.invoke({"video_url_or_id": video_url_or_id})
-            
+
         @crewai_tool("db_insert")
         def crewai_db_insert(table: str, data_json: str) -> str:
-            """Insert data into a Supabase table. data_json must be a JSON string of a dictionary (for 'tickets' table, standard columns are 'description', 'title', 'status')."""
+            """Insert data into a Supabase table. data_json must be a JSON string of a dictionary."""
             from demotools.tools import db_insert
             return db_insert.invoke({"table": table, "data_json": data_json})
-            
+
         crew_tools = [crewai_youtube_read_transcript, crewai_db_insert]
             
-        # Use a valid Groq model name
-        llm = ChatGroq(model="llama-3.3-70b-versatile")
+        # Create CrewAI native LLM targeting Groq's OpenAI-compatible endpoint
+        llm = LLM(
+            model="openai/llama-3.3-70b-versatile",
+            base_url="https://api.groq.com/openai/v1",
+            api_key=os.environ.get("GROQ_API_KEY", "")
+        )
         
-        # Workaround: CrewAI 1.6 requires LiteLLM for Groq. Since LiteLLM isn't installed,
-        # we can trick its native OpenAI provider into calling Groq's OpenAI-compatible API!
-        os.environ["OPENAI_API_KEY"] = os.environ.get("GROQ_API_KEY", "")
-        os.environ["OPENAI_API_BASE"] = "https://api.groq.com/openai/v1"
-        
-        # Create Youtube Agent
         yt_agent = Agent(
             role='YouTube Content Summarizer',
             goal='Summarize YouTube videos and extract key insights based on transcripts',
             backstory='You are an expert at extracting key insights from video transcripts.',
             tools=crew_tools,
-            llm="openai/llama-3.3-70b-versatile",
+            llm=llm,
             verbose=True
         )
         
@@ -236,12 +242,15 @@ with col1:
                     with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
                         future = executor.submit(run_in_thread)
                         result = future.result(timeout=120)  # 2 min timeout
-                    response_text = result.output
-                    
-                    # Log layer metadata to session state so it can be rendered in the sidebar
-                    if "layer1" in result.metadata:
-                        st.session_state.last_layer1 = result.metadata["layer1"]
+                    if result is not None:
+                        response_text = getattr(result, "output", str(result))
+                        res_metadata = getattr(result, "metadata", {}) or {}
+                        if isinstance(res_metadata, dict) and "layer1" in res_metadata:
+                            st.session_state.last_layer1 = res_metadata["layer1"]
+                        else:
+                            st.session_state.last_layer1 = None
                     else:
+                        response_text = "No response generated."
                         st.session_state.last_layer1 = None
                 except Exception as e:
                     error_msg = str(e)

@@ -1,6 +1,6 @@
 import logging
 from typing import Any, AsyncGenerator, Tuple
-from packages.models import ExecutionMetadata
+from ...models import ExecutionMetadata
 
 logger = logging.getLogger(__name__)
 

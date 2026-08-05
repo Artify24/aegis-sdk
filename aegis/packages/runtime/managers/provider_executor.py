@@ -2,8 +2,8 @@ import logging
 import time
 import asyncio
 from typing import Any
-from packages.models import ExecutionMetadata
-from packages.runtime.managers.provider_registry import ProviderRegistry
+from ...models import ExecutionMetadata
+from .provider_registry import ProviderRegistry
 
 logger = logging.getLogger(__name__)
 

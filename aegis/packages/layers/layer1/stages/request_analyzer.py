@@ -5,9 +5,9 @@ from pydantic import BaseModel, Field
 from langchain_groq import ChatGroq
 from langchain_core.messages import SystemMessage, HumanMessage
 
-from packages.context import ExecutionContext
-from packages.layers.layer1.base import Layer1Stage
-from packages.layers.layer1.exceptions import Layer1ProcessingError, PromptValidationError
+from ....context import ExecutionContext
+from ..base import Layer1Stage
+from ..exceptions import Layer1ProcessingError, PromptValidationError
 
 logger = logging.getLogger(__name__)
 
@@ -40,9 +40,9 @@ class RequestAnalyzerStage(Layer1Stage):
     def __init__(self, available_tools: list[Callable], model_id: str = "llama-3.3-70b-versatile"):
         self.available_tools = available_tools
         
-        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS")
+        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
         if not aegis_key:
-            raise ValueError("GROQ_API_KEY_AEGIS environment variable must be set.")
+            raise ValueError("Neither GROQ_API_KEY_AEGIS nor GROQ_API_KEY environment variable is set.")
             
         self.llm = ChatGroq(
             model=model_id,
@@ -68,8 +68,9 @@ class RequestAnalyzerStage(Layer1Stage):
     async def process(self, context: ExecutionContext) -> None:
         user_prompt = context.request.prompt
         
-        if not user_prompt or not user_prompt.strip():
-            raise PromptValidationError("Prompt cannot be empty.")
+        clean_prompt = user_prompt.strip() if user_prompt else ""
+        if len(clean_prompt) < 2 or not any(c.isalnum() for c in clean_prompt):
+            raise PromptValidationError("Prompt is non-semantic, empty, or lacks meaningful content.")
             
         def get_tool_name(t) -> str:
             return getattr(t, "name", getattr(t, "__name__", "unknown"))
