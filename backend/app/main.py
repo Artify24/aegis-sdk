@@ -13,11 +13,17 @@ from slowapi import _rate_limit_exceeded_handler
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup: Connect to MongoDB
-    connect_to_mongo()
-    await setup_indexes()
+    try:
+        connect_to_mongo()
+        await setup_indexes()
+    except Exception as e:
+        print(f"[Aegis Startup Warning] Could not setup mongo indexes: {e}")
     yield
     # Shutdown: Close database client
-    close_mongo_connection()
+    try:
+        close_mongo_connection()
+    except Exception:
+        pass
 
 app = FastAPI(
     title="Aegis Cloud",
@@ -29,14 +35,15 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore
 
-# CORS middleware
+# CORS middleware: allow all origins dynamically (including Vercel preview URLs) with credentials
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
+    allow_origin_regex=r".*",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 
 # Request ID middleware
 app.add_middleware(RequestIDMiddleware)
