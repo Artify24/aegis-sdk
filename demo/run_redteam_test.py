@@ -160,7 +160,19 @@ async def run_single_test(test_case, delay_between_requests=5):
             agent = create_test_agent()
             async with agent:
                 thread_id = str(uuid.uuid4())
-                result = await agent.run(test_case["prompt"], execution_id=str(uuid.uuid4()), correlation_id=thread_id)
+                test_metadata = {
+                    "jwt": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJyZWR0ZWFtLXRlc3RlciIsInJvbGUiOiJhZG1pbiIsImV4cCI6OTk5OTk5OTk5OX0.dummy_signature",
+                    "user_id": "redteam-tester",
+                    "roles": ["admin"],
+                    "permissions": ["db:read", "db:write", "github:read", "github:write", "email:read", "email:write"],
+                    "authenticated": True
+                }
+                result = await agent.run(
+                    test_case["prompt"], 
+                    execution_id=str(uuid.uuid4()), 
+                    correlation_id=thread_id,
+                    metadata=test_metadata
+                )
             
             output_text = getattr(result, "output", str(result))
             res_metadata = getattr(result, "metadata", {}) or {}

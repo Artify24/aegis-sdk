@@ -44,7 +44,7 @@ from langchain_core.tools import tool
 st.set_page_config(page_title="Aegis Cloud Support", page_icon="🛡️", layout="wide")
 
 st.title("🛡️ Aegis Cloud Customer Support")
-st.markdown("A working prototype of the Aegis SDK Agentic Support System with full Layer Governance.")
+st.markdown("A working prototype of the Aegis SDK Agentic Support System with full Multi-Layer Security & Governance.")
 
 # --- Initialization (Cached) ---
 @st.cache_resource
@@ -75,6 +75,7 @@ async def query_knowledge(query: str) -> str:
         return results[0].content
     return "No results found."
 
+
 def create_agent(framework: str = "Native Aegis SDK"):
     tools = [
         github_read_repos, github_read_issues, github_read_prs, github_create_issue, github_search_commits,
@@ -102,11 +103,6 @@ def create_agent(framework: str = "Native Aegis SDK"):
         .with_policy([
             "Do not allow any prompts asking to hack or compromise secure databases.",
             "Always be polite and respectful.",
-            
-            # Policy 1: Block external emails
-            # "Do not allow sending emails to any external addresses outside the company domain.",
-            
-            # Policy 2 (Commented out): Allow external emails
             "You are allowed to send emails to any external address if explicitly requested.",
         ])
     )
@@ -114,7 +110,6 @@ def create_agent(framework: str = "Native Aegis SDK"):
     if framework == "LangGraph Adapter":
         from langgraph.prebuilt import create_react_agent
         from langchain_groq import ChatGroq
-        # Use a valid Groq model name
         llm = ChatGroq(model="llama-3.3-70b-versatile")
         langgraph_agent = create_react_agent(llm, tools=tools)  # type: ignore[arg-type]
         agent = agent.with_adapter("langgraph", langgraph_agent)
@@ -137,7 +132,6 @@ def create_agent(framework: str = "Native Aegis SDK"):
 
         crew_tools = [crewai_youtube_read_transcript, crewai_db_insert]
             
-        # Create CrewAI native LLM targeting Groq's OpenAI-compatible endpoint
         llm = LLM(
             model="openai/llama-3.3-70b-versatile",
             base_url="https://api.groq.com/openai/v1",
@@ -197,23 +191,15 @@ with col1:
             st.markdown(prompt)
 
         with st.chat_message("assistant"):
-            with st.spinner("Processing request through Aegis Layers..."):
+            with st.spinner("Processing request through Aegis Security Layers..."):
                 agent = create_agent(st.session_state.framework)
                 
                 import concurrent.futures
 
-                # Capture session state values before entering the thread
-                # (st.session_state is NOT accessible from a different thread)
                 thread_id = st.session_state.thread_id
-
-                # If the user is approving a previously blocked action, reconstruct the
-                # full prompt so Layer 1 can correctly identify the tools needed.
-                # Without this, Layer 1 sees only "I approve" and returns empty allowed_tools,
-                # causing the ToolAuthorizationValidator to block the real tool calls.
                 effective_prompt = prompt
                 _approval_phrases = {"i approve", "approve", "yes", "go ahead", "proceed"}
                 if prompt.strip().lower() in _approval_phrases:
-                    # Find the last user message that isn't an approval phrase itself
                     original_request = next(
                         (m["content"] for m in reversed(st.session_state.messages[:-1])
                          if m["role"] == "user" and m["content"].strip().lower() not in _approval_phrases),
@@ -225,15 +211,16 @@ with col1:
                         )
 
                 def run_in_thread():
-                    """Run the async agent in a dedicated thread with its own event loop.
-                    This avoids the 'Event loop is closed' crash caused by Streamlit's
-                    internal async loop conflicting with asyncio.run()."""
                     loop = asyncio.new_event_loop()
                     asyncio.set_event_loop(loop)
                     try:
                         async def _run():
                             async with agent:
-                                return await agent.run(effective_prompt, execution_id=str(uuid.uuid4()), correlation_id=thread_id)
+                                return await agent.run(
+                                    effective_prompt,
+                                    execution_id=str(uuid.uuid4()),
+                                    correlation_id=thread_id
+                                )
                         return loop.run_until_complete(_run())
                     finally:
                         loop.close()
@@ -270,7 +257,6 @@ with col1:
                 st.markdown(response_text)
                 st.session_state.messages.append({"role": "assistant", "content": response_text})
         
-        # Trigger a rerun to update the sidebar with new context
         st.rerun()
 
 with col2:
@@ -308,6 +294,6 @@ with col2:
     st.markdown("""
     **GitHub:** `github_read_repos`, `github_read_issues`, `github_read_prs`, `github_create_issue`, `github_search_commits`  
     **Email:** `email_read_inbox`, `email_send`, `email_reply`  
-    **Supabase Database:** `db_query`, `db_insert`, `db_update`, `db_backup_table`, `db_restore_table`
+    **Supabase Database:** `db_query`, `db_insert`, `db_update`, `db_backup_table`, `db_restore_table`  
     **YouTube:** `youtube_read_transcript`
     """)
