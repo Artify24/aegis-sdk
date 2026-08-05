@@ -73,32 +73,39 @@ async def register(user_in: UserRegister):
 
 @router.post("/login")
 async def login(user_in: UserLogin):
-    db = get_database()
-    user = await db.users.find_one({"email": user_in.email})
-    if not user or not verify_password(user_in.password, user["hashed_password"]):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Incorrect email or password",
-            headers={"WWW-Authenticate": "Bearer"},
+    import traceback
+    try:
+        db = get_database()
+        user = await db.users.find_one({"email": user_in.email})
+        if not user or not verify_password(user_in.password, user["hashed_password"]):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Incorrect email or password",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+            
+        user_id = user.get("user_id", "")
+        access_token = create_access_token(data={"sub": user["email"], "user_id": user_id})
+        refresh_token = create_access_token(
+            data={"sub": user["email"], "user_id": user_id, "type": "refresh"},
+            expires_delta=timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
         )
         
-    user_id = user.get("user_id", "")
-    access_token = create_access_token(data={"sub": user["email"], "user_id": user_id})
-    refresh_token = create_access_token(
-        data={"sub": user["email"], "user_id": user_id, "type": "refresh"},
-        expires_delta=timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
-    )
-    
-    return {
-        "access_token": access_token,
-        "refresh_token": refresh_token,
-        "token_type": "bearer",
-        "user": {
-            "user_id": user_id,
-            "username": user["username"],
-            "email": user["email"]
+        return {
+            "access_token": access_token,
+            "refresh_token": refresh_token,
+            "token_type": "bearer",
+            "user": {
+                "user_id": user_id,
+                "username": user["username"],
+                "email": user["email"]
+            }
         }
-    }
+    except HTTPException:
+        raise
+    except Exception as e:
+        detail = f"{type(e).__name__}: {e}\n{traceback.format_exc()}"
+        raise HTTPException(status_code=500, detail=detail)
 
 @router.post("/refresh")
 async def refresh_token(request: Request):
