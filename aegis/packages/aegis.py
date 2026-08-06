@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import enum
 import logging
+import os
 from typing import (
     Any,
     Protocol,
@@ -600,7 +601,7 @@ class Aegis:
 
         return self
 
-    async def run(self, prompt: str, **kwargs: Any) -> Any:
+    async def run(self, prompt: str, allowed_tools: list[str] | None = None, **kwargs: Any) -> Any:
         """Submit a prompt to the agent and return the result.
 
         This is the primary method that SDK consumers call after the
@@ -610,6 +611,8 @@ class Aegis:
         ----------
         prompt:
             The natural-language instruction or query.
+        allowed_tools:
+            Optional list of tool names to restrict tool execution for this specific call.
         **kwargs:
             Additional execution parameters forwarded to the runtime
             (e.g. ``temperature``, ``max_tokens``, ``stream``).
@@ -633,6 +636,10 @@ class Aegis:
         execution_id = kwargs.get('execution_id', str(uuid.uuid4()))
         correlation_id = kwargs.get('correlation_id', str(uuid.uuid4()))
         request = AgentRequest(prompt=prompt, stream=kwargs.get('stream', False))
+
+        metadata = dict(kwargs.get('metadata', {}))
+        if allowed_tools is not None:
+            metadata['allowed_tools'] = allowed_tools
         
         context = ExecutionContext(
             request=request, 
@@ -642,7 +649,8 @@ class Aegis:
             sdk_version=self._version,
             runtime_version="1.0.0",
             project_name=kwargs.get('project_name', 'aegis-default'),
-            environment=kwargs.get('environment', 'development')
+            environment=kwargs.get('environment', 'development'),
+            metadata=metadata
         )
         
         # Execute the runtime

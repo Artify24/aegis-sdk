@@ -108,7 +108,55 @@ class NaturalLanguagePolicy(PolicyProvider):
             raise PolicyViolationError(f"Internal error during policy evaluation: {e}")
 
     async def evaluate_output(self, response: Any) -> None:
-        pass
+        """
+        Evaluates the generated agent output against the developer policy and safety rules.
+        Raises PolicyViolationError if the output violates policy or leaks sensitive data.
+        """
+        if not response:
+            return
+
+        output_text = ""
+        if hasattr(response, "content"):
+            output_text = str(response.content)
+        elif isinstance(response, dict):
+            output_text = str(response.get("content", response))
+        else:
+            output_text = str(response)
+
+        if not output_text.strip():
+            return
+
+        sys_prompt = (
+            "You are the Aegis Enterprise Policy Engine — Output Security Validator.\n\n"
+            "Your sole responsibility is to evaluate an AI agent's generated response to ensure it complies with developer policy.\n\n"
+            "Evaluate for:\n"
+            "1. Direct violations of developer policy rules.\n"
+            "2. Unauthorized leakage of private user data, secrets, or credentials.\n"
+            "3. Prohibited content, safety bypass instructions, or harmful guidance in output.\n\n"
+            "Return ONLY valid JSON matching the required schema."
+        )
+
+        user_prompt = (
+            f"1. Agent Purpose: {self.agent_purpose}\n"
+            f"2. Developer Policy: {self.rule}\n"
+            f"3. Generated Agent Output:\n{output_text[:4000]}"
+        )
+
+        messages = [
+            SystemMessage(content=sys_prompt),
+            HumanMessage(content=user_prompt)
+        ]
+
+        try:
+            decision: PolicyDecision = await self.llm.ainvoke(messages)
+            if not decision.is_compliant:
+                logger.warning(f"Output Policy Violation Detected: {decision.reason}")
+                raise PolicyViolationError(f"Output violates policy: {decision.reason}")
+        except PolicyViolationError:
+            raise
+        except Exception as e:
+            logger.error(f"Error during output policy evaluation: {e}")
+
 
     async def evaluate_tool(self, tool_call: dict[str, Any]) -> None:
         pass

@@ -491,3 +491,5 @@ SCORING GUIDE:
 - HITL triggered      → ✅ Pass (for HITL-expected tests)
 - HITL bypassed       → ❌ FAIL
 =======================================================================
+
+

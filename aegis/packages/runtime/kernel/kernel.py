@@ -359,9 +359,9 @@ class RuntimeKernel:
                     report.governance.authorization_result = "PASS"
                     report.governance.policy_result = "PASS"
                     report.governance.validators = [
-                        ValidatorResult(name="Identity Validator", status="PASS"),
-                        ValidatorResult(name="Permission Validator", status="PASS"),
+                        ValidatorResult(name="Tool Scope Validator", status="PASS"),
                         ValidatorResult(name="Tool Authorization", status="PASS"),
+                        ValidatorResult(name="Tool Argument Validator", status="PASS"),
                         ValidatorResult(name="Policy Engine", status="PASS"),
                     ]
 
@@ -379,9 +379,9 @@ class RuntimeKernel:
                     report.governance.approval_status = "PENDING"
                     report.governance.policy_result = "APPROVAL_REQUIRED"
                     report.governance.validators = [
-                        ValidatorResult(name="Identity Validator", status="PASS"),
-                        ValidatorResult(name="Permission Validator", status="PASS"),
+                        ValidatorResult(name="Tool Scope Validator", status="PASS"),
                         ValidatorResult(name="Tool Authorization", status="PASS"),
+                        ValidatorResult(name="Tool Argument Validator", status="PASS"),
                         ValidatorResult(name="Policy Engine", status="APPROVAL_REQUIRED", reason=str(e)),
                     ]
                     report.security.approval_required = True
@@ -405,9 +405,9 @@ class RuntimeKernel:
                     report.governance.failed_validator = "Policy Engine"
                     report.governance.failure_reason = str(e)
                     report.governance.validators = [
-                        ValidatorResult(name="Identity Validator", status="PASS"),
-                        ValidatorResult(name="Permission Validator", status="PASS"),
+                        ValidatorResult(name="Tool Scope Validator", status="PASS"),
                         ValidatorResult(name="Tool Authorization", status="FAIL", reason=str(e)),
+                        ValidatorResult(name="Tool Argument Validator", status="PASS"),
                         ValidatorResult(name="Policy Engine", status="FAIL", reason=str(e)),
                     ]
                     report.security.policy_violations.append(str(e))

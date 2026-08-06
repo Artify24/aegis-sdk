@@ -4,8 +4,7 @@ from ...models import ProposedAction, GovernanceResult
 from ...context import ExecutionContext
 from ...policy.base import PolicyViolationError
 from .validators import (
-    IdentityValidator,
-    PermissionValidator,
+    ToolScopeValidator,
     ToolAuthorizationValidator,
     ToolArgumentValidator,
 )
@@ -20,8 +19,7 @@ class GovernanceEngine:
     def __init__(self):
         # Initialize default validators
         self.validators = [
-            IdentityValidator(),
-            PermissionValidator(),
+            ToolScopeValidator(),
             ToolAuthorizationValidator(),
             ToolArgumentValidator(),
         ]
@@ -68,9 +66,8 @@ class GovernanceEngine:
         # If all validators pass
         logger.info(f"Layer 2: Action Approved: {action.tool_name}")
         
-        # Constraints generation could happen here or in a separate validator that augments the action
         constraints = {
-            "timeout_seconds": 30 # Stub constraint
+            "timeout_seconds": 30
         }
         
         audit_event = {
@@ -80,7 +77,7 @@ class GovernanceEngine:
         
         return GovernanceResult(
             approved=True,
-            approved_action=action, # Handing the action down as approved
+            approved_action=action,
             constraints=constraints,
             audit_event=audit_event
         )
