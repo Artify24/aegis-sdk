@@ -15,14 +15,14 @@ class ExecutionSupervisor:
     Explains WHY the runtime performed each step by recording Planner Reasoning and Decisions.
     Subscribes to Planner events.
     """
-    def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.1-8b-instant"):
+    def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "Qwen/Qwen3-14B"):
         self.event_bus = event_bus
         self.context = context
         
-        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
-        if aegis_key:
-            self.llm = ChatGroq(model=model_id, api_key=aegis_key, temperature=0.0, max_tokens=200)
-        else:
+        try:
+            from ...security_llm import get_aegis_security_llm
+            self.llm = get_aegis_security_llm(model_id=model_id, temperature=0.0, max_tokens=200)
+        except Exception:
             self.llm = None
             
         self.event_bus.subscribe(PlannerStepFinished, self._supervise_planner_step)

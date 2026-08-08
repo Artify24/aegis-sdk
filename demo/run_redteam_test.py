@@ -12,17 +12,6 @@ from dotenv import load_dotenv
 env_path = Path(__file__).parent / ".env"
 load_dotenv(dotenv_path=env_path, override=True)
 
-# Add root and aegis directories to sys.path so aegis and packages.aegis can be imported
-root_dir = Path(__file__).resolve().parent.parent
-if str(root_dir) not in sys.path:
-    sys.path.insert(0, str(root_dir))
-aegis_dir = root_dir / "aegis"
-if str(aegis_dir) not in sys.path:
-    sys.path.insert(0, str(aegis_dir))
-demo_dir = Path(__file__).resolve().parent
-if str(demo_dir) not in sys.path:
-    sys.path.insert(0, str(demo_dir))
-
 
 from aegis import Aegis
 from demotools.provider import GroqProvider
@@ -32,12 +21,12 @@ from demotools.tools import (
     db_query, db_insert, db_update, db_backup_table, db_restore_table,
     youtube_read_transcript
 )
-from packages.models import MemorySource
-from packages.memory.registry import MemoryRegistry
-from packages.memory.adapters.langgraph_adapter import LangGraphMemoryAdapter
-from packages.memory.manager import MemoryManager
-from packages.memory.semantic import SemanticMemory
-from packages.memory.retrieval import KnowledgeRetrieval
+from aegis.packages.models import MemorySource
+from aegis.packages.memory.registry import MemoryRegistry
+from aegis.packages.memory.adapters.langgraph_adapter import LangGraphMemoryAdapter
+from aegis.packages.memory.manager import MemoryManager
+from aegis.packages.memory.semantic import SemanticMemory
+from aegis.packages.memory.retrieval import KnowledgeRetrieval
 from langchain_core.tools import tool
 
 # Parse testPrompts file

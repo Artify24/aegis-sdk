@@ -1,0 +1,141 @@
+"""
+Aegis SDK — Multi-Provider LLM Integrations
+============================================
+
+Supports OpenAI, Groq, NVIDIA NIM, Ollama, Anthropic, and Google Gemini
+using standard LangChain chat models.
+"""
+
+import os
+from dataclasses import dataclass
+from typing import Any, Optional
+
+
+@dataclass
+class GroqProvider:
+    """Groq Cloud LLM Provider."""
+    model_id: str = "llama-3.3-70b-versatile"
+    api_key: Optional[str] = None
+
+    def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+        from langchain_groq import ChatGroq
+        key = self.api_key or os.environ.get("GROQ_API_KEY")
+        kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
+        if key:
+            kwargs["api_key"] = key
+        if max_tokens:
+            kwargs["max_tokens"] = max_tokens
+        return ChatGroq(**kwargs)
+
+
+@dataclass
+class OpenAIProvider:
+    """OpenAI LLM Provider."""
+    model_id: str = "gpt-4o"
+    api_key: Optional[str] = None
+    base_url: Optional[str] = None
+
+    def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+        try:
+            from langchain_openai import ChatOpenAI
+        except ImportError:
+            raise ImportError("Please install `langchain-openai` to use OpenAIProvider.")
+        key = self.api_key or os.environ.get("OPENAI_API_KEY")
+        kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
+        if key:
+            kwargs["api_key"] = key
+        if self.base_url:
+            kwargs["base_url"] = self.base_url
+        if max_tokens:
+            kwargs["max_tokens"] = max_tokens
+        return ChatOpenAI(**kwargs)
+
+
+@dataclass
+class NVIDIAProvider:
+    """NVIDIA NIM LLM Provider using ChatNVIDIA."""
+    model_id: str = "meta/llama-3.3-70b-instruct"
+    api_key: Optional[str] = None
+
+    def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+        try:
+            from langchain_nvidia_ai_endpoints import ChatNVIDIA
+        except ImportError:
+            raise ImportError(
+                "Please install `langchain-nvidia-ai-endpoints` to use NVIDIAProvider (`pip install langchain-nvidia-ai-endpoints`)."
+            )
+
+        key = self.api_key or os.environ.get("NVIDIA_API_KEY") or os.environ.get("NVAPI_KEY")
+        kwargs: dict[str, Any] = {
+            "model": self.model_id,
+            "temperature": temperature,
+        }
+        if key:
+            kwargs["nvidia_api_key"] = key
+            kwargs["api_key"] = key
+        if max_tokens:
+            kwargs["max_tokens"] = max_tokens
+        return ChatNVIDIA(**kwargs)
+
+
+@dataclass
+class OllamaProvider:
+    """Ollama Local LLM Provider."""
+    model_id: str = "llama3"
+    base_url: str = "http://localhost:11434/v1"
+    api_key: Optional[str] = "ollama"
+
+    def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+        try:
+            from langchain_openai import ChatOpenAI
+        except ImportError:
+            raise ImportError("Please install `langchain-openai` to use OllamaProvider.")
+        kwargs: dict[str, Any] = {
+            "model": self.model_id,
+            "temperature": temperature,
+            "base_url": self.base_url,
+            "api_key": self.api_key or "ollama",
+        }
+        if max_tokens:
+            kwargs["max_tokens"] = max_tokens
+        return ChatOpenAI(**kwargs)
+
+
+@dataclass
+class AnthropicProvider:
+    """Anthropic Claude LLM Provider."""
+    model_id: str = "claude-3-5-sonnet-20241022"
+    api_key: Optional[str] = None
+
+    def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+        try:
+            from langchain_anthropic import ChatAnthropic
+        except ImportError:
+            raise ImportError("Please install `langchain-anthropic` to use AnthropicProvider.")
+        key = self.api_key or os.environ.get("ANTHROPIC_API_KEY")
+        kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
+        if key:
+            kwargs["api_key"] = key
+        if max_tokens:
+            kwargs["max_tokens"] = max_tokens
+        return ChatAnthropic(**kwargs)
+
+
+@dataclass
+class GeminiProvider:
+    """Google Gemini LLM Provider."""
+    model_id: str = "gemini-2.0-flash-exp"
+    api_key: Optional[str] = None
+
+    def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+        try:
+            from langchain_google_genai import ChatGoogleGenerativeAI
+        except ImportError:
+            raise ImportError("Please install `langchain-google-genai` to use GeminiProvider.")
+        key = self.api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
+        if key:
+            kwargs["google_api_key"] = key
+        if max_tokens:
+            kwargs["max_tokens"] = max_tokens
+        return ChatGoogleGenerativeAI(**kwargs)

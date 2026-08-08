@@ -62,11 +62,17 @@ class RuntimeKernel:
             Initialize all runtime components.
             Initialize all runtime components and construct the agent graph.
             """
-            self.llm = ChatGroq(
-                model=self.config.model, 
-                temperature=self.config.temperature, 
-                max_tokens=self.config.max_tokens
-            )
+            if hasattr(self.config, "provider") and self.config.provider and hasattr(self.config.provider, "get_chat_model"):
+                self.llm = self.config.provider.get_chat_model(
+                    temperature=self.config.temperature,
+                    max_tokens=self.config.max_tokens
+                )
+            else:
+                self.llm = ChatGroq(
+                    model=self.config.model, 
+                    temperature=self.config.temperature, 
+                    max_tokens=self.config.max_tokens
+                )
             
             # Initialize Layer 1 pipeline
             self.layer1_stages = [
@@ -74,10 +80,15 @@ class RuntimeKernel:
                 MemoryValidationStage()
             ]
             
+            # Store unbound LLM for models that fail function calling
+            self.unbound_llm = self.llm
+            
             # Bind tools if provided in config
             if self.config.tools:
-                self.llm = self.llm.bind_tools(self.config.tools)
-
+                try:
+                    self.llm = self.llm.bind_tools(self.config.tools)
+                except Exception as e:
+                    logger.warning(f"Could not bind tools to LLM: {e}")
 
             # Configure Fallback Model if provided
             fallback_llm = None
@@ -103,7 +114,8 @@ class RuntimeKernel:
                     event_bus=self.event_bus,
                     hook_manager=self.hook_manager,
                     fallback_llm=fallback_llm,
-                    timeout_seconds=self.config.timeout_seconds
+                    timeout_seconds=self.config.timeout_seconds,
+                    unbound_llm=self.unbound_llm
                 )
 
             self.initialized = True

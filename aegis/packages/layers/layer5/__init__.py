@@ -1,1 +1,1 @@
-from .consumer import ExecutionIntelligence
+# Aegis layer5 subpackage

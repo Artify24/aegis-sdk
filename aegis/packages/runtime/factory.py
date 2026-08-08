@@ -27,7 +27,8 @@ class RuntimeFactory:
         config = AegisConfig(
             model=model_id,
             tools=list(tools),
-            system_prompt=system_prompt
+            system_prompt=system_prompt,
+            provider=provider,
         )
         
         # 2. Instantiate Adapter if requested

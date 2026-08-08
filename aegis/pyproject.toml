@@ -1,7 +1,7 @@
 [project]
-name = "aegis"
+name = "aegis-security-sdk"
 version = "0.1.0"
-description = "Add your description here"
+description = "Aegis AI Security & Governance SDK"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -20,14 +20,33 @@ dependencies = [
     "pyjwt>=2.8.0",
     "pymongo>=4.6.2",
     "pyrefly>=1.1.1",
-    "pytest>=9.1.1",
-    "pytest-asyncio>=1.4.0",
     "python-dotenv>=1.2.2",
     "slowapi>=0.1.10",
-    "streamlit>=1.59.1",
     "supabase>=2.31.0",
     "uvicorn>=0.28.0",
     "websockets>=12.0",
     "youtube-transcript-api>=1.2.4",
     "litellm>=1.0.0",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "streamlit>=1.59.1",
+    "langchain-google-genai>=4.2.7",
+    "langchain-openai>=1.3.3",
+    "langchain-nvidia-ai-endpoints>=1.4.3",
+    "langchain-community>=0.4.2",
+    "langchain-anthropic>=1.5.4",
+    "build>=1.5.0",
+    "pyarmor>=9.2.6",
 ]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["aegis", "aegis.*", "pyarmor_runtime_000000", "pyarmor_runtime_000000.*"]
+exclude = [".venv*", "wheel_build*", "__pycache__*", "*.egg-info*", "dist*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.pyd", "*.so", "*.dll", "*.dylib"]

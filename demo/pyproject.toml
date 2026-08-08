@@ -18,13 +18,8 @@ dependencies = [
     "youtube-transcript-api>=1.2.4",
     "litellm>=1.0.0",
     "pytz>=2024.1",
+    "aegis-security-sdk>=0.1.0",
 ]
-
-[tool.pyright]
-extraPaths = ["..", "../aegis"]
-
-[tool.pyrefly]
-search-path = ["..", "../aegis"]
 
 
 

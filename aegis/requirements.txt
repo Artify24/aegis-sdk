@@ -12,4 +12,11 @@ supabase
 crewai 
 crewai-tools
 youtube-transcript-api
+langchain_google_genai
+langchain_openai
+langchain_nvidia_ai_endpoints
+langchain_community
+langchain_anthropic
 
+build
+pyarmor

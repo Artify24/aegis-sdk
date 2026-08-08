@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 from typing import Any
-from packages.aegis import LLMProvider
+from aegis.packages.aegis import LLMProvider
 
 @dataclass
 class GroqProvider(LLMProvider):

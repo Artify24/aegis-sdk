@@ -14,6 +14,7 @@ class AegisConfig:
     fallback_model: str | None = None
     timeout_seconds: int = 120
     system_prompt: str | None = None
+    provider: Any = None
     
     
 

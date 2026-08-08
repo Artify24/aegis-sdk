@@ -27,19 +27,25 @@ dependencies = [
     "websockets>=12.0",
     "youtube-transcript-api>=1.2.4",
     "litellm>=1.0.0",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "streamlit>=1.59.1",
+    "langchain-google-genai>=4.2.7",
+    "langchain-openai>=1.3.3",
+    "langchain-nvidia-ai-endpoints>=1.4.3",
+    "langchain-community>=0.4.2",
+    "langchain-anthropic>=1.5.4",
+    "build>=1.5.0",
+    "pyarmor>=9.2.6",
 ]
 
 [build-system]
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools.package-dir]
-"aegis" = "aegis"
-"pyarmor_runtime_000000" = "aegis/pyarmor_runtime_000000"
-
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["aegis", "aegis.*", "pyarmor_runtime_000000"]
+include = ["aegis", "aegis.*", "pyarmor_runtime_000000", "pyarmor_runtime_000000.*"]
 exclude = [".venv*", "wheel_build*", "__pycache__*", "*.egg-info*", "dist*"]
 
 [tool.setuptools.package-data]

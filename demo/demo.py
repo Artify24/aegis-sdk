@@ -2,18 +2,6 @@ import sys
 import os
 from pathlib import Path
 
-# Ensure project root, aegis package directory, and demo directory are in sys.path
-root_dir = Path(__file__).resolve().parent.parent
-if str(root_dir) not in sys.path:
-    sys.path.insert(0, str(root_dir))
-aegis_dir = root_dir / "aegis"
-if str(aegis_dir) not in sys.path:
-    sys.path.insert(0, str(aegis_dir))
-demo_dir = Path(__file__).resolve().parent
-if str(demo_dir) not in sys.path:
-    sys.path.insert(0, str(demo_dir))
-
-
 import streamlit as st
 import asyncio
 import logging
@@ -22,8 +10,15 @@ from dotenv import load_dotenv
 # Load environment variables (force override on hot reload)
 load_dotenv(override=True)
 
-from aegis import Aegis
-from demotools.provider import GroqProvider
+from aegis import (
+    Aegis,
+    GroqProvider,
+    OpenAIProvider,
+    NVIDIAProvider,
+    OllamaProvider,
+    AnthropicProvider,
+    GeminiProvider,
+)
 from demotools.tools import (
     github_read_repos, github_read_issues, github_read_prs, github_create_issue, github_search_commits,
     email_read_inbox, email_send, email_reply,
@@ -32,13 +27,13 @@ from demotools.tools import (
 )
 
 # Layer 4 Imports
-from packages.models import MemorySource
-from packages.memory.registry import MemoryRegistry
-from packages.memory.adapters.langgraph_adapter import LangGraphMemoryAdapter
-from packages.memory.manager import MemoryManager
-from packages.memory.semantic import SemanticMemory
-from packages.memory.retrieval import KnowledgeRetrieval
-from packages.observability.store import AegisCloudExecutionStore
+from aegis.packages.models import MemorySource
+from aegis.packages.memory.registry import MemoryRegistry
+from aegis.packages.memory.adapters.langgraph_adapter import LangGraphMemoryAdapter
+from aegis.packages.memory.manager import MemoryManager
+from aegis.packages.memory.semantic import SemanticMemory
+from aegis.packages.memory.retrieval import KnowledgeRetrieval
+from aegis.packages.observability.store import AegisCloudExecutionStore
 from langchain_core.tools import tool
 
 st.set_page_config(page_title="Aegis Cloud Support", page_icon="🛡️", layout="wide")
@@ -76,7 +71,7 @@ async def query_knowledge(query: str) -> str:
     return "No results found."
 
 
-def create_agent(framework: str = "Native Aegis SDK"):
+def create_agent(framework: str = "Native Aegis SDK", provider_obj: Any = None):
     tools = [
         github_read_repos, github_read_issues, github_read_prs, github_create_issue, github_search_commits,
         email_read_inbox, email_send, email_reply,
@@ -84,9 +79,18 @@ def create_agent(framework: str = "Native Aegis SDK"):
         query_knowledge, youtube_read_transcript
     ]
 
+    if provider_obj is None:
+        # Toggle whichever developer provider you want to test:
+        # provider_obj = GroqProvider(model_id="llama-3.3-70b-versatile")
+        # provider_obj = OpenAIProvider(model_id="gpt-4o")
+        provider_obj = NVIDIAProvider(model_id="z-ai/glm-5.2")
+        # provider_obj = OllamaProvider(model_id="llama3", base_url="http://localhost:11434/v1")
+        # provider_obj = AnthropicProvider(model_id="claude-3-5-sonnet-20241022")
+        # provider_obj = GeminiProvider(model_id="gemini-2.0-flash-exp")
+
     agent = (
         Aegis(name="support-agent")
-        .with_provider(GroqProvider(model_id="openai/gpt-oss-120b"))
+        .with_provider(provider_obj)
         .with_memory(adapter)
         .with_system_prompt(
             "You are an Aegis Cloud enterprise support agent.\n\n"
@@ -109,8 +113,11 @@ def create_agent(framework: str = "Native Aegis SDK"):
 
     if framework == "LangGraph Adapter":
         from langgraph.prebuilt import create_react_agent
-        from langchain_groq import ChatGroq
-        llm = ChatGroq(model="llama-3.3-70b-versatile")
+        if hasattr(provider_obj, "get_chat_model"):
+            llm = provider_obj.get_chat_model()
+        else:
+            from langchain_groq import ChatGroq
+            llm = ChatGroq(model="llama-3.3-70b-versatile")
         langgraph_agent = create_react_agent(llm, tools=tools)  # type: ignore[arg-type]
         agent = agent.with_adapter("langgraph", langgraph_agent)
 

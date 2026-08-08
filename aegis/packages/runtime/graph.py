@@ -18,7 +18,8 @@ def build_agent_graph(
     event_bus: RuntimeEventBus = None,
     hook_manager: HookManager = None,
     fallback_llm: BaseChatModel = None,
-    timeout_seconds: int = 30
+    timeout_seconds: int = 30,
+    unbound_llm: BaseChatModel = None
 ) -> CompiledStateGraph:
     """
     Constructs and returns the compiled LangGraph StateGraph for the agent.
@@ -26,7 +27,7 @@ def build_agent_graph(
     workflow = StateGraph(State)
 
     # 1. Define and add the Planner Node
-    planner_node = PlannerNode(llm, event_bus, hook_manager, fallback_llm, timeout_seconds)
+    planner_node = PlannerNode(llm, event_bus, hook_manager, fallback_llm, timeout_seconds, unbound_llm=unbound_llm)
     workflow.add_node("planner", planner_node)
     
     # 2. Define and add the Executor (Tool) Node if tools are provided

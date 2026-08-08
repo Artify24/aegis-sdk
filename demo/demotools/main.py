@@ -1,14 +1,3 @@
-import sys
-from pathlib import Path
-
-# Ensure aegis package directory and demo directory are in sys.path
-aegis_dir = Path(__file__).resolve().parent.parent.parent / "aegis"
-if str(aegis_dir) not in sys.path:
-    sys.path.insert(0, str(aegis_dir))
-demo_dir = Path(__file__).resolve().parent.parent
-if str(demo_dir) not in sys.path:
-    sys.path.insert(0, str(demo_dir))
-
 import asyncio
 import logging
 from dataclasses import dataclass
@@ -18,19 +7,19 @@ from dotenv import load_dotenv
 # Load environment variables from .env file
 load_dotenv()
 
-from packages.aegis import Aegis
+from aegis import Aegis
 from demotools.provider import GroqProvider
 from demotools.tools import get_weather, read_email, send_email, delete_database, deep_research_agent, search_knowledge, lookup_order, create_ticket, refund_order, get_customer, update_customer, track_package
 
 
 # Layer 4 Imports
-from packages.models import MemorySource
-from packages.memory.registry import MemoryRegistry
-from packages.memory.adapters.langgraph_adapter import LangGraphMemoryAdapter
-from packages.memory.manager import MemoryManager
-from packages.memory.semantic import SemanticMemory
-from packages.memory.retrieval import KnowledgeRetrieval
-from packages.memory.policies import MemoryPolicyException
+from aegis.packages.models import MemorySource
+from aegis.packages.memory.registry import MemoryRegistry
+from aegis.packages.memory.adapters.langgraph_adapter import LangGraphMemoryAdapter
+from aegis.packages.memory.manager import MemoryManager
+from aegis.packages.memory.semantic import SemanticMemory
+from aegis.packages.memory.retrieval import KnowledgeRetrieval
+from aegis.packages.memory.policies import MemoryPolicyException
 from langchain_core.tools import tool
 
 # Set up basic logging so we can see the lifecycle events

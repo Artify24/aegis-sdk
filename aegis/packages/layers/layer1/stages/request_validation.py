@@ -21,20 +21,9 @@ class RequestValidationStage(Layer1Stage):
     Uses the internal Aegis LLM to determine whether the request is safe to process.
     Detects Prompt Injection, Jailbreaks, Role Confusion, and Malicious Instructions.
     """
-    def __init__(self, model_id: str = "llama-3.3-70b-versatile"):
-        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
-        if not aegis_key:
-            raise ValueError("Neither GROQ_API_KEY_AEGIS nor GROQ_API_KEY environment variable is set.")
-            
-        # Initialize Groq client with structured output support
-        # Note: Depending on the specific Groq model, structured output may vary. 
-        # Using a model that supports tool calling for structured output.
-        self.llm = ChatGroq(
-            model=model_id,
-            api_key=aegis_key,
-            temperature=0.0,
-            max_tokens=1024
-        ).with_structured_output(ValidationResult)
+    def __init__(self, model_id: str = "Qwen/Qwen3-14B"):
+        from ....security_llm import get_aegis_security_llm
+        self.llm = get_aegis_security_llm(model_id=model_id, temperature=0.0, max_tokens=1024).with_structured_output(ValidationResult)
         
         self.system_prompt = (
             "You are the Aegis Request Validation Engine, a critical cybersecurity layer.\n"
