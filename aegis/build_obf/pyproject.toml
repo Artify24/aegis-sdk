@@ -33,9 +33,13 @@ dependencies = [
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
+[tool.setuptools.package-dir]
+"aegis" = "aegis"
+"pyarmor_runtime_000000" = "aegis/pyarmor_runtime_000000"
+
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["aegis", "aegis.*"]
+include = ["aegis", "aegis.*", "pyarmor_runtime_000000"]
 exclude = [".venv*", "wheel_build*", "__pycache__*", "*.egg-info*", "dist*"]
 
 [tool.setuptools.package-data]
