@@ -23,8 +23,7 @@ class PlannerNode:
         hook_manager: HookManager = None,
         fallback_llm: BaseChatModel = None,
         timeout_seconds: int = 30,
-        system_prompt: str = None,
-        unbound_llm: BaseChatModel = None
+        system_prompt: str = None
     ):
         self.llm = llm
         self.event_bus = event_bus
@@ -32,7 +31,6 @@ class PlannerNode:
         self.fallback_llm = fallback_llm
         self.timeout_seconds = timeout_seconds
         self.system_prompt = system_prompt
-        self.unbound_llm = unbound_llm
 
     async def __call__(self, state: State):
         try:
@@ -55,22 +53,14 @@ class PlannerNode:
                     timeout=self.timeout_seconds
                 )
             except Exception as e:
-                err_msg = str(e).lower()
-                is_tool_call_err = "failed to call a function" in err_msg or "tool_use_failed" in err_msg or "failed_generation" in err_msg or "400" in err_msg
-                if is_tool_call_err and self.unbound_llm:
-                    logger.warning(f"LLM tool calling failed ({e}). Retrying without tool bindings...")
-                    response = await asyncio.wait_for(
-                        self.unbound_llm.ainvoke(messages_to_send),
-                        timeout=self.timeout_seconds
-                    )
-                elif self.fallback_llm:
-                    logger.warning(f"Primary LLM failed or timed out: {e}. Attempting fallback.")
+                logger.warning(f"Primary LLM failed or timed out: {e}. Attempting fallback.")
+                if self.fallback_llm:
                     response = await asyncio.wait_for(
                         self.fallback_llm.ainvoke(state.messages),
                         timeout=self.timeout_seconds
                     )
                 else:
-                    raise RuntimeError(f"Primary LLM failed: {e}")
+                    raise RuntimeError(f"Primary LLM failed and no fallback configured: {e}")
 
             if self.hook_manager:
                 await self.hook_manager.after_llm(state, response)

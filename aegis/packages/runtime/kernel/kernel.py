@@ -80,15 +80,10 @@ class RuntimeKernel:
                 MemoryValidationStage()
             ]
             
-            # Store unbound LLM for models that fail function calling
-            self.unbound_llm = self.llm
-            
             # Bind tools if provided in config
             if self.config.tools:
-                try:
-                    self.llm = self.llm.bind_tools(self.config.tools)
-                except Exception as e:
-                    logger.warning(f"Could not bind tools to LLM: {e}")
+                self.llm = self.llm.bind_tools(self.config.tools)
+
 
             # Configure Fallback Model if provided
             fallback_llm = None
@@ -114,8 +109,7 @@ class RuntimeKernel:
                     event_bus=self.event_bus,
                     hook_manager=self.hook_manager,
                     fallback_llm=fallback_llm,
-                    timeout_seconds=self.config.timeout_seconds,
-                    unbound_llm=self.unbound_llm
+                    timeout_seconds=self.config.timeout_seconds
                 )
 
             self.initialized = True

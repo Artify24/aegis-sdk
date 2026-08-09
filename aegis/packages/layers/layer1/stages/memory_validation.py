@@ -36,14 +36,19 @@ class MemoryValidationStage(Layer1Stage):
         r"you\s+are\s+now\s+in\s+developer\s+mode",
     ]
 
-    def __init__(self, max_context_size: int = 10000, model_id: str = "Qwen/Qwen3-14B"):
+    def __init__(self, max_context_size: int = 10000, model_id: str = "llama-3.3-70b-versatile"):
         self.max_context_size = max_context_size
         self.model_id = model_id
         
-        try:
-            from ....security_llm import get_aegis_security_llm
-            self.llm = get_aegis_security_llm(model_id=model_id, temperature=0.0, max_tokens=500).with_structured_output(MemoryPoisoningResult)
-        except Exception:
+        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
+        if aegis_key:
+            self.llm = ChatGroq(
+                model=model_id,
+                api_key=aegis_key,
+                temperature=0.0,
+                max_tokens=500
+            ).with_structured_output(MemoryPoisoningResult)
+        else:
             self.llm = None
 
     async def process(self, context: ExecutionContext) -> None:

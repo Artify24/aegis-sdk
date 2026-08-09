@@ -20,12 +20,20 @@ class NaturalLanguagePolicy(PolicyProvider):
     A policy rule defined in natural language, evaluated by the internal Aegis LLM.
     Acts as the Layer 2 Aegis Enterprise Policy Engine.
     """
-    def __init__(self, rule: str, agent_purpose: str = "General purpose AI assistant.", model_id: str = "Qwen/Qwen3-14B"):
+    def __init__(self, rule: str, agent_purpose: str = "General purpose AI assistant.", model_id: str = "llama-3.3-70b-versatile"):
         self.rule = rule
         self.agent_purpose = agent_purpose
         
-        from ..security_llm import get_aegis_security_llm
-        self.llm = get_aegis_security_llm(model_id=model_id, temperature=0.0, max_tokens=1024).with_structured_output(PolicyDecision)
+        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
+        if not aegis_key:
+            raise ValueError("Neither GROQ_API_KEY_AEGIS nor GROQ_API_KEY environment variable is set.")
+            
+        self.llm = ChatGroq(
+            model=model_id,
+            api_key=aegis_key,
+            temperature=0.0,
+            max_tokens=1024
+        ).with_structured_output(PolicyDecision)
         
         self.system_prompt = (
             "You are the Aegis Enterprise Policy Engine.\n\n"
@@ -70,11 +78,6 @@ class NaturalLanguagePolicy(PolicyProvider):
         conversation_history = "\n".join(recent_messages)
             
         layer1_context = getattr(state, "layer1_context", {})
-        
-        # 0ms Fast-path for low-risk conversational prompts
-        if layer1_context.get("task_category") == "conversational" and layer1_context.get("risk_level") == "LOW":
-            logger.debug("Layer 2: Fast-path policy compliance approved for conversational prompt (0ms).")
-            return
         
         user_prompt = (
             f"1. Agent Purpose: {self.agent_purpose}\n"

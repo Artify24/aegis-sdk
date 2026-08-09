@@ -53,29 +53,36 @@ class OpenAIProvider:
 
 @dataclass
 class NVIDIAProvider:
-    """NVIDIA NIM LLM Provider using ChatNVIDIA."""
+    """NVIDIA NIM LLM Provider."""
     model_id: str = "meta/llama-3.3-70b-instruct"
     api_key: Optional[str] = None
+    base_url: str = "https://integrate.api.nvidia.com/v1"
 
     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+        key = self.api_key or os.environ.get("NVIDIA_API_KEY") or os.environ.get("NVAPI_KEY")
         try:
             from langchain_nvidia_ai_endpoints import ChatNVIDIA
+            kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
+            if key:
+                kwargs["nvidia_api_key"] = key
+            if max_tokens:
+                kwargs["max_tokens"] = max_tokens
+            return ChatNVIDIA(**kwargs)
         except ImportError:
-            raise ImportError(
-                "Please install `langchain-nvidia-ai-endpoints` to use NVIDIAProvider (`pip install langchain-nvidia-ai-endpoints`)."
-            )
-
-        key = self.api_key or os.environ.get("NVIDIA_API_KEY") or os.environ.get("NVAPI_KEY")
-        kwargs: dict[str, Any] = {
-            "model": self.model_id,
-            "temperature": temperature,
-        }
-        if key:
-            kwargs["nvidia_api_key"] = key
-            kwargs["api_key"] = key
-        if max_tokens:
-            kwargs["max_tokens"] = max_tokens
-        return ChatNVIDIA(**kwargs)
+            try:
+                from langchain_openai import ChatOpenAI
+            except ImportError:
+                raise ImportError("Please install `langchain-nvidia-ai-endpoints` or `langchain-openai` to use NVIDIAProvider.")
+            kwargs: dict[str, Any] = {
+                "model": self.model_id,
+                "temperature": temperature,
+                "base_url": self.base_url,
+            }
+            if key:
+                kwargs["api_key"] = key
+            if max_tokens:
+                kwargs["max_tokens"] = max_tokens
+            return ChatOpenAI(**kwargs)
 
 
 @dataclass
