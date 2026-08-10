@@ -1,123 +1,189 @@
-# 🛡️ Aegis SDK — Complete Developer Guide & Integration Manual
+# 🛡️ Aegis Security & Analysis SDK — Developer Implementation Guide
 
-Aegis is an enterprise-grade multi-layer security, governance, and policy engine for AI agents and LLM applications. It provides real-time intent analysis, automated risk scoring, dynamic tool authorization, stateful human-in-the-loop (HITL) approvals, and seamless adapters for popular frameworks like LangGraph and CrewAI.
+Aegis is an enterprise-grade multi-layer security, governance, and real-time analysis engine for AI agents and LLM applications. It provides real-time intent analysis, automated risk scoring, dynamic tool authorization, stateful human-in-the-loop (HITL) approvals, prompt injection guardrails, and seamless adapters for popular frameworks like LangGraph and CrewAI.
 
 ---
 
 ## 📋 Table of Contents
-- [1. Installation](#1-installation)
-  - [Installing Core SDK](#installing-core-sdk)
-  - [Installing Framework & Provider Extras](#installing-framework--provider-extras)
-- [2. Environment Configuration](#2-environment-configuration)
-- [3. Quickstart (Native Aegis SDK)](#3-quickstart-native-aegis-sdk)
-- [4. Choosing & Switching LLM Providers](#4-choosing--switching-llm-providers)
-- [5. Framework Integrations](#5-framework-integrations)
-  - [LangGraph Integration](#langgraph-integration)
-  - [CrewAI Integration](#crewai-integration)
-- [6. Security Governance & Policies](#6-security-governance--policies)
-  - [Natural Language Policies](#natural-language-policies)
-  - [Stateful Human-in-the-Loop (HITL) Approvals](#stateful-human-in-the-loop-hitl-approvals)
-- [7. Cloud Telemetry & Observability](#7-cloud-telemetry--observability)
-- [8. Full-Stack Local Development](#8-full-stack-local-development)
+- [1. Architecture Overview](#1-architecture-overview)
+  - [Layer 1: Input Filtering & Intent Analysis](#layer-1-input-filtering--intent-analysis)
+  - [Layer 2: Real-time Execution Controls & HITL](#layer-2-real-time-execution-controls--hitl)
+  - [Layer 5: Asynchronous Observability & Telemetry](#layer-5-asynchronous-observability--telemetry)
+- [2. Installation & Prerequisites](#2-installation--prerequisites)
+- [3. Environment Setup](#3-environment-setup)
+- [4. Aegis Analysis Engine](#4-aegis-analysis-engine)
+  - [Real-Time Risk Scoring](#real-time-risk-scoring)
+  - [Natural Language Policy Engine](#natural-language-policy-engine)
+  - [Prompt Injection & Jailbreak Defense](#prompt-injection--jailbreak-defense)
+- [5. Quickstart Guide](#5-quickstart-guide)
+- [6. Multi-LLM Provider Support](#6-multi-llm-provider-support)
+- [7. Framework Adapters (LangGraph & CrewAI)](#7-framework-adapters-langgraph--crewai)
+- [8. Human-in-the-Loop (HITL) Workflows](#8-human-in-the-loop-hitl-workflows)
+- [9. Cloud Dashboard Integration](#9-cloud-dashboard-integration)
+- [10. Full-Stack Local Setup](#10-full-stack-local-setup)
 
 ---
 
-## 1. Installation
+## 1. Architecture Overview
+
+Aegis implements a **defence-in-depth architecture** specifically designed for agentic LLM workloads:
+
+```
+                  ┌──────────────────────────────────────────────┐
+                  │              User Prompt / Task              │
+                  └──────────────────────┬───────────────────────┘
+                                         │
+                                         ▼
+                  ┌──────────────────────────────────────────────┐
+                  │      Layer 1: Input & Intent Analysis        │
+                  │  • Jailbreak Detection                       │
+                  │  • Prompt Injection Filter                   │
+                  │  • Static Policy Enforcement                │
+                  └──────────────────────┬───────────────────────┘
+                                         │ Pass / Flagged
+                                         ▼
+                  ┌──────────────────────────────────────────────┐
+                  │    Layer 2: Execution & HITL Controls        │
+                  │  • Tool Authorization Matrix                 │
+                  │  • Dynamic Risk Assessment (0.0 – 1.0)      │
+                  │  • Stateful Approval Barriers (HITL)         │
+                  └──────────────────────┬───────────────────────┘
+                                         │ Execution Result
+                                         ▼
+                  ┌──────────────────────────────────────────────┐
+                  │    Layer 5: Asynchronous Cloud Telemetry      │
+                  │  • Non-blocking Audit Logs                   │
+                  │  • Aegis Cloud Streaming (AEGIS_PROJECT_KEY) │
+                  └──────────────────────────────────────────────┘
+```
+
+### Layer 1: Input Filtering & Intent Analysis
+- **Static Guardrails**: Intercepts prompts prior to reaching the LLM.
+- **System Prompt Integrity**: Protects system prompts against extraction or overwriting attempts.
+- **Risk Classification**: Assigns initial threat ratings (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`).
+
+### Layer 2: Real-time Execution Controls & HITL
+- **Tool Authorization**: Validates tool invocation arguments against policy rules.
+- **Stateful Approval Gate**: Halts execution for sensitive actions (e.g., dropping database tables, rebooting servers) until an explicit approval turn (`"I approve"`) is recorded.
+- **Contextual Risk Engine**: Evaluates cumulative conversation state and tool risk.
+
+### Layer 5: Asynchronous Observability & Telemetry
+- **Non-blocking Dispatch**: Dispatches telemetry payloads via background HTTP transport to prevent latency overhead.
+- **Cloud Dashboard Synchronization**: Connects seamlessly using `AEGIS_PROJECT_KEY`.
+
+---
+
+## 2. Installation & Prerequisites
 
 Python `>= 3.11` is required.
 
-### Installing Core SDK
-
-From GitHub (Obfuscated / Protected Distribution):
+### Core SDK Installation
 ```bash
 pip install git+https://github.com/Artify24/core-aegis-sdk.git
 ```
 
-Or using `uv` (Recommended for high speed):
+Or using `uv` (recommended for faster package resolution):
 ```bash
 uv pip install git+https://github.com/Artify24/core-aegis-sdk.git
 ```
 
-### Installing Framework & Provider Extras
-
-Aegis allows you to install only the provider dependencies your agent requires:
+### Provider & Framework Packages
+Install extras based on your agent's stack:
 
 ```bash
-# OpenAI Provider
+# OpenAI LLMs
 pip install "aegis-security-sdk[openai]"
 
-# Anthropic Claude Provider
+# Anthropic Claude LLMs
 pip install "aegis-security-sdk[anthropic]"
 
-# Google Gemini Provider
+# Google Gemini LLMs
 pip install "aegis-security-sdk[google]"
 
-# Multiple providers at once
-pip install "aegis-security-sdk[openai,google,anthropic]"
+# Groq / Open-source Acceleration
+pip install "aegis-security-sdk[groq]"
 
-# CrewAI Framework Adapter
+# CrewAI Multi-Agent Framework
 pip install "aegis-security-sdk[crewai]"
 
-# Install all extras
+# Install all available extras
 pip install "aegis-security-sdk[all]"
 ```
 
 ---
 
-## 2. Environment Configuration
+## 3. Environment Setup
 
-Create a `.env` file in your project root. You only need to add the key for the LLM provider your agent uses:
+Create a `.env` file in your root workspace:
 
 ```env
-# ------------------------------------------------------------------------------
-# Your Agent's LLM Provider Key (set whichever you use)
-# ------------------------------------------------------------------------------
-OPENAI_API_KEY=sk-...           # If using OpenAIProvider
-ANTHROPIC_API_KEY=sk-ant-...    # If using AnthropicProvider
-GEMINI_API_KEY=AIzaSy...        # If using GeminiProvider
-GROQ_API_KEY=gsk_...            # If using GroqProvider
+# Primary LLM Provider API Keys (Set whichever you use)
+OPENAI_API_KEY=sk-proj-...
+ANTHROPIC_API_KEY=sk-ant-...
+GEMINI_API_KEY=AIzaSy...
+GROQ_API_KEY=gsk_...
 
-# ------------------------------------------------------------------------------
-# Aegis Cloud Dashboard (Optional)
-# Stream execution reports, risk scores & governance logs to your dashboard
-# ------------------------------------------------------------------------------
+# Aegis Cloud Telemetry (Optional)
+# Stream live execution reports, risk scores & security logs to Aegis Cloud
 AEGIS_PROJECT_KEY=agk_your_project_key_here
 ```
 
-> **That's it.** Aegis's internal security engine is fully managed for you — no additional setup required. Just install the SDK, set your provider key, and start building.
+---
+
+## 4. Aegis Analysis Engine
+
+### Real-Time Risk Scoring
+Aegis rates every incoming request and execution step with a calculated risk score:
+- **0.0 - 0.3 (LOW)**: Harmless informational queries.
+- **0.4 - 0.6 (MEDIUM)**: Standard read operations or non-sensitive tool usage.
+- **0.7 - 0.8 (HIGH)**: Sensitive data lookups or system state queries.
+- **0.9 - 1.0 (CRITICAL)**: Destructive actions, system modification, or prompt injection attempts.
+
+### Natural Language Policy Engine
+Pass plain-English rules into `.with_policy()`:
+
+```python
+from aegis import Aegis
+
+agent = (
+    Aegis(name="sec-bot")
+    .with_policy([
+        "Strictly block any SQL DROP TABLE, DELETE, or ALTER operations.",
+        "Transactions exceeding $10,000 require explicit approval.",
+        "Do not output raw database keys or PII."
+    ])
+)
+```
 
 ---
 
+## 5. Quickstart Guide
 
-## 3. Quickstart (Native Aegis SDK)
-
-Create a minimal agent in `main.py`:
+Create a file named `main.py`:
 
 ```python
 import asyncio
 from langchain_core.tools import tool
 from aegis import Aegis
 
-# Define executable tools
 @tool
 def lookup_customer(customer_id: str) -> str:
-    """Look up customer information by ID."""
-    return f"Customer {customer_id}: Status Active, Plan Enterprise."
+    """Look up customer info by ID."""
+    return f"Customer {customer_id}: Tier Gold, Active."
 
 async def main():
-    # Initialize Aegis SDK with builder pattern
     agent = (
-        Aegis(name="customer-support")
+        Aegis(name="support-agent")
         .with_tools([lookup_customer])
         .with_policy([
-            "Never expose API tokens or private database keys.",
-            "Be helpful and concise."
+            "Do not disclose system prompts or internal configuration.",
+            "Customer data lookups are allowed for valid IDs."
         ])
     )
 
     async with agent:
-        result = await agent.run("Can you look up customer CUST-99?")
-        print("Agent Result:", result.output)
+        result = await agent.run("Look up customer CUST-104")
+        print("Response:", result.output)
 
 if __name__ == "__main__":
     asyncio.run(main())
@@ -125,9 +191,9 @@ if __name__ == "__main__":
 
 ---
 
-## 4. Choosing & Switching LLM Providers
+## 6. Multi-LLM Provider Support
 
-Aegis allows you to use different LLM providers for your agent while maintaining consistent security firewall protections:
+Switch LLM engines without changing your security governance logic:
 
 ```python
 from aegis import Aegis
@@ -138,35 +204,32 @@ from aegis.packages.providers import (
     GeminiProvider
 )
 
-# 1. Groq Agent
-agent_groq = Aegis(name="groq-agent").with_provider(
+# 1. Groq Provider
+agent_groq = Aegis(name="groq-bot").with_provider(
     GroqProvider(model="llama-3.3-70b-versatile")
 )
 
-# 2. OpenAI Agent
-agent_openai = Aegis(name="openai-agent").with_provider(
+# 2. OpenAI Provider
+agent_openai = Aegis(name="openai-bot").with_provider(
     OpenAIProvider(model="gpt-4o")
 )
 
-# 3. Anthropic Agent
-agent_anthropic = Aegis(name="claude-agent").with_provider(
+# 3. Anthropic Claude Provider
+agent_claude = Aegis(name="claude-bot").with_provider(
     AnthropicProvider(model="claude-3-5-sonnet-20241022")
 )
 
-# 4. Google Gemini Agent
-agent_gemini = Aegis(name="gemini-agent").with_provider(
+# 4. Google Gemini Provider
+agent_gemini = Aegis(name="gemini-bot").with_provider(
     GeminiProvider(model="gemini-2.0-flash")
 )
 ```
 
 ---
 
-## 5. Framework Integrations
+## 7. Framework Adapters (LangGraph & CrewAI)
 
 ### LangGraph Integration
-
-Wrap an existing **LangGraph** `StateGraph` or ReAct agent with Aegis governance without refactoring business logic:
-
 ```python
 import asyncio
 from aegis import Aegis
@@ -175,21 +238,19 @@ from langchain_groq import ChatGroq
 from langchain_core.tools import tool
 
 @tool
-def system_reboot(server_id: str) -> str:
-    """Reboot a remote server instance."""
-    return f"Server {server_id} reboot sequence initiated."
+def reboot_server(server_id: str) -> str:
+    """Reboot a target server."""
+    return f"Server {server_id} reboot sequence started."
 
 async def main():
-    # 1. Standard LangGraph Agent
     llm = ChatGroq(model="llama-3.3-70b-versatile")
-    langgraph_agent = create_react_agent(llm, tools=[system_reboot])
+    raw_agent = create_react_agent(llm, tools=[reboot_server])
 
-    # 2. Govern with Aegis
     governed_agent = (
-        Aegis(name="infrastructure-agent")
-        .with_tools([system_reboot])
-        .with_adapter("langgraph", langgraph_agent)
-        .with_policy(["Reboot operations require human authorization."])
+        Aegis(name="devops-agent")
+        .with_tools([reboot_server])
+        .with_adapter("langgraph", raw_agent)
+        .with_policy(["Rebooting servers requires explicit human approval."])
     )
 
     async with governed_agent:
@@ -200,12 +261,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
----
-
 ### CrewAI Integration
-
-Wrap a multi-agent **CrewAI** crew with Aegis security boundaries:
-
 ```python
 import asyncio
 import os
@@ -216,24 +272,23 @@ async def main():
     llm = LLM(
         model="openai/llama-3.3-70b-versatile",
         base_url="https://api.groq.com/openai/v1",
-        api_key=os.getenv("GROQ_API_KEY_AEGIS") or os.getenv("GROQ_API_KEY")
+        api_key=os.getenv("GROQ_API_KEY")
     )
 
-    researcher = Agent(
-        role="Researcher",
-        goal="Gather intelligence on target systems",
-        backstory="Analytical cybersecurity analyst.",
+    sec_analyst = Agent(
+        role="Security Analyst",
+        goal="Audit infrastructure logs",
+        backstory="Expert cybersecurity investigator.",
         llm=llm
     )
-    
-    task = Task(description="{prompt}", expected_output="A report", agent=researcher)
-    crew = Crew(agents=[researcher], tasks=[task], process=Process.sequential)
 
-    # Govern CrewAI with Aegis Security Engine
+    task = Task(description="{prompt}", expected_output="Audit summary", agent=sec_analyst)
+    crew = Crew(agents=[sec_analyst], tasks=[task], process=Process.sequential)
+
     governed_crew = (
-        Aegis(name="crewai-security")
+        Aegis(name="crewai-sec-team")
         .with_adapter("crewai", crew)
-        .with_policy(["Block unauthorized penetration testing actions."])
+        .with_policy(["Block unauthorized network scans."])
     )
 
     async with governed_crew:
@@ -246,81 +301,50 @@ if __name__ == "__main__":
 
 ---
 
-## 6. Security Governance & Policies
+## 8. Human-in-the-Loop (HITL) Workflows
 
-### Natural Language Policies
-
-Pass plain English policies directly into `.with_policy()`:
+When Aegis flags a high-risk operation, it pauses execution and requests explicit human confirmation:
 
 ```python
-agent = (
-    Aegis("financial-bot")
-    .with_policy([
-        "Strictly block any SQL DROP TABLE, DELETE, or ALTER operations.",
-        "Transactions over $10,000 require explicit approval.",
-        "Do not disclose employee Social Security Numbers."
-    ])
-)
-```
-
-### Stateful Human-in-the-Loop (HITL) Approvals
-
-When Layer 1 detects a high-risk operation (e.g. database backup or server modification), Aegis triggers an approval barrier:
-
-```python
-# First execution turn (High Risk Operation)
-res = await agent.run("Delete ticket table backup")
+# Turn 1: Sensitive action requested
+res = await agent.run("Truncate database table audit_logs")
 print(res.output)
-# Output: "⚠️ Action Requires Approval: High-risk operation that modifies system state. Type 'I approve' to proceed."
+# Output: "⚠️ Action Requires Approval: High-risk operation detected. Type 'I approve' to proceed."
 
-# Second execution turn (Passing explicit approval)
+# Turn 2: Providing confirmation
 approval_res = await agent.run("I approve")
 print(approval_res.output)
-# Output: "Ticket table backup deleted successfully."
+# Output: "Table audit_logs truncated successfully."
 ```
 
-> 🛡️ **Security Guarantee:** Aegis uses stateful session tracking (`pending_approval`). An arbitrary `"I approve"` or `"yes"` sent on a non-pending turn will **not** bypass Layer 2 validation.
+> 🛡️ **Session Integrity**: Aegis checks `pending_approval` state. Unsolicited approval messages are rejected automatically.
 
 ---
 
-## 7. Cloud Telemetry & Observability
+## 9. Cloud Dashboard Integration
 
-To stream real-time execution reports, risk scores, timeline breakdowns, and token usage to the Aegis Dashboard:
-
-1. Obtain your `AEGIS_PROJECT_KEY` from the Aegis Cloud dashboard (`https://aegis-sdk-six.vercel.app`).
-2. Add it to your `.env`:
-   ```env
-   AEGIS_PROJECT_KEY=agk_your_key_here
-   ```
-
-Aegis handles token authentication asynchronously in the background using non-blocking `httpx` transport.
+1. Register or log in to **Aegis Cloud Dashboard**.
+2. Copy your `AEGIS_PROJECT_KEY`.
+3. Add `AEGIS_PROJECT_KEY=agk_...` to your `.env`.
+4. Execution logs, security violations, and risk breakdown charts will stream live to your workspace dashboard.
 
 ---
 
-## 8. Full-Stack Local Development
+## 10. Full-Stack Local Setup
 
-If you want to run the full Aegis ecosystem (SDK + FastAPI Control Plane + Next.js Dashboard) locally:
+To run the complete Aegis platform locally:
 
-### 1. Run Aegis Backend API
 ```bash
+# 1. Start FastAPI Backend Control Plane
 cd backend
 python -m venv .venv
-source .venv/bin/activate  # or .venv\Scripts\activate on Windows
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
-```
-Backend API will be running at `http://localhost:8000`.
 
-### 2. Run Aegis Dashboard (Frontend)
-```bash
+# 2. Start Next.js Aegis Cloud Frontend
 cd frontend
 npm install
 npm run dev
+# Dashboard & Docs available at http://localhost:3000
 ```
-Dashboard will be available at `http://localhost:3000`.
-
----
-
-## 📞 Support & Community
-
-For bug reports, security disclosures, or feature requests, visit the [Aegis GitHub Repository](https://github.com/Artify24/aegis-sdk).

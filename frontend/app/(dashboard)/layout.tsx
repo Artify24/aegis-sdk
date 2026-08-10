@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@/contexts/auth-context";
-import { Shield, LayoutDashboard, Terminal, Settings, LogOut } from "lucide-react";
+import { Shield, LayoutDashboard, Terminal, Settings, LogOut, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const navItems = [
     { name: "Projects", href: "/dashboard", icon: LayoutDashboard },
     { name: "Requests", href: "/dashboard/requests", icon: Terminal },
+    { name: "Docs", href: "/dashboard/docs", icon: BookOpen },
     { name: "Settings", href: "/dashboard/settings", icon: Settings },
   ];
 

@@ -65,7 +65,7 @@ export default function LandingPage() {
                   <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </Link>
-              <Link href="/login">
+              <Link href="/docs">
                 <Button size="lg" variant="outline" className="h-12 px-8 text-base">
                   View Documentation
                 </Button>
