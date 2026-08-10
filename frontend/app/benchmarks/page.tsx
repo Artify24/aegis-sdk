@@ -95,7 +95,7 @@ export default function BenchmarksPage() {
     <div className="min-h-screen flex flex-col bg-slate-950 text-slate-50 relative selection:bg-sky-500/20">
       <div className="absolute inset-0 bg-grid-pattern opacity-20 fixed pointer-events-none" />
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-sky-500/10 rounded-full blur-[120px] pointer-events-none" />
-      
+
       <Navbar />
 
       <main className="flex-1 pt-28 pb-20 px-4 sm:px-8 max-w-7xl mx-auto w-full relative z-10">
@@ -115,7 +115,7 @@ export default function BenchmarksPage() {
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 text-xs font-mono text-slate-400">
-            <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800">Core Engine: Aegis Security SDK v0.1.0</span>
+            <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800">Core Engine: Aegis Security SDK v0.5.5</span>
             <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800">Python 3.13.15</span>
             <span className="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800">OWASP Top 10 LLM (2025)</span>
           </div>
