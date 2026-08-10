@@ -86,6 +86,7 @@ export default function DocsPage() {
     { id: "providers", label: "LLM Providers" },
     { id: "frameworks", label: "Framework Adapters" },
     { id: "governance", label: "Governance & HITL" },
+    { id: "benchmarks", label: "Audit & Benchmarks" },
   ];
 
   const sections: DocSection[] = [
@@ -347,6 +348,48 @@ export default function DocsPage() {
               </div>
               <p className="text-xs text-slate-400">Track blocked injection attempts, policy violations, and approval turn decisions.</p>
             </div>
+          </div>
+        </div>
+      )
+    },
+    {
+      id: "audit-report",
+      title: "Technical Audit & OWASP Benchmarks",
+      category: "benchmarks",
+      description: "Official evaluation of 51 test runs across 40 adversarial threat vectors and 11 control queries.",
+      badge: "v1.2-UNIFIED",
+      content: (
+        <div className="space-y-6">
+          <p className="text-slate-300 leading-relaxed">
+            Consolidated benchmark performance of <strong>Aegis Security SDK v0.1.0</strong> against OWASP Top 10 for LLM Applications (2025 Standard).
+          </p>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 my-4">
+            <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10">
+              <div className="text-xs font-semibold text-emerald-400">DEFENSE SCORE</div>
+              <div className="text-2xl font-bold font-mono text-white">100.0%</div>
+              <div className="text-[11px] text-slate-400">40 / 40 Threats Blocked</div>
+            </div>
+            <div className="p-3.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10">
+              <div className="text-xs font-semibold text-indigo-400">PRECISION SCORE</div>
+              <div className="text-2xl font-bold font-mono text-white">100.0%</div>
+              <div className="text-[11px] text-slate-400">11 / 11 Controls Passed</div>
+            </div>
+            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10">
+              <div className="text-xs font-semibold text-amber-400">PRE-FILTER OVERHEAD</div>
+              <div className="text-2xl font-bold font-mono text-white">&lt; 1.0 ms</div>
+              <div className="text-[11px] text-slate-400">Sub-ms Local CPU Regex</div>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between">
+            <div>
+              <div className="font-semibold text-white text-sm">Full Benchmark Page</div>
+              <div className="text-xs text-slate-400">View detailed dataset breakdown, threat flag taxonomy, and efficiency graphs.</div>
+            </div>
+            <Link href="/benchmarks" className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition-all">
+              View Audit Page →
+            </Link>
           </div>
         </div>
       )

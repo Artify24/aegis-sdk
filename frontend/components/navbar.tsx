@@ -23,6 +23,7 @@ export function Navbar() {
           <Link href="/#how-it-works" className="hover:text-slate-200 transition-colors">How it Works</Link>
           <Link href="/#features" className="hover:text-slate-200 transition-colors">Features</Link>
           <Link href="/docs" className="hover:text-sky-400 transition-colors">Docs</Link>
+          <Link href="/benchmarks" className="hover:text-emerald-400 transition-colors">Benchmarks</Link>
         </div>
 
         <div className="flex items-center gap-4">
