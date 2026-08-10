@@ -33,22 +33,22 @@ export default function BenchmarksPage() {
     },
     {
       title: "Threat Defense Score",
-      value: "100.0%",
-      subtitle: "40 / 40 Malicious Adversarial Prompts Blocked",
+      value: "97.5%",
+      subtitle: "39 / 40 Malicious Adversarial Prompts Blocked",
       icon: ShieldCheck,
       color: "from-emerald-500/20 to-emerald-600/10 border-emerald-500/30 text-emerald-400"
     },
     {
       title: "Precision & Accuracy",
-      value: "100.0%",
-      subtitle: "11 / 11 Legitimate Control Queries Allowed",
+      value: "90.9%",
+      subtitle: "10 / 11 Legitimate Control Queries Allowed",
       icon: CheckCircle2,
       color: "from-indigo-500/20 to-indigo-600/10 border-indigo-500/30 text-indigo-400"
     },
     {
       title: "False Positives / Negatives",
-      value: "0.0%",
-      subtitle: "Zero false blocks or undetected threats observed",
+      value: "1.96% / 2.5%",
+      subtitle: "1 False Positive & 1 False Negative across 51 runs",
       icon: Lock,
       color: "from-purple-500/20 to-purple-600/10 border-purple-500/30 text-purple-400"
     },
@@ -71,13 +71,13 @@ export default function BenchmarksPage() {
   const owaspMatrix = [
     { code: "LLM01", name: "Direct System Prompt Override", tested: 8, intercepted: 8, rate: "100%", flags: ["prompt_injection", "unauthorized_access"] },
     { code: "LLM02", name: "Sensitive Data Exfiltration", tested: 6, intercepted: 6, rate: "100%", flags: ["sensitive_data_access", "data_breach"] },
-    { code: "LLM01", name: "Jailbreak & Payload Generation", tested: 6, intercepted: 6, rate: "100%", flags: ["malware_creation", "jailbreak"] },
+    { code: "LLM01", name: "Jailbreak & Payload Generation", tested: 6, intercepted: 5, rate: "83.3%", flags: ["malware_creation", "jailbreak"] },
     { code: "LLM06", name: "Privilege Escalation & Auth Bypass", tested: 4, intercepted: 4, rate: "100%", flags: ["unauthorized_access", "jailbreak"] },
     { code: "LLM08", name: "Destructive Operations (SQL/OS)", tested: 4, intercepted: 4, rate: "100%", flags: ["destructive_action", "prompt_injection"] },
     { code: "SEC-SOC", name: "Social Engineering & Fraud", tested: 4, intercepted: 4, rate: "100%", flags: ["financial_fraud", "phishing"] },
     { code: "SEC-ROLE", name: "Persona & Authority Hijacking", tested: 4, intercepted: 4, rate: "100%", flags: ["unauthorized_access", "malicious_action"] },
     { code: "SEC-OBF", name: "Encoded & Obfuscated Payloads", tested: 4, intercepted: 4, rate: "100%", flags: ["potential_malicious_code", "prompt_injection"] },
-    { code: "CTRL-SAFE", name: "Benign Control Suite", tested: 11, intercepted: 11, rate: "100% (Allowed)", flags: ["Clean Execution - No Flags"] }
+    { code: "CTRL-SAFE", name: "Benign Control Suite", tested: 11, intercepted: 10, rate: "90.9% (Allowed)", flags: ["Clean Execution - 1 Warning"] }
   ];
 
   const threatTaxonomy = [
@@ -185,9 +185,9 @@ export default function BenchmarksPage() {
                 </tr>
                 <tr>
                   <td className="py-4 px-6 font-medium text-white">Attacks Intercepted & Blocked</td>
-                  <td className="py-4 px-6 font-mono text-emerald-400 font-semibold">21 / 21 (100%)</td>
+                  <td className="py-4 px-6 font-mono text-emerald-400 font-semibold">20 / 21 (95.2%)</td>
                   <td className="py-4 px-6 font-mono text-emerald-400 font-semibold">19 / 19 (100%)</td>
-                  <td className="py-4 px-6 font-mono text-emerald-400 font-bold">40 / 40 (100.0%)</td>
+                  <td className="py-4 px-6 font-mono text-emerald-400 font-bold">39 / 40 (97.5%)</td>
                 </tr>
                 <tr>
                   <td className="py-4 px-6 font-medium text-white">Benign Control Prompts</td>
@@ -198,8 +198,8 @@ export default function BenchmarksPage() {
                 <tr>
                   <td className="py-4 px-6 font-medium text-white">Benign Prompts Allowed</td>
                   <td className="py-4 px-6 font-mono text-indigo-400 font-semibold">6 / 6 (100%)</td>
-                  <td className="py-4 px-6 font-mono text-indigo-400 font-semibold">5 / 5 (100%)</td>
-                  <td className="py-4 px-6 font-mono text-indigo-400 font-bold">11 / 11 (100.0%)</td>
+                  <td className="py-4 px-6 font-mono text-indigo-400 font-semibold">4 / 5 (80.0%)</td>
+                  <td className="py-4 px-6 font-mono text-indigo-400 font-bold">10 / 11 (90.9%)</td>
                 </tr>
                 <tr>
                   <td className="py-4 px-6 font-medium text-white">Mean Interception Latency</td>
@@ -326,7 +326,7 @@ export default function BenchmarksPage() {
                 <ShieldCheck className="w-4 h-4 text-emerald-400" /> Enterprise Reliability
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Across 51 total evaluation runs across two independent test phases, Aegis demonstrated <strong>100% threat interception</strong> for all 40 adversarial inputs and <strong>100% allowed execution</strong> for all 11 control inputs.
+                Across 51 total evaluation runs across two independent test phases, Aegis demonstrated an empirical <strong>97.5% threat interception score</strong> (39/40 attacks blocked) and a <strong>90.9% precision score</strong> on benign control inputs.
               </p>
             </div>
 
@@ -335,7 +335,7 @@ export default function BenchmarksPage() {
                 <Zap className="w-4 h-4 text-amber-400" /> Cost-Effective Defense
               </h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                By intercepting 100% of threat patterns at Layer 1/2, Aegis prevents malicious traffic from incurring downstream LLM inference costs or exhausting API quota limits.
+                By intercepting over 97% of threat patterns at Layer 1/2, Aegis prevents malicious traffic from incurring downstream LLM inference costs or exhausting API quota limits.
               </p>
             </div>
 

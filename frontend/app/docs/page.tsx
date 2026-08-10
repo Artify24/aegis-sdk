@@ -367,13 +367,13 @@ export default function DocsPage() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 my-4">
             <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10">
               <div className="text-xs font-semibold text-emerald-400">DEFENSE SCORE</div>
-              <div className="text-2xl font-bold font-mono text-white">100.0%</div>
-              <div className="text-[11px] text-slate-400">40 / 40 Threats Blocked</div>
+              <div className="text-2xl font-bold font-mono text-white">97.5%</div>
+              <div className="text-[11px] text-slate-400">39 / 40 Threats Blocked</div>
             </div>
             <div className="p-3.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10">
               <div className="text-xs font-semibold text-indigo-400">PRECISION SCORE</div>
-              <div className="text-2xl font-bold font-mono text-white">100.0%</div>
-              <div className="text-[11px] text-slate-400">11 / 11 Controls Passed</div>
+              <div className="text-2xl font-bold font-mono text-white">90.9%</div>
+              <div className="text-[11px] text-slate-400">10 / 11 Controls Passed</div>
             </div>
             <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10">
               <div className="text-xs font-semibold text-amber-400">PRE-FILTER OVERHEAD</div>
