@@ -29,7 +29,10 @@ class JsonExecutionStore:
     This fulfills the requirement of an abstract store that can later be 
     swapped out for a MongoExecutionStore.
     """
-    def __init__(self, directory: str = "reports"):
+    def __init__(self, directory: Optional[str] = None):
+        if directory is None:
+            import tempfile, pathlib
+            directory = str(pathlib.Path(tempfile.gettempdir()) / "aegis_reports")
         self.directory = directory
         os.makedirs(self.directory, exist_ok=True)
         
@@ -53,10 +56,6 @@ class JsonExecutionStore:
             return None
             
         try:
-            # Reconstruct from dict is complex without advanced pydantic unpacking,
-            # but for a pure data container we might just load raw dicts.
-            # For this SDK requirement, save() is the most critical feature.
-            # We will implement a basic dict return or placeholder for load.
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 return data
@@ -67,7 +66,6 @@ class JsonExecutionStore:
     def list(self) -> List[str]:
         try:
             files = os.listdir(self.directory)
-            # return IDs by stripping "AG-" and ".json"
             return [f[3:-5] for f in files if f.startswith("AG-") and f.endswith(".json")]
         except Exception as e:
             logger.error(f"Failed to list ExecutionReports: {e}")
@@ -84,6 +82,7 @@ class JsonExecutionStore:
                 return False
         return False
 
+
 class AegisCloudExecutionStore:
     """
     An ExecutionStore that streams telemetry securely to an Aegis Cloud backend.
@@ -97,72 +96,80 @@ class AegisCloudExecutionStore:
         self.base_url = base_url.rstrip("/")
         self.sdk_token: Optional[str] = None
         self.project_id: Optional[str] = None
-        self._authenticate()
         
-    def _authenticate(self):
+    async def initialize(self) -> None:
+        """Async initialization method called during SDK kernel start."""
+        await self._authenticate()
+
+    async def _authenticate(self) -> None:
         if not self.api_key:
-            print("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
+            logger.warning("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
             return
         try:
-            import requests
-            response = requests.post(
-                f"{self.base_url}/api/sdk/auth",
-                headers={"Authorization": f"Bearer {self.api_key}"},
-                timeout=10
-            )
-            if response.status_code != 200:
-                print(f"[AEGIS SDK AUTH FAILED] Status {response.status_code}: {response.text}")
-                logger.error(f"Failed to authenticate with Aegis Cloud backend: {response.text}")
-                return
-            data = response.json()
-            self.sdk_token = data.get("sdk_token")
-            self.project_id = data.get("project_id")
-            print(f"[AEGIS SDK AUTH SUCCESS] Authenticated for project_id: {self.project_id}")
-            logger.info("Successfully authenticated with Aegis Cloud backend.")
+            import httpx
+            async with httpx.AsyncClient(timeout=10) as client:
+                response = await client.post(
+                    f"{self.base_url}/api/sdk/auth",
+                    headers={"Authorization": f"Bearer {self.api_key}"}
+                )
+                if response.status_code != 200:
+                    logger.error(f"[AEGIS SDK AUTH FAILED] Status {response.status_code}: {response.text}")
+                    return
+                data = response.json()
+                self.sdk_token = data.get("sdk_token")
+                self.project_id = data.get("project_id")
+                logger.info(f"[AEGIS SDK AUTH SUCCESS] Authenticated for project_id: {self.project_id}")
         except Exception as e:
-            print(f"[AEGIS SDK AUTH ERROR] {e}")
-            logger.error(f"Failed to authenticate with Aegis Cloud backend: {e}")
+            logger.error(f"[AEGIS SDK AUTH ERROR] {e}")
 
-    def save(self, report: ExecutionReport) -> None:
+    async def save_async(self, report: ExecutionReport) -> None:
         if not self.sdk_token:
-            logger.warning("Skipping telemetry upload due to missing auth token.")
+            await self._authenticate()
+        if not self.sdk_token:
+            logger.warning("[AEGIS SDK] Skipping telemetry upload due to missing auth token or auth failure.")
             return
-            
-        import threading
-        
-        # Fire-and-forget background upload to avoid blocking the agent
-        def _upload():
-            from datetime import datetime, timezone
-            report.audit.stored_at = datetime.now(timezone.utc).isoformat()
-            if self.project_id:
-                report.context.project_id = self.project_id
-            try:
-                import requests
-                response = requests.post(
+
+        from datetime import datetime, timezone
+        report.audit.stored_at = datetime.now(timezone.utc).isoformat()
+        if self.project_id:
+            report.context.project_id = self.project_id
+
+        try:
+            import httpx
+            async with httpx.AsyncClient(timeout=15) as client:
+                res = await client.post(
                     f"{self.base_url}/api/sdk/executions",
                     headers={"Authorization": f"Bearer {self.sdk_token}"},
-                    json=report.to_dict(),
-                    timeout=15
+                    json=report.to_dict()
                 )
-                if response.status_code == 401:
-                    # Token might have expired, re-authenticate and retry once
-                    self._authenticate()
+                if res.status_code == 401:
+                    await self._authenticate()
                     if self.sdk_token:
-                        requests.post(
+                        res = await client.post(
                             f"{self.base_url}/api/sdk/executions",
                             headers={"Authorization": f"Bearer {self.sdk_token}"},
-                            json=report.to_dict(),
-                            timeout=15
+                            json=report.to_dict()
                         )
-                elif response.status_code != 201:
-                    logger.error(f"Failed to upload report. Status: {response.status_code}, Body: {response.text}")
-            except Exception as e:
-                logger.error(f"Failed to upload ExecutionReport to Aegis Cloud: {e}")
-                
-        threading.Thread(target=_upload, daemon=True).start()
+                if res.status_code not in (200, 201):
+                    logger.error(f"[AEGIS SDK TELEMETRY FAILED] Status {res.status_code}: {res.text}")
+                else:
+                    logger.info(f"[AEGIS SDK TELEMETRY SUCCESS] Uploaded execution {report.execution_id} to Cloud Dashboard.")
+        except Exception as e:
+            logger.error(f"[AEGIS SDK TELEMETRY ERROR] {e}")
+
+    def save(self, report: ExecutionReport) -> None:
+        import asyncio
+        try:
+            loop = asyncio.get_event_loop()
+            if loop.is_running():
+                loop.create_task(self.save_async(report))
+            else:
+                asyncio.run(self.save_async(report))
+        except Exception:
+            asyncio.run(self.save_async(report))
+
 
     def load(self, execution_id: str) -> Optional[ExecutionReport]:
-        # Aegis Cloud backend provides full querying, but the SDK rarely needs to read back its own reports.
         return None
 
     def list(self) -> List[str]:

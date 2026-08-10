@@ -21,8 +21,11 @@ from ..managers.monitor import BehaviorMonitor
 from ..managers.kill_switch import KillSwitchManager
 from typing import Any
 
+from pathlib import Path
 from dotenv import load_dotenv
-load_dotenv()
+
+_aegis_env_path = Path(__file__).resolve().parent.parent.parent / ".env"
+load_dotenv(_aegis_env_path, override=False)
 from ...observability.models import (
     ExecutionReport, ExecutionStatus, ErrorReport, ReportContext,
     GovernanceReport, ValidatorResult, ToolCallRecord, ExecutionPlanStep,
@@ -112,6 +115,9 @@ class RuntimeKernel:
                     timeout_seconds=self.config.timeout_seconds
                 )
 
+            if self.execution_store and hasattr(self.execution_store, "initialize"):
+                await self.execution_store.initialize()
+
             self.initialized = True
 
 
@@ -159,6 +165,7 @@ class RuntimeKernel:
                     graph_state = self.graph.get_state(thread_config)
                     if graph_state and hasattr(graph_state, 'values') and 'messages' in graph_state.values:
                         context.state["recent_messages"] = graph_state.values["messages"][-4:]
+                        context.state["pending_approval"] = graph_state.values.get("pending_approval", False)
                         report.metrics.resources.memory_reads += 1
                 except Exception:
                     pass
@@ -220,7 +227,11 @@ class RuntimeKernel:
                         if rec == "require_human_approval" or risk_lvl in ["HIGH", "CRITICAL"]:
                             user_p = context.request.prompt.strip().lower()
                             approval_phrases = {"i approve", "approve", "yes", "go ahead", "proceed"}
-                            if user_p not in approval_phrases:
+                            was_pending = context.state.get("pending_approval", False)
+                            if user_p in approval_phrases and was_pending:
+                                context.state["pending_approval"] = False
+                            else:
+                                context.state["pending_approval"] = True
                                 report.security.approval_required = True
                                 report.security.approval_given = False
                                 raise ApprovalRequiredError(
@@ -479,7 +490,11 @@ class RuntimeKernel:
 
                 # Always persist
                 if self.execution_store:
-                    self.execution_store.save(report)
+                    if hasattr(self.execution_store, "save_async"):
+                        await self.execution_store.save_async(report)
+                    else:
+                        self.execution_store.save(report)
+
 
     async def shutdown(self) -> None:
             """

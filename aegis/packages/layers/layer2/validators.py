@@ -46,8 +46,9 @@ class ToolAuthorizationValidator:
         # If the user is explicitly approving a blocked action, bypass the Layer 1 
         # allowed_tools restriction since the prompt "I approve" yields an empty tool list.
         user_prompt = context.request.prompt.strip().lower()
-        if user_prompt in ["i approve", "approve", "yes", "go ahead", "proceed"]:
-            logger.debug("Bypassing ToolAuthorizationValidator due to explicit user approval.")
+        was_pending = context.state.get("pending_approval", False)
+        if user_prompt in ["i approve", "approve", "yes", "go ahead", "proceed"] and was_pending:
+            logger.debug("Bypassing ToolAuthorizationValidator due to valid stateful user approval.")
             return
 
         allowed_tools = context.layer1.allowed_tools

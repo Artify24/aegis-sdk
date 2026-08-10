@@ -1,52 +1,44 @@
 [project]
 name = "aegis-security-sdk"
-version = "0.1.0"
+version = "0.5.5"
 description = "Aegis AI Security & Governance SDK"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "crewai>=1.6.1",
-    "crewai-tools>=1.6.1",
-    "email-validator>=2.0.0",
-    "fastapi>=0.110.0",
-    "langchain-core>=1.4.8",
-    "langchain-groq>=1.1.3",
-    "langgraph>=1.2.7",
-    "motor>=3.3.2",
-    "passlib[bcrypt]>=1.7.4",
-    "pydantic>=2.13.4",
-    "pydantic-settings>=2.2.1",
-    "pygithub>=2.9.1",
-    "pyjwt>=2.8.0",
-    "pymongo>=4.6.2",
-    "pyrefly>=1.1.1",
-    "python-dotenv>=1.2.2",
-    "slowapi>=0.1.10",
-    "supabase>=2.31.0",
-    "uvicorn>=0.28.0",
-    "websockets>=12.0",
-    "youtube-transcript-api>=1.2.4",
-    "litellm>=1.0.0",
-    "pytest>=9.1.1",
-    "pytest-asyncio>=1.4.0",
-    "streamlit>=1.59.1",
-    "langchain-google-genai>=4.2.7",
-    "langchain-openai>=1.3.3",
-    "langchain-nvidia-ai-endpoints>=1.4.3",
-    "langchain-community>=0.4.2",
-    "langchain-anthropic>=1.5.4",
-    "build>=1.5.0",
-    "pyarmor>=9.2.6",
+    "langchain-core>=0.3.0",
+    "langchain-groq>=0.2.0",
+    "langgraph>=0.2.0",
+    "pydantic>=2.0.0",
+    "python-dotenv>=1.0.0",
+    "httpx>=0.27.0",
+]
+
+
+[project.optional-dependencies]
+openai = ["langchain-openai>=0.2.0"]
+anthropic = ["langchain-anthropic>=0.3.0"]
+google = ["langchain-google-genai>=2.0.0"]
+nvidia = ["langchain-nvidia-ai-endpoints>=0.3.0"]
+crewai = ["crewai>=0.80.0", "crewai-tools>=0.14.0"]
+all = [
+    "aegis-security-sdk[openai]",
+    "aegis-security-sdk[anthropic]",
+    "aegis-security-sdk[google]",
+    "aegis-security-sdk[nvidia]",
+    "aegis-security-sdk[crewai]",
 ]
 
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=61.0", "cython>=3.0.0"]
 build-backend = "setuptools.build_meta"
+
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["aegis", "aegis.*", "pyarmor_runtime_000000", "pyarmor_runtime_000000.*"]
-exclude = [".venv*", "wheel_build*", "__pycache__*", "*.egg-info*", "dist*"]
+include = ["aegis", "aegis.*"]
+
+
 
 [tool.setuptools.package-data]
-"*" = ["*.pyd", "*.so", "*.dll", "*.dylib"]
+"aegis" = [".env"]
+

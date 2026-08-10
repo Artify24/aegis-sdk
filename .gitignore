@@ -47,3 +47,10 @@ Thumbs.db
 # ===== Aegis Specific =====
 reports/
 uv.lock
+
+# Sensitive & Local Testing Files
+creds
+creds*
+redteam_results.json
+testPrompts
+

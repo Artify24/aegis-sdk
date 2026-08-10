@@ -9,3 +9,4 @@ class State(BaseModel):
     layer1_context: dict = Field(default_factory=dict)
     behavior_state: BehaviorState | None = None
     tool_telemetry: list[dict] = Field(default_factory=list)
+    pending_approval: bool = False

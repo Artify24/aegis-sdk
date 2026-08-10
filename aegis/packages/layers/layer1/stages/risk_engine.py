@@ -23,7 +23,7 @@ class RiskEngineStage(Layer1Stage):
     def __init__(self, model_id: str = "llama-3.3-70b-versatile"):
         aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
         if not aegis_key:
-            raise ValueError("Neither GROQ_API_KEY_AEGIS nor GROQ_API_KEY environment variable is set.")
+            raise ValueError("GROQ API key is not provided.")
             
         self.llm = ChatGroq(
             model=model_id,

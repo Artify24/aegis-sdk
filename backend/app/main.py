@@ -35,13 +35,22 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore
 
-# CORS middleware: allow all origins dynamically (including Vercel preview URLs) with credentials
+# CORS middleware: whitelist trusted origins for security
+ALLOWED_ORIGINS = list(dict.fromkeys([
+    origin for origin in getattr(settings, "CORS_ORIGINS", []) if origin != "*"
+] + [
+    "http://localhost:3000",
+    "http://localhost:8501",
+    "https://aegis-sdk-six.vercel.app",
+]))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r".*",
+    allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=r"https://.*\-artify24s-projects\.vercel\.app",
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "X-Requested-With"],
 )
 
 
