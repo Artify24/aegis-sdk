@@ -19,7 +19,9 @@ class GroqProvider:
 
     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
         from langchain_groq import ChatGroq
-        key = self.api_key or os.environ.get("GROQ_API_KEY")
+        from .layers.layer1.keys import get_aegis_groq_keys
+        keys = get_aegis_groq_keys()
+        key = self.api_key or (keys[0] if keys else os.environ.get("GROQ_API_KEY"))
         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
         if key:
             kwargs["api_key"] = key

@@ -18,10 +18,12 @@ class ExecutionSupervisor:
     def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.1-8b-instant"):
         self.event_bus = event_bus
         self.context = context
+        self.model_id = model_id
         
-        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
-        if aegis_key:
-            self.llm = ChatGroq(model=model_id, api_key=aegis_key, temperature=0.0, max_tokens=200)
+        from ...layers.layer1.keys import get_aegis_groq_keys
+        keys = get_aegis_groq_keys()
+        if keys:
+            self.llm = ChatGroq(model=model_id, api_key=keys[0], temperature=0.0, max_tokens=200)
         else:
             self.llm = None
             

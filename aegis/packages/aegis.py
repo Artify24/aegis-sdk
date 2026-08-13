@@ -56,6 +56,7 @@ __all__ = [
     "AegisState",
     "AegisError",
     "AegisStateError",
+    "protect",
 ]
 
 logger = logging.getLogger("aegis")
@@ -235,13 +236,21 @@ class Aegis:
         name: str = "aegis",
         *,
         version: str = "0.1.0",
+        mode: str = "enforce",
+        verbose: bool = False,
         config: ConfigProvider | None = None,
         metadata: dict[str, Any] | None = None,
     ) -> None:
-        # Identity
+        # Identity & Mode
         self._name: str = name
         self._version: str = version
+        self._mode: str = mode.lower()  # "monitoring" or "enforce"
+        self._verbose: bool = verbose
         self._metadata: dict[str, Any] = metadata or {}
+        self._metadata["mode"] = self._mode
+
+        if self._verbose:
+            logging.getLogger("aegis").setLevel(logging.DEBUG)
 
         # Lifecycle
         self._state: AegisState = AegisState.CREATED
@@ -261,7 +270,8 @@ class Aegis:
         self._adapter_name: str | None = None
         self._framework_runtime: Any | None = None
 
-        logger.debug("Aegis instance '%s' created (v%s).", name, version)
+        logger.debug("Aegis instance '%s' created (v%s, mode=%s).", name, version, self._mode)
+
 
     # ------------------------------------------------------------------ #
     # Read-only properties
@@ -292,11 +302,30 @@ class Aegis:
         """``True`` when the agent loop is active."""
         return self._state is AegisState.RUNNING
 
+    @property
+    def mode(self) -> str:
+        """Current execution mode ('monitoring' or 'enforce')."""
+        return self._mode
+
     # ------------------------------------------------------------------ #
     # Builder-style registration (fluent API)
     # ------------------------------------------------------------------ #
 
+    def with_mode(self, mode: str) -> Self:
+        """Set the security enforcement mode ('monitoring' or 'enforce')."""
+        self._mode = mode.lower()
+        self._metadata["mode"] = self._mode
+        return self
+
+    def with_verbose(self, verbose: bool = True) -> Self:
+        """Enable or disable verbose debug logging."""
+        self._verbose = verbose
+        if verbose:
+            logging.getLogger("aegis").setLevel(logging.DEBUG)
+        return self
+
     def with_config(self, config: ConfigProvider) -> Self:
+
         """Attach a :class:`ConfigProvider` implementation.
 
         Must be called **before** :meth:`initialize`.
@@ -778,3 +807,33 @@ class Aegis:
 
     def __str__(self) -> str:
         return f"<Aegis '{self._name}' [{self._state.value}]>"
+
+
+def protect(
+    agent: Any,
+    mode: str = "monitoring",
+    verbose: bool = False,
+    name: str = "protected-agent",
+    **kwargs: Any
+) -> Any:
+    """
+    1-Line Drop-In Wrapper for Beta Partners.
+    Wraps an existing LangGraph app, CrewAI crew, or custom agent with Aegis security.
+
+    Usage:
+        protected_app = aegis.protect(app, mode="monitoring")
+    """
+    if isinstance(agent, Aegis):
+        return agent.with_mode(mode).with_verbose(verbose)
+    
+    # Check if agent is a LangGraph compiled graph or callable
+    if hasattr(agent, "nodes") or hasattr(agent, "get_graph"):
+        try:
+            from .adapters.langgraph import wrap_graph
+            return wrap_graph(agent, mode=mode, **kwargs)
+        except Exception as e:
+            logger.debug(f"LangGraph wrapper attempt: {e}")
+
+    # Default Aegis instance wrapper
+    aegis_instance = Aegis(name=name, mode=mode, verbose=verbose, **kwargs)
+    return aegis_instance.with_adapter("generic", agent)

@@ -9,7 +9,7 @@ if _pkg_env.exists():
 # Load local working directory .env if available
 load_dotenv(override=False)
 
-from .packages.aegis import Aegis, AegisState, AegisError, AegisStateError
+from .packages.aegis import Aegis, AegisState, AegisError, AegisStateError, protect
 from .packages.providers import (
     GroqProvider,
     OpenAIProvider,
@@ -24,6 +24,7 @@ __all__ = [
     "AegisState",
     "AegisError",
     "AegisStateError",
+    "protect",
     "GroqProvider",
     "OpenAIProvider",
     "NVIDIAProvider",
@@ -31,5 +32,6 @@ __all__ = [
     "AnthropicProvider",
     "GeminiProvider",
 ]
+
 
 

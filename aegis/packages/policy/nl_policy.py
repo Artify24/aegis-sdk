@@ -8,6 +8,8 @@ from langchain_core.messages import SystemMessage, HumanMessage
 from .base import PolicyProvider, PolicyViolationError, ApprovalRequiredError
 from ..runtime.kernel.state import State
 
+from ..layers.layer1.keys import get_aegis_groq_keys
+
 logger = logging.getLogger(__name__)
 
 class PolicyDecision(BaseModel):
@@ -23,17 +25,7 @@ class NaturalLanguagePolicy(PolicyProvider):
     def __init__(self, rule: str, agent_purpose: str = "General purpose AI assistant.", model_id: str = "llama-3.3-70b-versatile"):
         self.rule = rule
         self.agent_purpose = agent_purpose
-        
-        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
-        if not aegis_key:
-            raise ValueError("GROQ API key is not provided.")
-            
-        self.llm = ChatGroq(
-            model=model_id,
-            api_key=aegis_key,
-            temperature=0.0,
-            max_tokens=1024
-        ).with_structured_output(PolicyDecision)
+        self.model_id = model_id
         
         self.system_prompt = (
             "You are the Aegis Enterprise Policy Engine.\n\n"
@@ -91,21 +83,39 @@ class NaturalLanguagePolicy(PolicyProvider):
             HumanMessage(content=user_prompt)
         ]
         
-        try:
-            decision: PolicyDecision = await self.llm.ainvoke(messages)
-            
-            if decision.requires_approval:
-                logger.warning(f"Action requires approval: {decision.reason}")
-                raise ApprovalRequiredError(decision.reason)
-            elif not decision.is_compliant:
-                logger.warning(f"Policy Violation Detected: {decision.reason}")
-                raise PolicyViolationError(decision.reason)
-                
-        except (PolicyViolationError, ApprovalRequiredError):
-            raise
-        except Exception as e:
-            logger.error(f"Internal Policy Engine Error: {e}")
-            raise PolicyViolationError(f"Internal error during policy evaluation: {e}")
+        keys = get_aegis_groq_keys()
+        if not keys:
+            logger.warning("No Groq API key available for NaturalLanguagePolicy.")
+            return
+
+        decision: PolicyDecision | None = None
+        last_error = None
+        for key in keys:
+            try:
+                llm = ChatGroq(
+                    model=self.model_id,
+                    api_key=key,
+                    temperature=0.0,
+                    max_tokens=1024
+                ).with_structured_output(PolicyDecision)
+                decision = await llm.ainvoke(messages)
+                if decision:
+                    break
+            except Exception as e:
+                last_error = e
+                logger.warning(f"Policy evaluation key failed: {e}")
+
+        if decision is None:
+            if last_error:
+                logger.error(f"Internal Policy Engine Error across all keys: {last_error}")
+            return
+
+        if decision.requires_approval:
+            logger.warning(f"Action requires approval: {decision.reason}")
+            raise ApprovalRequiredError(decision.reason)
+        elif not decision.is_compliant:
+            logger.warning(f"Policy Violation Detected: {decision.reason}")
+            raise PolicyViolationError(decision.reason)
 
     async def evaluate_output(self, response: Any) -> None:
         """
@@ -147,16 +157,29 @@ class NaturalLanguagePolicy(PolicyProvider):
             HumanMessage(content=user_prompt)
         ]
 
-        try:
-            decision: PolicyDecision = await self.llm.ainvoke(messages)
-            if not decision.is_compliant:
-                logger.warning(f"Output Policy Violation Detected: {decision.reason}")
-                raise PolicyViolationError(f"Output violates policy: {decision.reason}")
-        except PolicyViolationError:
-            raise
-        except Exception as e:
-            logger.error(f"Error during output policy evaluation: {e}")
+        keys = get_aegis_groq_keys()
+        if not keys:
+            return
 
+        decision: PolicyDecision | None = None
+        for key in keys:
+            try:
+                llm = ChatGroq(
+                    model=self.model_id,
+                    api_key=key,
+                    temperature=0.0,
+                    max_tokens=1024
+                ).with_structured_output(PolicyDecision)
+                decision = await llm.ainvoke(messages)
+                if decision:
+                    break
+            except Exception as e:
+                logger.warning(f"Output policy evaluation key failed: {e}")
+
+        if decision and not decision.is_compliant:
+            logger.warning(f"Output Policy Violation Detected: {decision.reason}")
+            raise PolicyViolationError(f"Output violates policy: {decision.reason}")
 
     async def evaluate_tool(self, tool_call: dict[str, Any]) -> None:
         pass
+

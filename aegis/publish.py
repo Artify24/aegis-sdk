@@ -4,9 +4,10 @@ Aegis SDK — Cython Protected PyPI Publisher (abi3 / Stable ABI)
 1. Cleans previous build artifacts.
 2. Stages package source into build_obf/aegis/.
 3. Compiles Python modules to Cython C extensions targeting Py_LIMITED_API (abi3).
-4. Produces cp311-abi3-win_amd64 wheel compatible with Python 3.11, 3.12, 3.13+.
+4. Produces wheel compatible with Python 3.11, 3.12, 3.13, 3.14+.
 5. Strips raw .py source files and uploads protected wheel to PyPI.
 """
+
 
 import os
 import shutil
