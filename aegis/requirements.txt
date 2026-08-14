@@ -17,6 +17,8 @@ langchain_openai
 langchain_nvidia_ai_endpoints
 langchain_community
 langchain_anthropic
+langchain_huggingface
+huggingface_hub
 
 build
 pyarmor

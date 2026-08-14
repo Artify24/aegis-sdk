@@ -20,7 +20,7 @@ class RiskEngineStage(Layer1Stage):
     """
     Performs a final semantic risk assessment using the outputs from all previous Layer 1 stages.
     """
-    def __init__(self, model_id: str = "llama-3.3-70b-versatile"):
+    def __init__(self, model_id: str = "openai/gpt-oss-20b"):
         aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
         if not aegis_key:
             raise ValueError("GROQ API key is not provided.")

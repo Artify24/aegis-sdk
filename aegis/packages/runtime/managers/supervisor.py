@@ -15,7 +15,7 @@ class ExecutionSupervisor:
     Explains WHY the runtime performed each step by recording Planner Reasoning and Decisions.
     Subscribes to Planner events.
     """
-    def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.1-8b-instant"):
+    def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "openai/gpt-oss-20b"):
         self.event_bus = event_bus
         self.context = context
         self.model_id = model_id

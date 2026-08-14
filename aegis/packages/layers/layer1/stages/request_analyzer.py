@@ -39,7 +39,7 @@ class RequestAnalyzerStage(Layer1Stage):
     Unified analyzer that performs Validation, Intent Analysis, Capability Detection, 
     and Risk Assessment in a single LLM call to dramatically reduce latency and API calls.
     """
-    def __init__(self, available_tools: list[Callable], model_id: str = "llama-3.3-70b-versatile"):
+    def __init__(self, available_tools: list[Callable], model_id: str = "openai/gpt-oss-20b"):
         self.available_tools = available_tools
         self.model_id = model_id
         
@@ -120,7 +120,7 @@ class RequestAnalyzerStage(Layer1Stage):
                     if "429" in str(llm_err) or "rate_limit" in str(llm_err).lower():
                         try:
                             fallback_analyzer = ChatGroq(
-                                model="llama-3.1-8b-instant",
+                                model="openai/gpt-oss-20b",
                                 api_key=key,
                                 temperature=0.0,
                                 max_tokens=1500

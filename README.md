@@ -920,12 +920,13 @@ Utilities:
 
 ```python
 from packages.aegis import Aegis
-from packages.providers import GroqProvider
+from packages.providers import GroqProvider, HuggingFaceProvider, OpenAIProvider
 
 async def main():
+    # 1. Initialize Aegis with Hugging Face Serverless or Dedicated Endpoint
     agent = (
-        Aegis(name="my-secure-agent")
-        .with_provider(GroqProvider(model="llama-3.3-70b-versatile"))
+        Aegis(name="my-secure-agent", mode="enforce")
+        .with_provider(HuggingFaceProvider(model_id="meta-llama/Llama-3.3-70B-Instruct"))
         .with_tools([github_list_prs, db_query])
         .with_policy("Never allow access to another user's data")
         .with_policy("Require approval for any destructive database operations")
@@ -944,3 +945,4 @@ async def main():
 ---
 
 *Document maintained alongside the Aegis SDK source. All implementation claims are cross-referenced with live code.*
+

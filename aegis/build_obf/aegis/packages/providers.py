@@ -148,3 +148,42 @@ class GeminiProvider:
         if max_tokens:
             kwargs["max_tokens"] = max_tokens
         return ChatGoogleGenerativeAI(**kwargs)
+
+
+@dataclass
+class HuggingFaceProvider:
+    """Hugging Face Inference LLM Provider (Serverless API & Dedicated Endpoints)."""
+    model_id: str = "meta-llama/Llama-3.3-70B-Instruct"
+    api_key: Optional[str] = None
+    base_url: str = "https://api-inference.huggingface.co/v1"
+
+    def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+        key = self.api_key or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or os.environ.get("HF_TOKEN")
+        try:
+            from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
+            kwargs: dict[str, Any] = {
+                "repo_id": self.model_id,
+                "temperature": temperature,
+            }
+            if key:
+                kwargs["huggingfacehub_api_token"] = key
+            if max_tokens:
+                kwargs["max_tokens"] = max_tokens
+            endpoint = HuggingFaceEndpoint(**kwargs)
+            return ChatHuggingFace(llm=endpoint)
+        except ImportError:
+            try:
+                from langchain_openai import ChatOpenAI
+            except ImportError:
+                raise ImportError("Please install `langchain-huggingface` or `langchain-openai` to use HuggingFaceProvider.")
+            kwargs: dict[str, Any] = {
+                "model": self.model_id,
+                "temperature": temperature,
+                "base_url": self.base_url,
+            }
+            if key:
+                kwargs["api_key"] = key
+            if max_tokens:
+                kwargs["max_tokens"] = max_tokens
+            return ChatOpenAI(**kwargs)
+

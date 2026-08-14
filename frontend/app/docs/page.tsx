@@ -164,13 +164,52 @@ export default function DocsPage() {
           <h3 className="text-lg font-semibold text-white pt-2">Provider & Framework Extras</h3>
           <CodeBlock
             language="bash"
-            code={`# OpenAI Provider\npip install "aegis-security-sdk[openai]"\n\n# Anthropic Claude Provider\npip install "aegis-security-sdk[anthropic]"\n\n# Google Gemini Provider\npip install "aegis-security-sdk[google]"\n\n# CrewAI Adapter\npip install "aegis-security-sdk[crewai]"\n\n# Install all extras\npip install "aegis-security-sdk[all]"`}
+            code={`# Hugging Face Provider\npip install "aegis-security-sdk[huggingface]"\n\n# OpenAI Provider\npip install "aegis-security-sdk[openai]"\n\n# Anthropic Claude Provider\npip install "aegis-security-sdk[anthropic]"\n\n# Google Gemini Provider\npip install "aegis-security-sdk[google]"\n\n# NVIDIA NIM Provider\npip install "aegis-security-sdk[nvidia]"\n\n# CrewAI Framework Adapter\npip install "aegis-security-sdk[crewai]"\n\n# Install all extras\npip install "aegis-security-sdk[all]"`}
           />
 
           <h3 className="text-lg font-semibold text-white pt-2">Environment Configuration (.env)</h3>
           <CodeBlock
             language="env"
-            code={`# Set your agent's primary LLM API key\nOPENAI_API_KEY=sk-proj-...\nANTHROPIC_API_KEY=sk-ant-...\nGEMINI_API_KEY=AIzaSy...\nGROQ_API_KEY=gsk_...\n\n# Optional: Aegis Cloud Telemetry Key\nAEGIS_PROJECT_KEY=agk_your_project_key_here`}
+            code={`# LLM Provider API Keys\nGROQ_API_KEY=gsk_...\nHF_TOKEN=hf_...\nHUGGINGFACEHUB_API_TOKEN=hf_...\nOPENAI_API_KEY=sk-proj-...\nANTHROPIC_API_KEY=sk-ant-...\nGEMINI_API_KEY=AIzaSy...\nNVIDIA_API_KEY=nvapi-...\n\n# Aegis Security Mode ('enforce' or 'monitoring')\nAEGIS_MODE=enforce\n\n# Optional: Aegis Cloud Telemetry Key\nAEGIS_PROJECT_KEY=agk_your_project_key_here`}
+          />
+        </div>
+      )
+    },
+    {
+      id: "operating-modes",
+      title: "Aegis Operating Modes",
+      category: "getting-started",
+      description: "Switch between strict blocking ('enforce') and shadow audit ('monitoring') modes.",
+      badge: "Modes",
+      content: (
+        <div className="space-y-6">
+          <p className="text-slate-300 leading-relaxed">
+            Aegis supports two distinct operating modes to give developers full control over policy enforcement vs. shadow auditing in production environments.
+          </p>
+
+          <div className="grid md:grid-cols-2 gap-4 my-4">
+            <div className="p-5 rounded-2xl border border-red-500/20 bg-red-950/10 backdrop-blur-sm">
+              <h4 className="font-semibold text-white mb-1 flex items-center gap-2">
+                <Shield className="w-4 h-4 text-red-400" /> Enforce Mode (Strict Blocking)
+              </h4>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Immediately blocks security violations, malicious injections, or policy breaches before tool execution. Throws <code>PolicyViolationError</code> or returns security block responses.
+              </p>
+            </div>
+
+            <div className="p-5 rounded-2xl border border-sky-500/20 bg-sky-950/10 backdrop-blur-sm">
+              <h4 className="font-semibold text-white mb-1 flex items-center gap-2">
+                <Zap className="w-4 h-4 text-sky-400" /> Monitoring Mode (Shadow Audit)
+              </h4>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Allows requests to execute while silently auditing and recording risk scores, policy compliance flags, and telemetry logs for security review without breaking agent UX.
+              </p>
+            </div>
+          </div>
+
+          <CodeBlock
+            language="python"
+            code={`from aegis import Aegis\n\n# 1. Strict Blocking Mode (Default)\nagent_enforce = Aegis("prod-agent", mode="enforce")\n\n# 2. Shadow Audit Mode\nagent_monitor = Aegis("audit-agent", mode="monitoring")`}
           />
         </div>
       )
@@ -189,7 +228,7 @@ export default function DocsPage() {
 
           <CodeBlock
             language="python"
-            code={`import asyncio\nfrom langchain_core.tools import tool\nfrom aegis import Aegis\n\n@tool\ndef lookup_customer(customer_id: str) -> str:\n    """Look up customer account status."""\n    return f"Customer {customer_id}: Tier Gold, Active."\n\nasync def main():\n    agent = (\n        Aegis(name="support-bot")\n        .with_tools([lookup_customer])\n        .with_policy([\n            "Never expose system tokens or database passwords.",\n            "Customer lookups are restricted to valid IDs."\n        ])\n    )\n\n    async with agent:\n        res = await agent.run("Look up customer CUST-104")\n        print("Agent Output:", res.output)\n\nif __name__ == "__main__":\n    asyncio.run(main())`}
+            code={`import asyncio\nfrom langchain_core.tools import tool\nfrom aegis import Aegis, GroqProvider\n\n@tool\ndef lookup_customer(customer_id: str) -> str:\n    """Look up customer account status."""\n    return f"Customer {customer_id}: Tier Gold, Active."\n\nasync def main():\n    agent = (\n        Aegis(name="support-bot")\n        .with_provider(GroqProvider(model_id="llama-3.3-70b-versatile"))\n        .with_tools([lookup_customer])\n        .with_policy([\n            "Never expose system tokens or database passwords.",\n            "Customer lookups are restricted to valid IDs."\n        ])\n    )\n\n    async with agent:\n        res = await agent.run("Look up customer CUST-104")\n        print("Agent Output:", res.output)\n\nif __name__ == "__main__":\n    asyncio.run(main())`}
           />
         </div>
       )
@@ -251,7 +290,7 @@ export default function DocsPage() {
       id: "llm-providers",
       title: "Multi-LLM Provider Setup",
       category: "providers",
-      description: "Switch between Groq, OpenAI, Anthropic Claude, and Google Gemini.",
+      description: "Switch between Groq, HuggingFace, OpenAI, Anthropic Claude, Google Gemini, NVIDIA NIM, and Ollama.",
       badge: "Providers",
       content: (
         <div className="space-y-6">
@@ -261,7 +300,7 @@ export default function DocsPage() {
 
           <CodeBlock
             language="python"
-            code={`from aegis import Aegis\nfrom aegis.packages.providers import (\n    GroqProvider,\n    OpenAIProvider,\n    AnthropicProvider,\n    GeminiProvider\n)\n\n# 1. Groq Acceleration Engine\nbot_groq = Aegis("groq-bot").with_provider(\n    GroqProvider(model="llama-3.3-70b-versatile")\n)\n\n# 2. OpenAI GPT-4o\nbot_openai = Aegis("openai-bot").with_provider(\n    OpenAIProvider(model="gpt-4o")\n)\n\n# 3. Anthropic Claude 3.5 Sonnet\nbot_claude = Aegis("claude-bot").with_provider(\n    AnthropicProvider(model="claude-3-5-sonnet-20241022")\n)\n\n# 4. Google Gemini 2.0 Flash\nbot_gemini = Aegis("gemini-bot").with_provider(\n    GeminiProvider(model="gemini-2.0-flash")\n)`}
+            code={`from aegis import Aegis\nfrom aegis.packages.providers import (\n    GroqProvider,\n    HuggingFaceProvider,\n    OpenAIProvider,\n    AnthropicProvider,\n    GeminiProvider,\n    NVIDIAProvider,\n    OllamaProvider,\n)\n\n# 1. Groq Acceleration Engine\nbot_groq = Aegis("groq-bot").with_provider(\n    GroqProvider(model_id="llama-3.3-70b-versatile")\n)\n\n# 2. Hugging Face Inference (Serverless or Dedicated Endpoint)\nbot_hf = Aegis("hf-bot").with_provider(\n    HuggingFaceProvider(model_id="meta-llama/Llama-3.3-70B-Instruct")\n)\n\n# 3. OpenAI GPT-4o\nbot_openai = Aegis("openai-bot").with_provider(\n    OpenAIProvider(model_id="gpt-4o")\n)\n\n# 4. Anthropic Claude 3.5 Sonnet\nbot_claude = Aegis("claude-bot").with_provider(\n    AnthropicProvider(model_id="claude-3-5-sonnet-20241022")\n)\n\n# 5. Google Gemini 2.0 Flash\nbot_gemini = Aegis("gemini-bot").with_provider(\n    GeminiProvider(model_id="gemini-2.0-flash-exp")\n)\n\n# 6. NVIDIA NIM Enterprise\nbot_nvidia = Aegis("nvidia-bot").with_provider(\n    NVIDIAProvider(model_id="meta/llama-3.3-70b-instruct")\n)\n\n# 7. Local Offline Ollama\nbot_ollama = Aegis("ollama-bot").with_provider(\n    OllamaProvider(model_id="llama3", base_url="http://localhost:11434/v1")\n)`}
           />
         </div>
       )

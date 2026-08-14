@@ -32,12 +32,14 @@ openai = ["langchain-openai>=0.2.0"]
 anthropic = ["langchain-anthropic>=0.3.0"]
 google = ["langchain-google-genai>=2.0.0"]
 nvidia = ["langchain-nvidia-ai-endpoints>=0.3.0"]
+huggingface = ["langchain-huggingface>=0.1.0", "huggingface_hub>=0.20.0"]
 crewai = ["crewai>=0.80.0", "crewai-tools>=0.14.0"]
 all = [
     "aegis-security-sdk[openai]",
     "aegis-security-sdk[anthropic]",
     "aegis-security-sdk[google]",
     "aegis-security-sdk[nvidia]",
+    "aegis-security-sdk[huggingface]",
     "aegis-security-sdk[crewai]",
 ]
 

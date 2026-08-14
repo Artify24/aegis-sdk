@@ -17,6 +17,7 @@ from .packages.providers import (
     OllamaProvider,
     AnthropicProvider,
     GeminiProvider,
+    HuggingFaceProvider,
 )
 
 __all__ = [
@@ -31,6 +32,7 @@ __all__ = [
     "OllamaProvider",
     "AnthropicProvider",
     "GeminiProvider",
+    "HuggingFaceProvider",
 ]
 
 

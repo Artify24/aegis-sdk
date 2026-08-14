@@ -22,7 +22,7 @@ class NaturalLanguagePolicy(PolicyProvider):
     A policy rule defined in natural language, evaluated by the internal Aegis LLM.
     Acts as the Layer 2 Aegis Enterprise Policy Engine.
     """
-    def __init__(self, rule: str, agent_purpose: str = "General purpose AI assistant.", model_id: str = "llama-3.3-70b-versatile"):
+    def __init__(self, rule: str, agent_purpose: str = "General purpose AI assistant.", model_id: str = "openai/gpt-oss-20b"):
         self.rule = rule
         self.agent_purpose = agent_purpose
         self.model_id = model_id

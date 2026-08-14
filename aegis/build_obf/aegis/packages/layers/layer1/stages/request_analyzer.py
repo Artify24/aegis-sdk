@@ -120,7 +120,7 @@ class RequestAnalyzerStage(Layer1Stage):
                     if "429" in str(llm_err) or "rate_limit" in str(llm_err).lower():
                         try:
                             fallback_analyzer = ChatGroq(
-                                model="llama-3.1-8b-instant",
+                                model="llama-3.3-70b-versatile",
                                 api_key=key,
                                 temperature=0.0,
                                 max_tokens=1500

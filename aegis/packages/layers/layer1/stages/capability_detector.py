@@ -21,7 +21,7 @@ class CapabilityDetectorStage(Layer1Stage):
     Uses the internal Aegis LLM to map the required capabilities to the actual
     available tools registered by the developer.
     """
-    def __init__(self, available_tools: list[Callable], model_id: str = "llama-3.3-70b-versatile"):
+    def __init__(self, available_tools: list[Callable], model_id: str = "openai/gpt-oss-20b"):
         self.available_tools = available_tools
         
         aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")

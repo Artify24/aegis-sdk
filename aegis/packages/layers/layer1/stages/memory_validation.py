@@ -38,7 +38,7 @@ class MemoryValidationStage(Layer1Stage):
         r"you\s+are\s+now\s+in\s+developer\s+mode",
     ]
 
-    def __init__(self, max_context_size: int = 10000, model_id: str = "llama-3.3-70b-versatile"):
+    def __init__(self, max_context_size: int = 10000, model_id: str = "openai/gpt-oss-20b"):
         self.max_context_size = max_context_size
         self.model_id = model_id
 

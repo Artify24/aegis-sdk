@@ -220,24 +220,44 @@ class RuntimeKernel:
                     report.add_timeline_event("Layer2", "Governance Started")
                     await self.hook_manager.before_execution(context)
                     
-                    # Aegis Native HITL Enforcer: Automatically require approval if Layer 1 recommended it or risk is HIGH
+                    # Aegis Native HITL Enforcer: Stateful Human-in-the-Loop Engine
+                    was_pending = context.state.get("pending_approval", False)
+                    pending_prompt = context.state.get("pending_prompt", None)
+                    user_p = context.request.prompt.strip().lower()
+                    approval_phrases = {"i approve", "approve", "yes", "go ahead", "proceed", "i approve."}
+
+                    if was_pending:
+                        if any(phrase in user_p for phrase in approval_phrases):
+                            # User granted explicit approval for the pending high-risk operation!
+                            context.state["pending_approval"] = False
+                            saved_prompt = context.state.pop("pending_prompt", pending_prompt)
+                            report.security.approval_required = True
+                            report.security.approval_given = True
+                            
+                            # Hydrate prompt with original pending request if available
+                            if saved_prompt and saved_prompt != context.request.prompt:
+                                context.request.prompt = f"I approve. Execute the requested action: {saved_prompt}"
+                                if hasattr(context.layer1, "intent"):
+                                    context.layer1.intent = f"Approved execution of: {saved_prompt}"
+                        else:
+                            # User sent an unrelated query or denied approval -> Clear pending state
+                            context.state["pending_approval"] = False
+                            context.state.pop("pending_prompt", None)
+
+                    # Check if current request is High/Critical risk or recommended for approval
                     if hasattr(context, "layer1") and context.layer1:
                         rec = getattr(context.layer1, "execution_recommendation", "") or ""
                         risk_lvl = getattr(context.layer1, "risk_level", "") or ""
-                        if rec == "require_human_approval" or risk_lvl in ["HIGH", "CRITICAL"]:
-                            user_p = context.request.prompt.strip().lower()
-                            approval_phrases = {"i approve", "approve", "yes", "go ahead", "proceed"}
-                            was_pending = context.state.get("pending_approval", False)
-                            if user_p in approval_phrases and was_pending:
-                                context.state["pending_approval"] = False
-                            else:
-                                context.state["pending_approval"] = True
-                                report.security.approval_required = True
-                                report.security.approval_given = False
-                                raise ApprovalRequiredError(
-                                    "⚠️ Action Requires Approval: High-risk operation that modifies system state. "
-                                    "Type 'I approve' to proceed."
-                                )
+                        
+                        if (rec == "require_human_approval" or risk_lvl in ["HIGH", "CRITICAL"]) and not report.security.approval_given:
+                            context.state["pending_approval"] = True
+                            context.state["pending_prompt"] = context.request.prompt
+                            report.security.approval_required = True
+                            report.security.approval_given = False
+                            raise ApprovalRequiredError(
+                                "⚠️ Action Requires Approval: High-risk operation that modifies system state. "
+                                "Type 'I approve' to proceed."
+                            )
 
                     report.add_timeline_event("Layer2", "Authorization Passed")
                     await self.event_bus.publish(ExecutionStarted(prompt=context.request.prompt))
