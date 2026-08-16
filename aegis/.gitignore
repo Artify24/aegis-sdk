@@ -5,10 +5,15 @@ __pycache__/
 
 # C extensions
 *.so
+*.pyd
+*.dll
+*.exe
+*.c
 
 # Distribution / packaging
 .Python
 build/
+build_obf/
 develop-eggs/
 dist/
 downloads/

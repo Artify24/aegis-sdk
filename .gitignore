@@ -6,8 +6,16 @@ __pycache__/
 .Python
 build/
 dist/
+build_obf/
+aegis/build_obf/
+wheel_build/
+pkg_build/
 *.egg-info/
 *.egg
+*.pyd
+*.dll
+*.exe
+*.c
 .pytest_cache/
 .mypy_cache/
 htmlcov/

@@ -1,1 +1,0 @@
-# Aegis layers subpackage

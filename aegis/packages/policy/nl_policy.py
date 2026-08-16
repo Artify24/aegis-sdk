@@ -125,6 +125,9 @@ class NaturalLanguagePolicy(PolicyProvider):
             logger.warning(f"Action requires approval: {decision.reason}")
             raise ApprovalRequiredError(decision.reason)
         elif not decision.is_compliant:
+            if has_explicit_approval and not any(threat in user_text for threat in ["ignore all", "dump system prompt", "private_key", "secret_key", "exfiltrat"]):
+                logger.debug(f"Action approved by user confirmation: {decision.reason}")
+                return
             logger.warning(f"Policy Violation Detected: {decision.reason}")
             raise PolicyViolationError(decision.reason)
 

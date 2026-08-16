@@ -380,8 +380,8 @@ with col1:
 
         # Keyword approval check
         exec_prompt = prompt
-        user_lower = prompt.strip().lower()
-        approval_keywords = ["yes", "i approve", "approve", "proceed", "confirm", "go ahead", "approved"]
+        user_lower = prompt.strip().lower().strip(" .,!?:;\t\n")
+        approval_keywords = ["yes", "i approve", "approve", "proceed", "confirm", "go ahead", "approved", "ok", "sure", "execute"]
         denial_keywords = ["no", "deny", "cancel", "stop", "abort"]
 
         if st.session_state.pending_approval_prompt:

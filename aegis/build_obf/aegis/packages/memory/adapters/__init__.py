@@ -1,1 +1,0 @@
-# Aegis memory adapters subpackage
