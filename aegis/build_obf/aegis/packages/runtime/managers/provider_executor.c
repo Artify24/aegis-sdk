@@ -1856,14 +1856,6 @@ static CYTHON_INLINE int __Pyx_PyObject_SetAttrStr(PyObject* obj, PyObject* attr
 #define __Pyx_PyObject_SetAttrStr(o,n,v) PyObject_SetAttr(o,n,v)
 #endif
 
-/* ArgTypeTestFunc.export */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact);
-
-/* ArgTypeTest.proto */
-#define __Pyx_ArgTypeTest(obj, type, none_allowed, name, exact)\
-    ((likely(__Pyx_IS_TYPE(obj, type) | (none_allowed && (obj == Py_None)))) ? 1 :\
-        __Pyx__ArgTypeTest(obj, type, name, exact))
-
 /* PyErrExceptionMatches.proto (used by PyObjectGetAttrStrNoError) */
 #if CYTHON_FAST_THREAD_STATE
 #define __Pyx_PyErr_ExceptionMatches(err) __Pyx_PyErr_ExceptionMatchesInState(__pyx_tstate, err)
@@ -1968,17 +1960,6 @@ static PyObject *__Pyx__GetModuleGlobalName(PyObject *name, PY_UINT64_T *dict_ve
 static CYTHON_INLINE PyObject *__Pyx__GetModuleGlobalName(PyObject *name);
 #endif
 
-/* JoinPyUnicode.export */
-static PyObject* __Pyx_PyUnicode_Join(PyObject** values, Py_ssize_t value_count, Py_ssize_t result_ulength,
-                                      Py_UCS4 max_char);
-
-/* PyObjectFastCallMethod.proto */
-#if CYTHON_VECTORCALL && PY_VERSION_HEX >= 0x03090000
-#define __Pyx_PyObject_FastCallMethod(name, args, nargsf) PyObject_VectorcallMethod(name, args, nargsf, NULL)
-#else
-static PyObject *__Pyx_PyObject_FastCallMethod(PyObject *name, PyObject *const *args, size_t nargsf);
-#endif
-
 /* PyObjectFormatSimple.proto */
 #if CYTHON_COMPILING_IN_PYPY
     #define __Pyx_PyObject_FormatSimple(s, f) (\
@@ -1994,6 +1975,17 @@ static PyObject *__Pyx_PyObject_FastCallMethod(PyObject *name, PyObject *const *
     #define __Pyx_PyObject_FormatSimple(s, f) (\
         likely(PyUnicode_CheckExact(s)) ? (Py_INCREF(s), s) :\
         PyObject_Format(s, f))
+#endif
+
+/* JoinPyUnicode.export */
+static PyObject* __Pyx_PyUnicode_Join(PyObject** values, Py_ssize_t value_count, Py_ssize_t result_ulength,
+                                      Py_UCS4 max_char);
+
+/* PyObjectFastCallMethod.proto */
+#if CYTHON_VECTORCALL && PY_VERSION_HEX >= 0x03090000
+#define __Pyx_PyObject_FastCallMethod(name, args, nargsf) PyObject_VectorcallMethod(name, args, nargsf, NULL)
+#else
+static PyObject *__Pyx_PyObject_FastCallMethod(PyObject *name, PyObject *const *args, size_t nargsf);
 #endif
 
 /* RaiseException.export */
@@ -2624,7 +2616,7 @@ typedef struct {
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_values;
   PyObject *__pyx_tuple[1];
   PyObject *__pyx_codeobj_tab[2];
-  PyObject *__pyx_string_tab[104];
+  PyObject *__pyx_string_tab[102];
   PyObject *__pyx_number_tab[2];
 /* #### Code section: module_state_contents ### */
 /* CommonTypesMetaclass.module_state_decls */
@@ -2688,107 +2680,105 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_kp_u_ __pyx_string_tab[0]
 #define __pyx_kp_u_Executes_provider_tasks_e_g_Cha __pyx_string_tab[1]
 #define __pyx_kp_u_Executing_provider_task __pyx_string_tab[2]
-#define __pyx_kp_u_Note_that_Cython_is_deliberately __pyx_string_tab[3]
-#define __pyx_kp_u_Provider __pyx_string_tab[4]
-#define __pyx_kp_u_Provider_execution_failed_for __pyx_string_tab[5]
-#define __pyx_kp_u_Raised_for_errors_during_provide __pyx_string_tab[6]
-#define __pyx_kp_u__2 __pyx_string_tab[7]
-#define __pyx_kp_u__3 __pyx_string_tab[8]
-#define __pyx_kp_u__5 __pyx_string_tab[9]
-#define __pyx_kp_u__6 __pyx_string_tab[10]
-#define __pyx_kp_u_add_note __pyx_string_tab[11]
-#define __pyx_kp_u_aegis_packages_models __pyx_string_tab[12]
-#define __pyx_kp_u_aegis_packages_runtime_managers_2 __pyx_string_tab[13]
-#define __pyx_kp_u_aegis_packages_runtime_managers_3 __pyx_string_tab[14]
-#define __pyx_kp_u_disable __pyx_string_tab[15]
-#define __pyx_kp_u_does_not_implement_method __pyx_string_tab[16]
-#define __pyx_kp_u_does_not_support_capability __pyx_string_tab[17]
-#define __pyx_kp_u_enable __pyx_string_tab[18]
-#define __pyx_kp_u_gc __pyx_string_tab[19]
-#define __pyx_kp_u_is_disabled __pyx_string_tab[20]
-#define __pyx_kp_u_is_not_callable __pyx_string_tab[21]
-#define __pyx_kp_u_isenabled __pyx_string_tab[22]
-#define __pyx_kp_u_on_Provider __pyx_string_tab[23]
-#define __pyx_kp_u_str_None __pyx_string_tab[24]
-#define __pyx_kp_u_tuple_Any_ExecutionMetadata __pyx_string_tab[25]
-#define __pyx_n_u_Any __pyx_string_tab[26]
-#define __pyx_n_u_ExecutionMetadata __pyx_string_tab[27]
-#define __pyx_n_u_ProviderExecutor __pyx_string_tab[28]
-#define __pyx_n_u_ProviderExecutorError __pyx_string_tab[29]
-#define __pyx_n_u_ProviderExecutor___init __pyx_string_tab[30]
-#define __pyx_n_u_ProviderExecutor_execute __pyx_string_tab[31]
-#define __pyx_n_u_ProviderRegistry __pyx_string_tab[32]
-#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[33]
-#define __pyx_n_u__4 __pyx_string_tab[34]
-#define __pyx_n_u_actual_provider_name __pyx_string_tab[35]
-#define __pyx_n_u_aegis_packages_runtime_managers __pyx_string_tab[36]
-#define __pyx_n_u_annotate __pyx_string_tab[37]
-#define __pyx_n_u_asyncio __pyx_string_tab[38]
-#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[39]
-#define __pyx_n_u_await __pyx_string_tab[40]
-#define __pyx_n_u_capabilities __pyx_string_tab[41]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[42]
-#define __pyx_n_u_close __pyx_string_tab[43]
-#define __pyx_n_u_debug __pyx_string_tab[44]
-#define __pyx_n_u_doc __pyx_string_tab[45]
-#define __pyx_n_u_e __pyx_string_tab[46]
-#define __pyx_n_u_enabled __pyx_string_tab[47]
-#define __pyx_n_u_error __pyx_string_tab[48]
-#define __pyx_n_u_exception_details __pyx_string_tab[49]
-#define __pyx_n_u_executable __pyx_string_tab[50]
-#define __pyx_n_u_execute __pyx_string_tab[51]
-#define __pyx_n_u_execution_time_ms __pyx_string_tab[52]
-#define __pyx_n_u_func __pyx_string_tab[53]
-#define __pyx_n_u_getLogger __pyx_string_tab[54]
-#define __pyx_n_u_get_provider __pyx_string_tab[55]
-#define __pyx_n_u_init __pyx_string_tab[56]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[57]
-#define __pyx_n_u_iscoroutinefunction __pyx_string_tab[58]
-#define __pyx_n_u_items __pyx_string_tab[59]
-#define __pyx_n_u_kwargs __pyx_string_tab[60]
-#define __pyx_n_u_logger __pyx_string_tab[61]
-#define __pyx_n_u_logging __pyx_string_tab[62]
-#define __pyx_n_u_main __pyx_string_tab[63]
-#define __pyx_n_u_metaclass __pyx_string_tab[64]
-#define __pyx_n_u_metadata __pyx_string_tab[65]
-#define __pyx_n_u_method __pyx_string_tab[66]
-#define __pyx_n_u_models __pyx_string_tab[67]
-#define __pyx_n_u_module __pyx_string_tab[68]
-#define __pyx_n_u_mro_entries __pyx_string_tab[69]
-#define __pyx_n_u_name __pyx_string_tab[70]
-#define __pyx_n_u_name_2 __pyx_string_tab[71]
-#define __pyx_n_u_next __pyx_string_tab[72]
-#define __pyx_n_u_pop __pyx_string_tab[73]
-#define __pyx_n_u_prepare __pyx_string_tab[74]
-#define __pyx_n_u_provider __pyx_string_tab[75]
-#define __pyx_n_u_provider_name __pyx_string_tab[76]
-#define __pyx_n_u_provider_registry __pyx_string_tab[77]
-#define __pyx_n_u_qualname __pyx_string_tab[78]
-#define __pyx_n_u_raw_result __pyx_string_tab[79]
-#define __pyx_n_u_registered_provider __pyx_string_tab[80]
-#define __pyx_n_u_registry __pyx_string_tab[81]
-#define __pyx_n_u_retries_attempted __pyx_string_tab[82]
-#define __pyx_n_u_return __pyx_string_tab[83]
-#define __pyx_n_u_self __pyx_string_tab[84]
-#define __pyx_n_u_send __pyx_string_tab[85]
-#define __pyx_n_u_set_name __pyx_string_tab[86]
-#define __pyx_n_u_setdefault __pyx_string_tab[87]
-#define __pyx_n_u_start_time __pyx_string_tab[88]
-#define __pyx_n_u_str __pyx_string_tab[89]
-#define __pyx_n_u_success __pyx_string_tab[90]
-#define __pyx_n_u_task_type __pyx_string_tab[91]
-#define __pyx_n_u_test __pyx_string_tab[92]
-#define __pyx_n_u_throw __pyx_string_tab[93]
-#define __pyx_n_u_time __pyx_string_tab[94]
-#define __pyx_n_u_timeout_occurred __pyx_string_tab[95]
-#define __pyx_n_u_to_thread __pyx_string_tab[96]
-#define __pyx_n_u_tool_name __pyx_string_tab[97]
-#define __pyx_n_u_typing __pyx_string_tab[98]
-#define __pyx_n_u_unknown __pyx_string_tab[99]
-#define __pyx_n_u_value __pyx_string_tab[100]
-#define __pyx_n_u_values __pyx_string_tab[101]
-#define __pyx_kp_b_iso88591_L __pyx_string_tab[102]
-#define __pyx_kp_b_iso88591_uO __pyx_string_tab[103]
+#define __pyx_kp_u_Provider __pyx_string_tab[3]
+#define __pyx_kp_u_Provider_execution_failed_for __pyx_string_tab[4]
+#define __pyx_kp_u_Raised_for_errors_during_provide __pyx_string_tab[5]
+#define __pyx_kp_u__2 __pyx_string_tab[6]
+#define __pyx_kp_u__3 __pyx_string_tab[7]
+#define __pyx_kp_u__5 __pyx_string_tab[8]
+#define __pyx_kp_u__6 __pyx_string_tab[9]
+#define __pyx_kp_u_aegis_packages_models __pyx_string_tab[10]
+#define __pyx_kp_u_aegis_packages_runtime_managers_2 __pyx_string_tab[11]
+#define __pyx_kp_u_aegis_packages_runtime_managers_3 __pyx_string_tab[12]
+#define __pyx_kp_u_disable __pyx_string_tab[13]
+#define __pyx_kp_u_does_not_implement_method __pyx_string_tab[14]
+#define __pyx_kp_u_does_not_support_capability __pyx_string_tab[15]
+#define __pyx_kp_u_enable __pyx_string_tab[16]
+#define __pyx_kp_u_gc __pyx_string_tab[17]
+#define __pyx_kp_u_is_disabled __pyx_string_tab[18]
+#define __pyx_kp_u_is_not_callable __pyx_string_tab[19]
+#define __pyx_kp_u_isenabled __pyx_string_tab[20]
+#define __pyx_kp_u_on_Provider __pyx_string_tab[21]
+#define __pyx_kp_u_str_None __pyx_string_tab[22]
+#define __pyx_kp_u_tuple_Any_ExecutionMetadata __pyx_string_tab[23]
+#define __pyx_n_u_Any __pyx_string_tab[24]
+#define __pyx_n_u_ExecutionMetadata __pyx_string_tab[25]
+#define __pyx_n_u_ProviderExecutor __pyx_string_tab[26]
+#define __pyx_n_u_ProviderExecutorError __pyx_string_tab[27]
+#define __pyx_n_u_ProviderExecutor___init __pyx_string_tab[28]
+#define __pyx_n_u_ProviderExecutor_execute __pyx_string_tab[29]
+#define __pyx_n_u_ProviderRegistry __pyx_string_tab[30]
+#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[31]
+#define __pyx_n_u__4 __pyx_string_tab[32]
+#define __pyx_n_u_actual_provider_name __pyx_string_tab[33]
+#define __pyx_n_u_aegis_packages_runtime_managers __pyx_string_tab[34]
+#define __pyx_n_u_annotate __pyx_string_tab[35]
+#define __pyx_n_u_asyncio __pyx_string_tab[36]
+#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[37]
+#define __pyx_n_u_await __pyx_string_tab[38]
+#define __pyx_n_u_capabilities __pyx_string_tab[39]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[40]
+#define __pyx_n_u_close __pyx_string_tab[41]
+#define __pyx_n_u_debug __pyx_string_tab[42]
+#define __pyx_n_u_doc __pyx_string_tab[43]
+#define __pyx_n_u_e __pyx_string_tab[44]
+#define __pyx_n_u_enabled __pyx_string_tab[45]
+#define __pyx_n_u_error __pyx_string_tab[46]
+#define __pyx_n_u_exception_details __pyx_string_tab[47]
+#define __pyx_n_u_executable __pyx_string_tab[48]
+#define __pyx_n_u_execute __pyx_string_tab[49]
+#define __pyx_n_u_execution_time_ms __pyx_string_tab[50]
+#define __pyx_n_u_func __pyx_string_tab[51]
+#define __pyx_n_u_getLogger __pyx_string_tab[52]
+#define __pyx_n_u_get_provider __pyx_string_tab[53]
+#define __pyx_n_u_init __pyx_string_tab[54]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[55]
+#define __pyx_n_u_iscoroutinefunction __pyx_string_tab[56]
+#define __pyx_n_u_items __pyx_string_tab[57]
+#define __pyx_n_u_kwargs __pyx_string_tab[58]
+#define __pyx_n_u_logger __pyx_string_tab[59]
+#define __pyx_n_u_logging __pyx_string_tab[60]
+#define __pyx_n_u_main __pyx_string_tab[61]
+#define __pyx_n_u_metaclass __pyx_string_tab[62]
+#define __pyx_n_u_metadata __pyx_string_tab[63]
+#define __pyx_n_u_method __pyx_string_tab[64]
+#define __pyx_n_u_models __pyx_string_tab[65]
+#define __pyx_n_u_module __pyx_string_tab[66]
+#define __pyx_n_u_mro_entries __pyx_string_tab[67]
+#define __pyx_n_u_name __pyx_string_tab[68]
+#define __pyx_n_u_name_2 __pyx_string_tab[69]
+#define __pyx_n_u_next __pyx_string_tab[70]
+#define __pyx_n_u_pop __pyx_string_tab[71]
+#define __pyx_n_u_prepare __pyx_string_tab[72]
+#define __pyx_n_u_provider __pyx_string_tab[73]
+#define __pyx_n_u_provider_name __pyx_string_tab[74]
+#define __pyx_n_u_provider_registry __pyx_string_tab[75]
+#define __pyx_n_u_qualname __pyx_string_tab[76]
+#define __pyx_n_u_raw_result __pyx_string_tab[77]
+#define __pyx_n_u_registered_provider __pyx_string_tab[78]
+#define __pyx_n_u_registry __pyx_string_tab[79]
+#define __pyx_n_u_retries_attempted __pyx_string_tab[80]
+#define __pyx_n_u_return __pyx_string_tab[81]
+#define __pyx_n_u_self __pyx_string_tab[82]
+#define __pyx_n_u_send __pyx_string_tab[83]
+#define __pyx_n_u_set_name __pyx_string_tab[84]
+#define __pyx_n_u_setdefault __pyx_string_tab[85]
+#define __pyx_n_u_start_time __pyx_string_tab[86]
+#define __pyx_n_u_str __pyx_string_tab[87]
+#define __pyx_n_u_success __pyx_string_tab[88]
+#define __pyx_n_u_task_type __pyx_string_tab[89]
+#define __pyx_n_u_test __pyx_string_tab[90]
+#define __pyx_n_u_throw __pyx_string_tab[91]
+#define __pyx_n_u_time __pyx_string_tab[92]
+#define __pyx_n_u_timeout_occurred __pyx_string_tab[93]
+#define __pyx_n_u_to_thread __pyx_string_tab[94]
+#define __pyx_n_u_tool_name __pyx_string_tab[95]
+#define __pyx_n_u_typing __pyx_string_tab[96]
+#define __pyx_n_u_unknown __pyx_string_tab[97]
+#define __pyx_n_u_value __pyx_string_tab[98]
+#define __pyx_n_u_values __pyx_string_tab[99]
+#define __pyx_kp_b_iso88591_L __pyx_string_tab[100]
+#define __pyx_kp_b_iso88591_uO __pyx_string_tab[101]
 #define __pyx_int_0 __pyx_number_tab[0]
 #define __pyx_int_1000 __pyx_number_tab[1]
 /* #### Code section: module_state_clear ### */
@@ -2809,7 +2799,7 @@ static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
   Py_CLEAR(clear_module_state->__pyx_type_5aegis_8packages_7runtime_8managers_17provider_executor___pyx_scope_struct__execute);
   for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_tuple[i]); }
   for (int i=0; i<2; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<104; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<102; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
   for (int i=0; i<2; ++i) { Py_CLEAR(clear_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_clear_contents ### */
 /* CommonTypesMetaclass.module_state_clear */
@@ -2841,7 +2831,7 @@ static CYTHON_SMALL_CODE int __pyx_m_traverse(PyObject *m, visitproc visit, void
   Py_VISIT(traverse_module_state->__pyx_type_5aegis_8packages_7runtime_8managers_17provider_executor___pyx_scope_struct__execute);
   for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_tuple[i]); }
   for (int i=0; i<2; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<104; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<102; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
   for (int i=0; i<2; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_traverse_contents ### */
 /* CommonTypesMetaclass.module_state_traverse */
@@ -3072,7 +3062,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
       if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, __pyx_v_kwargs, values, kwd_pos_args, __pyx_kwds_len, "execute", 1) < (0)) __PYX_ERR(0, 23, __pyx_L3_error)
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
       for (Py_ssize_t i = __pyx_nargs; i < 2; i++) {
         if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("execute", 0, 2, 3, i); __PYX_ERR(0, 23, __pyx_L3_error) }
       }
@@ -3090,11 +3080,11 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
     }
     __pyx_v_self = values[0];
-    __pyx_v_task_type = ((PyObject*)values[1]);
-    __pyx_v_provider_name = ((PyObject*)values[2]);
+    __pyx_v_task_type = values[1];
+    __pyx_v_provider_name = values[2];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -3110,23 +3100,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_task_type), (&PyUnicode_Type), 0, "task_type", 2))) __PYX_ERR(0, 23, __pyx_L1_error)
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_provider_name), (&PyUnicode_Type), 1, "provider_name", 2))) __PYX_ERR(0, 23, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_7runtime_8managers_17provider_executor_16ProviderExecutor_2execute(__pyx_self, __pyx_v_self, __pyx_v_task_type, __pyx_v_provider_name, __pyx_v_kwargs);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_DECREF(__pyx_v_kwargs);
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
@@ -3186,28 +3165,29 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
   PyObject *__pyx_t_3 = NULL;
   PyObject *__pyx_t_4 = NULL;
   PyObject *__pyx_t_5[3];
-  size_t __pyx_t_6;
-  int __pyx_t_7;
-  PyObject *__pyx_t_8 = NULL;
+  PyObject *__pyx_t_6 = NULL;
+  size_t __pyx_t_7;
+  int __pyx_t_8;
   PyObject *__pyx_t_9 = NULL;
   PyObject *__pyx_t_10 = NULL;
-  int __pyx_t_11;
-  PyObject *__pyx_t_12 = NULL;
+  PyObject *__pyx_t_11 = NULL;
+  int __pyx_t_12;
   PyObject *__pyx_t_13[5];
-  __Pyx_PySendResult __pyx_t_14;
-  int __pyx_t_15;
-  PyObject *__pyx_t_16 = NULL;
+  PyObject *__pyx_t_14 = NULL;
+  __Pyx_PySendResult __pyx_t_15;
+  int __pyx_t_16;
   PyObject *__pyx_t_17 = NULL;
-  PyObject *__pyx_t_18[4];
-  PyObject *__pyx_t_19 = NULL;
-  int __pyx_t_20;
-  char const *__pyx_t_21;
-  PyObject *__pyx_t_22 = NULL;
+  PyObject *__pyx_t_18 = NULL;
+  PyObject *__pyx_t_19[4];
+  PyObject *__pyx_t_20 = NULL;
+  int __pyx_t_21;
+  char const *__pyx_t_22;
   PyObject *__pyx_t_23 = NULL;
   PyObject *__pyx_t_24 = NULL;
   PyObject *__pyx_t_25 = NULL;
   PyObject *__pyx_t_26 = NULL;
   PyObject *__pyx_t_27 = NULL;
+  PyObject *__pyx_t_28 = NULL;
   int __pyx_lineno = 0;
   const char *__pyx_filename = NULL;
   int __pyx_clineno = 0;
@@ -3240,13 +3220,16 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
   __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_debug); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 31, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-  __pyx_t_5[0] = __pyx_mstate_global->__pyx_kp_u_Executing_provider_task;
-  __pyx_t_5[1] = __pyx_cur_scope->__pyx_v_task_type;
-  __pyx_t_5[2] = __pyx_mstate_global->__pyx_kp_u_;
-  __pyx_t_3 = __Pyx_PyUnicode_Join(__pyx_t_5, 3, 25 + __Pyx_PyUnicode_GET_LENGTH(__pyx_cur_scope->__pyx_v_task_type) + 1, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_cur_scope->__pyx_v_task_type));
-  if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 31, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_task_type, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 31, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  __pyx_t_6 = 1;
+  __pyx_t_5[0] = __pyx_mstate_global->__pyx_kp_u_Executing_provider_task;
+  __pyx_t_5[1] = __pyx_t_3;
+  __pyx_t_5[2] = __pyx_mstate_global->__pyx_kp_u_;
+  __pyx_t_6 = __Pyx_PyUnicode_Join(__pyx_t_5, 3, 25 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_3) + 1, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_3));
+  if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 31, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_6);
+  __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+  __pyx_t_7 = 1;
   #if CYTHON_UNPACK_METHODS
   if (unlikely(PyMethod_Check(__pyx_t_4))) {
     __pyx_t_2 = PyMethod_GET_SELF(__pyx_t_4);
@@ -3255,14 +3238,14 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
     __Pyx_INCREF(__pyx_t_2);
     __Pyx_INCREF(__pyx__function);
     __Pyx_DECREF_SET(__pyx_t_4, __pyx__function);
-    __pyx_t_6 = 0;
+    __pyx_t_7 = 0;
   }
   #endif
   {
-    PyObject *__pyx_callargs[2] = {__pyx_t_2, __pyx_t_3};
-    __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    PyObject *__pyx_callargs[2] = {__pyx_t_2, __pyx_t_6};
+    __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
-    __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+    __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
     __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
     if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 31, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
@@ -3277,12 +3260,12 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *         raw_result = None
 */
   __pyx_t_4 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_time); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 33, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_3);
-  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_time); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 33, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_time); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 33, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_6);
+  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_time); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 33, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-  __pyx_t_6 = 1;
+  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+  __pyx_t_7 = 1;
   #if CYTHON_UNPACK_METHODS
   if (unlikely(PyMethod_Check(__pyx_t_2))) {
     __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_2);
@@ -3291,12 +3274,12 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
     __Pyx_INCREF(__pyx_t_4);
     __Pyx_INCREF(__pyx__function);
     __Pyx_DECREF_SET(__pyx_t_2, __pyx__function);
-    __pyx_t_6 = 0;
+    __pyx_t_7 = 0;
   }
   #endif
   {
     PyObject *__pyx_callargs[2] = {__pyx_t_4, NULL};
-    __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_2, __pyx_callargs+__pyx_t_6, (1-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_2, __pyx_callargs+__pyx_t_7, (1-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
     if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 33, __pyx_L1_error)
@@ -3344,8 +3327,8 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  * 
  *         try:
 */
-  __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_cur_scope->__pyx_v_provider_name); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 37, __pyx_L1_error)
-  if (!__pyx_t_7) {
+  __pyx_t_8 = __Pyx_PyObject_IsTrue(__pyx_cur_scope->__pyx_v_provider_name); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 37, __pyx_L1_error)
+  if (!__pyx_t_8) {
   } else {
     __Pyx_INCREF(__pyx_cur_scope->__pyx_v_provider_name);
     __pyx_t_1 = __pyx_cur_scope->__pyx_v_provider_name;
@@ -3366,10 +3349,10 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *             registered_provider = self.registry.get_provider(provider_name)
 */
   {
-    __Pyx_ExceptionSave(&__pyx_t_8, &__pyx_t_9, &__pyx_t_10);
-    __Pyx_XGOTREF(__pyx_t_8);
+    __Pyx_ExceptionSave(&__pyx_t_9, &__pyx_t_10, &__pyx_t_11);
     __Pyx_XGOTREF(__pyx_t_9);
     __Pyx_XGOTREF(__pyx_t_10);
+    __Pyx_XGOTREF(__pyx_t_11);
     /*try:*/ {
 
       /* "aegis/packages/runtime/managers/provider_executor.py":41
@@ -3383,10 +3366,10 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
       __Pyx_GOTREF(__pyx_t_4);
       __pyx_t_2 = __pyx_t_4;
       __Pyx_INCREF(__pyx_t_2);
-      __pyx_t_6 = 0;
+      __pyx_t_7 = 0;
       {
         PyObject *__pyx_callargs[2] = {__pyx_t_2, __pyx_cur_scope->__pyx_v_provider_name};
-        __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get_provider, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+        __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get_provider, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
         __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
         __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
         if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 41, __pyx_L6_error)
@@ -3425,10 +3408,10 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
       __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_enabled); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 45, __pyx_L6_error)
       __Pyx_GOTREF(__pyx_t_1);
       __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-      __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 45, __pyx_L6_error)
+      __pyx_t_8 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 45, __pyx_L6_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-      __pyx_t_11 = (!__pyx_t_7);
-      if (unlikely(__pyx_t_11)) {
+      __pyx_t_12 = (!__pyx_t_8);
+      if (unlikely(__pyx_t_12)) {
 
         /* "aegis/packages/runtime/managers/provider_executor.py":46
  *             # 2. Validate Metadata
@@ -3440,16 +3423,16 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
         __pyx_t_4 = NULL;
         __Pyx_GetModuleGlobalName(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_ProviderExecutorError); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 46, __pyx_L6_error)
         __Pyx_GOTREF(__pyx_t_2);
-        __pyx_t_3 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_actual_provider_name, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 46, __pyx_L6_error)
-        __Pyx_GOTREF(__pyx_t_3);
+        __pyx_t_6 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_actual_provider_name, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 46, __pyx_L6_error)
+        __Pyx_GOTREF(__pyx_t_6);
         __pyx_t_5[0] = __pyx_mstate_global->__pyx_kp_u_Provider;
-        __pyx_t_5[1] = __pyx_t_3;
+        __pyx_t_5[1] = __pyx_t_6;
         __pyx_t_5[2] = __pyx_mstate_global->__pyx_kp_u_is_disabled;
-        __pyx_t_12 = __Pyx_PyUnicode_Join(__pyx_t_5, 3, 10 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_3) + 14, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_3));
-        if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 46, __pyx_L6_error)
-        __Pyx_GOTREF(__pyx_t_12);
-        __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-        __pyx_t_6 = 1;
+        __pyx_t_3 = __Pyx_PyUnicode_Join(__pyx_t_5, 3, 10 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_6) + 14, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_6));
+        if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 46, __pyx_L6_error)
+        __Pyx_GOTREF(__pyx_t_3);
+        __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+        __pyx_t_7 = 1;
         #if CYTHON_UNPACK_METHODS
         if (unlikely(PyMethod_Check(__pyx_t_2))) {
           __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_2);
@@ -3458,14 +3441,14 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
           __Pyx_INCREF(__pyx_t_4);
           __Pyx_INCREF(__pyx__function);
           __Pyx_DECREF_SET(__pyx_t_2, __pyx__function);
-          __pyx_t_6 = 0;
+          __pyx_t_7 = 0;
         }
         #endif
         {
-          PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_t_12};
-          __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_2, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+          PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_t_3};
+          __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_2, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
           __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-          __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
+          __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
           __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
           if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 46, __pyx_L6_error)
           __Pyx_GOTREF(__pyx_t_1);
@@ -3495,11 +3478,11 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
       __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_capabilities); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 48, __pyx_L6_error)
       __Pyx_GOTREF(__pyx_t_2);
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-      __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 48, __pyx_L6_error)
+      __pyx_t_8 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 48, __pyx_L6_error)
       __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-      if (__pyx_t_7) {
+      if (__pyx_t_8) {
       } else {
-        __pyx_t_11 = __pyx_t_7;
+        __pyx_t_12 = __pyx_t_8;
         goto __pyx_L14_bool_binop_done;
       }
       __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_registered_provider, __pyx_mstate_global->__pyx_n_u_metadata); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 48, __pyx_L6_error)
@@ -3507,11 +3490,11 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
       __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_capabilities); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 48, __pyx_L6_error)
       __Pyx_GOTREF(__pyx_t_1);
       __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-      __pyx_t_7 = (__Pyx_PySequence_ContainsTF(__pyx_cur_scope->__pyx_v_task_type, __pyx_t_1, Py_NE)); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 48, __pyx_L6_error)
+      __pyx_t_8 = (__Pyx_PySequence_ContainsTF(__pyx_cur_scope->__pyx_v_task_type, __pyx_t_1, Py_NE)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 48, __pyx_L6_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-      __pyx_t_11 = __pyx_t_7;
+      __pyx_t_12 = __pyx_t_8;
       __pyx_L14_bool_binop_done:;
-      if (unlikely(__pyx_t_11)) {
+      if (unlikely(__pyx_t_12)) {
 
         /* "aegis/packages/runtime/managers/provider_executor.py":49
  * 
@@ -3521,37 +3504,40 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *             # 3. Invoke Provider Method
 */
         __pyx_t_2 = NULL;
-        __Pyx_GetModuleGlobalName(__pyx_t_12, __pyx_mstate_global->__pyx_n_u_ProviderExecutorError); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 49, __pyx_L6_error)
-        __Pyx_GOTREF(__pyx_t_12);
+        __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_ProviderExecutorError); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 49, __pyx_L6_error)
+        __Pyx_GOTREF(__pyx_t_3);
         __pyx_t_4 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_actual_provider_name, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 49, __pyx_L6_error)
         __Pyx_GOTREF(__pyx_t_4);
+        __pyx_t_6 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_task_type, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 49, __pyx_L6_error)
+        __Pyx_GOTREF(__pyx_t_6);
         __pyx_t_13[0] = __pyx_mstate_global->__pyx_kp_u_Provider;
         __pyx_t_13[1] = __pyx_t_4;
         __pyx_t_13[2] = __pyx_mstate_global->__pyx_kp_u_does_not_support_capability;
-        __pyx_t_13[3] = __pyx_cur_scope->__pyx_v_task_type;
+        __pyx_t_13[3] = __pyx_t_6;
         __pyx_t_13[4] = __pyx_mstate_global->__pyx_kp_u__2;
-        __pyx_t_3 = __Pyx_PyUnicode_Join(__pyx_t_13, 5, 10 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_4) + 31 + __Pyx_PyUnicode_GET_LENGTH(__pyx_cur_scope->__pyx_v_task_type) + 2, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_4) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_cur_scope->__pyx_v_task_type));
-        if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 49, __pyx_L6_error)
-        __Pyx_GOTREF(__pyx_t_3);
+        __pyx_t_14 = __Pyx_PyUnicode_Join(__pyx_t_13, 5, 10 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_4) + 31 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_6) + 2, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_4) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_6));
+        if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 49, __pyx_L6_error)
+        __Pyx_GOTREF(__pyx_t_14);
         __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-        __pyx_t_6 = 1;
+        __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+        __pyx_t_7 = 1;
         #if CYTHON_UNPACK_METHODS
-        if (unlikely(PyMethod_Check(__pyx_t_12))) {
-          __pyx_t_2 = PyMethod_GET_SELF(__pyx_t_12);
+        if (unlikely(PyMethod_Check(__pyx_t_3))) {
+          __pyx_t_2 = PyMethod_GET_SELF(__pyx_t_3);
           assert(__pyx_t_2);
-          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_12);
+          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_3);
           __Pyx_INCREF(__pyx_t_2);
           __Pyx_INCREF(__pyx__function);
-          __Pyx_DECREF_SET(__pyx_t_12, __pyx__function);
-          __pyx_t_6 = 0;
+          __Pyx_DECREF_SET(__pyx_t_3, __pyx__function);
+          __pyx_t_7 = 0;
         }
         #endif
         {
-          PyObject *__pyx_callargs[2] = {__pyx_t_2, __pyx_t_3};
-          __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_12, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+          PyObject *__pyx_callargs[2] = {__pyx_t_2, __pyx_t_14};
+          __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_3, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
           __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
+          __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
           __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-          __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
           if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 49, __pyx_L6_error)
           __Pyx_GOTREF(__pyx_t_1);
         }
@@ -3601,9 +3587,9 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *                 raise ProviderExecutorError(f"Provider '{actual_provider_name}' does not implement method '{task_type}'.")
  * 
 */
-      __pyx_t_11 = __Pyx_PyObject_IsTrue(__pyx_cur_scope->__pyx_v_method); if (unlikely((__pyx_t_11 < 0))) __PYX_ERR(0, 55, __pyx_L6_error)
-      __pyx_t_7 = (!__pyx_t_11);
-      if (unlikely(__pyx_t_7)) {
+      __pyx_t_12 = __Pyx_PyObject_IsTrue(__pyx_cur_scope->__pyx_v_method); if (unlikely((__pyx_t_12 < 0))) __PYX_ERR(0, 55, __pyx_L6_error)
+      __pyx_t_8 = (!__pyx_t_12);
+      if (unlikely(__pyx_t_8)) {
 
         /* "aegis/packages/runtime/managers/provider_executor.py":56
  * 
@@ -3612,38 +3598,41 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  * 
  *             if asyncio.iscoroutinefunction(method):
 */
-        __pyx_t_12 = NULL;
-        __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_ProviderExecutorError); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 56, __pyx_L6_error)
-        __Pyx_GOTREF(__pyx_t_3);
+        __pyx_t_3 = NULL;
+        __Pyx_GetModuleGlobalName(__pyx_t_14, __pyx_mstate_global->__pyx_n_u_ProviderExecutorError); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 56, __pyx_L6_error)
+        __Pyx_GOTREF(__pyx_t_14);
         __pyx_t_2 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_actual_provider_name, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 56, __pyx_L6_error)
         __Pyx_GOTREF(__pyx_t_2);
+        __pyx_t_6 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_task_type, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 56, __pyx_L6_error)
+        __Pyx_GOTREF(__pyx_t_6);
         __pyx_t_13[0] = __pyx_mstate_global->__pyx_kp_u_Provider;
         __pyx_t_13[1] = __pyx_t_2;
         __pyx_t_13[2] = __pyx_mstate_global->__pyx_kp_u_does_not_implement_method;
-        __pyx_t_13[3] = __pyx_cur_scope->__pyx_v_task_type;
+        __pyx_t_13[3] = __pyx_t_6;
         __pyx_t_13[4] = __pyx_mstate_global->__pyx_kp_u__2;
-        __pyx_t_4 = __Pyx_PyUnicode_Join(__pyx_t_13, 5, 10 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_2) + 29 + __Pyx_PyUnicode_GET_LENGTH(__pyx_cur_scope->__pyx_v_task_type) + 2, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_2) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_cur_scope->__pyx_v_task_type));
+        __pyx_t_4 = __Pyx_PyUnicode_Join(__pyx_t_13, 5, 10 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_2) + 29 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_6) + 2, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_2) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_6));
         if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 56, __pyx_L6_error)
         __Pyx_GOTREF(__pyx_t_4);
         __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-        __pyx_t_6 = 1;
+        __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+        __pyx_t_7 = 1;
         #if CYTHON_UNPACK_METHODS
-        if (unlikely(PyMethod_Check(__pyx_t_3))) {
-          __pyx_t_12 = PyMethod_GET_SELF(__pyx_t_3);
-          assert(__pyx_t_12);
-          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_3);
-          __Pyx_INCREF(__pyx_t_12);
+        if (unlikely(PyMethod_Check(__pyx_t_14))) {
+          __pyx_t_3 = PyMethod_GET_SELF(__pyx_t_14);
+          assert(__pyx_t_3);
+          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_14);
+          __Pyx_INCREF(__pyx_t_3);
           __Pyx_INCREF(__pyx__function);
-          __Pyx_DECREF_SET(__pyx_t_3, __pyx__function);
-          __pyx_t_6 = 0;
+          __Pyx_DECREF_SET(__pyx_t_14, __pyx__function);
+          __pyx_t_7 = 0;
         }
         #endif
         {
-          PyObject *__pyx_callargs[2] = {__pyx_t_12, __pyx_t_4};
-          __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_3, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-          __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
+          PyObject *__pyx_callargs[2] = {__pyx_t_3, __pyx_t_4};
+          __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_14, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+          __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
           __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-          __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+          __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
           if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 56, __pyx_L6_error)
           __Pyx_GOTREF(__pyx_t_1);
         }
@@ -3667,35 +3656,35 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *                 raw_result = await method(**kwargs)
  *             elif callable(method):
 */
-      __pyx_t_3 = NULL;
+      __pyx_t_14 = NULL;
       __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_asyncio); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 58, __pyx_L6_error)
       __Pyx_GOTREF(__pyx_t_4);
-      __pyx_t_12 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_iscoroutinefunction); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 58, __pyx_L6_error)
-      __Pyx_GOTREF(__pyx_t_12);
+      __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_iscoroutinefunction); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 58, __pyx_L6_error)
+      __Pyx_GOTREF(__pyx_t_3);
       __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-      __pyx_t_6 = 1;
+      __pyx_t_7 = 1;
       #if CYTHON_UNPACK_METHODS
-      if (unlikely(PyMethod_Check(__pyx_t_12))) {
-        __pyx_t_3 = PyMethod_GET_SELF(__pyx_t_12);
-        assert(__pyx_t_3);
-        PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_12);
-        __Pyx_INCREF(__pyx_t_3);
+      if (unlikely(PyMethod_Check(__pyx_t_3))) {
+        __pyx_t_14 = PyMethod_GET_SELF(__pyx_t_3);
+        assert(__pyx_t_14);
+        PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_3);
+        __Pyx_INCREF(__pyx_t_14);
         __Pyx_INCREF(__pyx__function);
-        __Pyx_DECREF_SET(__pyx_t_12, __pyx__function);
-        __pyx_t_6 = 0;
+        __Pyx_DECREF_SET(__pyx_t_3, __pyx__function);
+        __pyx_t_7 = 0;
       }
       #endif
       {
-        PyObject *__pyx_callargs[2] = {__pyx_t_3, __pyx_cur_scope->__pyx_v_method};
-        __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_12, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-        __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
-        __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
+        PyObject *__pyx_callargs[2] = {__pyx_t_14, __pyx_cur_scope->__pyx_v_method};
+        __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_3, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+        __Pyx_XDECREF(__pyx_t_14); __pyx_t_14 = 0;
+        __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
         if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 58, __pyx_L6_error)
         __Pyx_GOTREF(__pyx_t_1);
       }
-      __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 58, __pyx_L6_error)
+      __pyx_t_8 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 58, __pyx_L6_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-      if (__pyx_t_7) {
+      if (__pyx_t_8) {
 
         /* "aegis/packages/runtime/managers/provider_executor.py":59
  * 
@@ -3706,19 +3695,19 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
 */
         __pyx_t_1 = PyDict_Copy(__pyx_cur_scope->__pyx_v_kwargs); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 59, __pyx_L6_error)
         __Pyx_GOTREF(__pyx_t_1);
-        __pyx_t_12 = __Pyx_PyObject_Call(__pyx_cur_scope->__pyx_v_method, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_1); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 59, __pyx_L6_error)
-        __Pyx_GOTREF(__pyx_t_12);
+        __pyx_t_3 = __Pyx_PyObject_Call(__pyx_cur_scope->__pyx_v_method, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_1); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 59, __pyx_L6_error)
+        __Pyx_GOTREF(__pyx_t_3);
         __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-        __pyx_t_14 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_12, &__pyx_r);
-        __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
-        if (likely(__pyx_t_14 == PYGEN_NEXT)) {
+        __pyx_t_15 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_3, &__pyx_r);
+        __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+        if (likely(__pyx_t_15 == PYGEN_NEXT)) {
           __Pyx_GOTREF(__pyx_r);
-          __Pyx_XGIVEREF(__pyx_t_8);
-          __pyx_cur_scope->__pyx_t_0 = __pyx_t_8;
           __Pyx_XGIVEREF(__pyx_t_9);
-          __pyx_cur_scope->__pyx_t_1 = __pyx_t_9;
+          __pyx_cur_scope->__pyx_t_0 = __pyx_t_9;
           __Pyx_XGIVEREF(__pyx_t_10);
-          __pyx_cur_scope->__pyx_t_2 = __pyx_t_10;
+          __pyx_cur_scope->__pyx_t_1 = __pyx_t_10;
+          __Pyx_XGIVEREF(__pyx_t_11);
+          __pyx_cur_scope->__pyx_t_2 = __pyx_t_11;
           __Pyx_XGIVEREF(__pyx_r);
           __Pyx_RefNannyFinishContext();
           __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
@@ -3726,28 +3715,28 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
           __pyx_generator->resume_label = 1;
           return __pyx_r;
           __pyx_L18_resume_from_await:;
-          __pyx_t_8 = __pyx_cur_scope->__pyx_t_0;
+          __pyx_t_9 = __pyx_cur_scope->__pyx_t_0;
           __pyx_cur_scope->__pyx_t_0 = 0;
-          __Pyx_XGOTREF(__pyx_t_8);
-          __pyx_t_9 = __pyx_cur_scope->__pyx_t_1;
-          __pyx_cur_scope->__pyx_t_1 = 0;
           __Pyx_XGOTREF(__pyx_t_9);
-          __pyx_t_10 = __pyx_cur_scope->__pyx_t_2;
-          __pyx_cur_scope->__pyx_t_2 = 0;
+          __pyx_t_10 = __pyx_cur_scope->__pyx_t_1;
+          __pyx_cur_scope->__pyx_t_1 = 0;
           __Pyx_XGOTREF(__pyx_t_10);
+          __pyx_t_11 = __pyx_cur_scope->__pyx_t_2;
+          __pyx_cur_scope->__pyx_t_2 = 0;
+          __Pyx_XGOTREF(__pyx_t_11);
           if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 59, __pyx_L6_error)
-          __pyx_t_12 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_12);
-        } else if (likely(__pyx_t_14 == PYGEN_RETURN)) {
+          __pyx_t_3 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_3);
+        } else if (likely(__pyx_t_15 == PYGEN_RETURN)) {
           __Pyx_GOTREF(__pyx_r);
-          __pyx_t_12 = __pyx_r; __pyx_r = NULL;
+          __pyx_t_3 = __pyx_r; __pyx_r = NULL;
         } else {
           __Pyx_XGOTREF(__pyx_r);
           __PYX_ERR(0, 59, __pyx_L6_error)
         }
         __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_raw_result);
-        __Pyx_DECREF_SET(__pyx_cur_scope->__pyx_v_raw_result, __pyx_t_12);
-        __Pyx_GIVEREF(__pyx_t_12);
-        __pyx_t_12 = 0;
+        __Pyx_DECREF_SET(__pyx_cur_scope->__pyx_v_raw_result, __pyx_t_3);
+        __Pyx_GIVEREF(__pyx_t_3);
+        __pyx_t_3 = 0;
 
         /* "aegis/packages/runtime/managers/provider_executor.py":58
  *                 raise ProviderExecutorError(f"Provider '{actual_provider_name}' does not implement method '{task_type}'.")
@@ -3766,8 +3755,8 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *                 raw_result = await asyncio.to_thread(method, **kwargs)
  *             else:
 */
-      __pyx_t_7 = __Pyx_PyCallable_Check(__pyx_cur_scope->__pyx_v_method); if (unlikely(__pyx_t_7 == ((int)-1))) __PYX_ERR(0, 60, __pyx_L6_error)
-      if (likely(__pyx_t_7)) {
+      __pyx_t_8 = __Pyx_PyCallable_Check(__pyx_cur_scope->__pyx_v_method); if (unlikely(__pyx_t_8 == ((int)-1))) __PYX_ERR(0, 60, __pyx_L6_error)
+      if (likely(__pyx_t_8)) {
 
         /* "aegis/packages/runtime/managers/provider_executor.py":61
  *                 raw_result = await method(**kwargs)
@@ -3777,14 +3766,14 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *                 raise ProviderExecutorError(f"'{task_type}' on Provider '{actual_provider_name}' is not callable.")
 */
         __pyx_t_1 = NULL;
-        __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_asyncio); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 61, __pyx_L6_error)
-        __Pyx_GOTREF(__pyx_t_3);
-        __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_to_thread); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 61, __pyx_L6_error)
+        __Pyx_GetModuleGlobalName(__pyx_t_14, __pyx_mstate_global->__pyx_n_u_asyncio); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 61, __pyx_L6_error)
+        __Pyx_GOTREF(__pyx_t_14);
+        __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_14, __pyx_mstate_global->__pyx_n_u_to_thread); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 61, __pyx_L6_error)
         __Pyx_GOTREF(__pyx_t_4);
-        __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-        __pyx_t_3 = PyDict_Copy(__pyx_cur_scope->__pyx_v_kwargs); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 61, __pyx_L6_error)
-        __Pyx_GOTREF(__pyx_t_3);
-        __pyx_t_6 = 1;
+        __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
+        __pyx_t_14 = PyDict_Copy(__pyx_cur_scope->__pyx_v_kwargs); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 61, __pyx_L6_error)
+        __Pyx_GOTREF(__pyx_t_14);
+        __pyx_t_7 = 1;
         #if CYTHON_UNPACK_METHODS
         if (unlikely(PyMethod_Check(__pyx_t_4))) {
           __pyx_t_1 = PyMethod_GET_SELF(__pyx_t_4);
@@ -3793,28 +3782,28 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
           __Pyx_INCREF(__pyx_t_1);
           __Pyx_INCREF(__pyx__function);
           __Pyx_DECREF_SET(__pyx_t_4, __pyx__function);
-          __pyx_t_6 = 0;
+          __pyx_t_7 = 0;
         }
         #endif
         {
           PyObject *__pyx_callargs[2] = {__pyx_t_1, __pyx_cur_scope->__pyx_v_method};
-          __pyx_t_12 = __Pyx_PyObject_FastCallDict((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_3);
+          __pyx_t_3 = __Pyx_PyObject_FastCallDict((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_14);
           __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
-          __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+          __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
           __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-          if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 61, __pyx_L6_error)
-          __Pyx_GOTREF(__pyx_t_12);
+          if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 61, __pyx_L6_error)
+          __Pyx_GOTREF(__pyx_t_3);
         }
-        __pyx_t_14 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_12, &__pyx_r);
-        __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
-        if (likely(__pyx_t_14 == PYGEN_NEXT)) {
+        __pyx_t_15 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_3, &__pyx_r);
+        __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+        if (likely(__pyx_t_15 == PYGEN_NEXT)) {
           __Pyx_GOTREF(__pyx_r);
-          __Pyx_XGIVEREF(__pyx_t_8);
-          __pyx_cur_scope->__pyx_t_0 = __pyx_t_8;
           __Pyx_XGIVEREF(__pyx_t_9);
-          __pyx_cur_scope->__pyx_t_1 = __pyx_t_9;
+          __pyx_cur_scope->__pyx_t_0 = __pyx_t_9;
           __Pyx_XGIVEREF(__pyx_t_10);
-          __pyx_cur_scope->__pyx_t_2 = __pyx_t_10;
+          __pyx_cur_scope->__pyx_t_1 = __pyx_t_10;
+          __Pyx_XGIVEREF(__pyx_t_11);
+          __pyx_cur_scope->__pyx_t_2 = __pyx_t_11;
           __Pyx_XGIVEREF(__pyx_r);
           __Pyx_RefNannyFinishContext();
           __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
@@ -3822,28 +3811,28 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
           __pyx_generator->resume_label = 2;
           return __pyx_r;
           __pyx_L19_resume_from_await:;
-          __pyx_t_8 = __pyx_cur_scope->__pyx_t_0;
+          __pyx_t_9 = __pyx_cur_scope->__pyx_t_0;
           __pyx_cur_scope->__pyx_t_0 = 0;
-          __Pyx_XGOTREF(__pyx_t_8);
-          __pyx_t_9 = __pyx_cur_scope->__pyx_t_1;
-          __pyx_cur_scope->__pyx_t_1 = 0;
           __Pyx_XGOTREF(__pyx_t_9);
-          __pyx_t_10 = __pyx_cur_scope->__pyx_t_2;
-          __pyx_cur_scope->__pyx_t_2 = 0;
+          __pyx_t_10 = __pyx_cur_scope->__pyx_t_1;
+          __pyx_cur_scope->__pyx_t_1 = 0;
           __Pyx_XGOTREF(__pyx_t_10);
+          __pyx_t_11 = __pyx_cur_scope->__pyx_t_2;
+          __pyx_cur_scope->__pyx_t_2 = 0;
+          __Pyx_XGOTREF(__pyx_t_11);
           if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 61, __pyx_L6_error)
-          __pyx_t_12 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_12);
-        } else if (likely(__pyx_t_14 == PYGEN_RETURN)) {
+          __pyx_t_3 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_3);
+        } else if (likely(__pyx_t_15 == PYGEN_RETURN)) {
           __Pyx_GOTREF(__pyx_r);
-          __pyx_t_12 = __pyx_r; __pyx_r = NULL;
+          __pyx_t_3 = __pyx_r; __pyx_r = NULL;
         } else {
           __Pyx_XGOTREF(__pyx_r);
           __PYX_ERR(0, 61, __pyx_L6_error)
         }
         __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_raw_result);
-        __Pyx_DECREF_SET(__pyx_cur_scope->__pyx_v_raw_result, __pyx_t_12);
-        __Pyx_GIVEREF(__pyx_t_12);
-        __pyx_t_12 = 0;
+        __Pyx_DECREF_SET(__pyx_cur_scope->__pyx_v_raw_result, __pyx_t_3);
+        __Pyx_GIVEREF(__pyx_t_3);
+        __pyx_t_3 = 0;
 
         /* "aegis/packages/runtime/managers/provider_executor.py":60
  *             if asyncio.iscoroutinefunction(method):
@@ -3864,42 +3853,45 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
 */
       /*else*/ {
         __pyx_t_4 = NULL;
-        __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_ProviderExecutorError); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 63, __pyx_L6_error)
-        __Pyx_GOTREF(__pyx_t_3);
-        __pyx_t_1 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_actual_provider_name, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 63, __pyx_L6_error)
+        __Pyx_GetModuleGlobalName(__pyx_t_14, __pyx_mstate_global->__pyx_n_u_ProviderExecutorError); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 63, __pyx_L6_error)
+        __Pyx_GOTREF(__pyx_t_14);
+        __pyx_t_1 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_task_type, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 63, __pyx_L6_error)
         __Pyx_GOTREF(__pyx_t_1);
+        __pyx_t_6 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_actual_provider_name, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 63, __pyx_L6_error)
+        __Pyx_GOTREF(__pyx_t_6);
         __pyx_t_13[0] = __pyx_mstate_global->__pyx_kp_u_;
-        __pyx_t_13[1] = __pyx_cur_scope->__pyx_v_task_type;
+        __pyx_t_13[1] = __pyx_t_1;
         __pyx_t_13[2] = __pyx_mstate_global->__pyx_kp_u_on_Provider;
-        __pyx_t_13[3] = __pyx_t_1;
+        __pyx_t_13[3] = __pyx_t_6;
         __pyx_t_13[4] = __pyx_mstate_global->__pyx_kp_u_is_not_callable;
-        __pyx_t_2 = __Pyx_PyUnicode_Join(__pyx_t_13, 5, 1 + __Pyx_PyUnicode_GET_LENGTH(__pyx_cur_scope->__pyx_v_task_type) + 15 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_1) + 18, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_cur_scope->__pyx_v_task_type) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_1));
+        __pyx_t_2 = __Pyx_PyUnicode_Join(__pyx_t_13, 5, 1 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_1) + 15 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_6) + 18, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_1) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_6));
         if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 63, __pyx_L6_error)
         __Pyx_GOTREF(__pyx_t_2);
         __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-        __pyx_t_6 = 1;
+        __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+        __pyx_t_7 = 1;
         #if CYTHON_UNPACK_METHODS
-        if (unlikely(PyMethod_Check(__pyx_t_3))) {
-          __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_3);
+        if (unlikely(PyMethod_Check(__pyx_t_14))) {
+          __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_14);
           assert(__pyx_t_4);
-          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_3);
+          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_14);
           __Pyx_INCREF(__pyx_t_4);
           __Pyx_INCREF(__pyx__function);
-          __Pyx_DECREF_SET(__pyx_t_3, __pyx__function);
-          __pyx_t_6 = 0;
+          __Pyx_DECREF_SET(__pyx_t_14, __pyx__function);
+          __pyx_t_7 = 0;
         }
         #endif
         {
           PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_t_2};
-          __pyx_t_12 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_3, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+          __pyx_t_3 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_14, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
           __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
           __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-          __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-          if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 63, __pyx_L6_error)
-          __Pyx_GOTREF(__pyx_t_12);
+          __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
+          if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 63, __pyx_L6_error)
+          __Pyx_GOTREF(__pyx_t_3);
         }
-        __Pyx_Raise(__pyx_t_12, 0, 0, 0);
-        __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
+        __Pyx_Raise(__pyx_t_3, 0, 0, 0);
+        __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
         __PYX_ERR(0, 63, __pyx_L6_error)
       }
       __pyx_L17:;
@@ -3921,16 +3913,17 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *             registered_provider = self.registry.get_provider(provider_name)
 */
     }
-    __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
     __Pyx_XDECREF(__pyx_t_9); __pyx_t_9 = 0;
     __Pyx_XDECREF(__pyx_t_10); __pyx_t_10 = 0;
+    __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
     goto __pyx_L11_try_end;
     __pyx_L6_error:;
     __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
-    __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
+    __Pyx_XDECREF(__pyx_t_14); __pyx_t_14 = 0;
     __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
     __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+    __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
 
     /* "aegis/packages/runtime/managers/provider_executor.py":66
  * 
@@ -3939,16 +3932,16 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *             logger.error(f"Provider execution failed for {task_type}: {e}")
  *             raw_result = str(e)
 */
-    __pyx_t_15 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_Exception))));
-    if (__pyx_t_15) {
+    __pyx_t_16 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_Exception))));
+    if (__pyx_t_16) {
       __Pyx_AddTraceback("aegis.packages.runtime.managers.provider_executor.ProviderExecutor.execute", __pyx_clineno, __pyx_lineno, __pyx_filename);
-      if (__Pyx_GetException(&__pyx_t_12, &__pyx_t_3, &__pyx_t_2) < 0) __PYX_ERR(0, 66, __pyx_L8_except_error)
-      __Pyx_XGOTREF(__pyx_t_12);
+      if (__Pyx_GetException(&__pyx_t_3, &__pyx_t_14, &__pyx_t_2) < 0) __PYX_ERR(0, 66, __pyx_L8_except_error)
       __Pyx_XGOTREF(__pyx_t_3);
+      __Pyx_XGOTREF(__pyx_t_14);
       __Pyx_XGOTREF(__pyx_t_2);
-      __Pyx_INCREF(__pyx_t_3);
-      __Pyx_GIVEREF(__pyx_t_3);
-      __pyx_cur_scope->__pyx_v_e = __pyx_t_3;
+      __Pyx_INCREF(__pyx_t_14);
+      __Pyx_GIVEREF(__pyx_t_14);
+      __pyx_cur_scope->__pyx_v_e = __pyx_t_14;
       /*try:*/ {
 
         /* "aegis/packages/runtime/managers/provider_executor.py":67
@@ -3958,39 +3951,42 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *             raw_result = str(e)
  *             exception_details = str(e)
 */
-        __pyx_t_1 = NULL;
-        __Pyx_GetModuleGlobalName(__pyx_t_16, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 67, __pyx_L25_error)
-        __Pyx_GOTREF(__pyx_t_16);
-        __pyx_t_17 = __Pyx_PyObject_GetAttrStr(__pyx_t_16, __pyx_mstate_global->__pyx_n_u_error); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 67, __pyx_L25_error)
+        __pyx_t_6 = NULL;
+        __Pyx_GetModuleGlobalName(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 67, __pyx_L25_error)
+        __Pyx_GOTREF(__pyx_t_1);
+        __pyx_t_17 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_error); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 67, __pyx_L25_error)
         __Pyx_GOTREF(__pyx_t_17);
-        __Pyx_DECREF(__pyx_t_16); __pyx_t_16 = 0;
-        __pyx_t_16 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 67, __pyx_L25_error)
-        __Pyx_GOTREF(__pyx_t_16);
-        __pyx_t_18[0] = __pyx_mstate_global->__pyx_kp_u_Provider_execution_failed_for;
-        __pyx_t_18[1] = __pyx_cur_scope->__pyx_v_task_type;
-        __pyx_t_18[2] = __pyx_mstate_global->__pyx_kp_u__3;
-        __pyx_t_18[3] = __pyx_t_16;
-        __pyx_t_19 = __Pyx_PyUnicode_Join(__pyx_t_18, 4, 30 + __Pyx_PyUnicode_GET_LENGTH(__pyx_cur_scope->__pyx_v_task_type) + 2 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_16), 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_cur_scope->__pyx_v_task_type) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_16));
-        if (unlikely(!__pyx_t_19)) __PYX_ERR(0, 67, __pyx_L25_error)
-        __Pyx_GOTREF(__pyx_t_19);
-        __Pyx_DECREF(__pyx_t_16); __pyx_t_16 = 0;
-        __pyx_t_6 = 1;
+        __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+        __pyx_t_1 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_task_type, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 67, __pyx_L25_error)
+        __Pyx_GOTREF(__pyx_t_1);
+        __pyx_t_18 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 67, __pyx_L25_error)
+        __Pyx_GOTREF(__pyx_t_18);
+        __pyx_t_19[0] = __pyx_mstate_global->__pyx_kp_u_Provider_execution_failed_for;
+        __pyx_t_19[1] = __pyx_t_1;
+        __pyx_t_19[2] = __pyx_mstate_global->__pyx_kp_u__3;
+        __pyx_t_19[3] = __pyx_t_18;
+        __pyx_t_20 = __Pyx_PyUnicode_Join(__pyx_t_19, 4, 30 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_1) + 2 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_18), 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_1) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_18));
+        if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 67, __pyx_L25_error)
+        __Pyx_GOTREF(__pyx_t_20);
+        __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+        __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+        __pyx_t_7 = 1;
         #if CYTHON_UNPACK_METHODS
         if (unlikely(PyMethod_Check(__pyx_t_17))) {
-          __pyx_t_1 = PyMethod_GET_SELF(__pyx_t_17);
-          assert(__pyx_t_1);
+          __pyx_t_6 = PyMethod_GET_SELF(__pyx_t_17);
+          assert(__pyx_t_6);
           PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_17);
-          __Pyx_INCREF(__pyx_t_1);
+          __Pyx_INCREF(__pyx_t_6);
           __Pyx_INCREF(__pyx__function);
           __Pyx_DECREF_SET(__pyx_t_17, __pyx__function);
-          __pyx_t_6 = 0;
+          __pyx_t_7 = 0;
         }
         #endif
         {
-          PyObject *__pyx_callargs[2] = {__pyx_t_1, __pyx_t_19};
-          __pyx_t_4 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_17, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-          __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
-          __Pyx_DECREF(__pyx_t_19); __pyx_t_19 = 0;
+          PyObject *__pyx_callargs[2] = {__pyx_t_6, __pyx_t_20};
+          __pyx_t_4 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_17, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+          __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+          __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
           __Pyx_DECREF(__pyx_t_17); __pyx_t_17 = 0;
           if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 67, __pyx_L25_error)
           __Pyx_GOTREF(__pyx_t_4);
@@ -4042,41 +4038,42 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
         __pyx_L25_error:;
         /*exception exit:*/{
           __Pyx_PyThreadState_assign
-          __pyx_t_22 = 0; __pyx_t_23 = 0; __pyx_t_24 = 0; __pyx_t_25 = 0; __pyx_t_26 = 0; __pyx_t_27 = 0;
+          __pyx_t_23 = 0; __pyx_t_24 = 0; __pyx_t_25 = 0; __pyx_t_26 = 0; __pyx_t_27 = 0; __pyx_t_28 = 0;
           __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
-          __Pyx_XDECREF(__pyx_t_16); __pyx_t_16 = 0;
           __Pyx_XDECREF(__pyx_t_17); __pyx_t_17 = 0;
-          __Pyx_XDECREF(__pyx_t_19); __pyx_t_19 = 0;
+          __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
+          __Pyx_XDECREF(__pyx_t_20); __pyx_t_20 = 0;
           __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-           __Pyx_ExceptionSwap(&__pyx_t_25, &__pyx_t_26, &__pyx_t_27);
-          if ( unlikely(__Pyx_GetException(&__pyx_t_22, &__pyx_t_23, &__pyx_t_24) < 0)) __Pyx_ErrFetch(&__pyx_t_22, &__pyx_t_23, &__pyx_t_24);
-          __Pyx_XGOTREF(__pyx_t_22);
+          __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+           __Pyx_ExceptionSwap(&__pyx_t_26, &__pyx_t_27, &__pyx_t_28);
+          if ( unlikely(__Pyx_GetException(&__pyx_t_23, &__pyx_t_24, &__pyx_t_25) < 0)) __Pyx_ErrFetch(&__pyx_t_23, &__pyx_t_24, &__pyx_t_25);
           __Pyx_XGOTREF(__pyx_t_23);
           __Pyx_XGOTREF(__pyx_t_24);
           __Pyx_XGOTREF(__pyx_t_25);
           __Pyx_XGOTREF(__pyx_t_26);
           __Pyx_XGOTREF(__pyx_t_27);
-          __pyx_t_15 = __pyx_lineno; __pyx_t_20 = __pyx_clineno; __pyx_t_21 = __pyx_filename;
+          __Pyx_XGOTREF(__pyx_t_28);
+          __pyx_t_16 = __pyx_lineno; __pyx_t_21 = __pyx_clineno; __pyx_t_22 = __pyx_filename;
           {
             __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_e);
             __Pyx_DECREF(__pyx_cur_scope->__pyx_v_e); __pyx_cur_scope->__pyx_v_e = 0;
           }
-          __Pyx_XGIVEREF(__pyx_t_25);
           __Pyx_XGIVEREF(__pyx_t_26);
           __Pyx_XGIVEREF(__pyx_t_27);
-          __Pyx_ExceptionReset(__pyx_t_25, __pyx_t_26, __pyx_t_27);
-          __Pyx_XGIVEREF(__pyx_t_22);
+          __Pyx_XGIVEREF(__pyx_t_28);
+          __Pyx_ExceptionReset(__pyx_t_26, __pyx_t_27, __pyx_t_28);
           __Pyx_XGIVEREF(__pyx_t_23);
           __Pyx_XGIVEREF(__pyx_t_24);
-          __Pyx_ErrRestore(__pyx_t_22, __pyx_t_23, __pyx_t_24);
-          __pyx_t_22 = 0; __pyx_t_23 = 0; __pyx_t_24 = 0; __pyx_t_25 = 0; __pyx_t_26 = 0; __pyx_t_27 = 0;
-          __pyx_lineno = __pyx_t_15; __pyx_clineno = __pyx_t_20; __pyx_filename = __pyx_t_21;
+          __Pyx_XGIVEREF(__pyx_t_25);
+          __Pyx_ErrRestore(__pyx_t_23, __pyx_t_24, __pyx_t_25);
+          __pyx_t_23 = 0; __pyx_t_24 = 0; __pyx_t_25 = 0; __pyx_t_26 = 0; __pyx_t_27 = 0; __pyx_t_28 = 0;
+          __pyx_lineno = __pyx_t_16; __pyx_clineno = __pyx_t_21; __pyx_filename = __pyx_t_22;
           goto __pyx_L8_except_error;
         }
         __pyx_L26:;
       }
-      __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
       __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
+      __Pyx_XDECREF(__pyx_t_14); __pyx_t_14 = 0;
       __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
       goto __pyx_L7_exception_handled;
     }
@@ -4090,16 +4087,16 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *             registered_provider = self.registry.get_provider(provider_name)
 */
     __pyx_L8_except_error:;
-    __Pyx_XGIVEREF(__pyx_t_8);
     __Pyx_XGIVEREF(__pyx_t_9);
     __Pyx_XGIVEREF(__pyx_t_10);
-    __Pyx_ExceptionReset(__pyx_t_8, __pyx_t_9, __pyx_t_10);
+    __Pyx_XGIVEREF(__pyx_t_11);
+    __Pyx_ExceptionReset(__pyx_t_9, __pyx_t_10, __pyx_t_11);
     goto __pyx_L1_error;
     __pyx_L7_exception_handled:;
-    __Pyx_XGIVEREF(__pyx_t_8);
     __Pyx_XGIVEREF(__pyx_t_9);
     __Pyx_XGIVEREF(__pyx_t_10);
-    __Pyx_ExceptionReset(__pyx_t_8, __pyx_t_9, __pyx_t_10);
+    __Pyx_XGIVEREF(__pyx_t_11);
+    __Pyx_ExceptionReset(__pyx_t_9, __pyx_t_10, __pyx_t_11);
     __pyx_L11_try_end:;
   }
 
@@ -4110,28 +4107,28 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  * 
  *         # 4. Collect Execution Metrics
 */
-  __pyx_t_3 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_12, __pyx_mstate_global->__pyx_n_u_time); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 71, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_12);
-  __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_12, __pyx_mstate_global->__pyx_n_u_time); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 71, __pyx_L1_error)
+  __pyx_t_14 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_time); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 71, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_3);
+  __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_time); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 71, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
-  __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
-  __pyx_t_6 = 1;
+  __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+  __pyx_t_7 = 1;
   #if CYTHON_UNPACK_METHODS
   if (unlikely(PyMethod_Check(__pyx_t_4))) {
-    __pyx_t_3 = PyMethod_GET_SELF(__pyx_t_4);
-    assert(__pyx_t_3);
+    __pyx_t_14 = PyMethod_GET_SELF(__pyx_t_4);
+    assert(__pyx_t_14);
     PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_4);
-    __Pyx_INCREF(__pyx_t_3);
+    __Pyx_INCREF(__pyx_t_14);
     __Pyx_INCREF(__pyx__function);
     __Pyx_DECREF_SET(__pyx_t_4, __pyx__function);
-    __pyx_t_6 = 0;
+    __pyx_t_7 = 0;
   }
   #endif
   {
-    PyObject *__pyx_callargs[2] = {__pyx_t_3, NULL};
-    __pyx_t_2 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_6, (1-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-    __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
+    PyObject *__pyx_callargs[2] = {__pyx_t_14, NULL};
+    __pyx_t_2 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_7, (1-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_14); __pyx_t_14 = 0;
     __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
     if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 71, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
@@ -4154,8 +4151,8 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *             success=success,
 */
   __pyx_t_4 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_ExecutionMetadata); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 74, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_3);
+  __Pyx_GetModuleGlobalName(__pyx_t_14, __pyx_mstate_global->__pyx_n_u_ExecutionMetadata); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 74, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_14);
 
   /* "aegis/packages/runtime/managers/provider_executor.py":75
  *         # 4. Collect Execution Metrics
@@ -4164,16 +4161,19 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *             success=success,
  *             execution_time_ms=execution_time_ms,
 */
-  __pyx_t_12 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_actual_provider_name, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 75, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_12);
-  __pyx_t_18[0] = __pyx_mstate_global->__pyx_n_u_provider;
-  __pyx_t_18[1] = __pyx_t_12;
-  __pyx_t_18[2] = __pyx_mstate_global->__pyx_n_u__4;
-  __pyx_t_18[3] = __pyx_cur_scope->__pyx_v_task_type;
-  __pyx_t_17 = __Pyx_PyUnicode_Join(__pyx_t_18, 4, 9 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_12) + 1 + __Pyx_PyUnicode_GET_LENGTH(__pyx_cur_scope->__pyx_v_task_type), 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_12) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_cur_scope->__pyx_v_task_type));
-  if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 75, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_actual_provider_name, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 75, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_3);
+  __pyx_t_17 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_task_type, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 75, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_17);
-  __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
+  __pyx_t_19[0] = __pyx_mstate_global->__pyx_n_u_provider;
+  __pyx_t_19[1] = __pyx_t_3;
+  __pyx_t_19[2] = __pyx_mstate_global->__pyx_n_u__4;
+  __pyx_t_19[3] = __pyx_t_17;
+  __pyx_t_20 = __Pyx_PyUnicode_Join(__pyx_t_19, 4, 9 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_3) + 1 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_17), 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_3) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_17));
+  if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 75, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_20);
+  __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+  __Pyx_DECREF(__pyx_t_17); __pyx_t_17 = 0;
 
   /* "aegis/packages/runtime/managers/provider_executor.py":76
  *         metadata = ExecutionMetadata(
@@ -4182,8 +4182,8 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *             execution_time_ms=execution_time_ms,
  *             retries_attempted=0, # RetryManager handles this later
 */
-  __pyx_t_12 = __Pyx_PyBool_FromLong(__pyx_cur_scope->__pyx_v_success); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 76, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_12);
+  __pyx_t_17 = __Pyx_PyBool_FromLong(__pyx_cur_scope->__pyx_v_success); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 76, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_17);
 
   /* "aegis/packages/runtime/managers/provider_executor.py":80
  *             retries_attempted=0, # RetryManager handles this later
@@ -4192,34 +4192,34 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
  *         )
  * 
 */
-  __pyx_t_6 = 1;
+  __pyx_t_7 = 1;
   #if CYTHON_UNPACK_METHODS
-  if (unlikely(PyMethod_Check(__pyx_t_3))) {
-    __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_3);
+  if (unlikely(PyMethod_Check(__pyx_t_14))) {
+    __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_14);
     assert(__pyx_t_4);
-    PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_3);
+    PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_14);
     __Pyx_INCREF(__pyx_t_4);
     __Pyx_INCREF(__pyx__function);
-    __Pyx_DECREF_SET(__pyx_t_3, __pyx__function);
-    __pyx_t_6 = 0;
+    __Pyx_DECREF_SET(__pyx_t_14, __pyx__function);
+    __pyx_t_7 = 0;
   }
   #endif
   {
     PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 6 : 0)] = {__pyx_t_4, NULL};
-    __pyx_t_19 = __Pyx_MakeVectorcallBuilderKwds(6); if (unlikely(!__pyx_t_19)) __PYX_ERR(0, 74, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_19);
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_tool_name, __pyx_t_17, __pyx_t_19, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 74, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_success, __pyx_t_12, __pyx_t_19, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 74, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_execution_time_ms, __pyx_cur_scope->__pyx_v_execution_time_ms, __pyx_t_19, __pyx_callargs+1, 2) < (0)) __PYX_ERR(0, 74, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_retries_attempted, __pyx_mstate_global->__pyx_int_0, __pyx_t_19, __pyx_callargs+1, 3) < (0)) __PYX_ERR(0, 74, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_timeout_occurred, Py_False, __pyx_t_19, __pyx_callargs+1, 4) < (0)) __PYX_ERR(0, 74, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_exception_details, __pyx_cur_scope->__pyx_v_exception_details, __pyx_t_19, __pyx_callargs+1, 5) < (0)) __PYX_ERR(0, 74, __pyx_L1_error)
-    __pyx_t_2 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_3, __pyx_callargs+__pyx_t_6, (1-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_19);
+    __pyx_t_3 = __Pyx_MakeVectorcallBuilderKwds(6); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 74, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_3);
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_tool_name, __pyx_t_20, __pyx_t_3, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 74, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_success, __pyx_t_17, __pyx_t_3, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 74, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_execution_time_ms, __pyx_cur_scope->__pyx_v_execution_time_ms, __pyx_t_3, __pyx_callargs+1, 2) < (0)) __PYX_ERR(0, 74, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_retries_attempted, __pyx_mstate_global->__pyx_int_0, __pyx_t_3, __pyx_callargs+1, 3) < (0)) __PYX_ERR(0, 74, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_timeout_occurred, Py_False, __pyx_t_3, __pyx_callargs+1, 4) < (0)) __PYX_ERR(0, 74, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_exception_details, __pyx_cur_scope->__pyx_v_exception_details, __pyx_t_3, __pyx_callargs+1, 5) < (0)) __PYX_ERR(0, 74, __pyx_L1_error)
+    __pyx_t_2 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_14, __pyx_callargs+__pyx_t_7, (1-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_3);
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+    __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
     __Pyx_DECREF(__pyx_t_17); __pyx_t_17 = 0;
-    __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
-    __Pyx_DECREF(__pyx_t_19); __pyx_t_19 = 0;
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+    __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
     if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 74, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
   }
@@ -4241,7 +4241,7 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
   __Pyx_INCREF(__pyx_cur_scope->__pyx_v_metadata);
   __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_metadata);
   if (__Pyx_PyTuple_SET_ITEM(__pyx_t_2, 1, __pyx_cur_scope->__pyx_v_metadata) != (0)) __PYX_ERR(0, 83, __pyx_L1_error);
-  __pyx_r = ((PyObject*)__pyx_t_2);
+  __pyx_r = __pyx_t_2;
   __pyx_t_2 = 0;
   goto __pyx_L0;
   CYTHON_MAYBE_UNUSED_VAR(__pyx_cur_scope);
@@ -4260,10 +4260,11 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_17provider_executo
   __Pyx_XDECREF(__pyx_t_2);
   __Pyx_XDECREF(__pyx_t_3);
   __Pyx_XDECREF(__pyx_t_4);
-  __Pyx_XDECREF(__pyx_t_12);
-  __Pyx_XDECREF(__pyx_t_16);
+  __Pyx_XDECREF(__pyx_t_6);
+  __Pyx_XDECREF(__pyx_t_14);
   __Pyx_XDECREF(__pyx_t_17);
-  __Pyx_XDECREF(__pyx_t_19);
+  __Pyx_XDECREF(__pyx_t_18);
+  __Pyx_XDECREF(__pyx_t_20);
   if (__Pyx_PyErr_Occurred()) {
     __Pyx_Generator_Replace_StopIteration(0);
     __Pyx_AddTraceback("execute", __pyx_clineno, __pyx_lineno, __pyx_filename);
@@ -4382,6 +4383,9 @@ static int __pyx_tp_traverse_5aegis_8packages_7runtime_8managers_17provider_exec
   if (p->__pyx_v_method) {
     e = (*v)(p->__pyx_v_method, a); if (e) return e;
   }
+  if (p->__pyx_v_provider_name) {
+    e = (*v)(p->__pyx_v_provider_name, a); if (e) return e;
+  }
   if (p->__pyx_v_raw_result) {
     e = (*v)(p->__pyx_v_raw_result, a); if (e) return e;
   }
@@ -4393,6 +4397,9 @@ static int __pyx_tp_traverse_5aegis_8packages_7runtime_8managers_17provider_exec
   }
   if (p->__pyx_v_start_time) {
     e = (*v)(p->__pyx_v_start_time, a); if (e) return e;
+  }
+  if (p->__pyx_v_task_type) {
+    e = (*v)(p->__pyx_v_task_type, a); if (e) return e;
   }
   if (p->__pyx_t_0) {
     e = (*v)(p->__pyx_t_0, a); if (e) return e;
@@ -5216,34 +5223,34 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 9; } index[] = {{1},{261},{25},{179},{10},{30},{69},{2},{2},{1},{1},{8},{21},{49},{52},{7},{29},{31},{6},{2},{14},{18},{9},{15},{10},{29},{3},{17},{16},{21},{25},{24},{16},{20},{1},{20},{49},{12},{7},{18},{9},{12},{18},{5},{5},{7},{1},{7},{5},{17},{10},{7},{17},{8},{9},{12},{8},{13},{19},{5},{6},{6},{7},{8},{13},{8},{6},{6},{10},{15},{4},{8},{4},{3},{11},{9},{13},{17},{12},{10},{19},{8},{17},{6},{4},{4},{12},{10},{10},{3},{7},{9},{8},{5},{4},{16},{9},{9},{6},{7},{5},{6},{12},{13}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (957 bytes) */
-const char* const cstring = "BZh91AY&SY\203\324\352Q\000\000>\177\362dT \000`\347\204X\257'\324\016\277\377\377\344\000@\000@@@@@P\003\255\263\333gT\032wF\357\r5\004\032#\004\230\322zO\324C@\032\000\321\246A\261A\246\220\000\211\250\032h\006\200\r\000\000\000h4\002@\247\352\217i#\3244\000\000\000\000\001\240\346\023\000\230\0010\230M0\000\000\2314\3200\224\322\0014\23255<j5= \320\000\000\000\032\010SP?\327_N\023\265\222]\020\t\200\r~\320\370\360V\361\236Q\367\230n[m\336\035\0334l|\203=\364L\301\310\314\316\266\035p\260,U\372\250\007T\234y\205\256\312\033\311\\X\344\351\351\031=\357\220\220\271\273~\022\205\2754\247\221J\014\204X[\016\366i\325\254\223\351\032\337\201P \021D(\247_VY\336v|H+3\352\304\274+\014Z\300!\267R\027\320j\331\177\253&-t'\351\230\330\025+F\326\325\347\2128\304F\362\212\245B\210\331\"\253]\217Y\242\010\232\324\204p.=(\303\252\245\020\261s\265q\312!\222)\003\367\013E\324#\010\241\317\363\265\025hs\025\026\024\233T\264\311\300}6%<\254\221\276@P\013\341\373\367\2136}E\371`\230H\235q\200\360\252491K\030\n\306\231!\210eH+\255kmLVJ\204\366\347@\031H\223\005P\262-\032r6\320\200\335\223\217B\303\226ML\202\266v\002\361q [^M4\346\337\266\312\223\031\211^\262\344\260\244\240L\3020\336qZj\203\354\311\367\264\234NpF\244\321Y)|<\263b@\004\266\373\024F.\254\327`\315\261s\260\310\004\234\031Q\322,\232\265D\343~O\236(\262\314\301\232\310f\311\370\22078o\2520\322\217\272a{\224\212\331\\\271k\250\315\263\003\316d,\016B\323J\222q\227\005#\240\341\256\237\257\006b\352Ba[\274\rf\200OU\332\222\230\305$\241\235\327Zf1\237\361?H\314;GV\202\306\000YC*\301\250\253\246;\236\207\002l6\311]\250\023\201\033\363Hl\310-E\211\356.\304\234\333JI\260\314\3139i\020\272\220\345k!\354\260\346\224\310\314\300r\204vg\231\327\344\263T\022\243\216\274\365\254b\357\235\245,+X\275\"\303\311\330HI\332\001\0234\030\367E\022J\227MZ;\003\316D\233i>\251\347j\261\325h\310\222\300\245P\355/\004\330\3015\325\t\2713\002\331\034B\r\004`\263\244@\026\004\344\\\231K\036\014Ys\313zd\206b\013_9\305\271OUy\223tp6k\206\224\005l\035""\260w\254\013\3060lD-\256\317t\016\010B@:\214\373\023\216\271\314zZ\312\2157c\254\2534\021a\272\211h%z\220\241\010P\006>\033D<\201%\236!{\002\327\214p\023WT \231\023i\364\224A(@\210\202\221\246\241\311\021\020\347$\310\361\217TC\004\235h\214\000\213F{\363s\020(\271\213\000\246\346\233\213ZxqE&\3353(\0061\002\266d\3104\271\312q\261m)\311\330M\022cY\231LoEs\327.\224\202X\274\245\305\226a\021M\200\340\232\027\322sa\251P\217\220u\025\3246\225K0\303>-s\252Kduhp\336\330IMl\262\004\3100L\017\370\327\226\334\311\014\30523,e\205\006pP\202A \244\264\304\351\336\245&:D\321\000\3150\262\336k\337c\256\364\362\377\270\273\222)\302\204\204\036\247R\210";
-    PyObject *data = __Pyx_DecompressString(cstring, 957, 2);
+    const struct { const unsigned int length: 9; } index[] = {{1},{261},{25},{10},{30},{69},{2},{2},{1},{1},{21},{49},{52},{7},{29},{31},{6},{2},{14},{18},{9},{15},{10},{29},{3},{17},{16},{21},{25},{24},{16},{20},{1},{20},{49},{12},{7},{18},{9},{12},{18},{5},{5},{7},{1},{7},{5},{17},{10},{7},{17},{8},{9},{12},{8},{13},{19},{5},{6},{6},{7},{8},{13},{8},{6},{6},{10},{15},{4},{8},{4},{3},{11},{9},{13},{17},{12},{10},{19},{8},{17},{6},{4},{4},{12},{10},{10},{3},{7},{9},{8},{5},{4},{16},{9},{9},{6},{7},{5},{6},{12},{13}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (847 bytes) */
+const char* const cstring = "BZh91AY&SYB\007\345%\000\0001\177\362dT \000`\345\200\030\256\007\324\016\277\357\377\344\000@\000@@@@@P\003.\333o\000\n\326\270jz\202\230 \332C@\000\000\032\000\006j\r4\205<4M)\246\200\000\000\000\000\033P\346\000\t\200\000\230\000\000\000\0005<\242m\020\232@z\236\220\323\023@\003&\322\003\010\022\204\320\022e<&(\365\032\010\236\240a\0322\031=5\017#\030?hsj\236\313\212\207\300E@6L\367\343\344\\\210[\n\237\274\317.\367\261MR\002\302Ih\017(\304IP\316\202P\324\024\2540d/\217\323\352\232\351\321:\357\342\225\250\201i\030\206\305s\335\322\205#\205\315\200\240E!JWh\370\371Hh\267\003\250\241\316p\017\323\200^33\232\242\373\017e\265a0\260tcw6\010\003\345\305\t\215\"\264\013\2116\025j\352\214\261\225\0249\206\303I\304E?r\014A\255\016z\202\014C\211\014\361\372\367\222\236\371\220\243%H\231D\363\250\260jAK\314\340\007\333\344R\276fW\230\014\005\343\373\371\216\234\266f*$\326a\323\363\306\211\235\250\034\365\224\366H\356\317\216\355\256\034 7U.\306\023S7\237\006s &\373-x\365%y:2\001gd\025]\"\306\177\324\207\021\007\256\234ci\306\004\213<5\354]\316K\252`\302\261\262\235\227\264\027,c=P\005\347V)\334\360w\316\020\355\257'3\t\304T\352\214\252\244\350CO&\307\222\226\\J\240\2058\030\346\301\254\324\336N\030A\"\224\215a\304\371+\375\305\344\354\230\254\313\225\250\327\313\214\240\213\211\370V\016\252Z0t\225Z\005\346\240J\354\322q\220\204\342\260\267\333 #\376\337\334\"\020G\277\260V\002\215\204\335$\263\266\235\2636$\t\325q0\214\307\2738\211\211\005\274\2572\344\035\215%(\333\023\r#\273\206\013\021\251H\215U\266q\221+\022&c\226G\333\322\2110U\253\014\277\255(\356\315\225c\033R\216\320@u\025\222`\346J\034\274Ex\254\202r`\032/ri\345\034\2534_o\241\275\322f\312\377\036\361W\271\317\276\206\035\374\013\245\302\036\n_\335\346D\200b\242\364E\215\333\2045TU\021\006[\372\316\324\351.\334\227\215\214/\207^ \265\263%\231\251\002\347x'!E\315\206b\002\200A\004\200\025\371\266_x@-\255dy\303a\246\324\002N82V)_TTQ\025\002\022\237z\222P\253[\023'\023\244\266\323\010F\014\036/\264\035 0I\016\033y""\236(rHX\312\353\204x\035:\246\347\221]S\317\004\341\201b`\254\201\261]\374\361\242Y\365Z\314\204\020g\262\255^17k\353HeT\240\336K,\021\236-\345\020\214`Q\216\nc\270\036\023\033SD\305K\302f\234\031`\306\323[\345I\216L\367\177-\315\265KEd\275TPTP\262\2407\371\317\r2\210\210O\003\262\007\204\320\350*\010$\022\n)\311\014x\222\224K \244\024\312\323\346v\033\320Q\313\213\277\213\271\"\234(H!\003\362\222\200";
+    PyObject *data = __Pyx_DecompressString(cstring, 847, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (862 bytes) */
-const char* const cstring = "x\332\215UK\216$5\020\025\022\0134b\303\r\314*g\244!{3\013\004\013\204z\n\ti\350i\265\330\365 +\322\216\3122\355\264\023\177\272:%\0160G`9K\216\323K\2163\317\316O\365gCI\225\345\214\357\213\027\341\250\346\205\300gw\307*'\216b\014\376\326h\016\"Q\274\211\342%\267}+\316\017\224\316\3750ZN\306\273\327b7t\254\265q}|%\272I\004\216\336\336\342U\244\003o\021j\334t\010>\367\207\252\270\\\024W\334\233\230\302\204\270\336ZV)\n\256\351\021[\014\234\202QQ\220\323B\321\2302\202C\255x,\352\330\326\250o=\204\027\357\177\027\007\230Y\006\0008A\344\001\333\014\3543B\276\324l\271\247\304Z$_\362\233P\200\216\310gnY\014\344\250\347\020_\265\017\352/%<\"@4\027>1\274)\211\363)\035\000\320D\201\310\246\343\200\330v\022\261\340M\305\036`\304\345\356\362\2737\337\277\251\360\003\377Y\213\213\271S\226b,\000\367\242\313\306\"\221H\323\310\261\025\277\356\305\344\263p<\343\034a\367\320\001\270\235\210\234*\201\r9\347\023\025\"$\334\201\266\021\332\204\245\"x\377B6r\273\362,\232\355t\342wO\306\"\325\036T]\221\211\313\221C\360\001\205\345\360\210\202\223\333-Y\243k\346BrmxU\264M\373\203h\177\"\255%\2401\225\326\266#\251\033\220\033\333\301\203\252\370D\030\262+Mj\327\016\264k:\031\226\301\250\016g\253\303\331\342p\266:\234m\0163>\037\332q\322&Rg\031\204\224\331\000\026a\312\274\016\354R\231\251\203\327\242y\240\214y\034}He\304\2503\326\244I4\354J\204^5\265\307s<\335\326\267\342\242\310\332\"j\301Z\265\324\215\000\035'\266\001]\374-.\274\343\224\221\372\372g7\275^\007\313\273\3378\021\030\244? ~&\\\203\354\226\202\236\276\357J\177\236\n[)\2153I\312g\212\231\027~z\341`9\335\341\373\026\003+/\370.]\361^\222J\231\254\3348u4\360\377\356\330\332\000)\227\321d\234\342\344\224\361\313O\253<6\000\006\236#TG*x7\322qg\225\205\nu\310\024Hq\207\224\312z\214%w\271\227R{%%/t\327!\335V\201\324\340\316`\336+\204b\260T\275\r\255,\240\345\200\274\373\354\020\247\347\364\316\367(\000\207S\275\013\207\322D\271A5q;\026\327\022\314$\036\342\315\221B\037m\rR\236\270,R\016\004\364\370`\312\250^\333\371X\332:\017\336|""\013 \365:[\256\246\301K\014f\331Y\262\022\276=\321\224\321\217\022\360x\244\300\362\204\363Q\203\236]\031)\377B\027\347 \201\216\220\307l\323\254\345\300zs_\035\226\225))\241\260\021[\022\202\034\\d\273\307xk)\261t\026P8i\336\023\342\305D!UZ\021\"f\2458\306\262&\3136\202!\376?\300dY\371\307b\263\254b\351\225\312\310\253\223/:&\034\274\255\261\347%\226\335\215\363G\207\025\223\271>\342\375\227\337~\372\346\277\257\276\376\370\356\237/\356_4\237\362\277\357\357\177\274\276\277\376\360\031\262J\226\354";
-    PyObject *data = __Pyx_DecompressString(cstring, 862, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (756 bytes) */
+const char* const cstring = "x\332\215TKn\0349\014\305\000Y\014\202lr\003eU\016\020\224\3673\213A\020{\2278\003#;g@\260%v\265`\225T\243\217\333\r\344\0009B\226Y\3468^\3468y\252_\373\263I\001]\315\"\305G\362\221b\363\\\3419\277\025]\262$5\304pc\215D\2259]'u\"m\327\252w;\316\357B?8\3116\3707\352\274\337\2101\326w\351\265\332\034T\224\024\334\r>U\336\311\2120\342\346]\014\245\333\215\206\177g\303\245t6\345x\000npNtNJ\306\360\300V\275\344huR\354\215\322<\344\002p\230\265\014\325\234\332\021\365,@y\361\361\223\332\341\230\023$\000'\250\002\322\266\275\204\002\310\023#N:\316bT\0165\276\2155\321\001\361\354\215\250\236=w\022\323\353\366^\375\265\204\007\004\250fI\372\236tLv\313\326\001\177\213\270\227l\323,J\214!&eJ|\200wt\273ag\r\217b\210\023{\243\241m\332\277T\373\017W~\332\201\36552Lm\037PIz\244\214\305\327J\333\245\214v\tCqfwt8]\034Ng\207\323\305\341tu\230\362\n\261\035\016\306&\3368i\224\251\004\373\220\225\255M\357\305\347\332\230]0\252\271gLe\030B\314\265O\274\261\316\346\203j\304W\204N7\312\202\202\t\317\264\343Wu\321\354\\U\265`k<i\032\005\032\216,#u\365E]\004/\271 \364\325[\177x\263t'\370\017\222\031\314\361\177P?Q. \347sA\217\277\317k_\036+[\"\353m&zb\230x\221\307S\213\223\207[\374\316\254\316t!\267\371R\266\304:\027v\264r\352\271\227\337\356\330\322\000\"\366\340\010#\013)\035\274\266a\376ku\3005\302xJ\202i\3175\337\225t\014\276v0\241\016\312\221\265l\020R\273\200q\224M\351\210L\320D2\323=\016\347z\237\310\200;\353\322\224B=0W\275\016+\325\244\251G\334m\361\300\351$\277\017\035\n\200p\254w\346\220l\2425U\233V\261\272V0\233\245O\327{\216]r#H}\343\222\020\365\214\354\361`\312X;Ni\022k[\247\301\233n\001\264\301\024'\343\321\030\010\203Y/>\215\204\257o4e\010\003!=\0318\n\035\363|\320\240'W\206\350\177tq\002\211\274\207>\025\227'\253D1\253\373\3420\357\035\342\214\302\006\254\032(J\364I\334\026\343m\210\022H\232\360 \031\3312\360R\346\230GZ\001\221\212\326\222R\3355\224\017\003\016b\t\203\311\2727\367\365\314\274\317(h]\020\327\344Pm\302\020\202\033\261\341\006\n\213\277\366a\357\261Z\212\214""\257t\367\354\325\367\227?\377|\361\365\375\267?\356\2367\337\313\217\217w\177_\335]}\376\005\013xR\225";
+    PyObject *data = __Pyx_DecompressString(cstring, 756, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (1709 bytes) */
-const char* const bytes = "'\n    Executes provider tasks (e.g. ChatCompletion, Embeddings) by resolving the provider\n    through the ProviderRegistry. Collects execution metrics and captures exceptions.\n    Does NOT handle retries or timeouts (delegated to their respective managers).\n    Executing provider task 'Note that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.Provider 'Provider execution failed for Raised for errors during provider execution validation or resolution.'.: .?add_noteaegis.packages.modelsaegis.packages.runtime.managers.provider_registryaegis/packages/runtime/managers/provider_executor.pydisable' does not implement method '' does not support capability 'enablegc' is disabled.' is not callable.isenabled' on Provider 'str | Nonetuple[Any, ExecutionMetadata]AnyExecutionMetadataProviderExecutorProviderExecutorErrorProviderExecutor.__init__ProviderExecutor.executeProviderRegistry__Pyx_PyDict_NextRef_actual_provider_nameaegis.packages.runtime.managers.provider_executor__annotate__asyncioasyncio.coroutines__await__capabilitiescline_in_tracebackclosedebug__doc__eenablederrorexception_detailsexecutableexecuteexecution_time_ms__func__getLoggerget_provider__init___is_coroutineiscoroutinefunctionitemskwargsloggerlogging__main____metaclass__metadatamethodmodels__module____mro_entries__name__name__nextpop__prepare__provider_provider_nameprovider_registry__qualname__raw_resultregistered_providerregistryretries_attemptedreturnselfsend__set_name__setdefaultstart_timestrsuccesstask_type__test__throwtimetimeout_occurredto_threadtool_nametypingunknownvaluevalues\320\004!\240\021\330\010\014\210L\230\001\320\n'\240u\250O\320;[\320[\\";
+    #else /* compression: none (1522 bytes) */
+const char* const bytes = "'\n    Executes provider tasks (e.g. ChatCompletion, Embeddings) by resolving the provider\n    through the ProviderRegistry. Collects execution metrics and captures exceptions.\n    Does NOT handle retries or timeouts (delegated to their respective managers).\n    Executing provider task 'Provider 'Provider execution failed for Raised for errors during provider execution validation or resolution.'.: .?aegis.packages.modelsaegis.packages.runtime.managers.provider_registryaegis/packages/runtime/managers/provider_executor.pydisable' does not implement method '' does not support capability 'enablegc' is disabled.' is not callable.isenabled' on Provider 'str | Nonetuple[Any, ExecutionMetadata]AnyExecutionMetadataProviderExecutorProviderExecutorErrorProviderExecutor.__init__ProviderExecutor.executeProviderRegistry__Pyx_PyDict_NextRef_actual_provider_nameaegis.packages.runtime.managers.provider_executor__annotate__asyncioasyncio.coroutines__await__capabilitiescline_in_tracebackclosedebug__doc__eenablederrorexception_detailsexecutableexecuteexecution_time_ms__func__getLoggerget_provider__init___is_coroutineiscoroutinefunctionitemskwargsloggerlogging__main____metaclass__metadatamethodmodels__module____mro_entries__name__name__nextpop__prepare__provider_provider_nameprovider_registry__qualname__raw_resultregistered_providerregistryretries_attemptedreturnselfsend__set_name__setdefaultstart_timestrsuccesstask_type__test__throwtimetimeout_occurredto_threadtool_nametypingunknownvaluevalues\320\004!\240\021\330\010\014\210L\230\001\320\n'\240u\250O\320;[\320[\\";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
     PyObject **stringtab = __pyx_mstate->__pyx_string_tab;
     Py_ssize_t pos = 0;
-    for (int i = 0; i < 102; i++) {
+    for (int i = 0; i < 100; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyUnicode_DecodeUTF8(bytes + pos, bytes_length, NULL);
-      if (likely(string) && i >= 26) PyUnicode_InternInPlace(&string);
+      if (likely(string) && i >= 24) PyUnicode_InternInPlace(&string);
       if (unlikely(!string)) {
         Py_XDECREF(data);
         __PYX_ERR(0, 1, __pyx_L1_error)
@@ -5251,7 +5258,7 @@ const char* const bytes = "'\n    Executes provider tasks (e.g. ChatCompletion, 
       stringtab[i] = string;
       pos += bytes_length;
     }
-    for (int i = 102; i < 104; i++) {
+    for (int i = 100; i < 102; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyBytes_FromStringAndSize(bytes + pos, bytes_length);
       stringtab[i] = string;
@@ -5262,14 +5269,14 @@ const char* const bytes = "'\n    Executes provider tasks (e.g. ChatCompletion, 
       }
     }
     Py_XDECREF(data);
-    for (Py_ssize_t i = 0; i < 104; i++) {
+    for (Py_ssize_t i = 0; i < 102; i++) {
       if (unlikely(PyObject_Hash(stringtab[i]) == -1)) {
         __PYX_ERR(0, 1, __pyx_L1_error)
       }
     }
     #if CYTHON_IMMORTAL_CONSTANTS
     {
-      PyObject **table = stringtab + 102;
+      PyObject **table = stringtab + 100;
       for (Py_ssize_t i=0; i<2; ++i) {
         #if PY_VERSION_HEX >= 0x030F0000
         PyUnstable_SetImmortal(table[i]);
@@ -6504,54 +6511,6 @@ static CYTHON_INLINE int __Pyx_PyObject_SetAttrStr(PyObject* obj, PyObject* attr
     return PyObject_SetAttr(obj, attr_name, value);
 }
 #endif
-
-/* ArgTypeTestFunc (used by ArgTypeTest) */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact)
-{
-    __Pyx_TypeName type_name;
-    __Pyx_TypeName obj_type_name;
-    PyObject *extra_info = __pyx_mstate_global->__pyx_empty_unicode;
-    int from_annotation_subclass = 0;
-    if (unlikely(!type)) {
-        PyErr_SetString(PyExc_SystemError, "Missing type object");
-        return 0;
-    }
-    else if (!exact) {
-        if (likely(__Pyx_TypeCheck(obj, type))) return 1;
-    } else if (exact == 2) {
-        if (__Pyx_TypeCheck(obj, type)) {
-            from_annotation_subclass = 1;
-            extra_info = __pyx_mstate_global->__pyx_kp_u_Note_that_Cython_is_deliberately;
-        }
-    }
-    type_name = __Pyx_PyType_GetFullyQualifiedName(type);
-    obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError,
-        "Argument '%.200s' has incorrect type (expected " __Pyx_FMT_TYPENAME
-        ", got " __Pyx_FMT_TYPENAME ")"
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        "%s%U"
-#endif
-        , name, type_name, obj_type_name
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        , (from_annotation_subclass ? ". " : ""), extra_info
-#endif
-        );
-#if __PYX_LIMITED_VERSION_HEX >= 0x030C0000
-    if (exact == 2 && from_annotation_subclass) {
-        PyObject *res;
-        PyObject *vargs[2];
-        vargs[0] = PyErr_GetRaisedException();
-        vargs[1] = extra_info;
-        res = PyObject_VectorcallMethod(__pyx_mstate_global->__pyx_kp_u_add_note, vargs, 2, NULL);
-        Py_XDECREF(res);
-        PyErr_SetRaisedException(vargs[0]);
-    }
-#endif
-    __Pyx_DECREF_TypeName(type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
-}
 
 /* PyErrExceptionMatches (used by PyObjectGetAttrStrNoError) */
 #if CYTHON_FAST_THREAD_STATE

@@ -1809,17 +1809,6 @@ static CYTHON_INLINE int __Pyx_ParseKeywords(
 static void __Pyx_RaiseArgtupleInvalid(const char* func_name, int exact,
     Py_ssize_t num_min, Py_ssize_t num_max, Py_ssize_t num_found);
 
-/* pyint_simplify.proto */
-static CYTHON_INLINE int __Pyx_PyInt_FromNumber(PyObject **number_var, const char *argname, int accept_none);
-
-/* ArgTypeTestFunc.export */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact);
-
-/* ArgTypeTest.proto */
-#define __Pyx_ArgTypeTest(obj, type, none_allowed, name, exact)\
-    ((likely(__Pyx_IS_TYPE(obj, type) | (none_allowed && (obj == Py_None)))) ? 1 :\
-        __Pyx__ArgTypeTest(obj, type, name, exact))
-
 /* PyErrExceptionMatches.proto (used by PyObjectGetAttrStrNoError) */
 #if CYTHON_FAST_THREAD_STATE
 #define __Pyx_PyErr_ExceptionMatches(err) __Pyx_PyErr_ExceptionMatchesInState(__pyx_tstate, err)
@@ -1890,28 +1879,6 @@ static CYTHON_INLINE PyObject *__Pyx_Import(PyObject *name, PyObject *const *imp
 /* ImportFrom.proto */
 static PyObject* __Pyx_ImportFrom(PyObject* module, PyObject* name);
 
-/* GetItemInt.proto */
-#define __Pyx_GetItemInt(o, i, type, is_signed, to_py_func, is_list, wraparound, boundscheck, has_gil, unsafe_shared)\
-    (__Pyx_fits_Py_ssize_t(i, type, is_signed) ?\
-    __Pyx_GetItemInt_Fast(o, (Py_ssize_t)i, is_list, wraparound, boundscheck, unsafe_shared) :\
-    (is_list ? (PyErr_SetString(PyExc_IndexError, "list index out of range"), (PyObject*)NULL) :\
-               __Pyx_GetItemInt_Generic(o, to_py_func(i))))
-#define __Pyx_GetItemInt_List(o, i, type, is_signed, to_py_func, is_list, wraparound, boundscheck, has_gil, unsafe_shared)\
-    (__Pyx_fits_Py_ssize_t(i, type, is_signed) ?\
-    __Pyx_GetItemInt_List_Fast(o, (Py_ssize_t)i, wraparound, boundscheck, unsafe_shared) :\
-    (PyErr_SetString(PyExc_IndexError, "list index out of range"), (PyObject*)NULL))
-static CYTHON_INLINE PyObject *__Pyx_GetItemInt_List_Fast(PyObject *o, Py_ssize_t i,
-                                                              int wraparound, int boundscheck, int unsafe_shared);
-#define __Pyx_GetItemInt_Tuple(o, i, type, is_signed, to_py_func, is_list, wraparound, boundscheck, has_gil, unsafe_shared)\
-    (__Pyx_fits_Py_ssize_t(i, type, is_signed) ?\
-    __Pyx_GetItemInt_Tuple_Fast(o, (Py_ssize_t)i, wraparound, boundscheck, unsafe_shared) :\
-    (PyErr_SetString(PyExc_IndexError, "tuple index out of range"), (PyObject*)NULL))
-static CYTHON_INLINE PyObject *__Pyx_GetItemInt_Tuple_Fast(PyObject *o, Py_ssize_t i,
-                                                              int wraparound, int boundscheck, int unsafe_shared);
-static PyObject *__Pyx_GetItemInt_Generic(PyObject *o, PyObject* j);
-static CYTHON_INLINE PyObject *__Pyx_GetItemInt_Fast(PyObject *o, Py_ssize_t i,
-                                                     int is_list, int wraparound, int boundscheck, int unsafe_shared);
-
 /* GetBuiltinName.proto (used by GetModuleGlobalName) */
 static PyObject *__Pyx_GetBuiltinName(PyObject *name);
 
@@ -1962,6 +1929,43 @@ static PyObject *__Pyx__GetModuleGlobalName(PyObject *name, PY_UINT64_T *dict_ve
 static CYTHON_INLINE PyObject *__Pyx__GetModuleGlobalName(PyObject *name);
 #endif
 
+/* GetItemInt.proto */
+#define __Pyx_GetItemInt(o, i, type, is_signed, to_py_func, is_list, wraparound, boundscheck, has_gil, unsafe_shared)\
+    (__Pyx_fits_Py_ssize_t(i, type, is_signed) ?\
+    __Pyx_GetItemInt_Fast(o, (Py_ssize_t)i, is_list, wraparound, boundscheck, unsafe_shared) :\
+    (is_list ? (PyErr_SetString(PyExc_IndexError, "list index out of range"), (PyObject*)NULL) :\
+               __Pyx_GetItemInt_Generic(o, to_py_func(i))))
+#define __Pyx_GetItemInt_List(o, i, type, is_signed, to_py_func, is_list, wraparound, boundscheck, has_gil, unsafe_shared)\
+    (__Pyx_fits_Py_ssize_t(i, type, is_signed) ?\
+    __Pyx_GetItemInt_List_Fast(o, (Py_ssize_t)i, wraparound, boundscheck, unsafe_shared) :\
+    (PyErr_SetString(PyExc_IndexError, "list index out of range"), (PyObject*)NULL))
+static CYTHON_INLINE PyObject *__Pyx_GetItemInt_List_Fast(PyObject *o, Py_ssize_t i,
+                                                              int wraparound, int boundscheck, int unsafe_shared);
+#define __Pyx_GetItemInt_Tuple(o, i, type, is_signed, to_py_func, is_list, wraparound, boundscheck, has_gil, unsafe_shared)\
+    (__Pyx_fits_Py_ssize_t(i, type, is_signed) ?\
+    __Pyx_GetItemInt_Tuple_Fast(o, (Py_ssize_t)i, wraparound, boundscheck, unsafe_shared) :\
+    (PyErr_SetString(PyExc_IndexError, "tuple index out of range"), (PyObject*)NULL))
+static CYTHON_INLINE PyObject *__Pyx_GetItemInt_Tuple_Fast(PyObject *o, Py_ssize_t i,
+                                                              int wraparound, int boundscheck, int unsafe_shared);
+static PyObject *__Pyx_GetItemInt_Generic(PyObject *o, PyObject* j);
+static CYTHON_INLINE PyObject *__Pyx_GetItemInt_Fast(PyObject *o, Py_ssize_t i,
+                                                     int is_list, int wraparound, int boundscheck, int unsafe_shared);
+
+/* ObjectGetItem.proto */
+#if CYTHON_USE_TYPE_SLOTS
+static CYTHON_INLINE PyObject *__Pyx_PyObject_GetItem(PyObject *obj, PyObject *key);
+#else
+#define __Pyx_PyObject_GetItem(obj, key)  PyObject_GetItem(obj, key)
+#endif
+
+/* PyLongBinop.proto */
+#if !CYTHON_COMPILING_IN_PYPY
+static CYTHON_INLINE PyObject* __Pyx_PyLong_AddObjC(PyObject *op1, PyObject *op2, long intval, int inplace, int zerodivision_check);
+#else
+#define __Pyx_PyLong_AddObjC(op1, op2, intval, inplace, zerodivision_check)\
+    (inplace ? PyNumber_InPlaceAdd(op1, op2) : PyNumber_Add(op1, op2))
+#endif
+
 /* PyObjectFastCallMethod.proto */
 #if CYTHON_VECTORCALL && PY_VERSION_HEX >= 0x03090000
 #define __Pyx_PyObject_FastCallMethod(name, args, nargsf) PyObject_VectorcallMethod(name, args, nargsf, NULL)
@@ -1998,6 +2002,24 @@ static int __Pyx_GetException(PyObject **type, PyObject **value, PyObject **tb);
 
 /* RaiseException.export */
 static void __Pyx_Raise(PyObject *type, PyObject *value, PyObject *tb, PyObject *cause);
+
+/* PyObjectVectorCallKwBuilder.proto */
+CYTHON_UNUSED static int __Pyx_VectorcallBuilder_AddArg_Check(PyObject *key, PyObject *value, PyObject *builder, PyObject **args, int n);
+#if CYTHON_VECTORCALL
+#if PY_VERSION_HEX >= 0x03090000
+#define __Pyx_Object_Vectorcall_CallFromBuilder PyObject_Vectorcall
+#else
+#define __Pyx_Object_Vectorcall_CallFromBuilder _PyObject_Vectorcall
+#endif
+#define __Pyx_MakeVectorcallBuilderKwds(n) PyTuple_New(n)
+static int __Pyx_VectorcallBuilder_AddArg(PyObject *key, PyObject *value, PyObject *builder, PyObject **args, int n);
+static int __Pyx_VectorcallBuilder_AddArgStr(const char *key, PyObject *value, PyObject *builder, PyObject **args, int n);
+#else
+#define __Pyx_Object_Vectorcall_CallFromBuilder __Pyx_PyObject_FastCallDict
+#define __Pyx_MakeVectorcallBuilderKwds(n) __Pyx_PyDict_NewPresized(n)
+#define __Pyx_VectorcallBuilder_AddArg(key, value, builder, args, n) PyDict_SetItem(builder, key, value)
+#define __Pyx_VectorcallBuilder_AddArgStr(key, value, builder, args, n) PyDict_SetItemString(builder, key, value)
+#endif
 
 /* SetNameInClass.proto */
 #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX < 0x030d0000
@@ -2210,32 +2232,6 @@ static void __pyx_insert_code_object(int code_line, __Pyx_CachedCodeObjectType* 
 static void __Pyx_AddTraceback(const char *funcname, int c_line,
                                int py_line, const char *filename);
 
-/* GCCDiagnostics.proto */
-#if !defined(__INTEL_COMPILER) && defined(__GNUC__) && (__GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 6))
-#define __Pyx_HAS_GCC_DIAGNOSTIC
-#endif
-
-/* PyObjectVectorCallKwBuilder.proto (used by CIntToPy) */
-CYTHON_UNUSED static int __Pyx_VectorcallBuilder_AddArg_Check(PyObject *key, PyObject *value, PyObject *builder, PyObject **args, int n);
-#if CYTHON_VECTORCALL
-#if PY_VERSION_HEX >= 0x03090000
-#define __Pyx_Object_Vectorcall_CallFromBuilder PyObject_Vectorcall
-#else
-#define __Pyx_Object_Vectorcall_CallFromBuilder _PyObject_Vectorcall
-#endif
-#define __Pyx_MakeVectorcallBuilderKwds(n) PyTuple_New(n)
-static int __Pyx_VectorcallBuilder_AddArg(PyObject *key, PyObject *value, PyObject *builder, PyObject **args, int n);
-static int __Pyx_VectorcallBuilder_AddArgStr(const char *key, PyObject *value, PyObject *builder, PyObject **args, int n);
-#else
-#define __Pyx_Object_Vectorcall_CallFromBuilder __Pyx_PyObject_FastCallDict
-#define __Pyx_MakeVectorcallBuilderKwds(n) __Pyx_PyDict_NewPresized(n)
-#define __Pyx_VectorcallBuilder_AddArg(key, value, builder, args, n) PyDict_SetItem(builder, key, value)
-#define __Pyx_VectorcallBuilder_AddArgStr(key, value, builder, args, n) PyDict_SetItemString(builder, key, value)
-#endif
-
-/* CIntToPy.proto */
-static CYTHON_INLINE PyObject* __Pyx_PyLong_From_long(long value);
-
 /* FormatTypeName.proto */
 #if CYTHON_COMPILING_IN_LIMITED_API
 typedef PyObject *__Pyx_TypeName;
@@ -2252,6 +2248,14 @@ typedef const char *__Pyx_TypeName;
 #define __Pyx_PyType_GetFullyQualifiedName(tp) ((tp)->tp_name)
 #define __Pyx_DECREF_TypeName(obj)
 #endif
+
+/* GCCDiagnostics.proto (used by CIntToPy) */
+#if !defined(__INTEL_COMPILER) && defined(__GNUC__) && (__GNUC__ > 4 || (__GNUC__ == 4 && __GNUC_MINOR__ >= 6))
+#define __Pyx_HAS_GCC_DIAGNOSTIC
+#endif
+
+/* CIntToPy.proto */
+static CYTHON_INLINE PyObject* __Pyx_PyLong_From_long(long value);
 
 /* CIntFromPy.proto */
 static CYTHON_INLINE long __Pyx_PyLong_As_long(PyObject *);
@@ -2358,12 +2362,13 @@ int __pyx_module_is_main_aegis__packages__providers = 0;
 /* #### Code section: string_decls ### */
 static const char __pyx_k_Aegis_SDK_Multi_Provider_LLM_In[] = "\nAegis SDK \342\200\224 Multi-Provider LLM Integrations\n============================================\n\nSupports OpenAI, Groq, NVIDIA NIM, Ollama, Anthropic, and Google Gemini\nusing standard LangChain chat models.\n";
 /* #### Code section: decls ### */
-static PyObject *__pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, double __pyx_v_temperature, PyObject *__pyx_v_max_tokens); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, double __pyx_v_temperature, PyObject *__pyx_v_max_tokens); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, double __pyx_v_temperature, PyObject *__pyx_v_max_tokens); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, double __pyx_v_temperature, PyObject *__pyx_v_max_tokens); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, double __pyx_v_temperature, PyObject *__pyx_v_max_tokens); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, double __pyx_v_temperature, PyObject *__pyx_v_max_tokens); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_9providers_19HuggingFaceProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens); /* proto */
 /* #### Code section: late_includes ### */
 /* #### Code section: module_state ### */
 /* SmallCodeConfig */
@@ -2387,8 +2392,10 @@ typedef struct {
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_items;
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_pop;
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_values;
-  PyObject *__pyx_codeobj_tab[6];
-  PyObject *__pyx_string_tab[110];
+  PyObject *__pyx_tuple[1];
+  PyObject *__pyx_codeobj_tab[7];
+  PyObject *__pyx_string_tab[125];
+  PyObject *__pyx_number_tab[3];
 /* #### Code section: module_state_contents ### */
 /* CommonTypesMetaclass.module_state_decls */
 PyTypeObject *__pyx_CommonTypesMetaclassType;
@@ -2433,112 +2440,130 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_kp_u_Anthropic_Claude_LLM_Provider __pyx_string_tab[1]
 #define __pyx_kp_u_Google_Gemini_LLM_Provider __pyx_string_tab[2]
 #define __pyx_kp_u_Groq_Cloud_LLM_Provider __pyx_string_tab[3]
-#define __pyx_kp_u_NVIDIA_NIM_LLM_Provider __pyx_string_tab[4]
-#define __pyx_kp_u_Note_that_Cython_is_deliberately __pyx_string_tab[5]
+#define __pyx_kp_u_Hugging_Face_Inference_LLM_Provi __pyx_string_tab[4]
+#define __pyx_kp_u_NVIDIA_NIM_LLM_Provider __pyx_string_tab[5]
 #define __pyx_kp_u_Ollama_Local_LLM_Provider __pyx_string_tab[6]
 #define __pyx_kp_u_OpenAI_LLM_Provider __pyx_string_tab[7]
 #define __pyx_kp_u_Optional_int __pyx_string_tab[8]
 #define __pyx_kp_u_Optional_str __pyx_string_tab[9]
 #define __pyx_kp_u_Please_install_langchain_anthrop __pyx_string_tab[10]
 #define __pyx_kp_u_Please_install_langchain_google __pyx_string_tab[11]
-#define __pyx_kp_u_Please_install_langchain_nvidia __pyx_string_tab[12]
-#define __pyx_kp_u_Please_install_langchain_openai __pyx_string_tab[13]
-#define __pyx_kp_u_Please_install_langchain_openai_2 __pyx_string_tab[14]
-#define __pyx_kp_u__2 __pyx_string_tab[15]
-#define __pyx_kp_u_add_note __pyx_string_tab[16]
+#define __pyx_kp_u_Please_install_langchain_hugging __pyx_string_tab[12]
+#define __pyx_kp_u_Please_install_langchain_nvidia __pyx_string_tab[13]
+#define __pyx_kp_u_Please_install_langchain_openai __pyx_string_tab[14]
+#define __pyx_kp_u_Please_install_langchain_openai_2 __pyx_string_tab[15]
+#define __pyx_kp_u__2 __pyx_string_tab[16]
 #define __pyx_kp_u_aegis_packages_layers_layer1_key __pyx_string_tab[17]
 #define __pyx_kp_u_aegis_packages_providers_py __pyx_string_tab[18]
 #define __pyx_kp_u_claude_3_5_sonnet_20241022 __pyx_string_tab[19]
 #define __pyx_kp_u_gemini_2_0_flash_exp __pyx_string_tab[20]
 #define __pyx_kp_u_gpt_4o __pyx_string_tab[21]
 #define __pyx_kp_u_http_localhost_11434_v1 __pyx_string_tab[22]
-#define __pyx_kp_u_https_integrate_api_nvidia_com_v __pyx_string_tab[23]
-#define __pyx_kp_u_llama_3_3_70b_versatile __pyx_string_tab[24]
-#define __pyx_kp_u_meta_llama_3_3_70b_instruct __pyx_string_tab[25]
-#define __pyx_n_u_ANTHROPIC_API_KEY __pyx_string_tab[26]
-#define __pyx_n_u_AnthropicProvider __pyx_string_tab[27]
-#define __pyx_n_u_AnthropicProvider_get_chat_model __pyx_string_tab[28]
-#define __pyx_n_u_Any __pyx_string_tab[29]
-#define __pyx_n_u_ChatAnthropic __pyx_string_tab[30]
-#define __pyx_n_u_ChatGoogleGenerativeAI __pyx_string_tab[31]
-#define __pyx_n_u_ChatGroq __pyx_string_tab[32]
-#define __pyx_n_u_ChatNVIDIA __pyx_string_tab[33]
-#define __pyx_n_u_ChatOpenAI __pyx_string_tab[34]
-#define __pyx_n_u_GEMINI_API_KEY __pyx_string_tab[35]
-#define __pyx_n_u_GOOGLE_API_KEY __pyx_string_tab[36]
-#define __pyx_n_u_GROQ_API_KEY __pyx_string_tab[37]
-#define __pyx_n_u_GeminiProvider __pyx_string_tab[38]
-#define __pyx_n_u_GeminiProvider_get_chat_model __pyx_string_tab[39]
-#define __pyx_n_u_GroqProvider __pyx_string_tab[40]
-#define __pyx_n_u_GroqProvider_get_chat_model __pyx_string_tab[41]
-#define __pyx_n_u_NVAPI_KEY __pyx_string_tab[42]
-#define __pyx_n_u_NVIDIAProvider __pyx_string_tab[43]
-#define __pyx_n_u_NVIDIAProvider_get_chat_model __pyx_string_tab[44]
-#define __pyx_n_u_NVIDIA_API_KEY __pyx_string_tab[45]
-#define __pyx_n_u_OPENAI_API_KEY __pyx_string_tab[46]
-#define __pyx_n_u_OllamaProvider __pyx_string_tab[47]
-#define __pyx_n_u_OllamaProvider_get_chat_model __pyx_string_tab[48]
-#define __pyx_n_u_OpenAIProvider __pyx_string_tab[49]
-#define __pyx_n_u_OpenAIProvider_get_chat_model __pyx_string_tab[50]
-#define __pyx_n_u_Optional __pyx_string_tab[51]
-#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[52]
-#define __pyx_n_u_aegis_packages_providers __pyx_string_tab[53]
-#define __pyx_n_u_annotate __pyx_string_tab[54]
-#define __pyx_n_u_annotations __pyx_string_tab[55]
-#define __pyx_n_u_api_key __pyx_string_tab[56]
-#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[57]
-#define __pyx_n_u_base_url __pyx_string_tab[58]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[59]
-#define __pyx_n_u_dataclass __pyx_string_tab[60]
-#define __pyx_n_u_dataclasses __pyx_string_tab[61]
-#define __pyx_n_u_doc __pyx_string_tab[62]
-#define __pyx_n_u_environ __pyx_string_tab[63]
-#define __pyx_n_u_float __pyx_string_tab[64]
-#define __pyx_n_u_func __pyx_string_tab[65]
-#define __pyx_n_u_get __pyx_string_tab[66]
-#define __pyx_n_u_get_aegis_groq_keys __pyx_string_tab[67]
-#define __pyx_n_u_get_chat_model __pyx_string_tab[68]
-#define __pyx_n_u_google_api_key __pyx_string_tab[69]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[70]
-#define __pyx_n_u_items __pyx_string_tab[71]
-#define __pyx_n_u_key __pyx_string_tab[72]
-#define __pyx_n_u_keys __pyx_string_tab[73]
-#define __pyx_n_u_kwargs __pyx_string_tab[74]
-#define __pyx_n_u_langchain_anthropic __pyx_string_tab[75]
-#define __pyx_n_u_langchain_google_genai __pyx_string_tab[76]
-#define __pyx_n_u_langchain_groq __pyx_string_tab[77]
-#define __pyx_n_u_langchain_nvidia_ai_endpoints __pyx_string_tab[78]
-#define __pyx_n_u_langchain_openai __pyx_string_tab[79]
-#define __pyx_n_u_layers_layer1_keys __pyx_string_tab[80]
-#define __pyx_n_u_llama3 __pyx_string_tab[81]
-#define __pyx_n_u_main __pyx_string_tab[82]
-#define __pyx_n_u_max_tokens __pyx_string_tab[83]
-#define __pyx_n_u_metaclass __pyx_string_tab[84]
-#define __pyx_n_u_model __pyx_string_tab[85]
-#define __pyx_n_u_model_id __pyx_string_tab[86]
-#define __pyx_n_u_module __pyx_string_tab[87]
-#define __pyx_n_u_name __pyx_string_tab[88]
-#define __pyx_n_u_nvidia_api_key __pyx_string_tab[89]
-#define __pyx_n_u_ollama __pyx_string_tab[90]
-#define __pyx_n_u_os __pyx_string_tab[91]
-#define __pyx_n_u_pop __pyx_string_tab[92]
-#define __pyx_n_u_prepare __pyx_string_tab[93]
-#define __pyx_n_u_qualname __pyx_string_tab[94]
-#define __pyx_n_u_return __pyx_string_tab[95]
-#define __pyx_n_u_self __pyx_string_tab[96]
-#define __pyx_n_u_set_name __pyx_string_tab[97]
-#define __pyx_n_u_setdefault __pyx_string_tab[98]
-#define __pyx_n_u_str __pyx_string_tab[99]
-#define __pyx_n_u_temperature __pyx_string_tab[100]
-#define __pyx_n_u_test __pyx_string_tab[101]
-#define __pyx_n_u_typing __pyx_string_tab[102]
-#define __pyx_n_u_values __pyx_string_tab[103]
-#define __pyx_kp_b_iso88591_C_1_d_4t1F_Bhd_1_4_1_1_1_xs __pyx_string_tab[104]
-#define __pyx_kp_b_iso88591_C_A_Qa_d_3b_AQ_4_1_1_1_Cq __pyx_string_tab[105]
-#define __pyx_kp_b_iso88591_C_Qa_T_1_A_t9Cq_1_1_z_A __pyx_string_tab[106]
-#define __pyx_kp_b_iso88591_C_Qa_d_3b_AQ_4_1_4q_Q_1_1_z_A __pyx_string_tab[107]
-#define __pyx_kp_b_iso88591_C_d_3b_A_s_HDPQQR_6a_it_oQ_q_a __pyx_string_tab[108]
-#define __pyx_kp_b_iso88591_C_q_Qa_d_3b_A_s_HDPQQR_4_1_q_1 __pyx_string_tab[109]
+#define __pyx_kp_u_https_api_inference_huggingface __pyx_string_tab[23]
+#define __pyx_kp_u_https_integrate_api_nvidia_com_v __pyx_string_tab[24]
+#define __pyx_kp_u_llama_3_3_70b_versatile __pyx_string_tab[25]
+#define __pyx_kp_u_meta_llama_3_3_70b_instruct __pyx_string_tab[26]
+#define __pyx_kp_u_meta_llama_Llama_3_3_70B_Instruc __pyx_string_tab[27]
+#define __pyx_n_u_ANTHROPIC_API_KEY __pyx_string_tab[28]
+#define __pyx_n_u_AnthropicProvider __pyx_string_tab[29]
+#define __pyx_n_u_AnthropicProvider_get_chat_model __pyx_string_tab[30]
+#define __pyx_n_u_Any __pyx_string_tab[31]
+#define __pyx_n_u_ChatAnthropic __pyx_string_tab[32]
+#define __pyx_n_u_ChatGoogleGenerativeAI __pyx_string_tab[33]
+#define __pyx_n_u_ChatGroq __pyx_string_tab[34]
+#define __pyx_n_u_ChatHuggingFace __pyx_string_tab[35]
+#define __pyx_n_u_ChatNVIDIA __pyx_string_tab[36]
+#define __pyx_n_u_ChatOpenAI __pyx_string_tab[37]
+#define __pyx_n_u_GEMINI_API_KEY __pyx_string_tab[38]
+#define __pyx_n_u_GOOGLE_API_KEY __pyx_string_tab[39]
+#define __pyx_n_u_GROQ_API_KEY __pyx_string_tab[40]
+#define __pyx_n_u_GROQ_KEY_INDEX __pyx_string_tab[41]
+#define __pyx_n_u_GeminiProvider __pyx_string_tab[42]
+#define __pyx_n_u_GeminiProvider_get_chat_model __pyx_string_tab[43]
+#define __pyx_n_u_GroqProvider __pyx_string_tab[44]
+#define __pyx_n_u_GroqProvider_get_chat_model __pyx_string_tab[45]
+#define __pyx_n_u_HuggingFaceEndpoint __pyx_string_tab[46]
+#define __pyx_n_u_HuggingFaceProvider __pyx_string_tab[47]
+#define __pyx_n_u_HuggingFaceProvider_get_chat_mod __pyx_string_tab[48]
+#define __pyx_n_u_NVAPI_KEY __pyx_string_tab[49]
+#define __pyx_n_u_NVIDIAProvider __pyx_string_tab[50]
+#define __pyx_n_u_NVIDIAProvider_get_chat_model __pyx_string_tab[51]
+#define __pyx_n_u_NVIDIA_API_KEY __pyx_string_tab[52]
+#define __pyx_n_u_OPENAI_API_KEY __pyx_string_tab[53]
+#define __pyx_n_u_OllamaProvider __pyx_string_tab[54]
+#define __pyx_n_u_OllamaProvider_get_chat_model __pyx_string_tab[55]
+#define __pyx_n_u_OpenAIProvider __pyx_string_tab[56]
+#define __pyx_n_u_OpenAIProvider_get_chat_model __pyx_string_tab[57]
+#define __pyx_n_u_Optional __pyx_string_tab[58]
+#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[59]
+#define __pyx_n_u_aegis_packages_providers __pyx_string_tab[60]
+#define __pyx_n_u_annotate __pyx_string_tab[61]
+#define __pyx_n_u_annotations __pyx_string_tab[62]
+#define __pyx_n_u_api_key __pyx_string_tab[63]
+#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[64]
+#define __pyx_n_u_base_url __pyx_string_tab[65]
+#define __pyx_n_u_class_getitem __pyx_string_tab[66]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[67]
+#define __pyx_n_u_dataclass __pyx_string_tab[68]
+#define __pyx_n_u_dataclasses __pyx_string_tab[69]
+#define __pyx_n_u_doc __pyx_string_tab[70]
+#define __pyx_n_u_endpoint __pyx_string_tab[71]
+#define __pyx_n_u_environ __pyx_string_tab[72]
+#define __pyx_n_u_float __pyx_string_tab[73]
+#define __pyx_n_u_func __pyx_string_tab[74]
+#define __pyx_n_u_get __pyx_string_tab[75]
+#define __pyx_n_u_get_aegis_groq_keys __pyx_string_tab[76]
+#define __pyx_n_u_get_aegis_hf_token __pyx_string_tab[77]
+#define __pyx_n_u_get_chat_model __pyx_string_tab[78]
+#define __pyx_n_u_google_api_key __pyx_string_tab[79]
+#define __pyx_n_u_huggingfacehub_api_token __pyx_string_tab[80]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[81]
+#define __pyx_n_u_items __pyx_string_tab[82]
+#define __pyx_n_u_key __pyx_string_tab[83]
+#define __pyx_n_u_keys __pyx_string_tab[84]
+#define __pyx_n_u_kwargs __pyx_string_tab[85]
+#define __pyx_n_u_langchain_anthropic __pyx_string_tab[86]
+#define __pyx_n_u_langchain_google_genai __pyx_string_tab[87]
+#define __pyx_n_u_langchain_groq __pyx_string_tab[88]
+#define __pyx_n_u_langchain_huggingface __pyx_string_tab[89]
+#define __pyx_n_u_langchain_nvidia_ai_endpoints __pyx_string_tab[90]
+#define __pyx_n_u_langchain_openai __pyx_string_tab[91]
+#define __pyx_n_u_layers_layer1_keys __pyx_string_tab[92]
+#define __pyx_n_u_llama3 __pyx_string_tab[93]
+#define __pyx_n_u_llm __pyx_string_tab[94]
+#define __pyx_n_u_main __pyx_string_tab[95]
+#define __pyx_n_u_max_tokens __pyx_string_tab[96]
+#define __pyx_n_u_metaclass __pyx_string_tab[97]
+#define __pyx_n_u_model __pyx_string_tab[98]
+#define __pyx_n_u_model_id __pyx_string_tab[99]
+#define __pyx_n_u_module __pyx_string_tab[100]
+#define __pyx_n_u_name __pyx_string_tab[101]
+#define __pyx_n_u_nvidia_api_key __pyx_string_tab[102]
+#define __pyx_n_u_ollama __pyx_string_tab[103]
+#define __pyx_n_u_os __pyx_string_tab[104]
+#define __pyx_n_u_pop __pyx_string_tab[105]
+#define __pyx_n_u_prepare __pyx_string_tab[106]
+#define __pyx_n_u_qualname __pyx_string_tab[107]
+#define __pyx_n_u_repo_id __pyx_string_tab[108]
+#define __pyx_n_u_return __pyx_string_tab[109]
+#define __pyx_n_u_self __pyx_string_tab[110]
+#define __pyx_n_u_set_name __pyx_string_tab[111]
+#define __pyx_n_u_setdefault __pyx_string_tab[112]
+#define __pyx_n_u_str __pyx_string_tab[113]
+#define __pyx_n_u_temperature __pyx_string_tab[114]
+#define __pyx_n_u_test __pyx_string_tab[115]
+#define __pyx_n_u_typing __pyx_string_tab[116]
+#define __pyx_n_u_values __pyx_string_tab[117]
+#define __pyx_kp_b_iso88591_C_1_4q_a_a_r_AQ_q_HD_4_1_1_1_xs __pyx_string_tab[118]
+#define __pyx_kp_b_iso88591_C_A_Qa_d_3b_AQ_4_1_1_1_Cq __pyx_string_tab[119]
+#define __pyx_kp_b_iso88591_C_Qa_T_1_A_t9Cq_1_1_z_A __pyx_string_tab[120]
+#define __pyx_kp_b_iso88591_C_Qa_d_3b_AQ_4_1_4q_Q_1_1_z_A __pyx_string_tab[121]
+#define __pyx_kp_b_iso88591_C_d_3_0_q_4q_q_q_a_5Q_q_a_q_Q_4 __pyx_string_tab[122]
+#define __pyx_kp_b_iso88591_C_d_3b_A_s_HDPQQR_6a_it_oQ_q_a __pyx_string_tab[123]
+#define __pyx_kp_b_iso88591_C_q_Qa_d_3b_A_s_HDPQQR_4_1_q_1 __pyx_string_tab[124]
+#define __pyx_float_0_5 __pyx_number_tab[0]
+#define __pyx_int_0 __pyx_number_tab[1]
+#define __pyx_int_1 __pyx_number_tab[2]
 /* #### Code section: module_state_clear ### */
 #if CYTHON_USE_MODULE_STATE
 static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
@@ -2553,8 +2578,10 @@ static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
   #if CYTHON_PEP489_MULTI_PHASE_INIT
   __Pyx_State_RemoveModule(NULL);
   #endif
-  for (int i=0; i<6; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<110; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_tuple[i]); }
+  for (int i=0; i<7; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
+  for (int i=0; i<125; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<3; ++i) { Py_CLEAR(clear_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_clear_contents ### */
 /* CommonTypesMetaclass.module_state_clear */
 Py_CLEAR(clear_module_state->__pyx_CommonTypesMetaclassType);
@@ -2577,8 +2604,10 @@ static CYTHON_SMALL_CODE int __pyx_m_traverse(PyObject *m, visitproc visit, void
   __Pyx_VISIT_CONST(traverse_module_state->__pyx_empty_tuple);
   __Pyx_VISIT_CONST(traverse_module_state->__pyx_empty_bytes);
   __Pyx_VISIT_CONST(traverse_module_state->__pyx_empty_unicode);
-  for (int i=0; i<6; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<110; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_tuple[i]); }
+  for (int i=0; i<7; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
+  for (int i=0; i<125; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<3; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_traverse_contents ### */
 /* CommonTypesMetaclass.module_state_traverse */
 Py_VISIT(traverse_module_state->__pyx_CommonTypesMetaclassType);
@@ -2592,12 +2621,12 @@ return 0;
 #endif
 /* #### Code section: module_code ### */
 
-/* "aegis/packages/providers.py":20
+/* "aegis/packages/providers.py":22
  *     api_key: Optional[str] = None
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
+ *         global _GROQ_KEY_INDEX
  *         from langchain_groq import ChatGroq
- *         from .layers.layer1.keys import get_aegis_groq_keys
 */
 
 /* Python wrapper */
@@ -2617,7 +2646,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ) {
   PyObject *__pyx_v_self = 0;
-  double __pyx_v_temperature;
+  PyObject *__pyx_v_temperature = 0;
   PyObject *__pyx_v_max_tokens = 0;
   #if !CYTHON_METH_FASTCALL
   CYTHON_UNUSED Py_ssize_t __pyx_nargs;
@@ -2641,60 +2670,57 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,&__pyx_mstate_global->__pyx_n_u_temperature,&__pyx_mstate_global->__pyx_n_u_max_tokens,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 20, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 22, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 20, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 22, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 20, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 22, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 20, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 22, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "get_chat_model", 0) < (0)) __PYX_ERR(0, 20, __pyx_L3_error)
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "get_chat_model", 0) < (0)) __PYX_ERR(0, 22, __pyx_L3_error)
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, i); __PYX_ERR(0, 20, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, i); __PYX_ERR(0, 22, __pyx_L3_error) }
       }
     } else {
       switch (__pyx_nargs) {
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 20, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 22, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 20, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 22, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 20, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 22, __pyx_L3_error)
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
     }
     __pyx_v_self = values[0];
-    if (values[1]) {
-      __pyx_v_temperature = __Pyx_PyFloat_AsDouble(values[1]); if (unlikely((__pyx_v_temperature == (double)-1) && PyErr_Occurred())) __PYX_ERR(0, 20, __pyx_L3_error)
-    } else {
-      __pyx_v_temperature = ((double)((double)0.5));
-    }
-    if (__Pyx_PyInt_FromNumber(&values[2], "max_tokens", 1) < (0)) __PYX_ERR(0, 20, __pyx_L3_error)
-    __pyx_v_max_tokens = ((PyObject*)values[2]);
+    __pyx_v_temperature = values[1];
+    __pyx_v_max_tokens = values[2];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, __pyx_nargs); __PYX_ERR(0, 20, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, __pyx_nargs); __PYX_ERR(0, 22, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -2705,32 +2731,22 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_max_tokens), (&PyLong_Type), 1, "max_tokens", 2))) __PYX_ERR(0, 20, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_model(__pyx_self, __pyx_v_self, __pyx_v_temperature, __pyx_v_max_tokens);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, double __pyx_v_temperature, PyObject *__pyx_v_max_tokens) {
+static PyObject *__pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens) {
   PyObject *__pyx_v_ChatGroq = NULL;
   PyObject *__pyx_v_get_aegis_groq_keys = NULL;
   PyObject *__pyx_v_keys = NULL;
   PyObject *__pyx_v_key = NULL;
-  PyObject *__pyx_v_kwargs = 0;
+  PyObject *__pyx_v_kwargs = NULL;
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
   PyObject *__pyx_t_1 = NULL;
@@ -2741,30 +2757,28 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_mo
   size_t __pyx_t_6;
   int __pyx_t_7;
   PyObject *__pyx_t_8 = NULL;
-  PyObject *__pyx_t_9 = NULL;
-  PyObject *__pyx_t_10 = NULL;
   int __pyx_lineno = 0;
   const char *__pyx_filename = NULL;
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("get_chat_model", 0);
 
-  /* "aegis/packages/providers.py":21
- * 
+  /* "aegis/packages/providers.py":24
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+ *         global _GROQ_KEY_INDEX
  *         from langchain_groq import ChatGroq             # <<<<<<<<<<<<<<
  *         from .layers.layer1.keys import get_aegis_groq_keys
  *         keys = get_aegis_groq_keys()
 */
   {
     PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatGroq};
-    __pyx_t_2 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_groq, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 21, __pyx_L1_error)
+    __pyx_t_2 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_groq, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 24, __pyx_L1_error)
   }
   __pyx_t_1 = __pyx_t_2;
   __Pyx_GOTREF(__pyx_t_1);
   {
     PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatGroq};
     __pyx_t_3 = 0; {
-      __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_3]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 21, __pyx_L1_error)
+      __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_3]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 24, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_4);
       switch (__pyx_t_3) {
         case 0:
@@ -2778,23 +2792,23 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_mo
   }
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/providers.py":22
- *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+  /* "aegis/packages/providers.py":25
+ *         global _GROQ_KEY_INDEX
  *         from langchain_groq import ChatGroq
  *         from .layers.layer1.keys import get_aegis_groq_keys             # <<<<<<<<<<<<<<
  *         keys = get_aegis_groq_keys()
- *         key = self.api_key or (keys[0] if keys else os.environ.get("GROQ_API_KEY"))
+ *         if self.api_key:
 */
   {
     PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_get_aegis_groq_keys};
-    __pyx_t_2 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_layers_layer1_keys, __pyx_imported_names, 1, __pyx_mstate_global->__pyx_kp_u_aegis_packages_layers_layer1_key, 1); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 22, __pyx_L1_error)
+    __pyx_t_2 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_layers_layer1_keys, __pyx_imported_names, 1, __pyx_mstate_global->__pyx_kp_u_aegis_packages_layers_layer1_key, 1); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 25, __pyx_L1_error)
   }
   __pyx_t_1 = __pyx_t_2;
   __Pyx_GOTREF(__pyx_t_1);
   {
     PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_get_aegis_groq_keys};
     __pyx_t_3 = 0; {
-      __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_3]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 22, __pyx_L1_error)
+      __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_3]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 25, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_4);
       switch (__pyx_t_3) {
         case 0:
@@ -2808,12 +2822,12 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_mo
   }
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/providers.py":23
+  /* "aegis/packages/providers.py":26
  *         from langchain_groq import ChatGroq
  *         from .layers.layer1.keys import get_aegis_groq_keys
  *         keys = get_aegis_groq_keys()             # <<<<<<<<<<<<<<
- *         key = self.api_key or (keys[0] if keys else os.environ.get("GROQ_API_KEY"))
- *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
+ *         if self.api_key:
+ *             key = self.api_key
 */
   __pyx_t_4 = NULL;
   __Pyx_INCREF(__pyx_v_get_aegis_groq_keys);
@@ -2835,104 +2849,171 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_mo
     __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_6, (1-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 23, __pyx_L1_error)
+    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 26, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
   }
   __pyx_v_keys = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/providers.py":24
+  /* "aegis/packages/providers.py":27
  *         from .layers.layer1.keys import get_aegis_groq_keys
  *         keys = get_aegis_groq_keys()
- *         key = self.api_key or (keys[0] if keys else os.environ.get("GROQ_API_KEY"))             # <<<<<<<<<<<<<<
- *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
- *         if key:
+ *         if self.api_key:             # <<<<<<<<<<<<<<
+ *             key = self.api_key
+ *         elif keys:
 */
-  __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 24, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
-  __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_t_5); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 24, __pyx_L1_error)
-  if (!__pyx_t_7) {
-    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-  } else {
-    __Pyx_INCREF(__pyx_t_5);
-    __pyx_t_1 = __pyx_t_5;
-    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    goto __pyx_L3_bool_binop_done;
-  }
-  __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_v_keys); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 24, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 27, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_1);
+  __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 27, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   if (__pyx_t_7) {
-    __pyx_t_4 = __Pyx_GetItemInt(__pyx_v_keys, 0, long, 1, __Pyx_PyLong_From_long, 0, 0, 1, 1, __Pyx_ReferenceSharing_OwnStrongReference); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 24, __pyx_L1_error)
+
+    /* "aegis/packages/providers.py":28
+ *         keys = get_aegis_groq_keys()
+ *         if self.api_key:
+ *             key = self.api_key             # <<<<<<<<<<<<<<
+ *         elif keys:
+ *             key = keys[_GROQ_KEY_INDEX % len(keys)]
+*/
+    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 28, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_1);
+    __pyx_v_key = __pyx_t_1;
+    __pyx_t_1 = 0;
+
+    /* "aegis/packages/providers.py":27
+ *         from .layers.layer1.keys import get_aegis_groq_keys
+ *         keys = get_aegis_groq_keys()
+ *         if self.api_key:             # <<<<<<<<<<<<<<
+ *             key = self.api_key
+ *         elif keys:
+*/
+    goto __pyx_L3;
+  }
+
+  /* "aegis/packages/providers.py":29
+ *         if self.api_key:
+ *             key = self.api_key
+ *         elif keys:             # <<<<<<<<<<<<<<
+ *             key = keys[_GROQ_KEY_INDEX % len(keys)]
+ *             _GROQ_KEY_INDEX += 1
+*/
+  __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_v_keys); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 29, __pyx_L1_error)
+  if (__pyx_t_7) {
+
+    /* "aegis/packages/providers.py":30
+ *             key = self.api_key
+ *         elif keys:
+ *             key = keys[_GROQ_KEY_INDEX % len(keys)]             # <<<<<<<<<<<<<<
+ *             _GROQ_KEY_INDEX += 1
+ *         else:
+*/
+    __Pyx_GetModuleGlobalName(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_GROQ_KEY_INDEX); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 30, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_1);
+    __pyx_t_3 = PyObject_Length(__pyx_v_keys); if (unlikely(__pyx_t_3 == ((Py_ssize_t)-1))) __PYX_ERR(0, 30, __pyx_L1_error)
+    __pyx_t_5 = PyLong_FromSsize_t(__pyx_t_3); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 30, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_5);
+    __pyx_t_4 = PyNumber_Remainder(__pyx_t_1, __pyx_t_5); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 30, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_4);
-    __pyx_t_5 = __pyx_t_4;
-    __pyx_t_4 = 0;
-  } else {
-    __Pyx_GetModuleGlobalName(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 24, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_9);
-    __pyx_t_10 = __Pyx_PyObject_GetAttrStr(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 24, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_10);
-    __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
-    __pyx_t_8 = __pyx_t_10;
-    __Pyx_INCREF(__pyx_t_8);
+    __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+    __pyx_t_5 = __Pyx_PyObject_GetItem(__pyx_v_keys, __pyx_t_4); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 30, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_5);
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    __pyx_v_key = __pyx_t_5;
+    __pyx_t_5 = 0;
+
+    /* "aegis/packages/providers.py":31
+ *         elif keys:
+ *             key = keys[_GROQ_KEY_INDEX % len(keys)]
+ *             _GROQ_KEY_INDEX += 1             # <<<<<<<<<<<<<<
+ *         else:
+ *             key = os.environ.get("GROQ_API_KEY")
+*/
+    __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_GROQ_KEY_INDEX); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 31, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_5);
+    __pyx_t_4 = __Pyx_PyLong_AddObjC(__pyx_t_5, __pyx_mstate_global->__pyx_int_1, 1, 1, 0); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 31, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_4);
+    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+    if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_GROQ_KEY_INDEX, __pyx_t_4) < (0)) __PYX_ERR(0, 31, __pyx_L1_error)
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+
+    /* "aegis/packages/providers.py":29
+ *         if self.api_key:
+ *             key = self.api_key
+ *         elif keys:             # <<<<<<<<<<<<<<
+ *             key = keys[_GROQ_KEY_INDEX % len(keys)]
+ *             _GROQ_KEY_INDEX += 1
+*/
+    goto __pyx_L3;
+  }
+
+  /* "aegis/packages/providers.py":33
+ *             _GROQ_KEY_INDEX += 1
+ *         else:
+ *             key = os.environ.get("GROQ_API_KEY")             # <<<<<<<<<<<<<<
+ * 
+ *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
+*/
+  /*else*/ {
+    __Pyx_GetModuleGlobalName(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 33, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_1);
+    __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 33, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_8);
+    __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+    __pyx_t_5 = __pyx_t_8;
+    __Pyx_INCREF(__pyx_t_5);
     __pyx_t_6 = 0;
     {
-      PyObject *__pyx_callargs[2] = {__pyx_t_8, __pyx_mstate_global->__pyx_n_u_GROQ_API_KEY};
+      PyObject *__pyx_callargs[2] = {__pyx_t_5, __pyx_mstate_global->__pyx_n_u_GROQ_API_KEY};
       __pyx_t_4 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-      __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
-      __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
-      if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 24, __pyx_L1_error)
+      __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
+      __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
+      if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 33, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_4);
     }
-    __pyx_t_5 = __pyx_t_4;
+    __pyx_v_key = __pyx_t_4;
     __pyx_t_4 = 0;
   }
-  __Pyx_INCREF(__pyx_t_5);
-  __pyx_t_1 = __pyx_t_5;
-  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-  __pyx_L3_bool_binop_done:;
-  __pyx_v_key = __pyx_t_1;
-  __pyx_t_1 = 0;
+  __pyx_L3:;
 
-  /* "aegis/packages/providers.py":25
- *         keys = get_aegis_groq_keys()
- *         key = self.api_key or (keys[0] if keys else os.environ.get("GROQ_API_KEY"))
+  /* "aegis/packages/providers.py":35
+ *             key = os.environ.get("GROQ_API_KEY")
+ * 
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}             # <<<<<<<<<<<<<<
  *         if key:
  *             kwargs["api_key"] = key
 */
-  __pyx_t_1 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 25, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 25, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
-  if (PyDict_SetItem(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_5) < (0)) __PYX_ERR(0, 25, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-  __pyx_t_5 = PyFloat_FromDouble(__pyx_v_temperature); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 25, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
-  if (PyDict_SetItem(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_t_5) < (0)) __PYX_ERR(0, 25, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-  __pyx_v_kwargs = ((PyObject*)__pyx_t_1);
-  __pyx_t_1 = 0;
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 35, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 35, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_8);
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_8) < (0)) __PYX_ERR(0, 35, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_v_temperature) < (0)) __PYX_ERR(0, 35, __pyx_L1_error)
+  __pyx_v_kwargs = ((PyObject*)__pyx_t_4);
+  __pyx_t_4 = 0;
 
-  /* "aegis/packages/providers.py":26
- *         key = self.api_key or (keys[0] if keys else os.environ.get("GROQ_API_KEY"))
+  /* "aegis/packages/providers.py":36
+ * 
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:             # <<<<<<<<<<<<<<
  *             kwargs["api_key"] = key
  *         if max_tokens:
 */
-  __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 26, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 36, __pyx_L1_error)
   if (__pyx_t_7) {
 
-    /* "aegis/packages/providers.py":27
+    /* "aegis/packages/providers.py":37
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:
  *             kwargs["api_key"] = key             # <<<<<<<<<<<<<<
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens
 */
-    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_v_key) < 0))) __PYX_ERR(0, 27, __pyx_L1_error)
+    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_v_key) < 0))) __PYX_ERR(0, 37, __pyx_L1_error)
 
-    /* "aegis/packages/providers.py":26
- *         key = self.api_key or (keys[0] if keys else os.environ.get("GROQ_API_KEY"))
+    /* "aegis/packages/providers.py":36
+ * 
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:             # <<<<<<<<<<<<<<
  *             kwargs["api_key"] = key
@@ -2940,26 +3021,26 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_mo
 */
   }
 
-  /* "aegis/packages/providers.py":28
+  /* "aegis/packages/providers.py":38
  *         if key:
  *             kwargs["api_key"] = key
  *         if max_tokens:             # <<<<<<<<<<<<<<
  *             kwargs["max_tokens"] = max_tokens
  *         return ChatGroq(**kwargs)
 */
-  __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 28, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 38, __pyx_L1_error)
   if (__pyx_t_7) {
 
-    /* "aegis/packages/providers.py":29
+    /* "aegis/packages/providers.py":39
  *             kwargs["api_key"] = key
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens             # <<<<<<<<<<<<<<
  *         return ChatGroq(**kwargs)
  * 
 */
-    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 29, __pyx_L1_error)
+    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 39, __pyx_L1_error)
 
-    /* "aegis/packages/providers.py":28
+    /* "aegis/packages/providers.py":38
  *         if key:
  *             kwargs["api_key"] = key
  *         if max_tokens:             # <<<<<<<<<<<<<<
@@ -2968,7 +3049,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_mo
 */
   }
 
-  /* "aegis/packages/providers.py":30
+  /* "aegis/packages/providers.py":40
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens
  *         return ChatGroq(**kwargs)             # <<<<<<<<<<<<<<
@@ -2976,21 +3057,21 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_mo
  * 
 */
   __Pyx_XDECREF(__pyx_r);
-  __pyx_t_1 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 30, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_5 = __Pyx_PyObject_Call(__pyx_v_ChatGroq, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_1); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 30, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
-  __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  __pyx_r = __pyx_t_5;
-  __pyx_t_5 = 0;
+  __pyx_t_4 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 40, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  __pyx_t_8 = __Pyx_PyObject_Call(__pyx_v_ChatGroq, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_4); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 40, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_8);
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  __pyx_r = __pyx_t_8;
+  __pyx_t_8 = 0;
   goto __pyx_L0;
 
-  /* "aegis/packages/providers.py":20
+  /* "aegis/packages/providers.py":22
  *     api_key: Optional[str] = None
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
+ *         global _GROQ_KEY_INDEX
  *         from langchain_groq import ChatGroq
- *         from .layers.layer1.keys import get_aegis_groq_keys
 */
 
   /* function exit code */
@@ -2999,8 +3080,6 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_mo
   __Pyx_XDECREF(__pyx_t_4);
   __Pyx_XDECREF(__pyx_t_5);
   __Pyx_XDECREF(__pyx_t_8);
-  __Pyx_XDECREF(__pyx_t_9);
-  __Pyx_XDECREF(__pyx_t_10);
   __Pyx_AddTraceback("aegis.packages.providers.GroqProvider.get_chat_model", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = NULL;
   __pyx_L0:;
@@ -3014,7 +3093,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_12GroqProvider_get_chat_mo
   return __pyx_r;
 }
 
-/* "aegis/packages/providers.py":40
+/* "aegis/packages/providers.py":50
  *     base_url: Optional[str] = None
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
@@ -3039,7 +3118,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ) {
   PyObject *__pyx_v_self = 0;
-  double __pyx_v_temperature;
+  PyObject *__pyx_v_temperature = 0;
   PyObject *__pyx_v_max_tokens = 0;
   #if !CYTHON_METH_FASTCALL
   CYTHON_UNUSED Py_ssize_t __pyx_nargs;
@@ -3063,60 +3142,57 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,&__pyx_mstate_global->__pyx_n_u_temperature,&__pyx_mstate_global->__pyx_n_u_max_tokens,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 40, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 50, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 40, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 50, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 40, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 50, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 40, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 50, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "get_chat_model", 0) < (0)) __PYX_ERR(0, 40, __pyx_L3_error)
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "get_chat_model", 0) < (0)) __PYX_ERR(0, 50, __pyx_L3_error)
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, i); __PYX_ERR(0, 40, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, i); __PYX_ERR(0, 50, __pyx_L3_error) }
       }
     } else {
       switch (__pyx_nargs) {
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 40, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 50, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 40, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 50, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 40, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 50, __pyx_L3_error)
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
     }
     __pyx_v_self = values[0];
-    if (values[1]) {
-      __pyx_v_temperature = __Pyx_PyFloat_AsDouble(values[1]); if (unlikely((__pyx_v_temperature == (double)-1) && PyErr_Occurred())) __PYX_ERR(0, 40, __pyx_L3_error)
-    } else {
-      __pyx_v_temperature = ((double)((double)0.5));
-    }
-    if (__Pyx_PyInt_FromNumber(&values[2], "max_tokens", 1) < (0)) __PYX_ERR(0, 40, __pyx_L3_error)
-    __pyx_v_max_tokens = ((PyObject*)values[2]);
+    __pyx_v_temperature = values[1];
+    __pyx_v_max_tokens = values[2];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, __pyx_nargs); __PYX_ERR(0, 40, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, __pyx_nargs); __PYX_ERR(0, 50, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -3127,30 +3203,20 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_max_tokens), (&PyLong_Type), 1, "max_tokens", 2))) __PYX_ERR(0, 40, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_model(__pyx_self, __pyx_v_self, __pyx_v_temperature, __pyx_v_max_tokens);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, double __pyx_v_temperature, PyObject *__pyx_v_max_tokens) {
+static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens) {
   PyObject *__pyx_v_ChatOpenAI = NULL;
   PyObject *__pyx_v_key = NULL;
-  PyObject *__pyx_v_kwargs = 0;
+  PyObject *__pyx_v_kwargs = NULL;
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
   PyObject *__pyx_t_1 = NULL;
@@ -3171,7 +3237,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("get_chat_model", 0);
 
-  /* "aegis/packages/providers.py":41
+  /* "aegis/packages/providers.py":51
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:             # <<<<<<<<<<<<<<
@@ -3187,7 +3253,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
     __Pyx_XGOTREF(__pyx_t_3);
     /*try:*/ {
 
-      /* "aegis/packages/providers.py":42
+      /* "aegis/packages/providers.py":52
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:
  *             from langchain_openai import ChatOpenAI             # <<<<<<<<<<<<<<
@@ -3196,14 +3262,14 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
 */
       {
         PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatOpenAI};
-        __pyx_t_5 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_openai, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 42, __pyx_L3_error)
+        __pyx_t_5 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_openai, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 52, __pyx_L3_error)
       }
       __pyx_t_4 = __pyx_t_5;
       __Pyx_GOTREF(__pyx_t_4);
       {
         PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatOpenAI};
         __pyx_t_6 = 0; {
-          __pyx_t_7 = __Pyx_ImportFrom(__pyx_t_4, __pyx_imported_names[__pyx_t_6]); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 42, __pyx_L3_error)
+          __pyx_t_7 = __Pyx_ImportFrom(__pyx_t_4, __pyx_imported_names[__pyx_t_6]); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 52, __pyx_L3_error)
           __Pyx_GOTREF(__pyx_t_7);
           switch (__pyx_t_6) {
             case 0:
@@ -3217,7 +3283,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
       }
       __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-      /* "aegis/packages/providers.py":41
+      /* "aegis/packages/providers.py":51
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:             # <<<<<<<<<<<<<<
@@ -3233,7 +3299,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
 
-    /* "aegis/packages/providers.py":43
+    /* "aegis/packages/providers.py":53
  *         try:
  *             from langchain_openai import ChatOpenAI
  *         except ImportError:             # <<<<<<<<<<<<<<
@@ -3243,12 +3309,12 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
     __pyx_t_8 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_ImportError))));
     if (__pyx_t_8) {
       __Pyx_AddTraceback("aegis.packages.providers.OpenAIProvider.get_chat_model", __pyx_clineno, __pyx_lineno, __pyx_filename);
-      if (__Pyx_GetException(&__pyx_t_4, &__pyx_t_7, &__pyx_t_9) < 0) __PYX_ERR(0, 43, __pyx_L5_except_error)
+      if (__Pyx_GetException(&__pyx_t_4, &__pyx_t_7, &__pyx_t_9) < 0) __PYX_ERR(0, 53, __pyx_L5_except_error)
       __Pyx_XGOTREF(__pyx_t_4);
       __Pyx_XGOTREF(__pyx_t_7);
       __Pyx_XGOTREF(__pyx_t_9);
 
-      /* "aegis/packages/providers.py":44
+      /* "aegis/packages/providers.py":54
  *             from langchain_openai import ChatOpenAI
  *         except ImportError:
  *             raise ImportError("Please install `langchain-openai` to use OpenAIProvider.")             # <<<<<<<<<<<<<<
@@ -3261,16 +3327,16 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
         PyObject *__pyx_callargs[2] = {__pyx_t_11, __pyx_mstate_global->__pyx_kp_u_Please_install_langchain_openai};
         __pyx_t_10 = __Pyx_PyObject_FastCall((PyObject*)(((PyTypeObject*)PyExc_ImportError)), __pyx_callargs+__pyx_t_12, (2-__pyx_t_12) | (__pyx_t_12*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
         __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
-        if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 44, __pyx_L5_except_error)
+        if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 54, __pyx_L5_except_error)
         __Pyx_GOTREF(__pyx_t_10);
       }
       __Pyx_Raise(__pyx_t_10, 0, 0, 0);
       __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
-      __PYX_ERR(0, 44, __pyx_L5_except_error)
+      __PYX_ERR(0, 54, __pyx_L5_except_error)
     }
     goto __pyx_L5_except_error;
 
-    /* "aegis/packages/providers.py":41
+    /* "aegis/packages/providers.py":51
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:             # <<<<<<<<<<<<<<
@@ -3286,16 +3352,16 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
     __pyx_L8_try_end:;
   }
 
-  /* "aegis/packages/providers.py":45
+  /* "aegis/packages/providers.py":55
  *         except ImportError:
  *             raise ImportError("Please install `langchain-openai` to use OpenAIProvider.")
  *         key = self.api_key or os.environ.get("OPENAI_API_KEY")             # <<<<<<<<<<<<<<
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:
 */
-  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 45, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 55, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
-  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_t_7); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 45, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_t_7); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 55, __pyx_L1_error)
   if (!__pyx_t_13) {
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
   } else {
@@ -3304,9 +3370,9 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
     goto __pyx_L11_bool_binop_done;
   }
-  __Pyx_GetModuleGlobalName(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 45, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 55, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_10);
-  __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 45, __pyx_L1_error)
+  __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 55, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_11);
   __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
   __pyx_t_4 = __pyx_t_11;
@@ -3317,7 +3383,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
     __pyx_t_7 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_12, (2-__pyx_t_12) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 45, __pyx_L1_error)
+    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 55, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_7);
   }
   __Pyx_INCREF(__pyx_t_7);
@@ -3327,46 +3393,43 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
   __pyx_v_key = __pyx_t_9;
   __pyx_t_9 = 0;
 
-  /* "aegis/packages/providers.py":46
+  /* "aegis/packages/providers.py":56
  *             raise ImportError("Please install `langchain-openai` to use OpenAIProvider.")
  *         key = self.api_key or os.environ.get("OPENAI_API_KEY")
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}             # <<<<<<<<<<<<<<
  *         if key:
  *             kwargs["api_key"] = key
 */
-  __pyx_t_9 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 46, __pyx_L1_error)
+  __pyx_t_9 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 56, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 46, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 56, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_7) < (0)) __PYX_ERR(0, 46, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_7) < (0)) __PYX_ERR(0, 56, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-  __pyx_t_7 = PyFloat_FromDouble(__pyx_v_temperature); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 46, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_t_7) < (0)) __PYX_ERR(0, 46, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_v_temperature) < (0)) __PYX_ERR(0, 56, __pyx_L1_error)
   __pyx_v_kwargs = ((PyObject*)__pyx_t_9);
   __pyx_t_9 = 0;
 
-  /* "aegis/packages/providers.py":47
+  /* "aegis/packages/providers.py":57
  *         key = self.api_key or os.environ.get("OPENAI_API_KEY")
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:             # <<<<<<<<<<<<<<
  *             kwargs["api_key"] = key
  *         if self.base_url:
 */
-  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 47, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 57, __pyx_L1_error)
   if (__pyx_t_13) {
 
-    /* "aegis/packages/providers.py":48
+    /* "aegis/packages/providers.py":58
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:
  *             kwargs["api_key"] = key             # <<<<<<<<<<<<<<
  *         if self.base_url:
  *             kwargs["base_url"] = self.base_url
 */
-    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_v_key) < 0))) __PYX_ERR(0, 48, __pyx_L1_error)
+    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_v_key) < 0))) __PYX_ERR(0, 58, __pyx_L1_error)
 
-    /* "aegis/packages/providers.py":47
+    /* "aegis/packages/providers.py":57
  *         key = self.api_key or os.environ.get("OPENAI_API_KEY")
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:             # <<<<<<<<<<<<<<
@@ -3375,32 +3438,32 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
 */
   }
 
-  /* "aegis/packages/providers.py":49
+  /* "aegis/packages/providers.py":59
  *         if key:
  *             kwargs["api_key"] = key
  *         if self.base_url:             # <<<<<<<<<<<<<<
  *             kwargs["base_url"] = self.base_url
  *         if max_tokens:
 */
-  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 49, __pyx_L1_error)
+  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 59, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_t_9); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 49, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_t_9); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 59, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
   if (__pyx_t_13) {
 
-    /* "aegis/packages/providers.py":50
+    /* "aegis/packages/providers.py":60
  *             kwargs["api_key"] = key
  *         if self.base_url:
  *             kwargs["base_url"] = self.base_url             # <<<<<<<<<<<<<<
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens
 */
-    __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 50, __pyx_L1_error)
+    __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 60, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_9);
-    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_t_9) < 0))) __PYX_ERR(0, 50, __pyx_L1_error)
+    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_t_9) < 0))) __PYX_ERR(0, 60, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
 
-    /* "aegis/packages/providers.py":49
+    /* "aegis/packages/providers.py":59
  *         if key:
  *             kwargs["api_key"] = key
  *         if self.base_url:             # <<<<<<<<<<<<<<
@@ -3409,26 +3472,26 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
 */
   }
 
-  /* "aegis/packages/providers.py":51
+  /* "aegis/packages/providers.py":61
  *         if self.base_url:
  *             kwargs["base_url"] = self.base_url
  *         if max_tokens:             # <<<<<<<<<<<<<<
  *             kwargs["max_tokens"] = max_tokens
  *         return ChatOpenAI(**kwargs)
 */
-  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 51, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 61, __pyx_L1_error)
   if (__pyx_t_13) {
 
-    /* "aegis/packages/providers.py":52
+    /* "aegis/packages/providers.py":62
  *             kwargs["base_url"] = self.base_url
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens             # <<<<<<<<<<<<<<
  *         return ChatOpenAI(**kwargs)
  * 
 */
-    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 52, __pyx_L1_error)
+    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 62, __pyx_L1_error)
 
-    /* "aegis/packages/providers.py":51
+    /* "aegis/packages/providers.py":61
  *         if self.base_url:
  *             kwargs["base_url"] = self.base_url
  *         if max_tokens:             # <<<<<<<<<<<<<<
@@ -3437,7 +3500,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
 */
   }
 
-  /* "aegis/packages/providers.py":53
+  /* "aegis/packages/providers.py":63
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens
  *         return ChatOpenAI(**kwargs)             # <<<<<<<<<<<<<<
@@ -3445,16 +3508,16 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
  * 
 */
   __Pyx_XDECREF(__pyx_r);
-  __pyx_t_9 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 53, __pyx_L1_error)
+  __pyx_t_9 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 63, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_7 = __Pyx_PyObject_Call(__pyx_v_ChatOpenAI, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_9); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 53, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_Call(__pyx_v_ChatOpenAI, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_9); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 63, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
   __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
   __pyx_r = __pyx_t_7;
   __pyx_t_7 = 0;
   goto __pyx_L0;
 
-  /* "aegis/packages/providers.py":40
+  /* "aegis/packages/providers.py":50
  *     base_url: Optional[str] = None
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
@@ -3480,7 +3543,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OpenAIProvider_get_chat_
   return __pyx_r;
 }
 
-/* "aegis/packages/providers.py":63
+/* "aegis/packages/providers.py":73
  *     base_url: str = "https://integrate.api.nvidia.com/v1"
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
@@ -3505,7 +3568,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ) {
   PyObject *__pyx_v_self = 0;
-  double __pyx_v_temperature;
+  PyObject *__pyx_v_temperature = 0;
   PyObject *__pyx_v_max_tokens = 0;
   #if !CYTHON_METH_FASTCALL
   CYTHON_UNUSED Py_ssize_t __pyx_nargs;
@@ -3529,60 +3592,57 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,&__pyx_mstate_global->__pyx_n_u_temperature,&__pyx_mstate_global->__pyx_n_u_max_tokens,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 63, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 73, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 63, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 73, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 63, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 73, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 63, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 73, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "get_chat_model", 0) < (0)) __PYX_ERR(0, 63, __pyx_L3_error)
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "get_chat_model", 0) < (0)) __PYX_ERR(0, 73, __pyx_L3_error)
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, i); __PYX_ERR(0, 63, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, i); __PYX_ERR(0, 73, __pyx_L3_error) }
       }
     } else {
       switch (__pyx_nargs) {
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 63, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 73, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 63, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 73, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 63, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 73, __pyx_L3_error)
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
     }
     __pyx_v_self = values[0];
-    if (values[1]) {
-      __pyx_v_temperature = __Pyx_PyFloat_AsDouble(values[1]); if (unlikely((__pyx_v_temperature == (double)-1) && PyErr_Occurred())) __PYX_ERR(0, 63, __pyx_L3_error)
-    } else {
-      __pyx_v_temperature = ((double)((double)0.5));
-    }
-    if (__Pyx_PyInt_FromNumber(&values[2], "max_tokens", 1) < (0)) __PYX_ERR(0, 63, __pyx_L3_error)
-    __pyx_v_max_tokens = ((PyObject*)values[2]);
+    __pyx_v_temperature = values[1];
+    __pyx_v_max_tokens = values[2];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, __pyx_nargs); __PYX_ERR(0, 63, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, __pyx_nargs); __PYX_ERR(0, 73, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -3593,30 +3653,20 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_max_tokens), (&PyLong_Type), 1, "max_tokens", 2))) __PYX_ERR(0, 63, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_model(__pyx_self, __pyx_v_self, __pyx_v_temperature, __pyx_v_max_tokens);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, double __pyx_v_temperature, PyObject *__pyx_v_max_tokens) {
+static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens) {
   PyObject *__pyx_v_key = NULL;
   PyObject *__pyx_v_ChatNVIDIA = NULL;
-  PyObject *__pyx_v_kwargs = 0;
+  PyObject *__pyx_v_kwargs = NULL;
   PyObject *__pyx_v_ChatOpenAI = NULL;
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
@@ -3644,16 +3694,16 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("get_chat_model", 0);
 
-  /* "aegis/packages/providers.py":64
+  /* "aegis/packages/providers.py":74
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         key = self.api_key or os.environ.get("NVIDIA_API_KEY") or os.environ.get("NVAPI_KEY")             # <<<<<<<<<<<<<<
  *         try:
  *             from langchain_nvidia_ai_endpoints import ChatNVIDIA
 */
-  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 64, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 74, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 64, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 74, __pyx_L1_error)
   if (!__pyx_t_3) {
     __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   } else {
@@ -3662,9 +3712,9 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
     __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
     goto __pyx_L3_bool_binop_done;
   }
-  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 64, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 74, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
-  __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 64, __pyx_L1_error)
+  __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 74, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_6);
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
   __pyx_t_4 = __pyx_t_6;
@@ -3675,10 +3725,10 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
     __pyx_t_2 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-    if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 64, __pyx_L1_error)
+    if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 74, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
   }
-  __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 64, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 74, __pyx_L1_error)
   if (!__pyx_t_3) {
     __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   } else {
@@ -3687,9 +3737,9 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
     __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
     goto __pyx_L3_bool_binop_done;
   }
-  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 64, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 74, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
-  __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 64, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 74, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
   __pyx_t_6 = __pyx_t_5;
@@ -3700,7 +3750,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
     __pyx_t_2 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
     __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 64, __pyx_L1_error)
+    if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 74, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
   }
   __Pyx_INCREF(__pyx_t_2);
@@ -3710,7 +3760,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
   __pyx_v_key = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/providers.py":65
+  /* "aegis/packages/providers.py":75
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         key = self.api_key or os.environ.get("NVIDIA_API_KEY") or os.environ.get("NVAPI_KEY")
  *         try:             # <<<<<<<<<<<<<<
@@ -3726,7 +3776,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
     __Pyx_XGOTREF(__pyx_t_10);
     /*try:*/ {
 
-      /* "aegis/packages/providers.py":66
+      /* "aegis/packages/providers.py":76
  *         key = self.api_key or os.environ.get("NVIDIA_API_KEY") or os.environ.get("NVAPI_KEY")
  *         try:
  *             from langchain_nvidia_ai_endpoints import ChatNVIDIA             # <<<<<<<<<<<<<<
@@ -3735,14 +3785,14 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
 */
       {
         PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatNVIDIA};
-        __pyx_t_11 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_nvidia_ai_endpoints, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 66, __pyx_L6_error)
+        __pyx_t_11 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_nvidia_ai_endpoints, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 76, __pyx_L6_error)
       }
       __pyx_t_1 = __pyx_t_11;
       __Pyx_GOTREF(__pyx_t_1);
       {
         PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatNVIDIA};
         __pyx_t_12 = 0; {
-          __pyx_t_2 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_12]); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 66, __pyx_L6_error)
+          __pyx_t_2 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_12]); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 76, __pyx_L6_error)
           __Pyx_GOTREF(__pyx_t_2);
           switch (__pyx_t_12) {
             case 0:
@@ -3756,46 +3806,43 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
       }
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-      /* "aegis/packages/providers.py":67
+      /* "aegis/packages/providers.py":77
  *         try:
  *             from langchain_nvidia_ai_endpoints import ChatNVIDIA
  *             kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}             # <<<<<<<<<<<<<<
  *             if key:
  *                 kwargs["nvidia_api_key"] = key
 */
-      __pyx_t_1 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 67, __pyx_L6_error)
+      __pyx_t_1 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 77, __pyx_L6_error)
       __Pyx_GOTREF(__pyx_t_1);
-      __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 67, __pyx_L6_error)
+      __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 77, __pyx_L6_error)
       __Pyx_GOTREF(__pyx_t_2);
-      if (PyDict_SetItem(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_2) < (0)) __PYX_ERR(0, 67, __pyx_L6_error)
+      if (PyDict_SetItem(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_2) < (0)) __PYX_ERR(0, 77, __pyx_L6_error)
       __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-      __pyx_t_2 = PyFloat_FromDouble(__pyx_v_temperature); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 67, __pyx_L6_error)
-      __Pyx_GOTREF(__pyx_t_2);
-      if (PyDict_SetItem(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_t_2) < (0)) __PYX_ERR(0, 67, __pyx_L6_error)
-      __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+      if (PyDict_SetItem(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_v_temperature) < (0)) __PYX_ERR(0, 77, __pyx_L6_error)
       __pyx_v_kwargs = ((PyObject*)__pyx_t_1);
       __pyx_t_1 = 0;
 
-      /* "aegis/packages/providers.py":68
+      /* "aegis/packages/providers.py":78
  *             from langchain_nvidia_ai_endpoints import ChatNVIDIA
  *             kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *             if key:             # <<<<<<<<<<<<<<
  *                 kwargs["nvidia_api_key"] = key
  *             if max_tokens:
 */
-      __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 68, __pyx_L6_error)
+      __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 78, __pyx_L6_error)
       if (__pyx_t_3) {
 
-        /* "aegis/packages/providers.py":69
+        /* "aegis/packages/providers.py":79
  *             kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *             if key:
  *                 kwargs["nvidia_api_key"] = key             # <<<<<<<<<<<<<<
  *             if max_tokens:
  *                 kwargs["max_tokens"] = max_tokens
 */
-        if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_nvidia_api_key, __pyx_v_key) < 0))) __PYX_ERR(0, 69, __pyx_L6_error)
+        if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_nvidia_api_key, __pyx_v_key) < 0))) __PYX_ERR(0, 79, __pyx_L6_error)
 
-        /* "aegis/packages/providers.py":68
+        /* "aegis/packages/providers.py":78
  *             from langchain_nvidia_ai_endpoints import ChatNVIDIA
  *             kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *             if key:             # <<<<<<<<<<<<<<
@@ -3804,26 +3851,26 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
 */
       }
 
-      /* "aegis/packages/providers.py":70
+      /* "aegis/packages/providers.py":80
  *             if key:
  *                 kwargs["nvidia_api_key"] = key
  *             if max_tokens:             # <<<<<<<<<<<<<<
  *                 kwargs["max_tokens"] = max_tokens
  *             return ChatNVIDIA(**kwargs)
 */
-      __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 70, __pyx_L6_error)
+      __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 80, __pyx_L6_error)
       if (__pyx_t_3) {
 
-        /* "aegis/packages/providers.py":71
+        /* "aegis/packages/providers.py":81
  *                 kwargs["nvidia_api_key"] = key
  *             if max_tokens:
  *                 kwargs["max_tokens"] = max_tokens             # <<<<<<<<<<<<<<
  *             return ChatNVIDIA(**kwargs)
  *         except ImportError:
 */
-        if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 71, __pyx_L6_error)
+        if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 81, __pyx_L6_error)
 
-        /* "aegis/packages/providers.py":70
+        /* "aegis/packages/providers.py":80
  *             if key:
  *                 kwargs["nvidia_api_key"] = key
  *             if max_tokens:             # <<<<<<<<<<<<<<
@@ -3832,7 +3879,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
 */
       }
 
-      /* "aegis/packages/providers.py":72
+      /* "aegis/packages/providers.py":82
  *             if max_tokens:
  *                 kwargs["max_tokens"] = max_tokens
  *             return ChatNVIDIA(**kwargs)             # <<<<<<<<<<<<<<
@@ -3840,16 +3887,16 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
  *             try:
 */
       __Pyx_XDECREF(__pyx_r);
-      __pyx_t_1 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 72, __pyx_L6_error)
+      __pyx_t_1 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 82, __pyx_L6_error)
       __Pyx_GOTREF(__pyx_t_1);
-      __pyx_t_2 = __Pyx_PyObject_Call(__pyx_v_ChatNVIDIA, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_1); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 72, __pyx_L6_error)
+      __pyx_t_2 = __Pyx_PyObject_Call(__pyx_v_ChatNVIDIA, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_1); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 82, __pyx_L6_error)
       __Pyx_GOTREF(__pyx_t_2);
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
       __pyx_r = __pyx_t_2;
       __pyx_t_2 = 0;
       goto __pyx_L10_try_return;
 
-      /* "aegis/packages/providers.py":65
+      /* "aegis/packages/providers.py":75
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         key = self.api_key or os.environ.get("NVIDIA_API_KEY") or os.environ.get("NVAPI_KEY")
  *         try:             # <<<<<<<<<<<<<<
@@ -3864,7 +3911,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
     __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
     __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
 
-    /* "aegis/packages/providers.py":73
+    /* "aegis/packages/providers.py":83
  *                 kwargs["max_tokens"] = max_tokens
  *             return ChatNVIDIA(**kwargs)
  *         except ImportError:             # <<<<<<<<<<<<<<
@@ -3874,12 +3921,12 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
     __pyx_t_13 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_ImportError))));
     if (__pyx_t_13) {
       __Pyx_AddTraceback("aegis.packages.providers.NVIDIAProvider.get_chat_model", __pyx_clineno, __pyx_lineno, __pyx_filename);
-      if (__Pyx_GetException(&__pyx_t_2, &__pyx_t_1, &__pyx_t_5) < 0) __PYX_ERR(0, 73, __pyx_L8_except_error)
+      if (__Pyx_GetException(&__pyx_t_2, &__pyx_t_1, &__pyx_t_5) < 0) __PYX_ERR(0, 83, __pyx_L8_except_error)
       __Pyx_XGOTREF(__pyx_t_2);
       __Pyx_XGOTREF(__pyx_t_1);
       __Pyx_XGOTREF(__pyx_t_5);
 
-      /* "aegis/packages/providers.py":74
+      /* "aegis/packages/providers.py":84
  *             return ChatNVIDIA(**kwargs)
  *         except ImportError:
  *             try:             # <<<<<<<<<<<<<<
@@ -3895,7 +3942,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
         __Pyx_XGOTREF(__pyx_t_15);
         /*try:*/ {
 
-          /* "aegis/packages/providers.py":75
+          /* "aegis/packages/providers.py":85
  *         except ImportError:
  *             try:
  *                 from langchain_openai import ChatOpenAI             # <<<<<<<<<<<<<<
@@ -3904,14 +3951,14 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
 */
           {
             PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatOpenAI};
-            __pyx_t_16 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_openai, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 75, __pyx_L16_error)
+            __pyx_t_16 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_openai, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 85, __pyx_L16_error)
           }
           __pyx_t_6 = __pyx_t_16;
           __Pyx_GOTREF(__pyx_t_6);
           {
             PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatOpenAI};
             __pyx_t_12 = 0; {
-              __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_6, __pyx_imported_names[__pyx_t_12]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 75, __pyx_L16_error)
+              __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_6, __pyx_imported_names[__pyx_t_12]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 85, __pyx_L16_error)
               __Pyx_GOTREF(__pyx_t_4);
               switch (__pyx_t_12) {
                 case 0:
@@ -3925,7 +3972,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
           }
           __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
 
-          /* "aegis/packages/providers.py":74
+          /* "aegis/packages/providers.py":84
  *             return ChatNVIDIA(**kwargs)
  *         except ImportError:
  *             try:             # <<<<<<<<<<<<<<
@@ -3941,7 +3988,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
         __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
         __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
 
-        /* "aegis/packages/providers.py":76
+        /* "aegis/packages/providers.py":86
  *             try:
  *                 from langchain_openai import ChatOpenAI
  *             except ImportError:             # <<<<<<<<<<<<<<
@@ -3951,12 +3998,12 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
         __pyx_t_13 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_ImportError))));
         if (__pyx_t_13) {
           __Pyx_AddTraceback("aegis.packages.providers.NVIDIAProvider.get_chat_model", __pyx_clineno, __pyx_lineno, __pyx_filename);
-          if (__Pyx_GetException(&__pyx_t_6, &__pyx_t_4, &__pyx_t_17) < 0) __PYX_ERR(0, 76, __pyx_L18_except_error)
+          if (__Pyx_GetException(&__pyx_t_6, &__pyx_t_4, &__pyx_t_17) < 0) __PYX_ERR(0, 86, __pyx_L18_except_error)
           __Pyx_XGOTREF(__pyx_t_6);
           __Pyx_XGOTREF(__pyx_t_4);
           __Pyx_XGOTREF(__pyx_t_17);
 
-          /* "aegis/packages/providers.py":77
+          /* "aegis/packages/providers.py":87
  *                 from langchain_openai import ChatOpenAI
  *             except ImportError:
  *                 raise ImportError("Please install `langchain-nvidia-ai-endpoints` or `langchain-openai` to use NVIDIAProvider.")             # <<<<<<<<<<<<<<
@@ -3969,16 +4016,16 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
             PyObject *__pyx_callargs[2] = {__pyx_t_19, __pyx_mstate_global->__pyx_kp_u_Please_install_langchain_nvidia};
             __pyx_t_18 = __Pyx_PyObject_FastCall((PyObject*)(((PyTypeObject*)PyExc_ImportError)), __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
             __Pyx_XDECREF(__pyx_t_19); __pyx_t_19 = 0;
-            if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 77, __pyx_L18_except_error)
+            if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 87, __pyx_L18_except_error)
             __Pyx_GOTREF(__pyx_t_18);
           }
           __Pyx_Raise(__pyx_t_18, 0, 0, 0);
           __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
-          __PYX_ERR(0, 77, __pyx_L18_except_error)
+          __PYX_ERR(0, 87, __pyx_L18_except_error)
         }
         goto __pyx_L18_except_error;
 
-        /* "aegis/packages/providers.py":74
+        /* "aegis/packages/providers.py":84
  *             return ChatNVIDIA(**kwargs)
  *         except ImportError:
  *             try:             # <<<<<<<<<<<<<<
@@ -3994,66 +4041,63 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
         __pyx_L23_try_end:;
       }
 
-      /* "aegis/packages/providers.py":79
+      /* "aegis/packages/providers.py":89
  *                 raise ImportError("Please install `langchain-nvidia-ai-endpoints` or `langchain-openai` to use NVIDIAProvider.")
  *             kwargs: dict[str, Any] = {
  *                 "model": self.model_id,             # <<<<<<<<<<<<<<
  *                 "temperature": temperature,
  *                 "base_url": self.base_url,
 */
-      __pyx_t_17 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 79, __pyx_L8_except_error)
+      __pyx_t_17 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 89, __pyx_L8_except_error)
       __Pyx_GOTREF(__pyx_t_17);
-      __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 79, __pyx_L8_except_error)
+      __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 89, __pyx_L8_except_error)
       __Pyx_GOTREF(__pyx_t_4);
-      if (PyDict_SetItem(__pyx_t_17, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_4) < (0)) __PYX_ERR(0, 79, __pyx_L8_except_error)
+      if (PyDict_SetItem(__pyx_t_17, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_4) < (0)) __PYX_ERR(0, 89, __pyx_L8_except_error)
       __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-      /* "aegis/packages/providers.py":80
+      /* "aegis/packages/providers.py":90
  *             kwargs: dict[str, Any] = {
  *                 "model": self.model_id,
  *                 "temperature": temperature,             # <<<<<<<<<<<<<<
  *                 "base_url": self.base_url,
  *             }
 */
-      __pyx_t_4 = PyFloat_FromDouble(__pyx_v_temperature); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 80, __pyx_L8_except_error)
-      __Pyx_GOTREF(__pyx_t_4);
-      if (PyDict_SetItem(__pyx_t_17, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_t_4) < (0)) __PYX_ERR(0, 79, __pyx_L8_except_error)
-      __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+      if (PyDict_SetItem(__pyx_t_17, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_v_temperature) < (0)) __PYX_ERR(0, 89, __pyx_L8_except_error)
 
-      /* "aegis/packages/providers.py":81
+      /* "aegis/packages/providers.py":91
  *                 "model": self.model_id,
  *                 "temperature": temperature,
  *                 "base_url": self.base_url,             # <<<<<<<<<<<<<<
  *             }
  *             if key:
 */
-      __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 81, __pyx_L8_except_error)
+      __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 91, __pyx_L8_except_error)
       __Pyx_GOTREF(__pyx_t_4);
-      if (PyDict_SetItem(__pyx_t_17, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_t_4) < (0)) __PYX_ERR(0, 79, __pyx_L8_except_error)
+      if (PyDict_SetItem(__pyx_t_17, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_t_4) < (0)) __PYX_ERR(0, 89, __pyx_L8_except_error)
       __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
       __Pyx_XDECREF_SET(__pyx_v_kwargs, ((PyObject*)__pyx_t_17));
       __pyx_t_17 = 0;
 
-      /* "aegis/packages/providers.py":83
+      /* "aegis/packages/providers.py":93
  *                 "base_url": self.base_url,
  *             }
  *             if key:             # <<<<<<<<<<<<<<
  *                 kwargs["api_key"] = key
  *             if max_tokens:
 */
-      __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 83, __pyx_L8_except_error)
+      __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 93, __pyx_L8_except_error)
       if (__pyx_t_3) {
 
-        /* "aegis/packages/providers.py":84
+        /* "aegis/packages/providers.py":94
  *             }
  *             if key:
  *                 kwargs["api_key"] = key             # <<<<<<<<<<<<<<
  *             if max_tokens:
  *                 kwargs["max_tokens"] = max_tokens
 */
-        if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_v_key) < 0))) __PYX_ERR(0, 84, __pyx_L8_except_error)
+        if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_v_key) < 0))) __PYX_ERR(0, 94, __pyx_L8_except_error)
 
-        /* "aegis/packages/providers.py":83
+        /* "aegis/packages/providers.py":93
  *                 "base_url": self.base_url,
  *             }
  *             if key:             # <<<<<<<<<<<<<<
@@ -4062,26 +4106,26 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
 */
       }
 
-      /* "aegis/packages/providers.py":85
+      /* "aegis/packages/providers.py":95
  *             if key:
  *                 kwargs["api_key"] = key
  *             if max_tokens:             # <<<<<<<<<<<<<<
  *                 kwargs["max_tokens"] = max_tokens
  *             return ChatOpenAI(**kwargs)
 */
-      __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 85, __pyx_L8_except_error)
+      __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 95, __pyx_L8_except_error)
       if (__pyx_t_3) {
 
-        /* "aegis/packages/providers.py":86
+        /* "aegis/packages/providers.py":96
  *                 kwargs["api_key"] = key
  *             if max_tokens:
  *                 kwargs["max_tokens"] = max_tokens             # <<<<<<<<<<<<<<
  *             return ChatOpenAI(**kwargs)
  * 
 */
-        if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 86, __pyx_L8_except_error)
+        if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 96, __pyx_L8_except_error)
 
-        /* "aegis/packages/providers.py":85
+        /* "aegis/packages/providers.py":95
  *             if key:
  *                 kwargs["api_key"] = key
  *             if max_tokens:             # <<<<<<<<<<<<<<
@@ -4090,7 +4134,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
 */
       }
 
-      /* "aegis/packages/providers.py":87
+      /* "aegis/packages/providers.py":97
  *             if max_tokens:
  *                 kwargs["max_tokens"] = max_tokens
  *             return ChatOpenAI(**kwargs)             # <<<<<<<<<<<<<<
@@ -4098,9 +4142,9 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
  * 
 */
       __Pyx_XDECREF(__pyx_r);
-      __pyx_t_17 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 87, __pyx_L8_except_error)
+      __pyx_t_17 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 97, __pyx_L8_except_error)
       __Pyx_GOTREF(__pyx_t_17);
-      __pyx_t_4 = __Pyx_PyObject_Call(__pyx_v_ChatOpenAI, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_17); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 87, __pyx_L8_except_error)
+      __pyx_t_4 = __Pyx_PyObject_Call(__pyx_v_ChatOpenAI, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_17); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 97, __pyx_L8_except_error)
       __Pyx_GOTREF(__pyx_t_4);
       __Pyx_DECREF(__pyx_t_17); __pyx_t_17 = 0;
       __pyx_r = __pyx_t_4;
@@ -4112,7 +4156,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
     }
     goto __pyx_L8_except_error;
 
-    /* "aegis/packages/providers.py":65
+    /* "aegis/packages/providers.py":75
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         key = self.api_key or os.environ.get("NVIDIA_API_KEY") or os.environ.get("NVAPI_KEY")
  *         try:             # <<<<<<<<<<<<<<
@@ -4139,7 +4183,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
     goto __pyx_L0;
   }
 
-  /* "aegis/packages/providers.py":63
+  /* "aegis/packages/providers.py":73
  *     base_url: str = "https://integrate.api.nvidia.com/v1"
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
@@ -4169,7 +4213,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14NVIDIAProvider_get_chat_
   return __pyx_r;
 }
 
-/* "aegis/packages/providers.py":97
+/* "aegis/packages/providers.py":107
  *     api_key: Optional[str] = "ollama"
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
@@ -4194,7 +4238,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ) {
   PyObject *__pyx_v_self = 0;
-  double __pyx_v_temperature;
+  PyObject *__pyx_v_temperature = 0;
   PyObject *__pyx_v_max_tokens = 0;
   #if !CYTHON_METH_FASTCALL
   CYTHON_UNUSED Py_ssize_t __pyx_nargs;
@@ -4218,60 +4262,57 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,&__pyx_mstate_global->__pyx_n_u_temperature,&__pyx_mstate_global->__pyx_n_u_max_tokens,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 97, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 107, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 97, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 107, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 97, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 107, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 97, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 107, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "get_chat_model", 0) < (0)) __PYX_ERR(0, 97, __pyx_L3_error)
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "get_chat_model", 0) < (0)) __PYX_ERR(0, 107, __pyx_L3_error)
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, i); __PYX_ERR(0, 97, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, i); __PYX_ERR(0, 107, __pyx_L3_error) }
       }
     } else {
       switch (__pyx_nargs) {
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 97, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 107, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 97, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 107, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 97, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 107, __pyx_L3_error)
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
     }
     __pyx_v_self = values[0];
-    if (values[1]) {
-      __pyx_v_temperature = __Pyx_PyFloat_AsDouble(values[1]); if (unlikely((__pyx_v_temperature == (double)-1) && PyErr_Occurred())) __PYX_ERR(0, 97, __pyx_L3_error)
-    } else {
-      __pyx_v_temperature = ((double)((double)0.5));
-    }
-    if (__Pyx_PyInt_FromNumber(&values[2], "max_tokens", 1) < (0)) __PYX_ERR(0, 97, __pyx_L3_error)
-    __pyx_v_max_tokens = ((PyObject*)values[2]);
+    __pyx_v_temperature = values[1];
+    __pyx_v_max_tokens = values[2];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, __pyx_nargs); __PYX_ERR(0, 97, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, __pyx_nargs); __PYX_ERR(0, 107, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -4282,29 +4323,19 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_max_tokens), (&PyLong_Type), 1, "max_tokens", 2))) __PYX_ERR(0, 97, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_model(__pyx_self, __pyx_v_self, __pyx_v_temperature, __pyx_v_max_tokens);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, double __pyx_v_temperature, PyObject *__pyx_v_max_tokens) {
+static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens) {
   PyObject *__pyx_v_ChatOpenAI = NULL;
-  PyObject *__pyx_v_kwargs = 0;
+  PyObject *__pyx_v_kwargs = NULL;
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
   PyObject *__pyx_t_1 = NULL;
@@ -4325,7 +4356,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("get_chat_model", 0);
 
-  /* "aegis/packages/providers.py":98
+  /* "aegis/packages/providers.py":108
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:             # <<<<<<<<<<<<<<
@@ -4341,7 +4372,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_
     __Pyx_XGOTREF(__pyx_t_3);
     /*try:*/ {
 
-      /* "aegis/packages/providers.py":99
+      /* "aegis/packages/providers.py":109
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:
  *             from langchain_openai import ChatOpenAI             # <<<<<<<<<<<<<<
@@ -4350,14 +4381,14 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_
 */
       {
         PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatOpenAI};
-        __pyx_t_5 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_openai, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 99, __pyx_L3_error)
+        __pyx_t_5 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_openai, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 109, __pyx_L3_error)
       }
       __pyx_t_4 = __pyx_t_5;
       __Pyx_GOTREF(__pyx_t_4);
       {
         PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatOpenAI};
         __pyx_t_6 = 0; {
-          __pyx_t_7 = __Pyx_ImportFrom(__pyx_t_4, __pyx_imported_names[__pyx_t_6]); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 99, __pyx_L3_error)
+          __pyx_t_7 = __Pyx_ImportFrom(__pyx_t_4, __pyx_imported_names[__pyx_t_6]); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 109, __pyx_L3_error)
           __Pyx_GOTREF(__pyx_t_7);
           switch (__pyx_t_6) {
             case 0:
@@ -4371,7 +4402,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_
       }
       __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-      /* "aegis/packages/providers.py":98
+      /* "aegis/packages/providers.py":108
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:             # <<<<<<<<<<<<<<
@@ -4387,7 +4418,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
 
-    /* "aegis/packages/providers.py":100
+    /* "aegis/packages/providers.py":110
  *         try:
  *             from langchain_openai import ChatOpenAI
  *         except ImportError:             # <<<<<<<<<<<<<<
@@ -4397,12 +4428,12 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_
     __pyx_t_8 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_ImportError))));
     if (__pyx_t_8) {
       __Pyx_AddTraceback("aegis.packages.providers.OllamaProvider.get_chat_model", __pyx_clineno, __pyx_lineno, __pyx_filename);
-      if (__Pyx_GetException(&__pyx_t_4, &__pyx_t_7, &__pyx_t_9) < 0) __PYX_ERR(0, 100, __pyx_L5_except_error)
+      if (__Pyx_GetException(&__pyx_t_4, &__pyx_t_7, &__pyx_t_9) < 0) __PYX_ERR(0, 110, __pyx_L5_except_error)
       __Pyx_XGOTREF(__pyx_t_4);
       __Pyx_XGOTREF(__pyx_t_7);
       __Pyx_XGOTREF(__pyx_t_9);
 
-      /* "aegis/packages/providers.py":101
+      /* "aegis/packages/providers.py":111
  *             from langchain_openai import ChatOpenAI
  *         except ImportError:
  *             raise ImportError("Please install `langchain-openai` to use OllamaProvider.")             # <<<<<<<<<<<<<<
@@ -4415,16 +4446,16 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_
         PyObject *__pyx_callargs[2] = {__pyx_t_11, __pyx_mstate_global->__pyx_kp_u_Please_install_langchain_openai_2};
         __pyx_t_10 = __Pyx_PyObject_FastCall((PyObject*)(((PyTypeObject*)PyExc_ImportError)), __pyx_callargs+__pyx_t_12, (2-__pyx_t_12) | (__pyx_t_12*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
         __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
-        if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 101, __pyx_L5_except_error)
+        if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 111, __pyx_L5_except_error)
         __Pyx_GOTREF(__pyx_t_10);
       }
       __Pyx_Raise(__pyx_t_10, 0, 0, 0);
       __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
-      __PYX_ERR(0, 101, __pyx_L5_except_error)
+      __PYX_ERR(0, 111, __pyx_L5_except_error)
     }
     goto __pyx_L5_except_error;
 
-    /* "aegis/packages/providers.py":98
+    /* "aegis/packages/providers.py":108
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:             # <<<<<<<<<<<<<<
@@ -4440,54 +4471,51 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_
     __pyx_L8_try_end:;
   }
 
-  /* "aegis/packages/providers.py":103
+  /* "aegis/packages/providers.py":113
  *             raise ImportError("Please install `langchain-openai` to use OllamaProvider.")
  *         kwargs: dict[str, Any] = {
  *             "model": self.model_id,             # <<<<<<<<<<<<<<
  *             "temperature": temperature,
  *             "base_url": self.base_url,
 */
-  __pyx_t_9 = __Pyx_PyDict_NewPresized(4); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 103, __pyx_L1_error)
+  __pyx_t_9 = __Pyx_PyDict_NewPresized(4); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 113, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 103, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 113, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_7) < (0)) __PYX_ERR(0, 103, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_7) < (0)) __PYX_ERR(0, 113, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
 
-  /* "aegis/packages/providers.py":104
+  /* "aegis/packages/providers.py":114
  *         kwargs: dict[str, Any] = {
  *             "model": self.model_id,
  *             "temperature": temperature,             # <<<<<<<<<<<<<<
  *             "base_url": self.base_url,
  *             "api_key": self.api_key or "ollama",
 */
-  __pyx_t_7 = PyFloat_FromDouble(__pyx_v_temperature); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 104, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_t_7) < (0)) __PYX_ERR(0, 103, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_v_temperature) < (0)) __PYX_ERR(0, 113, __pyx_L1_error)
 
-  /* "aegis/packages/providers.py":105
+  /* "aegis/packages/providers.py":115
  *             "model": self.model_id,
  *             "temperature": temperature,
  *             "base_url": self.base_url,             # <<<<<<<<<<<<<<
  *             "api_key": self.api_key or "ollama",
  *         }
 */
-  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 105, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 115, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_t_7) < (0)) __PYX_ERR(0, 103, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_t_7) < (0)) __PYX_ERR(0, 113, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
 
-  /* "aegis/packages/providers.py":106
+  /* "aegis/packages/providers.py":116
  *             "temperature": temperature,
  *             "base_url": self.base_url,
  *             "api_key": self.api_key or "ollama",             # <<<<<<<<<<<<<<
  *         }
  *         if max_tokens:
 */
-  __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 106, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 116, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
-  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_t_4); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 106, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_t_4); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 116, __pyx_L1_error)
   if (!__pyx_t_13) {
     __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
   } else {
@@ -4499,31 +4527,31 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_
   __Pyx_INCREF(__pyx_mstate_global->__pyx_n_u_ollama);
   __pyx_t_7 = __pyx_mstate_global->__pyx_n_u_ollama;
   __pyx_L11_bool_binop_done:;
-  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_t_7) < (0)) __PYX_ERR(0, 103, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_t_7) < (0)) __PYX_ERR(0, 113, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
   __pyx_v_kwargs = ((PyObject*)__pyx_t_9);
   __pyx_t_9 = 0;
 
-  /* "aegis/packages/providers.py":108
+  /* "aegis/packages/providers.py":118
  *             "api_key": self.api_key or "ollama",
  *         }
  *         if max_tokens:             # <<<<<<<<<<<<<<
  *             kwargs["max_tokens"] = max_tokens
  *         return ChatOpenAI(**kwargs)
 */
-  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 108, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 118, __pyx_L1_error)
   if (__pyx_t_13) {
 
-    /* "aegis/packages/providers.py":109
+    /* "aegis/packages/providers.py":119
  *         }
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens             # <<<<<<<<<<<<<<
  *         return ChatOpenAI(**kwargs)
  * 
 */
-    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 109, __pyx_L1_error)
+    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 119, __pyx_L1_error)
 
-    /* "aegis/packages/providers.py":108
+    /* "aegis/packages/providers.py":118
  *             "api_key": self.api_key or "ollama",
  *         }
  *         if max_tokens:             # <<<<<<<<<<<<<<
@@ -4532,7 +4560,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_
 */
   }
 
-  /* "aegis/packages/providers.py":110
+  /* "aegis/packages/providers.py":120
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens
  *         return ChatOpenAI(**kwargs)             # <<<<<<<<<<<<<<
@@ -4540,16 +4568,16 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_
  * 
 */
   __Pyx_XDECREF(__pyx_r);
-  __pyx_t_9 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 110, __pyx_L1_error)
+  __pyx_t_9 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 120, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_7 = __Pyx_PyObject_Call(__pyx_v_ChatOpenAI, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_9); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 110, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_Call(__pyx_v_ChatOpenAI, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_9); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 120, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
   __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
   __pyx_r = __pyx_t_7;
   __pyx_t_7 = 0;
   goto __pyx_L0;
 
-  /* "aegis/packages/providers.py":97
+  /* "aegis/packages/providers.py":107
  *     api_key: Optional[str] = "ollama"
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
@@ -4574,7 +4602,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14OllamaProvider_get_chat_
   return __pyx_r;
 }
 
-/* "aegis/packages/providers.py":119
+/* "aegis/packages/providers.py":129
  *     api_key: Optional[str] = None
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
@@ -4599,7 +4627,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ) {
   PyObject *__pyx_v_self = 0;
-  double __pyx_v_temperature;
+  PyObject *__pyx_v_temperature = 0;
   PyObject *__pyx_v_max_tokens = 0;
   #if !CYTHON_METH_FASTCALL
   CYTHON_UNUSED Py_ssize_t __pyx_nargs;
@@ -4623,60 +4651,57 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,&__pyx_mstate_global->__pyx_n_u_temperature,&__pyx_mstate_global->__pyx_n_u_max_tokens,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 119, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 129, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 119, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 129, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 119, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 129, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 119, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 129, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "get_chat_model", 0) < (0)) __PYX_ERR(0, 119, __pyx_L3_error)
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "get_chat_model", 0) < (0)) __PYX_ERR(0, 129, __pyx_L3_error)
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, i); __PYX_ERR(0, 119, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, i); __PYX_ERR(0, 129, __pyx_L3_error) }
       }
     } else {
       switch (__pyx_nargs) {
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 119, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 129, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 119, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 129, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 119, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 129, __pyx_L3_error)
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
     }
     __pyx_v_self = values[0];
-    if (values[1]) {
-      __pyx_v_temperature = __Pyx_PyFloat_AsDouble(values[1]); if (unlikely((__pyx_v_temperature == (double)-1) && PyErr_Occurred())) __PYX_ERR(0, 119, __pyx_L3_error)
-    } else {
-      __pyx_v_temperature = ((double)((double)0.5));
-    }
-    if (__Pyx_PyInt_FromNumber(&values[2], "max_tokens", 1) < (0)) __PYX_ERR(0, 119, __pyx_L3_error)
-    __pyx_v_max_tokens = ((PyObject*)values[2]);
+    __pyx_v_temperature = values[1];
+    __pyx_v_max_tokens = values[2];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, __pyx_nargs); __PYX_ERR(0, 119, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, __pyx_nargs); __PYX_ERR(0, 129, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -4687,30 +4712,20 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_max_tokens), (&PyLong_Type), 1, "max_tokens", 2))) __PYX_ERR(0, 119, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_chat_model(__pyx_self, __pyx_v_self, __pyx_v_temperature, __pyx_v_max_tokens);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, double __pyx_v_temperature, PyObject *__pyx_v_max_tokens) {
+static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens) {
   PyObject *__pyx_v_ChatAnthropic = NULL;
   PyObject *__pyx_v_key = NULL;
-  PyObject *__pyx_v_kwargs = 0;
+  PyObject *__pyx_v_kwargs = NULL;
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
   PyObject *__pyx_t_1 = NULL;
@@ -4731,7 +4746,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("get_chat_model", 0);
 
-  /* "aegis/packages/providers.py":120
+  /* "aegis/packages/providers.py":130
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:             # <<<<<<<<<<<<<<
@@ -4747,7 +4762,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
     __Pyx_XGOTREF(__pyx_t_3);
     /*try:*/ {
 
-      /* "aegis/packages/providers.py":121
+      /* "aegis/packages/providers.py":131
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:
  *             from langchain_anthropic import ChatAnthropic             # <<<<<<<<<<<<<<
@@ -4756,14 +4771,14 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
 */
       {
         PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatAnthropic};
-        __pyx_t_5 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_anthropic, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 121, __pyx_L3_error)
+        __pyx_t_5 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_anthropic, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 131, __pyx_L3_error)
       }
       __pyx_t_4 = __pyx_t_5;
       __Pyx_GOTREF(__pyx_t_4);
       {
         PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatAnthropic};
         __pyx_t_6 = 0; {
-          __pyx_t_7 = __Pyx_ImportFrom(__pyx_t_4, __pyx_imported_names[__pyx_t_6]); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 121, __pyx_L3_error)
+          __pyx_t_7 = __Pyx_ImportFrom(__pyx_t_4, __pyx_imported_names[__pyx_t_6]); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 131, __pyx_L3_error)
           __Pyx_GOTREF(__pyx_t_7);
           switch (__pyx_t_6) {
             case 0:
@@ -4777,7 +4792,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
       }
       __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-      /* "aegis/packages/providers.py":120
+      /* "aegis/packages/providers.py":130
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:             # <<<<<<<<<<<<<<
@@ -4793,7 +4808,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
 
-    /* "aegis/packages/providers.py":122
+    /* "aegis/packages/providers.py":132
  *         try:
  *             from langchain_anthropic import ChatAnthropic
  *         except ImportError:             # <<<<<<<<<<<<<<
@@ -4803,12 +4818,12 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
     __pyx_t_8 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_ImportError))));
     if (__pyx_t_8) {
       __Pyx_AddTraceback("aegis.packages.providers.AnthropicProvider.get_chat_model", __pyx_clineno, __pyx_lineno, __pyx_filename);
-      if (__Pyx_GetException(&__pyx_t_4, &__pyx_t_7, &__pyx_t_9) < 0) __PYX_ERR(0, 122, __pyx_L5_except_error)
+      if (__Pyx_GetException(&__pyx_t_4, &__pyx_t_7, &__pyx_t_9) < 0) __PYX_ERR(0, 132, __pyx_L5_except_error)
       __Pyx_XGOTREF(__pyx_t_4);
       __Pyx_XGOTREF(__pyx_t_7);
       __Pyx_XGOTREF(__pyx_t_9);
 
-      /* "aegis/packages/providers.py":123
+      /* "aegis/packages/providers.py":133
  *             from langchain_anthropic import ChatAnthropic
  *         except ImportError:
  *             raise ImportError("Please install `langchain-anthropic` to use AnthropicProvider.")             # <<<<<<<<<<<<<<
@@ -4821,16 +4836,16 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
         PyObject *__pyx_callargs[2] = {__pyx_t_11, __pyx_mstate_global->__pyx_kp_u_Please_install_langchain_anthrop};
         __pyx_t_10 = __Pyx_PyObject_FastCall((PyObject*)(((PyTypeObject*)PyExc_ImportError)), __pyx_callargs+__pyx_t_12, (2-__pyx_t_12) | (__pyx_t_12*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
         __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
-        if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 123, __pyx_L5_except_error)
+        if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 133, __pyx_L5_except_error)
         __Pyx_GOTREF(__pyx_t_10);
       }
       __Pyx_Raise(__pyx_t_10, 0, 0, 0);
       __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
-      __PYX_ERR(0, 123, __pyx_L5_except_error)
+      __PYX_ERR(0, 133, __pyx_L5_except_error)
     }
     goto __pyx_L5_except_error;
 
-    /* "aegis/packages/providers.py":120
+    /* "aegis/packages/providers.py":130
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:             # <<<<<<<<<<<<<<
@@ -4846,16 +4861,16 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
     __pyx_L8_try_end:;
   }
 
-  /* "aegis/packages/providers.py":124
+  /* "aegis/packages/providers.py":134
  *         except ImportError:
  *             raise ImportError("Please install `langchain-anthropic` to use AnthropicProvider.")
  *         key = self.api_key or os.environ.get("ANTHROPIC_API_KEY")             # <<<<<<<<<<<<<<
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:
 */
-  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 124, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 134, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
-  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_t_7); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 124, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_t_7); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 134, __pyx_L1_error)
   if (!__pyx_t_13) {
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
   } else {
@@ -4864,9 +4879,9 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
     goto __pyx_L11_bool_binop_done;
   }
-  __Pyx_GetModuleGlobalName(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 124, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 134, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_10);
-  __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 124, __pyx_L1_error)
+  __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 134, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_11);
   __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
   __pyx_t_4 = __pyx_t_11;
@@ -4877,7 +4892,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
     __pyx_t_7 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_12, (2-__pyx_t_12) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 124, __pyx_L1_error)
+    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 134, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_7);
   }
   __Pyx_INCREF(__pyx_t_7);
@@ -4887,46 +4902,43 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
   __pyx_v_key = __pyx_t_9;
   __pyx_t_9 = 0;
 
-  /* "aegis/packages/providers.py":125
+  /* "aegis/packages/providers.py":135
  *             raise ImportError("Please install `langchain-anthropic` to use AnthropicProvider.")
  *         key = self.api_key or os.environ.get("ANTHROPIC_API_KEY")
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}             # <<<<<<<<<<<<<<
  *         if key:
  *             kwargs["api_key"] = key
 */
-  __pyx_t_9 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 125, __pyx_L1_error)
+  __pyx_t_9 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 135, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 125, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 135, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_7) < (0)) __PYX_ERR(0, 125, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_7) < (0)) __PYX_ERR(0, 135, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-  __pyx_t_7 = PyFloat_FromDouble(__pyx_v_temperature); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 125, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_t_7) < (0)) __PYX_ERR(0, 125, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_v_temperature) < (0)) __PYX_ERR(0, 135, __pyx_L1_error)
   __pyx_v_kwargs = ((PyObject*)__pyx_t_9);
   __pyx_t_9 = 0;
 
-  /* "aegis/packages/providers.py":126
+  /* "aegis/packages/providers.py":136
  *         key = self.api_key or os.environ.get("ANTHROPIC_API_KEY")
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:             # <<<<<<<<<<<<<<
  *             kwargs["api_key"] = key
  *         if max_tokens:
 */
-  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 126, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 136, __pyx_L1_error)
   if (__pyx_t_13) {
 
-    /* "aegis/packages/providers.py":127
+    /* "aegis/packages/providers.py":137
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:
  *             kwargs["api_key"] = key             # <<<<<<<<<<<<<<
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens
 */
-    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_v_key) < 0))) __PYX_ERR(0, 127, __pyx_L1_error)
+    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_v_key) < 0))) __PYX_ERR(0, 137, __pyx_L1_error)
 
-    /* "aegis/packages/providers.py":126
+    /* "aegis/packages/providers.py":136
  *         key = self.api_key or os.environ.get("ANTHROPIC_API_KEY")
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:             # <<<<<<<<<<<<<<
@@ -4935,26 +4947,26 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
 */
   }
 
-  /* "aegis/packages/providers.py":128
+  /* "aegis/packages/providers.py":138
  *         if key:
  *             kwargs["api_key"] = key
  *         if max_tokens:             # <<<<<<<<<<<<<<
  *             kwargs["max_tokens"] = max_tokens
  *         return ChatAnthropic(**kwargs)
 */
-  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 128, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 138, __pyx_L1_error)
   if (__pyx_t_13) {
 
-    /* "aegis/packages/providers.py":129
+    /* "aegis/packages/providers.py":139
  *             kwargs["api_key"] = key
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens             # <<<<<<<<<<<<<<
  *         return ChatAnthropic(**kwargs)
  * 
 */
-    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 129, __pyx_L1_error)
+    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 139, __pyx_L1_error)
 
-    /* "aegis/packages/providers.py":128
+    /* "aegis/packages/providers.py":138
  *         if key:
  *             kwargs["api_key"] = key
  *         if max_tokens:             # <<<<<<<<<<<<<<
@@ -4963,7 +4975,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
 */
   }
 
-  /* "aegis/packages/providers.py":130
+  /* "aegis/packages/providers.py":140
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens
  *         return ChatAnthropic(**kwargs)             # <<<<<<<<<<<<<<
@@ -4971,16 +4983,16 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
  * 
 */
   __Pyx_XDECREF(__pyx_r);
-  __pyx_t_9 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 130, __pyx_L1_error)
+  __pyx_t_9 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 140, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_7 = __Pyx_PyObject_Call(__pyx_v_ChatAnthropic, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_9); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 130, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_Call(__pyx_v_ChatAnthropic, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_9); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 140, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
   __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
   __pyx_r = __pyx_t_7;
   __pyx_t_7 = 0;
   goto __pyx_L0;
 
-  /* "aegis/packages/providers.py":119
+  /* "aegis/packages/providers.py":129
  *     api_key: Optional[str] = None
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
@@ -5006,7 +5018,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_17AnthropicProvider_get_ch
   return __pyx_r;
 }
 
-/* "aegis/packages/providers.py":139
+/* "aegis/packages/providers.py":149
  *     api_key: Optional[str] = None
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
@@ -5031,7 +5043,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ) {
   PyObject *__pyx_v_self = 0;
-  double __pyx_v_temperature;
+  PyObject *__pyx_v_temperature = 0;
   PyObject *__pyx_v_max_tokens = 0;
   #if !CYTHON_METH_FASTCALL
   CYTHON_UNUSED Py_ssize_t __pyx_nargs;
@@ -5055,60 +5067,57 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,&__pyx_mstate_global->__pyx_n_u_temperature,&__pyx_mstate_global->__pyx_n_u_max_tokens,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 139, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 149, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 139, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 149, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 139, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 149, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 139, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 149, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "get_chat_model", 0) < (0)) __PYX_ERR(0, 139, __pyx_L3_error)
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "get_chat_model", 0) < (0)) __PYX_ERR(0, 149, __pyx_L3_error)
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, i); __PYX_ERR(0, 139, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, i); __PYX_ERR(0, 149, __pyx_L3_error) }
       }
     } else {
       switch (__pyx_nargs) {
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 139, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 149, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 139, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 149, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 139, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 149, __pyx_L3_error)
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
     }
     __pyx_v_self = values[0];
-    if (values[1]) {
-      __pyx_v_temperature = __Pyx_PyFloat_AsDouble(values[1]); if (unlikely((__pyx_v_temperature == (double)-1) && PyErr_Occurred())) __PYX_ERR(0, 139, __pyx_L3_error)
-    } else {
-      __pyx_v_temperature = ((double)((double)0.5));
-    }
-    if (__Pyx_PyInt_FromNumber(&values[2], "max_tokens", 1) < (0)) __PYX_ERR(0, 139, __pyx_L3_error)
-    __pyx_v_max_tokens = ((PyObject*)values[2]);
+    __pyx_v_temperature = values[1];
+    __pyx_v_max_tokens = values[2];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, __pyx_nargs); __PYX_ERR(0, 139, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, __pyx_nargs); __PYX_ERR(0, 149, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -5119,30 +5128,20 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_max_tokens), (&PyLong_Type), 1, "max_tokens", 2))) __PYX_ERR(0, 139, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_model(__pyx_self, __pyx_v_self, __pyx_v_temperature, __pyx_v_max_tokens);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, double __pyx_v_temperature, PyObject *__pyx_v_max_tokens) {
+static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens) {
   PyObject *__pyx_v_ChatGoogleGenerativeAI = NULL;
   PyObject *__pyx_v_key = NULL;
-  PyObject *__pyx_v_kwargs = 0;
+  PyObject *__pyx_v_kwargs = NULL;
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
   PyObject *__pyx_t_1 = NULL;
@@ -5163,7 +5162,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("get_chat_model", 0);
 
-  /* "aegis/packages/providers.py":140
+  /* "aegis/packages/providers.py":150
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:             # <<<<<<<<<<<<<<
@@ -5179,7 +5178,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
     __Pyx_XGOTREF(__pyx_t_3);
     /*try:*/ {
 
-      /* "aegis/packages/providers.py":141
+      /* "aegis/packages/providers.py":151
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:
  *             from langchain_google_genai import ChatGoogleGenerativeAI             # <<<<<<<<<<<<<<
@@ -5188,14 +5187,14 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
 */
       {
         PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatGoogleGenerativeAI};
-        __pyx_t_5 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_google_genai, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 141, __pyx_L3_error)
+        __pyx_t_5 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_google_genai, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 151, __pyx_L3_error)
       }
       __pyx_t_4 = __pyx_t_5;
       __Pyx_GOTREF(__pyx_t_4);
       {
         PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatGoogleGenerativeAI};
         __pyx_t_6 = 0; {
-          __pyx_t_7 = __Pyx_ImportFrom(__pyx_t_4, __pyx_imported_names[__pyx_t_6]); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 141, __pyx_L3_error)
+          __pyx_t_7 = __Pyx_ImportFrom(__pyx_t_4, __pyx_imported_names[__pyx_t_6]); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 151, __pyx_L3_error)
           __Pyx_GOTREF(__pyx_t_7);
           switch (__pyx_t_6) {
             case 0:
@@ -5209,7 +5208,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
       }
       __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-      /* "aegis/packages/providers.py":140
+      /* "aegis/packages/providers.py":150
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:             # <<<<<<<<<<<<<<
@@ -5225,7 +5224,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
 
-    /* "aegis/packages/providers.py":142
+    /* "aegis/packages/providers.py":152
  *         try:
  *             from langchain_google_genai import ChatGoogleGenerativeAI
  *         except ImportError:             # <<<<<<<<<<<<<<
@@ -5235,12 +5234,12 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
     __pyx_t_8 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_ImportError))));
     if (__pyx_t_8) {
       __Pyx_AddTraceback("aegis.packages.providers.GeminiProvider.get_chat_model", __pyx_clineno, __pyx_lineno, __pyx_filename);
-      if (__Pyx_GetException(&__pyx_t_4, &__pyx_t_7, &__pyx_t_9) < 0) __PYX_ERR(0, 142, __pyx_L5_except_error)
+      if (__Pyx_GetException(&__pyx_t_4, &__pyx_t_7, &__pyx_t_9) < 0) __PYX_ERR(0, 152, __pyx_L5_except_error)
       __Pyx_XGOTREF(__pyx_t_4);
       __Pyx_XGOTREF(__pyx_t_7);
       __Pyx_XGOTREF(__pyx_t_9);
 
-      /* "aegis/packages/providers.py":143
+      /* "aegis/packages/providers.py":153
  *             from langchain_google_genai import ChatGoogleGenerativeAI
  *         except ImportError:
  *             raise ImportError("Please install `langchain-google-genai` to use GeminiProvider.")             # <<<<<<<<<<<<<<
@@ -5253,16 +5252,16 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
         PyObject *__pyx_callargs[2] = {__pyx_t_11, __pyx_mstate_global->__pyx_kp_u_Please_install_langchain_google};
         __pyx_t_10 = __Pyx_PyObject_FastCall((PyObject*)(((PyTypeObject*)PyExc_ImportError)), __pyx_callargs+__pyx_t_12, (2-__pyx_t_12) | (__pyx_t_12*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
         __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
-        if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 143, __pyx_L5_except_error)
+        if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 153, __pyx_L5_except_error)
         __Pyx_GOTREF(__pyx_t_10);
       }
       __Pyx_Raise(__pyx_t_10, 0, 0, 0);
       __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
-      __PYX_ERR(0, 143, __pyx_L5_except_error)
+      __PYX_ERR(0, 153, __pyx_L5_except_error)
     }
     goto __pyx_L5_except_error;
 
-    /* "aegis/packages/providers.py":140
+    /* "aegis/packages/providers.py":150
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
  *         try:             # <<<<<<<<<<<<<<
@@ -5278,16 +5277,16 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
     __pyx_L8_try_end:;
   }
 
-  /* "aegis/packages/providers.py":144
+  /* "aegis/packages/providers.py":154
  *         except ImportError:
  *             raise ImportError("Please install `langchain-google-genai` to use GeminiProvider.")
  *         key = self.api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")             # <<<<<<<<<<<<<<
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:
 */
-  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 144, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 154, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
-  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_t_7); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 144, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_t_7); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 154, __pyx_L1_error)
   if (!__pyx_t_13) {
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
   } else {
@@ -5296,9 +5295,9 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
     goto __pyx_L11_bool_binop_done;
   }
-  __Pyx_GetModuleGlobalName(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 144, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 154, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_10);
-  __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 144, __pyx_L1_error)
+  __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 154, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_11);
   __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
   __pyx_t_4 = __pyx_t_11;
@@ -5309,10 +5308,10 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
     __pyx_t_7 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_12, (2-__pyx_t_12) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 144, __pyx_L1_error)
+    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 154, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_7);
   }
-  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_t_7); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 144, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_t_7); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 154, __pyx_L1_error)
   if (!__pyx_t_13) {
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
   } else {
@@ -5321,9 +5320,9 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
     goto __pyx_L11_bool_binop_done;
   }
-  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 144, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 154, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
-  __pyx_t_10 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 144, __pyx_L1_error)
+  __pyx_t_10 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 154, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_10);
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
   __pyx_t_11 = __pyx_t_10;
@@ -5334,7 +5333,7 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
     __pyx_t_7 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_12, (2-__pyx_t_12) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
     __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
-    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 144, __pyx_L1_error)
+    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 154, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_7);
   }
   __Pyx_INCREF(__pyx_t_7);
@@ -5344,46 +5343,43 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
   __pyx_v_key = __pyx_t_9;
   __pyx_t_9 = 0;
 
-  /* "aegis/packages/providers.py":145
+  /* "aegis/packages/providers.py":155
  *             raise ImportError("Please install `langchain-google-genai` to use GeminiProvider.")
  *         key = self.api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}             # <<<<<<<<<<<<<<
  *         if key:
  *             kwargs["google_api_key"] = key
 */
-  __pyx_t_9 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 145, __pyx_L1_error)
+  __pyx_t_9 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 155, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 145, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 155, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_7) < (0)) __PYX_ERR(0, 145, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_7) < (0)) __PYX_ERR(0, 155, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-  __pyx_t_7 = PyFloat_FromDouble(__pyx_v_temperature); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 145, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_t_7) < (0)) __PYX_ERR(0, 145, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  if (PyDict_SetItem(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_v_temperature) < (0)) __PYX_ERR(0, 155, __pyx_L1_error)
   __pyx_v_kwargs = ((PyObject*)__pyx_t_9);
   __pyx_t_9 = 0;
 
-  /* "aegis/packages/providers.py":146
+  /* "aegis/packages/providers.py":156
  *         key = self.api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:             # <<<<<<<<<<<<<<
  *             kwargs["google_api_key"] = key
  *         if max_tokens:
 */
-  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 146, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 156, __pyx_L1_error)
   if (__pyx_t_13) {
 
-    /* "aegis/packages/providers.py":147
+    /* "aegis/packages/providers.py":157
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:
  *             kwargs["google_api_key"] = key             # <<<<<<<<<<<<<<
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens
 */
-    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_google_api_key, __pyx_v_key) < 0))) __PYX_ERR(0, 147, __pyx_L1_error)
+    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_google_api_key, __pyx_v_key) < 0))) __PYX_ERR(0, 157, __pyx_L1_error)
 
-    /* "aegis/packages/providers.py":146
+    /* "aegis/packages/providers.py":156
  *         key = self.api_key or os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
  *         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
  *         if key:             # <<<<<<<<<<<<<<
@@ -5392,25 +5388,26 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
 */
   }
 
-  /* "aegis/packages/providers.py":148
+  /* "aegis/packages/providers.py":158
  *         if key:
  *             kwargs["google_api_key"] = key
  *         if max_tokens:             # <<<<<<<<<<<<<<
  *             kwargs["max_tokens"] = max_tokens
  *         return ChatGoogleGenerativeAI(**kwargs)
 */
-  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 148, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_13 < 0))) __PYX_ERR(0, 158, __pyx_L1_error)
   if (__pyx_t_13) {
 
-    /* "aegis/packages/providers.py":149
+    /* "aegis/packages/providers.py":159
  *             kwargs["google_api_key"] = key
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens             # <<<<<<<<<<<<<<
  *         return ChatGoogleGenerativeAI(**kwargs)
+ * 
 */
-    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 149, __pyx_L1_error)
+    if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 159, __pyx_L1_error)
 
-    /* "aegis/packages/providers.py":148
+    /* "aegis/packages/providers.py":158
  *         if key:
  *             kwargs["google_api_key"] = key
  *         if max_tokens:             # <<<<<<<<<<<<<<
@@ -5419,22 +5416,24 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
 */
   }
 
-  /* "aegis/packages/providers.py":150
+  /* "aegis/packages/providers.py":160
  *         if max_tokens:
  *             kwargs["max_tokens"] = max_tokens
  *         return ChatGoogleGenerativeAI(**kwargs)             # <<<<<<<<<<<<<<
+ * 
+ * 
 */
   __Pyx_XDECREF(__pyx_r);
-  __pyx_t_9 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 150, __pyx_L1_error)
+  __pyx_t_9 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 160, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_7 = __Pyx_PyObject_Call(__pyx_v_ChatGoogleGenerativeAI, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_9); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 150, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_PyObject_Call(__pyx_v_ChatGoogleGenerativeAI, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_9); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 160, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
   __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
   __pyx_r = __pyx_t_7;
   __pyx_t_7 = 0;
   goto __pyx_L0;
 
-  /* "aegis/packages/providers.py":139
+  /* "aegis/packages/providers.py":149
  *     api_key: Optional[str] = None
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
@@ -5455,6 +5454,741 @@ static PyObject *__pyx_pf_5aegis_8packages_9providers_14GeminiProvider_get_chat_
   __Pyx_XDECREF(__pyx_v_ChatGoogleGenerativeAI);
   __Pyx_XDECREF(__pyx_v_key);
   __Pyx_XDECREF(__pyx_v_kwargs);
+  __Pyx_XGIVEREF(__pyx_r);
+  __Pyx_RefNannyFinishContext();
+  return __pyx_r;
+}
+
+/* "aegis/packages/providers.py":170
+ *     base_url: str = "https://api-inference.huggingface.co/v1"
+ * 
+ *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
+ *         from .layers.layer1.keys import get_aegis_hf_token
+ *         key = self.api_key or get_aegis_hf_token()
+*/
+
+/* Python wrapper */
+static PyObject *__pyx_pw_5aegis_8packages_9providers_19HuggingFaceProvider_1get_chat_model(PyObject *__pyx_self, 
+#if CYTHON_METH_FASTCALL
+PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
+#else
+PyObject *__pyx_args, PyObject *__pyx_kwds
+#endif
+); /*proto*/
+static PyMethodDef __pyx_mdef_5aegis_8packages_9providers_19HuggingFaceProvider_1get_chat_model = {"get_chat_model", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_9providers_19HuggingFaceProvider_1get_chat_model, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
+static PyObject *__pyx_pw_5aegis_8packages_9providers_19HuggingFaceProvider_1get_chat_model(PyObject *__pyx_self, 
+#if CYTHON_METH_FASTCALL
+PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
+#else
+PyObject *__pyx_args, PyObject *__pyx_kwds
+#endif
+) {
+  PyObject *__pyx_v_self = 0;
+  PyObject *__pyx_v_temperature = 0;
+  PyObject *__pyx_v_max_tokens = 0;
+  #if !CYTHON_METH_FASTCALL
+  CYTHON_UNUSED Py_ssize_t __pyx_nargs;
+  #endif
+  CYTHON_UNUSED PyObject *const *__pyx_kwvalues;
+  PyObject* values[3] = {0,0,0};
+  int __pyx_lineno = 0;
+  const char *__pyx_filename = NULL;
+  int __pyx_clineno = 0;
+  PyObject *__pyx_r = 0;
+  __Pyx_RefNannyDeclarations
+  __Pyx_RefNannySetupContext("get_chat_model (wrapper)", 0);
+  #if !CYTHON_METH_FASTCALL
+  #if CYTHON_ASSUME_SAFE_SIZE
+  __pyx_nargs = PyTuple_GET_SIZE(__pyx_args);
+  #else
+  __pyx_nargs = PyTuple_Size(__pyx_args); if (unlikely(__pyx_nargs < 0)) return NULL;
+  #endif
+  #endif
+  __pyx_kwvalues = __Pyx_KwValues_FASTCALL(__pyx_args, __pyx_nargs);
+  {
+    PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,&__pyx_mstate_global->__pyx_n_u_temperature,&__pyx_mstate_global->__pyx_n_u_max_tokens,0};
+    const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 170, __pyx_L3_error)
+    if (__pyx_kwds_len > 0) {
+      switch (__pyx_nargs) {
+        case  3:
+        values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 170, __pyx_L3_error)
+        CYTHON_FALLTHROUGH;
+        case  2:
+        values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 170, __pyx_L3_error)
+        CYTHON_FALLTHROUGH;
+        case  1:
+        values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 170, __pyx_L3_error)
+        CYTHON_FALLTHROUGH;
+        case  0: break;
+        default: goto __pyx_L5_argtuple_error;
+      }
+      const Py_ssize_t kwd_pos_args = __pyx_nargs;
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "get_chat_model", 0) < (0)) __PYX_ERR(0, 170, __pyx_L3_error)
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
+      for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, i); __PYX_ERR(0, 170, __pyx_L3_error) }
+      }
+    } else {
+      switch (__pyx_nargs) {
+        case  3:
+        values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 170, __pyx_L3_error)
+        CYTHON_FALLTHROUGH;
+        case  2:
+        values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 170, __pyx_L3_error)
+        CYTHON_FALLTHROUGH;
+        case  1:
+        values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 170, __pyx_L3_error)
+        break;
+        default: goto __pyx_L5_argtuple_error;
+      }
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_0_5)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
+    }
+    __pyx_v_self = values[0];
+    __pyx_v_temperature = values[1];
+    __pyx_v_max_tokens = values[2];
+  }
+  goto __pyx_L6_skip;
+  __pyx_L5_argtuple_error:;
+  __Pyx_RaiseArgtupleInvalid("get_chat_model", 0, 1, 3, __pyx_nargs); __PYX_ERR(0, 170, __pyx_L3_error)
+  __pyx_L6_skip:;
+  goto __pyx_L4_argument_unpacking_done;
+  __pyx_L3_error:;
+  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
+    Py_XDECREF(values[__pyx_temp]);
+  }
+  __Pyx_AddTraceback("aegis.packages.providers.HuggingFaceProvider.get_chat_model", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_RefNannyFinishContext();
+  return NULL;
+  __pyx_L4_argument_unpacking_done:;
+  __pyx_r = __pyx_pf_5aegis_8packages_9providers_19HuggingFaceProvider_get_chat_model(__pyx_self, __pyx_v_self, __pyx_v_temperature, __pyx_v_max_tokens);
+
+  /* function exit code */
+  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
+    Py_XDECREF(values[__pyx_temp]);
+  }
+  __Pyx_RefNannyFinishContext();
+  return __pyx_r;
+}
+
+static PyObject *__pyx_pf_5aegis_8packages_9providers_19HuggingFaceProvider_get_chat_model(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_temperature, PyObject *__pyx_v_max_tokens) {
+  PyObject *__pyx_v_get_aegis_hf_token = NULL;
+  PyObject *__pyx_v_key = NULL;
+  PyObject *__pyx_v_ChatHuggingFace = NULL;
+  PyObject *__pyx_v_HuggingFaceEndpoint = NULL;
+  PyObject *__pyx_v_kwargs = NULL;
+  PyObject *__pyx_v_endpoint = NULL;
+  PyObject *__pyx_v_ChatOpenAI = NULL;
+  PyObject *__pyx_r = NULL;
+  __Pyx_RefNannyDeclarations
+  PyObject *__pyx_t_1 = NULL;
+  PyObject *__pyx_t_2 = NULL;
+  Py_ssize_t __pyx_t_3;
+  PyObject *__pyx_t_4 = NULL;
+  int __pyx_t_5;
+  PyObject *__pyx_t_6 = NULL;
+  PyObject *__pyx_t_7 = NULL;
+  size_t __pyx_t_8;
+  PyObject *__pyx_t_9 = NULL;
+  PyObject *__pyx_t_10 = NULL;
+  PyObject *__pyx_t_11 = NULL;
+  int __pyx_t_12;
+  PyObject *__pyx_t_13 = NULL;
+  PyObject *__pyx_t_14 = NULL;
+  PyObject *__pyx_t_15 = NULL;
+  PyObject *__pyx_t_16 = NULL;
+  PyObject *__pyx_t_17 = NULL;
+  PyObject *__pyx_t_18 = NULL;
+  PyObject *__pyx_t_19 = NULL;
+  int __pyx_lineno = 0;
+  const char *__pyx_filename = NULL;
+  int __pyx_clineno = 0;
+  __Pyx_RefNannySetupContext("get_chat_model", 0);
+
+  /* "aegis/packages/providers.py":171
+ * 
+ *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+ *         from .layers.layer1.keys import get_aegis_hf_token             # <<<<<<<<<<<<<<
+ *         key = self.api_key or get_aegis_hf_token()
+ *         try:
+*/
+  {
+    PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_get_aegis_hf_token};
+    __pyx_t_2 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_layers_layer1_keys, __pyx_imported_names, 1, __pyx_mstate_global->__pyx_kp_u_aegis_packages_layers_layer1_key, 1); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 171, __pyx_L1_error)
+  }
+  __pyx_t_1 = __pyx_t_2;
+  __Pyx_GOTREF(__pyx_t_1);
+  {
+    PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_get_aegis_hf_token};
+    __pyx_t_3 = 0; {
+      __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_3]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 171, __pyx_L1_error)
+      __Pyx_GOTREF(__pyx_t_4);
+      switch (__pyx_t_3) {
+        case 0:
+        __Pyx_INCREF(__pyx_t_4);
+        __pyx_v_get_aegis_hf_token = __pyx_t_4;
+        break;
+        default:;
+      }
+      __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    }
+  }
+  __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+
+  /* "aegis/packages/providers.py":172
+ *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+ *         from .layers.layer1.keys import get_aegis_hf_token
+ *         key = self.api_key or get_aegis_hf_token()             # <<<<<<<<<<<<<<
+ *         try:
+ *             from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
+*/
+  __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 172, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_4); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 172, __pyx_L1_error)
+  if (!__pyx_t_5) {
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  } else {
+    __Pyx_INCREF(__pyx_t_4);
+    __pyx_t_1 = __pyx_t_4;
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    goto __pyx_L3_bool_binop_done;
+  }
+  __pyx_t_6 = NULL;
+  __Pyx_INCREF(__pyx_v_get_aegis_hf_token);
+  __pyx_t_7 = __pyx_v_get_aegis_hf_token; 
+  __pyx_t_8 = 1;
+  #if CYTHON_UNPACK_METHODS
+  if (unlikely(PyMethod_Check(__pyx_t_7))) {
+    __pyx_t_6 = PyMethod_GET_SELF(__pyx_t_7);
+    assert(__pyx_t_6);
+    PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_7);
+    __Pyx_INCREF(__pyx_t_6);
+    __Pyx_INCREF(__pyx__function);
+    __Pyx_DECREF_SET(__pyx_t_7, __pyx__function);
+    __pyx_t_8 = 0;
+  }
+  #endif
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_6, NULL};
+    __pyx_t_4 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_7, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+    __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+    if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 172, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_4);
+  }
+  __Pyx_INCREF(__pyx_t_4);
+  __pyx_t_1 = __pyx_t_4;
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  __pyx_L3_bool_binop_done:;
+  __pyx_v_key = __pyx_t_1;
+  __pyx_t_1 = 0;
+
+  /* "aegis/packages/providers.py":173
+ *         from .layers.layer1.keys import get_aegis_hf_token
+ *         key = self.api_key or get_aegis_hf_token()
+ *         try:             # <<<<<<<<<<<<<<
+ *             from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
+ *             kwargs: dict[str, Any] = {
+*/
+  {
+    __Pyx_PyThreadState_declare
+    __Pyx_PyThreadState_assign
+    __Pyx_ExceptionSave(&__pyx_t_2, &__pyx_t_9, &__pyx_t_10);
+    __Pyx_XGOTREF(__pyx_t_2);
+    __Pyx_XGOTREF(__pyx_t_9);
+    __Pyx_XGOTREF(__pyx_t_10);
+    /*try:*/ {
+
+      /* "aegis/packages/providers.py":174
+ *         key = self.api_key or get_aegis_hf_token()
+ *         try:
+ *             from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint             # <<<<<<<<<<<<<<
+ *             kwargs: dict[str, Any] = {
+ *                 "repo_id": self.model_id,
+*/
+      {
+        PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatHuggingFace,__pyx_mstate_global->__pyx_n_u_HuggingFaceEndpoint};
+        __pyx_t_11 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_huggingface, __pyx_imported_names, 2, NULL, 0); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 174, __pyx_L5_error)
+      }
+      __pyx_t_1 = __pyx_t_11;
+      __Pyx_GOTREF(__pyx_t_1);
+      {
+        PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatHuggingFace,__pyx_mstate_global->__pyx_n_u_HuggingFaceEndpoint};
+        for (__pyx_t_3=0; __pyx_t_3 < 2; __pyx_t_3++) {
+          __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_3]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 174, __pyx_L5_error)
+          __Pyx_GOTREF(__pyx_t_4);
+          switch (__pyx_t_3) {
+            case 0:
+            __Pyx_INCREF(__pyx_t_4);
+            __pyx_v_ChatHuggingFace = __pyx_t_4;
+            break;
+            case 1:
+            __Pyx_INCREF(__pyx_t_4);
+            __pyx_v_HuggingFaceEndpoint = __pyx_t_4;
+            break;
+            default:;
+          }
+          __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+        }
+      }
+      __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+
+      /* "aegis/packages/providers.py":176
+ *             from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
+ *             kwargs: dict[str, Any] = {
+ *                 "repo_id": self.model_id,             # <<<<<<<<<<<<<<
+ *                 "temperature": temperature,
+ *             }
+*/
+      __pyx_t_1 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 176, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_1);
+      __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 176, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_4);
+      if (PyDict_SetItem(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_repo_id, __pyx_t_4) < (0)) __PYX_ERR(0, 176, __pyx_L5_error)
+      __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+
+      /* "aegis/packages/providers.py":177
+ *             kwargs: dict[str, Any] = {
+ *                 "repo_id": self.model_id,
+ *                 "temperature": temperature,             # <<<<<<<<<<<<<<
+ *             }
+ *             if key:
+*/
+      if (PyDict_SetItem(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_v_temperature) < (0)) __PYX_ERR(0, 176, __pyx_L5_error)
+      __pyx_v_kwargs = ((PyObject*)__pyx_t_1);
+      __pyx_t_1 = 0;
+
+      /* "aegis/packages/providers.py":179
+ *                 "temperature": temperature,
+ *             }
+ *             if key:             # <<<<<<<<<<<<<<
+ *                 kwargs["huggingfacehub_api_token"] = key
+ *             if max_tokens:
+*/
+      __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 179, __pyx_L5_error)
+      if (__pyx_t_5) {
+
+        /* "aegis/packages/providers.py":180
+ *             }
+ *             if key:
+ *                 kwargs["huggingfacehub_api_token"] = key             # <<<<<<<<<<<<<<
+ *             if max_tokens:
+ *                 kwargs["max_tokens"] = max_tokens
+*/
+        if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_huggingfacehub_api_token, __pyx_v_key) < 0))) __PYX_ERR(0, 180, __pyx_L5_error)
+
+        /* "aegis/packages/providers.py":179
+ *                 "temperature": temperature,
+ *             }
+ *             if key:             # <<<<<<<<<<<<<<
+ *                 kwargs["huggingfacehub_api_token"] = key
+ *             if max_tokens:
+*/
+      }
+
+      /* "aegis/packages/providers.py":181
+ *             if key:
+ *                 kwargs["huggingfacehub_api_token"] = key
+ *             if max_tokens:             # <<<<<<<<<<<<<<
+ *                 kwargs["max_tokens"] = max_tokens
+ *             endpoint = HuggingFaceEndpoint(**kwargs)
+*/
+      __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 181, __pyx_L5_error)
+      if (__pyx_t_5) {
+
+        /* "aegis/packages/providers.py":182
+ *                 kwargs["huggingfacehub_api_token"] = key
+ *             if max_tokens:
+ *                 kwargs["max_tokens"] = max_tokens             # <<<<<<<<<<<<<<
+ *             endpoint = HuggingFaceEndpoint(**kwargs)
+ *             return ChatHuggingFace(llm=endpoint)
+*/
+        if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 182, __pyx_L5_error)
+
+        /* "aegis/packages/providers.py":181
+ *             if key:
+ *                 kwargs["huggingfacehub_api_token"] = key
+ *             if max_tokens:             # <<<<<<<<<<<<<<
+ *                 kwargs["max_tokens"] = max_tokens
+ *             endpoint = HuggingFaceEndpoint(**kwargs)
+*/
+      }
+
+      /* "aegis/packages/providers.py":183
+ *             if max_tokens:
+ *                 kwargs["max_tokens"] = max_tokens
+ *             endpoint = HuggingFaceEndpoint(**kwargs)             # <<<<<<<<<<<<<<
+ *             return ChatHuggingFace(llm=endpoint)
+ *         except ImportError:
+*/
+      __pyx_t_1 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 183, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_1);
+      __pyx_t_4 = __Pyx_PyObject_Call(__pyx_v_HuggingFaceEndpoint, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 183, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_4);
+      __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+      __pyx_v_endpoint = __pyx_t_4;
+      __pyx_t_4 = 0;
+
+      /* "aegis/packages/providers.py":184
+ *                 kwargs["max_tokens"] = max_tokens
+ *             endpoint = HuggingFaceEndpoint(**kwargs)
+ *             return ChatHuggingFace(llm=endpoint)             # <<<<<<<<<<<<<<
+ *         except ImportError:
+ *             try:
+*/
+      __Pyx_XDECREF(__pyx_r);
+      __pyx_t_1 = NULL;
+      __Pyx_INCREF(__pyx_v_ChatHuggingFace);
+      __pyx_t_7 = __pyx_v_ChatHuggingFace; 
+      __pyx_t_8 = 1;
+      #if CYTHON_UNPACK_METHODS
+      if (unlikely(PyMethod_Check(__pyx_t_7))) {
+        __pyx_t_1 = PyMethod_GET_SELF(__pyx_t_7);
+        assert(__pyx_t_1);
+        PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_7);
+        __Pyx_INCREF(__pyx_t_1);
+        __Pyx_INCREF(__pyx__function);
+        __Pyx_DECREF_SET(__pyx_t_7, __pyx__function);
+        __pyx_t_8 = 0;
+      }
+      #endif
+      {
+        PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_1, NULL};
+        __pyx_t_6 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 184, __pyx_L5_error)
+        __Pyx_GOTREF(__pyx_t_6);
+        if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_llm, __pyx_v_endpoint, __pyx_t_6, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 184, __pyx_L5_error)
+        __pyx_t_4 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_7, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_6);
+        __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
+        __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+        __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+        if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 184, __pyx_L5_error)
+        __Pyx_GOTREF(__pyx_t_4);
+      }
+      __pyx_r = __pyx_t_4;
+      __pyx_t_4 = 0;
+      goto __pyx_L9_try_return;
+
+      /* "aegis/packages/providers.py":173
+ *         from .layers.layer1.keys import get_aegis_hf_token
+ *         key = self.api_key or get_aegis_hf_token()
+ *         try:             # <<<<<<<<<<<<<<
+ *             from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
+ *             kwargs: dict[str, Any] = {
+*/
+    }
+    __pyx_L5_error:;
+    __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
+    __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+    __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+    __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
+
+    /* "aegis/packages/providers.py":185
+ *             endpoint = HuggingFaceEndpoint(**kwargs)
+ *             return ChatHuggingFace(llm=endpoint)
+ *         except ImportError:             # <<<<<<<<<<<<<<
+ *             try:
+ *                 from langchain_openai import ChatOpenAI
+*/
+    __pyx_t_12 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_ImportError))));
+    if (__pyx_t_12) {
+      __Pyx_AddTraceback("aegis.packages.providers.HuggingFaceProvider.get_chat_model", __pyx_clineno, __pyx_lineno, __pyx_filename);
+      if (__Pyx_GetException(&__pyx_t_4, &__pyx_t_7, &__pyx_t_6) < 0) __PYX_ERR(0, 185, __pyx_L7_except_error)
+      __Pyx_XGOTREF(__pyx_t_4);
+      __Pyx_XGOTREF(__pyx_t_7);
+      __Pyx_XGOTREF(__pyx_t_6);
+
+      /* "aegis/packages/providers.py":186
+ *             return ChatHuggingFace(llm=endpoint)
+ *         except ImportError:
+ *             try:             # <<<<<<<<<<<<<<
+ *                 from langchain_openai import ChatOpenAI
+ *             except ImportError:
+*/
+      {
+        __Pyx_PyThreadState_declare
+        __Pyx_PyThreadState_assign
+        __Pyx_ExceptionSave(&__pyx_t_11, &__pyx_t_13, &__pyx_t_14);
+        __Pyx_XGOTREF(__pyx_t_11);
+        __Pyx_XGOTREF(__pyx_t_13);
+        __Pyx_XGOTREF(__pyx_t_14);
+        /*try:*/ {
+
+          /* "aegis/packages/providers.py":187
+ *         except ImportError:
+ *             try:
+ *                 from langchain_openai import ChatOpenAI             # <<<<<<<<<<<<<<
+ *             except ImportError:
+ *                 raise ImportError("Please install `langchain-huggingface` or `langchain-openai` to use HuggingFaceProvider.")
+*/
+          {
+            PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatOpenAI};
+            __pyx_t_15 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_openai, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_15)) __PYX_ERR(0, 187, __pyx_L15_error)
+          }
+          __pyx_t_1 = __pyx_t_15;
+          __Pyx_GOTREF(__pyx_t_1);
+          {
+            PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatOpenAI};
+            __pyx_t_3 = 0; {
+              __pyx_t_16 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_3]); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 187, __pyx_L15_error)
+              __Pyx_GOTREF(__pyx_t_16);
+              switch (__pyx_t_3) {
+                case 0:
+                __Pyx_INCREF(__pyx_t_16);
+                __pyx_v_ChatOpenAI = __pyx_t_16;
+                break;
+                default:;
+              }
+              __Pyx_DECREF(__pyx_t_16); __pyx_t_16 = 0;
+            }
+          }
+          __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+
+          /* "aegis/packages/providers.py":186
+ *             return ChatHuggingFace(llm=endpoint)
+ *         except ImportError:
+ *             try:             # <<<<<<<<<<<<<<
+ *                 from langchain_openai import ChatOpenAI
+ *             except ImportError:
+*/
+        }
+        __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
+        __Pyx_XDECREF(__pyx_t_13); __pyx_t_13 = 0;
+        __Pyx_XDECREF(__pyx_t_14); __pyx_t_14 = 0;
+        goto __pyx_L22_try_end;
+        __pyx_L15_error:;
+        __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
+        __Pyx_XDECREF(__pyx_t_16); __pyx_t_16 = 0;
+
+        /* "aegis/packages/providers.py":188
+ *             try:
+ *                 from langchain_openai import ChatOpenAI
+ *             except ImportError:             # <<<<<<<<<<<<<<
+ *                 raise ImportError("Please install `langchain-huggingface` or `langchain-openai` to use HuggingFaceProvider.")
+ *             kwargs: dict[str, Any] = {
+*/
+        __pyx_t_12 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_ImportError))));
+        if (__pyx_t_12) {
+          __Pyx_AddTraceback("aegis.packages.providers.HuggingFaceProvider.get_chat_model", __pyx_clineno, __pyx_lineno, __pyx_filename);
+          if (__Pyx_GetException(&__pyx_t_1, &__pyx_t_16, &__pyx_t_17) < 0) __PYX_ERR(0, 188, __pyx_L17_except_error)
+          __Pyx_XGOTREF(__pyx_t_1);
+          __Pyx_XGOTREF(__pyx_t_16);
+          __Pyx_XGOTREF(__pyx_t_17);
+
+          /* "aegis/packages/providers.py":189
+ *                 from langchain_openai import ChatOpenAI
+ *             except ImportError:
+ *                 raise ImportError("Please install `langchain-huggingface` or `langchain-openai` to use HuggingFaceProvider.")             # <<<<<<<<<<<<<<
+ *             kwargs: dict[str, Any] = {
+ *                 "model": self.model_id,
+*/
+          __pyx_t_19 = NULL;
+          __pyx_t_8 = 1;
+          {
+            PyObject *__pyx_callargs[2] = {__pyx_t_19, __pyx_mstate_global->__pyx_kp_u_Please_install_langchain_hugging};
+            __pyx_t_18 = __Pyx_PyObject_FastCall((PyObject*)(((PyTypeObject*)PyExc_ImportError)), __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+            __Pyx_XDECREF(__pyx_t_19); __pyx_t_19 = 0;
+            if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 189, __pyx_L17_except_error)
+            __Pyx_GOTREF(__pyx_t_18);
+          }
+          __Pyx_Raise(__pyx_t_18, 0, 0, 0);
+          __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+          __PYX_ERR(0, 189, __pyx_L17_except_error)
+        }
+        goto __pyx_L17_except_error;
+
+        /* "aegis/packages/providers.py":186
+ *             return ChatHuggingFace(llm=endpoint)
+ *         except ImportError:
+ *             try:             # <<<<<<<<<<<<<<
+ *                 from langchain_openai import ChatOpenAI
+ *             except ImportError:
+*/
+        __pyx_L17_except_error:;
+        __Pyx_XGIVEREF(__pyx_t_11);
+        __Pyx_XGIVEREF(__pyx_t_13);
+        __Pyx_XGIVEREF(__pyx_t_14);
+        __Pyx_ExceptionReset(__pyx_t_11, __pyx_t_13, __pyx_t_14);
+        goto __pyx_L7_except_error;
+        __pyx_L22_try_end:;
+      }
+
+      /* "aegis/packages/providers.py":191
+ *                 raise ImportError("Please install `langchain-huggingface` or `langchain-openai` to use HuggingFaceProvider.")
+ *             kwargs: dict[str, Any] = {
+ *                 "model": self.model_id,             # <<<<<<<<<<<<<<
+ *                 "temperature": temperature,
+ *                 "base_url": self.base_url,
+*/
+      __pyx_t_17 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 191, __pyx_L7_except_error)
+      __Pyx_GOTREF(__pyx_t_17);
+      __pyx_t_16 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_model_id); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 191, __pyx_L7_except_error)
+      __Pyx_GOTREF(__pyx_t_16);
+      if (PyDict_SetItem(__pyx_t_17, __pyx_mstate_global->__pyx_n_u_model, __pyx_t_16) < (0)) __PYX_ERR(0, 191, __pyx_L7_except_error)
+      __Pyx_DECREF(__pyx_t_16); __pyx_t_16 = 0;
+
+      /* "aegis/packages/providers.py":192
+ *             kwargs: dict[str, Any] = {
+ *                 "model": self.model_id,
+ *                 "temperature": temperature,             # <<<<<<<<<<<<<<
+ *                 "base_url": self.base_url,
+ *             }
+*/
+      if (PyDict_SetItem(__pyx_t_17, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_v_temperature) < (0)) __PYX_ERR(0, 191, __pyx_L7_except_error)
+
+      /* "aegis/packages/providers.py":193
+ *                 "model": self.model_id,
+ *                 "temperature": temperature,
+ *                 "base_url": self.base_url,             # <<<<<<<<<<<<<<
+ *             }
+ *             if key:
+*/
+      __pyx_t_16 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 193, __pyx_L7_except_error)
+      __Pyx_GOTREF(__pyx_t_16);
+      if (PyDict_SetItem(__pyx_t_17, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_t_16) < (0)) __PYX_ERR(0, 191, __pyx_L7_except_error)
+      __Pyx_DECREF(__pyx_t_16); __pyx_t_16 = 0;
+      __Pyx_XDECREF_SET(__pyx_v_kwargs, ((PyObject*)__pyx_t_17));
+      __pyx_t_17 = 0;
+
+      /* "aegis/packages/providers.py":195
+ *                 "base_url": self.base_url,
+ *             }
+ *             if key:             # <<<<<<<<<<<<<<
+ *                 kwargs["api_key"] = key
+ *             if max_tokens:
+*/
+      __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_v_key); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 195, __pyx_L7_except_error)
+      if (__pyx_t_5) {
+
+        /* "aegis/packages/providers.py":196
+ *             }
+ *             if key:
+ *                 kwargs["api_key"] = key             # <<<<<<<<<<<<<<
+ *             if max_tokens:
+ *                 kwargs["max_tokens"] = max_tokens
+*/
+        if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_v_key) < 0))) __PYX_ERR(0, 196, __pyx_L7_except_error)
+
+        /* "aegis/packages/providers.py":195
+ *                 "base_url": self.base_url,
+ *             }
+ *             if key:             # <<<<<<<<<<<<<<
+ *                 kwargs["api_key"] = key
+ *             if max_tokens:
+*/
+      }
+
+      /* "aegis/packages/providers.py":197
+ *             if key:
+ *                 kwargs["api_key"] = key
+ *             if max_tokens:             # <<<<<<<<<<<<<<
+ *                 kwargs["max_tokens"] = max_tokens
+ *             return ChatOpenAI(**kwargs)
+*/
+      __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_v_max_tokens); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 197, __pyx_L7_except_error)
+      if (__pyx_t_5) {
+
+        /* "aegis/packages/providers.py":198
+ *                 kwargs["api_key"] = key
+ *             if max_tokens:
+ *                 kwargs["max_tokens"] = max_tokens             # <<<<<<<<<<<<<<
+ *             return ChatOpenAI(**kwargs)
+ * 
+*/
+        if (unlikely((PyDict_SetItem(__pyx_v_kwargs, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_v_max_tokens) < 0))) __PYX_ERR(0, 198, __pyx_L7_except_error)
+
+        /* "aegis/packages/providers.py":197
+ *             if key:
+ *                 kwargs["api_key"] = key
+ *             if max_tokens:             # <<<<<<<<<<<<<<
+ *                 kwargs["max_tokens"] = max_tokens
+ *             return ChatOpenAI(**kwargs)
+*/
+      }
+
+      /* "aegis/packages/providers.py":199
+ *             if max_tokens:
+ *                 kwargs["max_tokens"] = max_tokens
+ *             return ChatOpenAI(**kwargs)             # <<<<<<<<<<<<<<
+ * 
+*/
+      __Pyx_XDECREF(__pyx_r);
+      __pyx_t_17 = PyDict_Copy(__pyx_v_kwargs); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 199, __pyx_L7_except_error)
+      __Pyx_GOTREF(__pyx_t_17);
+      __pyx_t_16 = __Pyx_PyObject_Call(__pyx_v_ChatOpenAI, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_17); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 199, __pyx_L7_except_error)
+      __Pyx_GOTREF(__pyx_t_16);
+      __Pyx_DECREF(__pyx_t_17); __pyx_t_17 = 0;
+      __pyx_r = __pyx_t_16;
+      __pyx_t_16 = 0;
+      __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+      __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+      __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+      goto __pyx_L8_except_return;
+    }
+    goto __pyx_L7_except_error;
+
+    /* "aegis/packages/providers.py":173
+ *         from .layers.layer1.keys import get_aegis_hf_token
+ *         key = self.api_key or get_aegis_hf_token()
+ *         try:             # <<<<<<<<<<<<<<
+ *             from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
+ *             kwargs: dict[str, Any] = {
+*/
+    __pyx_L7_except_error:;
+    __Pyx_XGIVEREF(__pyx_t_2);
+    __Pyx_XGIVEREF(__pyx_t_9);
+    __Pyx_XGIVEREF(__pyx_t_10);
+    __Pyx_ExceptionReset(__pyx_t_2, __pyx_t_9, __pyx_t_10);
+    goto __pyx_L1_error;
+    __pyx_L9_try_return:;
+    __Pyx_XGIVEREF(__pyx_t_2);
+    __Pyx_XGIVEREF(__pyx_t_9);
+    __Pyx_XGIVEREF(__pyx_t_10);
+    __Pyx_ExceptionReset(__pyx_t_2, __pyx_t_9, __pyx_t_10);
+    goto __pyx_L0;
+    __pyx_L8_except_return:;
+    __Pyx_XGIVEREF(__pyx_t_2);
+    __Pyx_XGIVEREF(__pyx_t_9);
+    __Pyx_XGIVEREF(__pyx_t_10);
+    __Pyx_ExceptionReset(__pyx_t_2, __pyx_t_9, __pyx_t_10);
+    goto __pyx_L0;
+  }
+
+  /* "aegis/packages/providers.py":170
+ *     base_url: str = "https://api-inference.huggingface.co/v1"
+ * 
+ *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
+ *         from .layers.layer1.keys import get_aegis_hf_token
+ *         key = self.api_key or get_aegis_hf_token()
+*/
+
+  /* function exit code */
+  __pyx_L1_error:;
+  __Pyx_XDECREF(__pyx_t_1);
+  __Pyx_XDECREF(__pyx_t_4);
+  __Pyx_XDECREF(__pyx_t_6);
+  __Pyx_XDECREF(__pyx_t_7);
+  __Pyx_XDECREF(__pyx_t_16);
+  __Pyx_XDECREF(__pyx_t_17);
+  __Pyx_XDECREF(__pyx_t_18);
+  __Pyx_XDECREF(__pyx_t_19);
+  __Pyx_AddTraceback("aegis.packages.providers.HuggingFaceProvider.get_chat_model", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __pyx_r = NULL;
+  __pyx_L0:;
+  __Pyx_XDECREF(__pyx_v_get_aegis_hf_token);
+  __Pyx_XDECREF(__pyx_v_key);
+  __Pyx_XDECREF(__pyx_v_ChatHuggingFace);
+  __Pyx_XDECREF(__pyx_v_HuggingFaceEndpoint);
+  __Pyx_XDECREF(__pyx_v_kwargs);
+  __Pyx_XDECREF(__pyx_v_endpoint);
+  __Pyx_XDECREF(__pyx_v_ChatOpenAI);
   __Pyx_XGIVEREF(__pyx_r);
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
@@ -5875,88 +6609,91 @@ __Pyx_RefNannySetupContext("PyInit_providers", 0);
   }
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
 
-  /* "aegis/packages/providers.py":15
+  /* "aegis/packages/providers.py":14
+ * 
+ * 
+ * _GROQ_KEY_INDEX = 0             # <<<<<<<<<<<<<<
+ * 
+ * @dataclass
+*/
+  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_GROQ_KEY_INDEX, __pyx_mstate_global->__pyx_int_0) < (0)) __PYX_ERR(0, 14, __pyx_L1_error)
+
+  /* "aegis/packages/providers.py":17
  * 
  * @dataclass
  * class GroqProvider:             # <<<<<<<<<<<<<<
  *     """Groq Cloud LLM Provider."""
  *     model_id: str = "llama-3.3-70b-versatile"
 */
-  __pyx_t_2 = __Pyx_Py3MetaclassPrepare((PyObject *) NULL, __pyx_mstate_global->__pyx_empty_tuple, __pyx_mstate_global->__pyx_n_u_GroqProvider, __pyx_mstate_global->__pyx_n_u_GroqProvider, (PyObject *) NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_kp_u_Groq_Cloud_LLM_Provider); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 15, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_Py3MetaclassPrepare((PyObject *) NULL, __pyx_mstate_global->__pyx_empty_tuple, __pyx_mstate_global->__pyx_n_u_GroqProvider, __pyx_mstate_global->__pyx_n_u_GroqProvider, (PyObject *) NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_kp_u_Groq_Cloud_LLM_Provider); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 17, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __pyx_t_4 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 15, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 17, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 15, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 15, __pyx_L1_error)
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_annotations, __pyx_t_4) < (0)) __PYX_ERR(0, 15, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 17, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 17, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_annotations, __pyx_t_4) < (0)) __PYX_ERR(0, 17, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "aegis/packages/providers.py":17
+  /* "aegis/packages/providers.py":19
  * class GroqProvider:
  *     """Groq Cloud LLM Provider."""
  *     model_id: str = "llama-3.3-70b-versatile"             # <<<<<<<<<<<<<<
  *     api_key: Optional[str] = None
  * 
 */
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_kp_u_llama_3_3_70b_versatile) < (0)) __PYX_ERR(0, 17, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_kp_u_llama_3_3_70b_versatile) < (0)) __PYX_ERR(0, 19, __pyx_L1_error)
 
-  /* "aegis/packages/providers.py":18
+  /* "aegis/packages/providers.py":20
  *     """Groq Cloud LLM Provider."""
  *     model_id: str = "llama-3.3-70b-versatile"
  *     api_key: Optional[str] = None             # <<<<<<<<<<<<<<
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
 */
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_api_key, Py_None) < (0)) __PYX_ERR(0, 18, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_api_key, Py_None) < (0)) __PYX_ERR(0, 20, __pyx_L1_error)
 
-  /* "aegis/packages/providers.py":20
+  /* "aegis/packages/providers.py":22
  *     api_key: Optional[str] = None
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
+ *         global _GROQ_KEY_INDEX
  *         from langchain_groq import ChatGroq
- *         from .layers.layer1.keys import get_aegis_groq_keys
 */
-  __pyx_t_4 = PyFloat_FromDouble(((double)0.5)); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 20, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 22, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
-  __pyx_t_5 = PyTuple_Pack(2, __pyx_t_4, Py_None); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 20, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 22, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_mstate_global->__pyx_kp_u_Optional_int) < (0)) __PYX_ERR(0, 22, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_Any) < (0)) __PYX_ERR(0, 22, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_9providers_12GroqProvider_1get_chat_model, 0, __pyx_mstate_global->__pyx_n_u_GroqProvider_get_chat_model, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0])); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 22, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
-  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-  __pyx_t_4 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 20, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_4);
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 20, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_mstate_global->__pyx_kp_u_Optional_int) < (0)) __PYX_ERR(0, 20, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_Any) < (0)) __PYX_ERR(0, 20, __pyx_L1_error)
-  __pyx_t_6 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_9providers_12GroqProvider_1get_chat_model, 0, __pyx_mstate_global->__pyx_n_u_GroqProvider_get_chat_model, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0])); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 20, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_6);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_6);
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_5);
   #endif
-  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_6, __pyx_t_5);
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_6, __pyx_t_4);
-  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_5, __pyx_mstate_global->__pyx_tuple[0]);
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_5, __pyx_t_4);
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_chat_model, __pyx_t_6) < (0)) __PYX_ERR(0, 20, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_chat_model, __pyx_t_5) < (0)) __PYX_ERR(0, 22, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
 
-  /* "aegis/packages/providers.py":14
- * 
+  /* "aegis/packages/providers.py":16
+ * _GROQ_KEY_INDEX = 0
  * 
  * @dataclass             # <<<<<<<<<<<<<<
  * class GroqProvider:
  *     """Groq Cloud LLM Provider."""
 */
   __pyx_t_4 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 14, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
+  __Pyx_GetModuleGlobalName(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 16, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_6);
 
-  /* "aegis/packages/providers.py":15
+  /* "aegis/packages/providers.py":17
  * 
  * @dataclass
  * class GroqProvider:             # <<<<<<<<<<<<<<
  *     """Groq Cloud LLM Provider."""
  *     model_id: str = "llama-3.3-70b-versatile"
 */
-  __pyx_t_7 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_GroqProvider, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 15, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_GroqProvider, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 17, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_7);
@@ -5964,219 +6701,311 @@ __Pyx_RefNannySetupContext("PyInit_providers", 0);
   __pyx_t_8 = 1;
   {
     PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_t_7};
-    __pyx_t_6 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __pyx_t_5 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_6, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 14, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_6);
+    __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+    if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 16, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_5);
   }
-  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_GroqProvider, __pyx_t_6) < (0)) __PYX_ERR(0, 15, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_GroqProvider, __pyx_t_5) < (0)) __PYX_ERR(0, 17, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
 
-  /* "aegis/packages/providers.py":34
+  /* "aegis/packages/providers.py":44
  * 
  * @dataclass
  * class OpenAIProvider:             # <<<<<<<<<<<<<<
  *     """OpenAI LLM Provider."""
  *     model_id: str = "gpt-4o"
 */
-  __pyx_t_2 = __Pyx_Py3MetaclassPrepare((PyObject *) NULL, __pyx_mstate_global->__pyx_empty_tuple, __pyx_mstate_global->__pyx_n_u_OpenAIProvider, __pyx_mstate_global->__pyx_n_u_OpenAIProvider, (PyObject *) NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_kp_u_OpenAI_LLM_Provider); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 34, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_Py3MetaclassPrepare((PyObject *) NULL, __pyx_mstate_global->__pyx_empty_tuple, __pyx_mstate_global->__pyx_n_u_OpenAIProvider, __pyx_mstate_global->__pyx_n_u_OpenAIProvider, (PyObject *) NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_kp_u_OpenAI_LLM_Provider); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 44, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __pyx_t_6 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 34, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_6);
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 34, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 34, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 34, __pyx_L1_error)
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_annotations, __pyx_t_6) < (0)) __PYX_ERR(0, 34, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+  __pyx_t_5 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 44, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 44, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 44, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 44, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_annotations, __pyx_t_5) < (0)) __PYX_ERR(0, 44, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
 
-  /* "aegis/packages/providers.py":36
+  /* "aegis/packages/providers.py":46
  * class OpenAIProvider:
  *     """OpenAI LLM Provider."""
  *     model_id: str = "gpt-4o"             # <<<<<<<<<<<<<<
  *     api_key: Optional[str] = None
  *     base_url: Optional[str] = None
 */
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_kp_u_gpt_4o) < (0)) __PYX_ERR(0, 36, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_kp_u_gpt_4o) < (0)) __PYX_ERR(0, 46, __pyx_L1_error)
 
-  /* "aegis/packages/providers.py":37
+  /* "aegis/packages/providers.py":47
  *     """OpenAI LLM Provider."""
  *     model_id: str = "gpt-4o"
  *     api_key: Optional[str] = None             # <<<<<<<<<<<<<<
  *     base_url: Optional[str] = None
  * 
 */
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_api_key, Py_None) < (0)) __PYX_ERR(0, 37, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_api_key, Py_None) < (0)) __PYX_ERR(0, 47, __pyx_L1_error)
 
-  /* "aegis/packages/providers.py":38
+  /* "aegis/packages/providers.py":48
  *     model_id: str = "gpt-4o"
  *     api_key: Optional[str] = None
  *     base_url: Optional[str] = None             # <<<<<<<<<<<<<<
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
 */
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_base_url, Py_None) < (0)) __PYX_ERR(0, 38, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_base_url, Py_None) < (0)) __PYX_ERR(0, 48, __pyx_L1_error)
 
-  /* "aegis/packages/providers.py":40
+  /* "aegis/packages/providers.py":50
  *     base_url: Optional[str] = None
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
  *         try:
  *             from langchain_openai import ChatOpenAI
 */
-  __pyx_t_6 = PyFloat_FromDouble(((double)0.5)); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 40, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_6);
-  __pyx_t_5 = PyTuple_Pack(2, __pyx_t_6, Py_None); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 40, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 50, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
-  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-  __pyx_t_6 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 40, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 50, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_mstate_global->__pyx_kp_u_Optional_int) < (0)) __PYX_ERR(0, 50, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_Any) < (0)) __PYX_ERR(0, 50, __pyx_L1_error)
+  __pyx_t_6 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_9providers_14OpenAIProvider_1get_chat_model, 0, __pyx_mstate_global->__pyx_n_u_OpenAIProvider_get_chat_model, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[1])); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 50, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_6);
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 40, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_mstate_global->__pyx_kp_u_Optional_int) < (0)) __PYX_ERR(0, 40, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_Any) < (0)) __PYX_ERR(0, 40, __pyx_L1_error)
-  __pyx_t_7 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_9providers_14OpenAIProvider_1get_chat_model, 0, __pyx_mstate_global->__pyx_n_u_OpenAIProvider_get_chat_model, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[1])); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 40, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_7);
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_6);
   #endif
-  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_7, __pyx_t_5);
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_7, __pyx_t_6);
+  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_6, __pyx_mstate_global->__pyx_tuple[0]);
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_6, __pyx_t_5);
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_chat_model, __pyx_t_6) < (0)) __PYX_ERR(0, 50, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_chat_model, __pyx_t_7) < (0)) __PYX_ERR(0, 40, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
 
-  /* "aegis/packages/providers.py":33
+  /* "aegis/packages/providers.py":43
  * 
  * 
  * @dataclass             # <<<<<<<<<<<<<<
  * class OpenAIProvider:
  *     """OpenAI LLM Provider."""
 */
-  __pyx_t_6 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 33, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
+  __pyx_t_5 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 43, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_7);
 
-  /* "aegis/packages/providers.py":34
+  /* "aegis/packages/providers.py":44
  * 
  * @dataclass
  * class OpenAIProvider:             # <<<<<<<<<<<<<<
  *     """OpenAI LLM Provider."""
  *     model_id: str = "gpt-4o"
 */
-  __pyx_t_4 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_OpenAIProvider, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 34, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_OpenAIProvider, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 44, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
   #endif
   __pyx_t_8 = 1;
   {
-    PyObject *__pyx_callargs[2] = {__pyx_t_6, __pyx_t_4};
-    __pyx_t_7 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-    __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+    PyObject *__pyx_callargs[2] = {__pyx_t_5, __pyx_t_4};
+    __pyx_t_6 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_7, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
     __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 33, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_7);
+    __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+    if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 43, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_6);
   }
-  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_OpenAIProvider, __pyx_t_7) < (0)) __PYX_ERR(0, 34, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_OpenAIProvider, __pyx_t_6) < (0)) __PYX_ERR(0, 44, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
 
-  /* "aegis/packages/providers.py":57
+  /* "aegis/packages/providers.py":67
  * 
  * @dataclass
  * class NVIDIAProvider:             # <<<<<<<<<<<<<<
  *     """NVIDIA NIM LLM Provider."""
  *     model_id: str = "meta/llama-3.3-70b-instruct"
 */
-  __pyx_t_2 = __Pyx_Py3MetaclassPrepare((PyObject *) NULL, __pyx_mstate_global->__pyx_empty_tuple, __pyx_mstate_global->__pyx_n_u_NVIDIAProvider, __pyx_mstate_global->__pyx_n_u_NVIDIAProvider, (PyObject *) NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_kp_u_NVIDIA_NIM_LLM_Provider); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 57, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_Py3MetaclassPrepare((PyObject *) NULL, __pyx_mstate_global->__pyx_empty_tuple, __pyx_mstate_global->__pyx_n_u_NVIDIAProvider, __pyx_mstate_global->__pyx_n_u_NVIDIAProvider, (PyObject *) NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_kp_u_NVIDIA_NIM_LLM_Provider); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 67, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __pyx_t_7 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 57, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 57, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 57, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 57, __pyx_L1_error)
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_annotations, __pyx_t_7) < (0)) __PYX_ERR(0, 57, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  __pyx_t_6 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 67, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_6);
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 67, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 67, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 67, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_annotations, __pyx_t_6) < (0)) __PYX_ERR(0, 67, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
 
-  /* "aegis/packages/providers.py":59
+  /* "aegis/packages/providers.py":69
  * class NVIDIAProvider:
  *     """NVIDIA NIM LLM Provider."""
  *     model_id: str = "meta/llama-3.3-70b-instruct"             # <<<<<<<<<<<<<<
  *     api_key: Optional[str] = None
  *     base_url: str = "https://integrate.api.nvidia.com/v1"
 */
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_kp_u_meta_llama_3_3_70b_instruct) < (0)) __PYX_ERR(0, 59, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_kp_u_meta_llama_3_3_70b_instruct) < (0)) __PYX_ERR(0, 69, __pyx_L1_error)
 
-  /* "aegis/packages/providers.py":60
+  /* "aegis/packages/providers.py":70
  *     """NVIDIA NIM LLM Provider."""
  *     model_id: str = "meta/llama-3.3-70b-instruct"
  *     api_key: Optional[str] = None             # <<<<<<<<<<<<<<
  *     base_url: str = "https://integrate.api.nvidia.com/v1"
  * 
 */
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_api_key, Py_None) < (0)) __PYX_ERR(0, 60, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_api_key, Py_None) < (0)) __PYX_ERR(0, 70, __pyx_L1_error)
 
-  /* "aegis/packages/providers.py":61
+  /* "aegis/packages/providers.py":71
  *     model_id: str = "meta/llama-3.3-70b-instruct"
  *     api_key: Optional[str] = None
  *     base_url: str = "https://integrate.api.nvidia.com/v1"             # <<<<<<<<<<<<<<
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
 */
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_mstate_global->__pyx_kp_u_https_integrate_api_nvidia_com_v) < (0)) __PYX_ERR(0, 61, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_mstate_global->__pyx_kp_u_https_integrate_api_nvidia_com_v) < (0)) __PYX_ERR(0, 71, __pyx_L1_error)
 
-  /* "aegis/packages/providers.py":63
+  /* "aegis/packages/providers.py":73
  *     base_url: str = "https://integrate.api.nvidia.com/v1"
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
  *         key = self.api_key or os.environ.get("NVIDIA_API_KEY") or os.environ.get("NVAPI_KEY")
  *         try:
 */
-  __pyx_t_7 = PyFloat_FromDouble(((double)0.5)); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 63, __pyx_L1_error)
+  __pyx_t_6 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 73, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_6);
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 73, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_mstate_global->__pyx_kp_u_Optional_int) < (0)) __PYX_ERR(0, 73, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_Any) < (0)) __PYX_ERR(0, 73, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_9providers_14NVIDIAProvider_1get_chat_model, 0, __pyx_mstate_global->__pyx_n_u_NVIDIAProvider_get_chat_model, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[2])); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 73, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
-  __pyx_t_5 = PyTuple_Pack(2, __pyx_t_7, Py_None); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 63, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-  __pyx_t_7 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 63, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 63, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_mstate_global->__pyx_kp_u_Optional_int) < (0)) __PYX_ERR(0, 63, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_Any) < (0)) __PYX_ERR(0, 63, __pyx_L1_error)
-  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_9providers_14NVIDIAProvider_1get_chat_model, 0, __pyx_mstate_global->__pyx_n_u_NVIDIAProvider_get_chat_model, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[2])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 63, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_7);
   #endif
-  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_4, __pyx_t_5);
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_7);
-  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_7, __pyx_mstate_global->__pyx_tuple[0]);
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_7, __pyx_t_6);
+  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_chat_model, __pyx_t_7) < (0)) __PYX_ERR(0, 73, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_chat_model, __pyx_t_4) < (0)) __PYX_ERR(0, 63, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "aegis/packages/providers.py":56
+  /* "aegis/packages/providers.py":66
  * 
  * 
  * @dataclass             # <<<<<<<<<<<<<<
  * class NVIDIAProvider:
  *     """NVIDIA NIM LLM Provider."""
 */
-  __pyx_t_7 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 56, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
+  __pyx_t_6 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 66, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
 
-  /* "aegis/packages/providers.py":57
+  /* "aegis/packages/providers.py":67
  * 
  * @dataclass
  * class NVIDIAProvider:             # <<<<<<<<<<<<<<
  *     """NVIDIA NIM LLM Provider."""
  *     model_id: str = "meta/llama-3.3-70b-instruct"
 */
-  __pyx_t_6 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_NVIDIAProvider, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 57, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_NVIDIAProvider, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 67, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
+  #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_5);
+  #endif
+  __pyx_t_8 = 1;
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_6, __pyx_t_5};
+    __pyx_t_7 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 66, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_7);
+  }
+  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_NVIDIAProvider, __pyx_t_7) < (0)) __PYX_ERR(0, 67, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+
+  /* "aegis/packages/providers.py":101
+ * 
+ * @dataclass
+ * class OllamaProvider:             # <<<<<<<<<<<<<<
+ *     """Ollama Local LLM Provider."""
+ *     model_id: str = "llama3"
+*/
+  __pyx_t_2 = __Pyx_Py3MetaclassPrepare((PyObject *) NULL, __pyx_mstate_global->__pyx_empty_tuple, __pyx_mstate_global->__pyx_n_u_OllamaProvider, __pyx_mstate_global->__pyx_n_u_OllamaProvider, (PyObject *) NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_kp_u_Ollama_Local_LLM_Provider); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 101, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_2);
+  __pyx_t_7 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 101, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_7);
+  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 101, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 101, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 101, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_annotations, __pyx_t_7) < (0)) __PYX_ERR(0, 101, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+
+  /* "aegis/packages/providers.py":103
+ * class OllamaProvider:
+ *     """Ollama Local LLM Provider."""
+ *     model_id: str = "llama3"             # <<<<<<<<<<<<<<
+ *     base_url: str = "http://localhost:11434/v1"
+ *     api_key: Optional[str] = "ollama"
+*/
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_llama3) < (0)) __PYX_ERR(0, 103, __pyx_L1_error)
+
+  /* "aegis/packages/providers.py":104
+ *     """Ollama Local LLM Provider."""
+ *     model_id: str = "llama3"
+ *     base_url: str = "http://localhost:11434/v1"             # <<<<<<<<<<<<<<
+ *     api_key: Optional[str] = "ollama"
+ * 
+*/
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_mstate_global->__pyx_kp_u_http_localhost_11434_v1) < (0)) __PYX_ERR(0, 104, __pyx_L1_error)
+
+  /* "aegis/packages/providers.py":105
+ *     model_id: str = "llama3"
+ *     base_url: str = "http://localhost:11434/v1"
+ *     api_key: Optional[str] = "ollama"             # <<<<<<<<<<<<<<
+ * 
+ *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+*/
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_n_u_ollama) < (0)) __PYX_ERR(0, 105, __pyx_L1_error)
+
+  /* "aegis/packages/providers.py":107
+ *     api_key: Optional[str] = "ollama"
+ * 
+ *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
+ *         try:
+ *             from langchain_openai import ChatOpenAI
+*/
+  __pyx_t_7 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 107, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_7);
+  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 107, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_mstate_global->__pyx_kp_u_Optional_int) < (0)) __PYX_ERR(0, 107, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_Any) < (0)) __PYX_ERR(0, 107, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_9providers_14OllamaProvider_1get_chat_model, 0, __pyx_mstate_global->__pyx_n_u_OllamaProvider_get_chat_model, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[3])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 107, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
+  #endif
+  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_4, __pyx_mstate_global->__pyx_tuple[0]);
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_7);
+  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_chat_model, __pyx_t_4) < (0)) __PYX_ERR(0, 107, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+
+  /* "aegis/packages/providers.py":100
+ * 
+ * 
+ * @dataclass             # <<<<<<<<<<<<<<
+ * class OllamaProvider:
+ *     """Ollama Local LLM Provider."""
+*/
+  __pyx_t_7 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 100, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
+
+  /* "aegis/packages/providers.py":101
+ * 
+ * @dataclass
+ * class OllamaProvider:             # <<<<<<<<<<<<<<
+ *     """Ollama Local LLM Provider."""
+ *     model_id: str = "llama3"
+*/
+  __pyx_t_6 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_OllamaProvider, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 101, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_6);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_6);
@@ -6188,105 +7017,89 @@ __Pyx_RefNannySetupContext("PyInit_providers", 0);
     __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
     __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
     __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 56, __pyx_L1_error)
+    if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 100, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_4);
   }
-  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_NVIDIAProvider, __pyx_t_4) < (0)) __PYX_ERR(0, 57, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_OllamaProvider, __pyx_t_4) < (0)) __PYX_ERR(0, 101, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
 
-  /* "aegis/packages/providers.py":91
+  /* "aegis/packages/providers.py":124
  * 
  * @dataclass
- * class OllamaProvider:             # <<<<<<<<<<<<<<
- *     """Ollama Local LLM Provider."""
- *     model_id: str = "llama3"
+ * class AnthropicProvider:             # <<<<<<<<<<<<<<
+ *     """Anthropic Claude LLM Provider."""
+ *     model_id: str = "claude-3-5-sonnet-20241022"
 */
-  __pyx_t_2 = __Pyx_Py3MetaclassPrepare((PyObject *) NULL, __pyx_mstate_global->__pyx_empty_tuple, __pyx_mstate_global->__pyx_n_u_OllamaProvider, __pyx_mstate_global->__pyx_n_u_OllamaProvider, (PyObject *) NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_kp_u_Ollama_Local_LLM_Provider); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 91, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_Py3MetaclassPrepare((PyObject *) NULL, __pyx_mstate_global->__pyx_empty_tuple, __pyx_mstate_global->__pyx_n_u_AnthropicProvider, __pyx_mstate_global->__pyx_n_u_AnthropicProvider, (PyObject *) NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_kp_u_Anthropic_Claude_LLM_Provider); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 124, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __pyx_t_4 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 91, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 124, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 91, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 91, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 91, __pyx_L1_error)
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_annotations, __pyx_t_4) < (0)) __PYX_ERR(0, 91, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 124, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 124, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_annotations, __pyx_t_4) < (0)) __PYX_ERR(0, 124, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "aegis/packages/providers.py":93
- * class OllamaProvider:
- *     """Ollama Local LLM Provider."""
- *     model_id: str = "llama3"             # <<<<<<<<<<<<<<
- *     base_url: str = "http://localhost:11434/v1"
- *     api_key: Optional[str] = "ollama"
-*/
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_llama3) < (0)) __PYX_ERR(0, 93, __pyx_L1_error)
-
-  /* "aegis/packages/providers.py":94
- *     """Ollama Local LLM Provider."""
- *     model_id: str = "llama3"
- *     base_url: str = "http://localhost:11434/v1"             # <<<<<<<<<<<<<<
- *     api_key: Optional[str] = "ollama"
+  /* "aegis/packages/providers.py":126
+ * class AnthropicProvider:
+ *     """Anthropic Claude LLM Provider."""
+ *     model_id: str = "claude-3-5-sonnet-20241022"             # <<<<<<<<<<<<<<
+ *     api_key: Optional[str] = None
  * 
 */
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_mstate_global->__pyx_kp_u_http_localhost_11434_v1) < (0)) __PYX_ERR(0, 94, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_kp_u_claude_3_5_sonnet_20241022) < (0)) __PYX_ERR(0, 126, __pyx_L1_error)
 
-  /* "aegis/packages/providers.py":95
- *     model_id: str = "llama3"
- *     base_url: str = "http://localhost:11434/v1"
- *     api_key: Optional[str] = "ollama"             # <<<<<<<<<<<<<<
+  /* "aegis/packages/providers.py":127
+ *     """Anthropic Claude LLM Provider."""
+ *     model_id: str = "claude-3-5-sonnet-20241022"
+ *     api_key: Optional[str] = None             # <<<<<<<<<<<<<<
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
 */
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_n_u_ollama) < (0)) __PYX_ERR(0, 95, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_api_key, Py_None) < (0)) __PYX_ERR(0, 127, __pyx_L1_error)
 
-  /* "aegis/packages/providers.py":97
- *     api_key: Optional[str] = "ollama"
+  /* "aegis/packages/providers.py":129
+ *     api_key: Optional[str] = None
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
  *         try:
- *             from langchain_openai import ChatOpenAI
+ *             from langchain_anthropic import ChatAnthropic
 */
-  __pyx_t_4 = PyFloat_FromDouble(((double)0.5)); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 97, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 129, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
-  __pyx_t_5 = PyTuple_Pack(2, __pyx_t_4, Py_None); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 97, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 129, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_mstate_global->__pyx_kp_u_Optional_int) < (0)) __PYX_ERR(0, 129, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_Any) < (0)) __PYX_ERR(0, 129, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_9providers_17AnthropicProvider_1get_chat_model, 0, __pyx_mstate_global->__pyx_n_u_AnthropicProvider_get_chat_model, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[4])); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 129, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
-  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-  __pyx_t_4 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 97, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_4);
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 97, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_mstate_global->__pyx_kp_u_Optional_int) < (0)) __PYX_ERR(0, 97, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_Any) < (0)) __PYX_ERR(0, 97, __pyx_L1_error)
-  __pyx_t_6 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_9providers_14OllamaProvider_1get_chat_model, 0, __pyx_mstate_global->__pyx_n_u_OllamaProvider_get_chat_model, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[3])); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 97, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_6);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_6);
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_5);
   #endif
-  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_6, __pyx_t_5);
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_6, __pyx_t_4);
-  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_5, __pyx_mstate_global->__pyx_tuple[0]);
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_5, __pyx_t_4);
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_chat_model, __pyx_t_6) < (0)) __PYX_ERR(0, 97, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_chat_model, __pyx_t_5) < (0)) __PYX_ERR(0, 129, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
 
-  /* "aegis/packages/providers.py":90
+  /* "aegis/packages/providers.py":123
  * 
  * 
  * @dataclass             # <<<<<<<<<<<<<<
- * class OllamaProvider:
- *     """Ollama Local LLM Provider."""
+ * class AnthropicProvider:
+ *     """Anthropic Claude LLM Provider."""
 */
   __pyx_t_4 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 90, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
+  __Pyx_GetModuleGlobalName(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 123, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_6);
 
-  /* "aegis/packages/providers.py":91
+  /* "aegis/packages/providers.py":124
  * 
  * @dataclass
- * class OllamaProvider:             # <<<<<<<<<<<<<<
- *     """Ollama Local LLM Provider."""
- *     model_id: str = "llama3"
+ * class AnthropicProvider:             # <<<<<<<<<<<<<<
+ *     """Anthropic Claude LLM Provider."""
+ *     model_id: str = "claude-3-5-sonnet-20241022"
 */
-  __pyx_t_7 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_OllamaProvider, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 91, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_AnthropicProvider, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 124, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_7);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_7);
@@ -6294,215 +7107,213 @@ __Pyx_RefNannySetupContext("PyInit_providers", 0);
   __pyx_t_8 = 1;
   {
     PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_t_7};
-    __pyx_t_6 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __pyx_t_5 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_6, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 90, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_6);
+    __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+    if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 123, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_5);
   }
-  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_OllamaProvider, __pyx_t_6) < (0)) __PYX_ERR(0, 91, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-  __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-
-  /* "aegis/packages/providers.py":114
- * 
- * @dataclass
- * class AnthropicProvider:             # <<<<<<<<<<<<<<
- *     """Anthropic Claude LLM Provider."""
- *     model_id: str = "claude-3-5-sonnet-20241022"
-*/
-  __pyx_t_2 = __Pyx_Py3MetaclassPrepare((PyObject *) NULL, __pyx_mstate_global->__pyx_empty_tuple, __pyx_mstate_global->__pyx_n_u_AnthropicProvider, __pyx_mstate_global->__pyx_n_u_AnthropicProvider, (PyObject *) NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_kp_u_Anthropic_Claude_LLM_Provider); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 114, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_2);
-  __pyx_t_6 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 114, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_6);
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 114, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 114, __pyx_L1_error)
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_annotations, __pyx_t_6) < (0)) __PYX_ERR(0, 114, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-
-  /* "aegis/packages/providers.py":116
- * class AnthropicProvider:
- *     """Anthropic Claude LLM Provider."""
- *     model_id: str = "claude-3-5-sonnet-20241022"             # <<<<<<<<<<<<<<
- *     api_key: Optional[str] = None
- * 
-*/
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_kp_u_claude_3_5_sonnet_20241022) < (0)) __PYX_ERR(0, 116, __pyx_L1_error)
-
-  /* "aegis/packages/providers.py":117
- *     """Anthropic Claude LLM Provider."""
- *     model_id: str = "claude-3-5-sonnet-20241022"
- *     api_key: Optional[str] = None             # <<<<<<<<<<<<<<
- * 
- *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
-*/
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_api_key, Py_None) < (0)) __PYX_ERR(0, 117, __pyx_L1_error)
-
-  /* "aegis/packages/providers.py":119
- *     api_key: Optional[str] = None
- * 
- *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
- *         try:
- *             from langchain_anthropic import ChatAnthropic
-*/
-  __pyx_t_6 = PyFloat_FromDouble(((double)0.5)); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 119, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_6);
-  __pyx_t_5 = PyTuple_Pack(2, __pyx_t_6, Py_None); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 119, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
-  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-  __pyx_t_6 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 119, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_6);
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 119, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_mstate_global->__pyx_kp_u_Optional_int) < (0)) __PYX_ERR(0, 119, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_Any) < (0)) __PYX_ERR(0, 119, __pyx_L1_error)
-  __pyx_t_7 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_9providers_17AnthropicProvider_1get_chat_model, 0, __pyx_mstate_global->__pyx_n_u_AnthropicProvider_get_chat_model, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[4])); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 119, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_7);
-  #endif
-  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_7, __pyx_t_5);
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_7, __pyx_t_6);
+  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_AnthropicProvider, __pyx_t_5) < (0)) __PYX_ERR(0, 124, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_chat_model, __pyx_t_7) < (0)) __PYX_ERR(0, 119, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-
-  /* "aegis/packages/providers.py":113
- * 
- * 
- * @dataclass             # <<<<<<<<<<<<<<
- * class AnthropicProvider:
- *     """Anthropic Claude LLM Provider."""
-*/
-  __pyx_t_6 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 113, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
-
-  /* "aegis/packages/providers.py":114
- * 
- * @dataclass
- * class AnthropicProvider:             # <<<<<<<<<<<<<<
- *     """Anthropic Claude LLM Provider."""
- *     model_id: str = "claude-3-5-sonnet-20241022"
-*/
-  __pyx_t_4 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_AnthropicProvider, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 114, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_4);
-  #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
-  #endif
-  __pyx_t_8 = 1;
-  {
-    PyObject *__pyx_callargs[2] = {__pyx_t_6, __pyx_t_4};
-    __pyx_t_7 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-    __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
-    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 113, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_7);
-  }
-  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_AnthropicProvider, __pyx_t_7) < (0)) __PYX_ERR(0, 114, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
 
-  /* "aegis/packages/providers.py":134
+  /* "aegis/packages/providers.py":144
  * 
  * @dataclass
  * class GeminiProvider:             # <<<<<<<<<<<<<<
  *     """Google Gemini LLM Provider."""
  *     model_id: str = "gemini-2.0-flash-exp"
 */
-  __pyx_t_2 = __Pyx_Py3MetaclassPrepare((PyObject *) NULL, __pyx_mstate_global->__pyx_empty_tuple, __pyx_mstate_global->__pyx_n_u_GeminiProvider, __pyx_mstate_global->__pyx_n_u_GeminiProvider, (PyObject *) NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_kp_u_Google_Gemini_LLM_Provider); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 134, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_Py3MetaclassPrepare((PyObject *) NULL, __pyx_mstate_global->__pyx_empty_tuple, __pyx_mstate_global->__pyx_n_u_GeminiProvider, __pyx_mstate_global->__pyx_n_u_GeminiProvider, (PyObject *) NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_kp_u_Google_Gemini_LLM_Provider); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 144, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __pyx_t_7 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 134, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 134, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 134, __pyx_L1_error)
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_annotations, __pyx_t_7) < (0)) __PYX_ERR(0, 134, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  __pyx_t_5 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 144, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 144, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 144, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_annotations, __pyx_t_5) < (0)) __PYX_ERR(0, 144, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
 
-  /* "aegis/packages/providers.py":136
+  /* "aegis/packages/providers.py":146
  * class GeminiProvider:
  *     """Google Gemini LLM Provider."""
  *     model_id: str = "gemini-2.0-flash-exp"             # <<<<<<<<<<<<<<
  *     api_key: Optional[str] = None
  * 
 */
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_kp_u_gemini_2_0_flash_exp) < (0)) __PYX_ERR(0, 136, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_kp_u_gemini_2_0_flash_exp) < (0)) __PYX_ERR(0, 146, __pyx_L1_error)
 
-  /* "aegis/packages/providers.py":137
+  /* "aegis/packages/providers.py":147
  *     """Google Gemini LLM Provider."""
  *     model_id: str = "gemini-2.0-flash-exp"
  *     api_key: Optional[str] = None             # <<<<<<<<<<<<<<
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
 */
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_api_key, Py_None) < (0)) __PYX_ERR(0, 137, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_api_key, Py_None) < (0)) __PYX_ERR(0, 147, __pyx_L1_error)
 
-  /* "aegis/packages/providers.py":139
+  /* "aegis/packages/providers.py":149
  *     api_key: Optional[str] = None
  * 
  *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
  *         try:
  *             from langchain_google_genai import ChatGoogleGenerativeAI
 */
-  __pyx_t_7 = PyFloat_FromDouble(((double)0.5)); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 139, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  __pyx_t_5 = PyTuple_Pack(2, __pyx_t_7, Py_None); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 139, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 149, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-  __pyx_t_7 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 139, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 139, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_mstate_global->__pyx_kp_u_Optional_int) < (0)) __PYX_ERR(0, 139, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_Any) < (0)) __PYX_ERR(0, 139, __pyx_L1_error)
-  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_9providers_14GeminiProvider_1get_chat_model, 0, __pyx_mstate_global->__pyx_n_u_GeminiProvider_get_chat_model, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[5])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 139, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_4);
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 149, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_mstate_global->__pyx_kp_u_Optional_int) < (0)) __PYX_ERR(0, 149, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_Any) < (0)) __PYX_ERR(0, 149, __pyx_L1_error)
+  __pyx_t_6 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_9providers_14GeminiProvider_1get_chat_model, 0, __pyx_mstate_global->__pyx_n_u_GeminiProvider_get_chat_model, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[5])); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 149, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_6);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_6);
   #endif
-  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_4, __pyx_t_5);
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_7);
+  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_6, __pyx_mstate_global->__pyx_tuple[0]);
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_6, __pyx_t_5);
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_chat_model, __pyx_t_4) < (0)) __PYX_ERR(0, 139, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_chat_model, __pyx_t_6) < (0)) __PYX_ERR(0, 149, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
 
-  /* "aegis/packages/providers.py":133
+  /* "aegis/packages/providers.py":143
  * 
  * 
  * @dataclass             # <<<<<<<<<<<<<<
  * class GeminiProvider:
  *     """Google Gemini LLM Provider."""
 */
-  __pyx_t_7 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 133, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
+  __pyx_t_5 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 143, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_7);
 
-  /* "aegis/packages/providers.py":134
+  /* "aegis/packages/providers.py":144
  * 
  * @dataclass
  * class GeminiProvider:             # <<<<<<<<<<<<<<
  *     """Google Gemini LLM Provider."""
  *     model_id: str = "gemini-2.0-flash-exp"
 */
-  __pyx_t_6 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_GeminiProvider, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 134, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_6);
+  __pyx_t_4 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_GeminiProvider, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 144, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_6);
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
   #endif
   __pyx_t_8 = 1;
   {
-    PyObject *__pyx_callargs[2] = {__pyx_t_7, __pyx_t_6};
-    __pyx_t_4 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-    __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
-    __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 133, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_4);
+    PyObject *__pyx_callargs[2] = {__pyx_t_5, __pyx_t_4};
+    __pyx_t_6 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_7, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+    if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 143, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_6);
   }
-  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_GeminiProvider, __pyx_t_4) < (0)) __PYX_ERR(0, 134, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_GeminiProvider, __pyx_t_6) < (0)) __PYX_ERR(0, 144, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+  __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+
+  /* "aegis/packages/providers.py":164
+ * 
+ * @dataclass
+ * class HuggingFaceProvider:             # <<<<<<<<<<<<<<
+ *     """Hugging Face Inference LLM Provider (Serverless API & Dedicated Endpoints)."""
+ *     model_id: str = "meta-llama/Llama-3.3-70B-Instruct"
+*/
+  __pyx_t_2 = __Pyx_Py3MetaclassPrepare((PyObject *) NULL, __pyx_mstate_global->__pyx_empty_tuple, __pyx_mstate_global->__pyx_n_u_HuggingFaceProvider, __pyx_mstate_global->__pyx_n_u_HuggingFaceProvider, (PyObject *) NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_kp_u_Hugging_Face_Inference_LLM_Provi); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 164, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_2);
+  __pyx_t_6 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 164, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_6);
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 164, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_mstate_global->__pyx_kp_u_Optional_str) < (0)) __PYX_ERR(0, 164, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 164, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_annotations, __pyx_t_6) < (0)) __PYX_ERR(0, 164, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+
+  /* "aegis/packages/providers.py":166
+ * class HuggingFaceProvider:
+ *     """Hugging Face Inference LLM Provider (Serverless API & Dedicated Endpoints)."""
+ *     model_id: str = "meta-llama/Llama-3.3-70B-Instruct"             # <<<<<<<<<<<<<<
+ *     api_key: Optional[str] = None
+ *     base_url: str = "https://api-inference.huggingface.co/v1"
+*/
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_model_id, __pyx_mstate_global->__pyx_kp_u_meta_llama_Llama_3_3_70B_Instruc) < (0)) __PYX_ERR(0, 166, __pyx_L1_error)
+
+  /* "aegis/packages/providers.py":167
+ *     """Hugging Face Inference LLM Provider (Serverless API & Dedicated Endpoints)."""
+ *     model_id: str = "meta-llama/Llama-3.3-70B-Instruct"
+ *     api_key: Optional[str] = None             # <<<<<<<<<<<<<<
+ *     base_url: str = "https://api-inference.huggingface.co/v1"
+ * 
+*/
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_api_key, Py_None) < (0)) __PYX_ERR(0, 167, __pyx_L1_error)
+
+  /* "aegis/packages/providers.py":168
+ *     model_id: str = "meta-llama/Llama-3.3-70B-Instruct"
+ *     api_key: Optional[str] = None
+ *     base_url: str = "https://api-inference.huggingface.co/v1"             # <<<<<<<<<<<<<<
+ * 
+ *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+*/
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_mstate_global->__pyx_kp_u_https_api_inference_huggingface) < (0)) __PYX_ERR(0, 168, __pyx_L1_error)
+
+  /* "aegis/packages/providers.py":170
+ *     base_url: str = "https://api-inference.huggingface.co/v1"
+ * 
+ *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
+ *         from .layers.layer1.keys import get_aegis_hf_token
+ *         key = self.api_key or get_aegis_hf_token()
+*/
+  __pyx_t_6 = __Pyx_PyDict_NewPresized(3); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 170, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_6);
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 170, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_max_tokens, __pyx_mstate_global->__pyx_kp_u_Optional_int) < (0)) __PYX_ERR(0, 170, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_Any) < (0)) __PYX_ERR(0, 170, __pyx_L1_error)
+  __pyx_t_7 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_9providers_19HuggingFaceProvider_1get_chat_model, 0, __pyx_mstate_global->__pyx_n_u_HuggingFaceProvider_get_chat_mod, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_providers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[6])); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 170, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_7);
+  #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_7);
+  #endif
+  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_7, __pyx_mstate_global->__pyx_tuple[0]);
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_7, __pyx_t_6);
+  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_chat_model, __pyx_t_7) < (0)) __PYX_ERR(0, 170, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+
+  /* "aegis/packages/providers.py":163
+ * 
+ * 
+ * @dataclass             # <<<<<<<<<<<<<<
+ * class HuggingFaceProvider:
+ *     """Hugging Face Inference LLM Provider (Serverless API & Dedicated Endpoints)."""
+*/
+  __pyx_t_6 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 163, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+
+  /* "aegis/packages/providers.py":164
+ * 
+ * @dataclass
+ * class HuggingFaceProvider:             # <<<<<<<<<<<<<<
+ *     """Hugging Face Inference LLM Provider (Serverless API & Dedicated Endpoints)."""
+ *     model_id: str = "meta-llama/Llama-3.3-70B-Instruct"
+*/
+  __pyx_t_5 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_HuggingFaceProvider, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 164, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
+  #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_5);
+  #endif
+  __pyx_t_8 = 1;
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_6, __pyx_t_5};
+    __pyx_t_7 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 163, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_7);
+  }
+  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_HuggingFaceProvider, __pyx_t_7) < (0)) __PYX_ERR(0, 164, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
 
   /* "aegis/packages/providers.py":1
@@ -6571,42 +7382,79 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
   __Pyx_RefNannyDeclarations
   CYTHON_UNUSED_VAR(__pyx_mstate);
   __Pyx_RefNannySetupContext("__Pyx_InitCachedConstants", 0);
+
+  /* "aegis/packages/providers.py":22
+ *     api_key: Optional[str] = None
+ * 
+ *     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:             # <<<<<<<<<<<<<<
+ *         global _GROQ_KEY_INDEX
+ *         from langchain_groq import ChatGroq
+*/
+  __pyx_mstate_global->__pyx_tuple[0] = PyTuple_Pack(2, ((PyObject*)__pyx_mstate_global->__pyx_float_0_5), Py_None); if (unlikely(!__pyx_mstate_global->__pyx_tuple[0])) __PYX_ERR(0, 22, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[0]);
+  __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[0]);
+  #if CYTHON_IMMORTAL_CONSTANTS
+  {
+    PyObject **table = __pyx_mstate->__pyx_tuple;
+    for (Py_ssize_t i=0; i<1; ++i) {
+      #if PY_VERSION_HEX >= 0x030F0000
+      PyUnstable_SetImmortal(table[i]);
+      #elif CYTHON_COMPILING_IN_CPYTHON_FREETHREADING
+      if ((PY_SSIZE_T_MAX <= _Py_IMMORTAL_REFCNT_LOCAL)) break;
+      #if PY_VERSION_HEX < 0x030E0000
+      if (_Py_IsOwnedByCurrentThread(table[i]) && Py_REFCNT(table[i]) == 1)
+      #else
+      if (PyUnstable_Object_IsUniquelyReferenced(table[i]))
+      #endif
+      {
+        Py_SET_REFCNT(table[i], ((Py_ssize_t)_Py_IMMORTAL_REFCNT_LOCAL + 1));
+      }
+      #else
+      if ((PY_SSIZE_T_MAX < _Py_IMMORTAL_INITIAL_REFCNT)) break;
+      Py_SET_REFCNT(table[i], _Py_IMMORTAL_INITIAL_REFCNT);
+      #endif
+    }
+  }
+  #endif
   __Pyx_RefNannyFinishContext();
   return 0;
+  __pyx_L1_error:;
+  __Pyx_RefNannyFinishContext();
+  return -1;
 }
 /* #### Code section: init_constants ### */
 
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 8; } index[] = {{1},{30},{27},{24},{24},{179},{26},{20},{13},{13},{62},{62},{91},{56},{56},{1},{8},{33},{27},{26},{20},{6},{25},{35},{23},{27},{17},{17},{32},{3},{13},{22},{8},{10},{10},{14},{14},{12},{14},{29},{12},{27},{9},{14},{29},{14},{14},{14},{29},{14},{29},{8},{20},{24},{12},{15},{7},{18},{8},{18},{9},{11},{7},{7},{5},{8},{3},{19},{14},{14},{13},{5},{3},{4},{6},{19},{22},{14},{29},{16},{18},{6},{8},{10},{13},{5},{8},{10},{8},{14},{6},{2},{3},{11},{12},{6},{4},{12},{10},{3},{11},{8},{6},{6},{117},{108},{95},{126},{198},{125}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1388 bytes) */
-const char* const cstring = "BZh91AY&SY\244\377\027f\000\000\275\377\377do\377\356\373\377\377\373\277\357\375.\377\377\377\376\000@@@@@@@@@@@@\000P\004\336B\234\352\273aF\315V\341\302J \"d\310\321\242c \324\031\244d\310\321\350\206\233H\014\217Sjd\320=C\324\303OS#Sj0j\014\221OFF\232\0044\320\214\247\2504\323@h4\r\032\000\000\000\000\000\000\032\000\310\"jyM54\331I\264\322l\2120\001\246\240`\004\302\0320\000\000\004\304\304\300\232a\300\000\000\r\000\000\0004\000\320\000\r\000\0004\000\000\000\t)\244\236\224\332\247\246j\217ORzm(\3656\2042h\0002`\021\221\246FA\204d\320d\320\003\324\320\332yU\273`\347\037\361\177\036\034B.8H\240\022\0000\367!(>\354f\023\320\303\301\342z\tQ\022!A\027\002\215\021\342Q\300LD\2414QU\023SF\261\222\204\312\307\336+Q:h\263~\275[\033U\366 Q>'\325\226\024\370-R\205\020\362;\303})\356g\211\020\314q\257\302\210!E\347H]\236\321O2\250\003\305\034\224;\221gM\337\001\235x\214\362@e\270\017;\223\2057 \256\346\312\314\035\303\202\326\304gm0*6\224\261dT\222ei0#\260L\275\311pU\010T\266\006\331\360\201\216\024m\341\335\r\010\362\366\311$2\036\270c\245\334\301\353A\211\3509\205\333S\034R\274\200z\253\307N2Hr\001\365\\I\024\326\355a\027\034\022\335\035\343\002\313\003\212\032a\312\301\360\205\336\364\353z\230\005\370\302s[}\232+\312Z\255\325\325\222\243GxP9\256X\321\"K\2164h\326o\307I\215\304\2335\214vm\274\302dB\226\334Q3\033\324\324\326:\225\354\344\256Pm\0051(>\220\315V\0148a\207\024)\033o\303\330\036Rv\274\357y\375\353\\\342\227\311\324\021\250\r\344A\313\371a\2236f\214!\010B\020\317\023\024\312\005\303g\2543:\3734t=\242\002\254Z\010M\204\340\020\007\346\013\260\270\037\2705\026V\351\257,\000\355x\300z\035\231\333\234Q&\306\351\307\363\035\352s\220HjNN\254\344\311\263 \202E\322\373\357\"uj2%\002_\223\"\021:\202\233$\356\0030<B\241\"\200P\266\223\254\303\364\222\271_\372;\325N\017,\030!\031\314R\204t=\374m\020\004MV\261\"}.\275m^\365M\337;H\320\233\241\032u\203\315B\254\025\346uf\030\214\276\250\301\206\035\000\357\347\022\3119f\3720dK]\230\265\250\221X\226,\006 \260%\372-\215""\037\030\200S\224\273\371h\2261d\340\nQ\244\022\247\312.k\021\315\322\246r`@\00533\273\273*d\322(\242\221\203\021\255\017\235\265pih\027\236\247&h^{\032HXY\230\207B\211\255tq\255%2\000\310\020\035<\023p\342\353\003\326V2\310\314\340\005\320\010\264\263\177`\003Kun\310F\230\220\003\313f\331\034\354\240\330\362\002\204U7\317\202\213/\313!\"\203\\\205%M\344&\234\277\276B\312\324\252\224\003D\t1<y\241i\004\306\037j(\003q\253\r\026\221\230\213\272\375\n\205m\"\2107\031\231,\210j,\200\275\021\242\230\323Q[qm\244^\005J(\003\254\014'\267\330m\333\221\225(c\223<\344A\304!\353\030\022JG\027\036\256\0067U\033*\261\247Z\306\245&\344D,\250B\003\211\n\206u\211(B\022\252\n\035x\306\255\tT%\215\0255f\260$ *\245\214\237B\362\000w\021\030\305\236]\321\034,%\n|\334\306\277\021R\23240\n<\251\361i\005Y\333\027\" u\343v2\014$\027\345\260\351$+i \356\251\256\321\235\206\031\010`\030%\324\240\013\204\254b\026\335\225\363X\362\267\003\237\247\241\246\203\214\240\026\266V\0102\t\024h\315\222\366},lB:d\345\002b\203jI\023\027\310\274$\253r\214\201\034\"\252\301\266l\220\200\2168\305\223\021\0023\221\327\r4\2073\032\250z\262\323\020)4\244iJ\325\250E\266\312#Z\n\347\315p\215[\314\317\020\002\222\205\002\221|\2620H-\267U\212\252\300\303\"em\301p\024rFK\251\020R\0268;\000k\334\321V\034uh\314+\\\201\373\315\212\364j\231 CF\310c\254X\211\002\231\035z\364\257K\\\230s\242'\2004\316\251*`\304\216B\260uD\323\372\304UFn\340\025\204c!\201\270p\206\337\351\031{\263k\355t\233\330\233\374\210\305\275+\335\261\374\016/\301\020\252\205P\241\307;\253\2413g\304\031\375<\273\314\014\033b\300\350\251\201\315s\352\246K\376\333\t\345m\361Np1\303\237t\326\364k\317\014.~\216\250\005\326\025:\370\rL\363O(\224\021\033;S\037\271\013\234\364\351\224Q\000\265\274\312\002\350\264\r\"\310\250\005\210#\251O\262[\215}\341\214\221\234\207PT%\377B\270C\352B\232 1\001CA\3519\253\244s\320\ruY\204\217\330]\311\024\341BB\223\374]\230";
-    PyObject *data = __Pyx_DecompressString(cstring, 1388, 2);
+    const struct { const unsigned int length: 8; } index[] = {{1},{30},{27},{24},{75},{24},{26},{20},{13},{13},{62},{62},{88},{91},{56},{56},{1},{33},{27},{26},{20},{6},{25},{39},{35},{23},{27},{33},{17},{17},{32},{3},{13},{22},{8},{15},{10},{10},{14},{14},{12},{15},{14},{29},{12},{27},{19},{19},{34},{9},{14},{29},{14},{14},{14},{29},{14},{29},{8},{20},{24},{12},{15},{7},{18},{8},{17},{18},{9},{11},{7},{8},{7},{5},{8},{3},{19},{18},{14},{14},{24},{13},{5},{3},{4},{6},{19},{22},{14},{21},{29},{16},{18},{6},{3},{8},{10},{13},{5},{8},{10},{8},{14},{6},{2},{3},{11},{12},{7},{6},{4},{12},{10},{3},{11},{8},{6},{6},{146},{108},{95},{126},{203},{198},{125}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1459 bytes) */
+const char* const cstring = "BZh91AY&SY(\276\264\005\000\000\355\177\377do\377\357\377\377\377\273\277\357\375n\377\357\377\376\000@@@@@@@@@@@@\000P\005~!\224\260\r*\226\306\300\301%&\204\230i5<\246\301\244\233 \032F\214\023@\032dd\320\304\306\243A\243\006\211\265<\232F\215=\032\203$\010\3214\323e\024\366\224\361L\324\315F\236\240\003\324\003\324\320\000\000\000\000\320\006\2004\030\340\000\000\000\000\000\014\200\000\000\000\000\000\000\000\310\000p\000\000\000\000\000\006@\000\000\000\000\000\000\000d\000\022$\021O\"f\243&\231M6\251\243\323P\003\322h=A\351\003@\000\000\000\000\003\324\364&\231\356\256ne\326j\006\273)u\344\037\370.\323\0046\250\027\244\020\211\r\r\2006 \254\266Q\004%\222b\2210&)\0020\024\305aAv\202\353\211\315\001aQ@P\243)\270P\246`P\004(\033X%(M\325\263k\203~\327w\206\273\302\344mnX\365\365\242'\222x \0304U\300\262.\240\2339\3018\231\r \272v\241E'\307\363\250\275\222\206\343\224\242\"\251\000>\320chs\314\236\234\365\205Cm\333q-j\305tv\313\355F\273s\211\311k@\251\311\313qi\260\010\t\024\332\223u\211\352S\002\373i^k\214c\246\304kq.\206\314y{kNQ\032K\375\n\240\247]A\333\254`\0209$\241\236\343\210\276\353\016xl\363\200\315\010\250\267`?\0328\316d\002\244I\006\374c\316@5%\311\246~Hd\001\355n\r\\\266\314\002\013\201J\301\244L\372\331\225\232<[\"i\343 ,{O(jX\342\374\001\313\004SI\021\354M(\274O\267y\014,c\260\333u\326\304y\264\364It&\t\3070\004\313\324\363VV\215&}\233\200\025\254\233\244\345U\325\223\360\nZ>\021\203cu\266+\241\232\245\362\312\305\275\214{>\352|\350\204\350\0064\2117\210\016\217\023\rOc1\265\2229\316s\234\347@N$\030A<\304\306*\342\270<0\346\240N\266q>\242\323\304b]\244\020\222\222\346J5\374T\271R\314\251\237cDd\326BQwb\320\306\326\245\322%\324\215v9t\246{vt\3373-]\013\355s\227\245@&l3\201\325\312\306\333\307\350RU]\033\025\2401\316\033D\357\3139\330]\226\304p\201\200E\316!\204\034\267\264>s6\226\026.Y\337\214\353/\0162\245\353\201\262\305\226I\334.\277\243\240E\023\022\267\346\272.\351\361H6\273\033\242\315r90\026\363\003|\335\333\315\271\022-4a\001\336\240\356\303""\212:\206\254/\250o\243.\250\201\3672m\240\344\022\335\002R\t\2713<i\033\276\216\367\033\370\244f\304\"\210\002\266\336\211O\317E\273L\3344B\007+\246kd\232\224n\350N\013\355\254\204\353\345\361\335\231\023\245\263\002-\202v\370\233\215H\326\214\363\200o\031\267\320vT\262\206\300#t!4?\010\213CB\277t\032e\246{\313h!\267\n(QV\366\320\002l\367\001|L$y\230#\253)hY1\363\322\262\203\014\242.\021r7\221v;4R\0146/\322%\304&\005-\331J\376\251vLzm\304a\220\205\020\r\032B\004\337>\232\220\001\032(BJ\254\254M\020D\267\210\310\013*\326\322P\026\336\005\023\033\010\027\024\312\340$U4<\357<K\204\333\333\025\351B\323\022\344`|\200Y\213\207\212\311\360P7\3365f\332\316A\307\005vf\024\312\200\346\257\025\372Xn\364-\314\370M\n\231+\244Y\002\264D;\026-\010iM\2500\001\241\241\264\322\252\342\245-\241\253\216\033-\033\340\361\342\346,BT\201\022\221B'\271AU\243\215\026\020\263\352\306[\\\242\256\357\006\034:\343\242\221h\216\213\210y\266\371\2140+s\236\210%\210\020\220\203\265\017\0272V \342I\352\332\205ceB\242\035D\357\014\002jS\237\242\211\363#G\220M\20160\2603*\3663\007\021\240\340\016\246\263%\203\004\257/\203\016\352\r\354\273T\245\036\376\244\267\303`\274\357\022\025\345\250\304\236\316\344\265\023\274q\021R[\322u\243et\326\264\331\026D\255\226\005\223\347FK\243^[\354\010\213\205\340\331\005<\r%L6{\212\205\214\327\022\224\352\"\000`\310\025\344\244[\030\242\240\325\022\330\211\312\230\223b\006CI\260\244/8\257\031^\352\260\355\335hU(~\230\236\013\367r/d2P\242\230j\031\260Qy\tLF](/\214\027\251\266\213\300\341A\222\230\017D'\206zNQ7\222+\"\251\270\013}\n\02407\025\200g\347r\270\2550c\014z\323NM\253\207)F\306\352\031J\364\343\273\223d\350\013F\362\346J\260j\006\245\262\233\017v\301q1\303l2\216>\255\314:\343\003\366,i\305\313\357\347?\365\023;.K\341?A\202y\372y\022\300t0L&\037\357\221|\315#O\325,829\356DK\254:\352,\242\241 ;\307\261\335\231Xx\303\235:&\211TO\213@\362#\312\3036)\273u,\323<\262\226(Jg,i)\327\331-\256^\366\252Z\347\037\212!\332lvKK\262\025\251p\241M\2134X\rR\225\225qS\021}'W""\031\306\007\212B\202\301\261\316\244\035\261w$S\205\t\002\213\353@P";
+    PyObject *data = __Pyx_DecompressString(cstring, 1459, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1213 bytes) */
-const char* const cstring = "x\332\235U\315S\333F\024\037f8\320)\tP\222\246\235\266\323%\2356MS\331\030\334/:mF5\204x\n\376 \231\314t\032f\263\226\326\362\026yWhW\024\267\315\235\243\217:\352\250#G\216\034s\324Q\307\374)}+a\201M\350\220\036l\357{\373\336\357}\354\357=\227L\256z\276\360\230\205j.\tl\212\266\266\266Q\313\027\007\314\246~iS\010\307\245h\223\366\031g\023W\276\330\007\037\021\330\343\372\306\263\372z\335D\215\372\366\204^(\212T\217(T\033\250\236\340\210IdS\227u\250O\024u\007H*\237Y\212\372\332\210\243\326F\313\250~_E\204\333\310\247\177PKI$\203\216\345\022)\251D\242\213:\001s\025\343H\r<*K\250\336E\003\021 N\251\215\224@\036\330]tP=\312\221\244J\037\320=\302\271PD1\3011\2703\356\334C6\363!\010;\240\332\373\021q%-5]\227\364\t\332\022\026q\307\213iz\224\233\365I\235\306#\356\357\214\253\335B\200\252v[.%\222\"\306\245\"\256\213^\270\204;V\2170n\220Q\367_\350\250\001\030\025\357Q\340^\355\355d\257c8\224\023V\000\344ou\ro\016\006\214\030\204\031\224\333\236\200\254\345\013$\374\213&\302\033\203\316\237\366\032\320\023~y\267\376\207_\326\377\302\357!\261m\014\357F\tu\230,y\304\332#\016<\275K\006\324?\373\251\224\366\350@f\006\345\221A\331;C\000\237\201\225\261\334X5\2761\244\340\234*cey\245ZY^Yq\262\306\031+\245e\243\013\244\351\031\364\320s<eTEO)o\255\\v5\017zB\252\265J\245\272Z-\037T\364\205\204\033\350\035u4\215K\304c\245\274\261%K\364\301$+\301X-\255\032\337-w\214\003H\002h\347\322>U\244<~\247\373\341\007\2262\033O\037\3574[\365\0326[u\374\353\306o\227(q\231#\016U\030Z\250p_\300L\231|P\003\2410\323B>\311\233\224\353q\003\226\233\365L\013C\254\177\363\227\325\247\374\25567\266\353\215\372(\201\315fssk\243\220v\232\355\342<F\266\t\352\215'\245C\025\206\027\316\023f\215gg\320\343d\233\240\336\244\217\276\034\345\324lm4\314\"\367q\016M0j\034f\234\246\023\244\2354\315\307\033\343\326\340\020>\353\260\271p\203\036\252\035\332\235`gA>\214\317\266\016\305\2708\003\212\276\360\030\006\336\0229\340\026\023\300\034_\004\260\332\250\354\300\240\340\300w-\027$\314`[\371\304\242\035\300\266\211""\"\331n+\016\024\200laaL\201\200\276\340]W@\272\270\033p\320A\372\272\202,7\354@\373u<9^T\276NF\311`0,\022a\212\366%(\265\323\336\237\304wd1\264\270\330a\347\2523\244l1]\320B\330s)\237\022L\030.\326\317\371e\276\010.\017v\366|\253\030\367\265\021|\037b%\366\250n\241\036\250\254\r8/&\373\302\314\316\304\300\315z\316I\037~G\201\3632E\006)\244'<\214=\237z\304\317l\367\003\342\346\366>U\201\317%u\273\030\303\037\310\031\n\234lx\353\300U0\265\320\035O\317U\240}\025\225\320\366\374o\345\200\270\001\225\311\364'\341nl\034\377\223\324\236'\317w\323\231\033\311\215\317\242J:s3\271\371e<\225\316\314%sw\243%\220\217\354\341\375\260\032\252\250\022=\212\277:\376\345\270wb\237.\235\202\351\335\350~\\\215\377>)\277ZHg\336=\252\244\263\357\r\227\206?ES\347R\262\230\201\316\035\035\016e\270t)\350;\351\354B\262\360ul\246s\363\332\376A\330\016\311(\346j\330\211f\342\351\330\214\333o\027\353eX\013\367\257\210u?^\030\217\005\352\333\303\247\341B:\373Q\0108\037\204\323\241\231\316\336\031\252\360\207\250\026\355\277\276\014\377W\270\030\232\327\205\177\333R\252G\373\271\374st+j\247\327\215>\021&1\036\236\310\323\273\247\217_\255'\255v\322\336\031\345\367\3551Ig\277\210X\254\216\177<\021\257\332\351\354\034\004\234\177\177H\222;\017\342\312E\361^\004\231,\016\327\302'\220\231\256\351F:\177;\271m@\t\213\267\264\315^\264\000\004\321\352\017\303[a;\235\3774\004\337\217\303\365h\352u\2013|\031\231W\241^\321\303r\274\377\237=|Cqoli\262\250\203]\352`2\367y\364$\236\372\027Pe\370\002";
-    PyObject *data = __Pyx_DecompressString(cstring, 1213, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1309 bytes) */
+const char* const cstring = "x\332\275U\315S\333F\024\037frp\247\020p\235\224v\322\017A\332$4\225\214\301i\247\351\264\214\013\024<!\306&\231L;\r\263Y\354\265\254A\336\225\265+\212\333\346\316\321G\035u\324\221#\307\034s\324Q\307\374)}+Y\262e\223\226\364\320\003\326\276\257\337\373~h\025*:6\263\214\246\262ib\247E\224\275\275\307J\335f'F\213\330\332\016c\272I\224\035\3225\2501!\262Y\017l\230\323\312\362w\035]7\250\256\374\214\233D\251\3226\261\tmfa\225{O\210}Bl\223p\256T\352U\345\216\262EZF\023\013\322R\266i\313b\006\025|E\253=\253nU+J\255\3728\353b\3374q\027+{\254\211\315\t\211Eh\245:\311\023\006\243\330\374\r@\017S\202\013\373\260n\022\314\211bP.\260i*/LL\365f\007\033T\305IU^(\202)\016(\245uJq\337n\255GUSuB\261\221\002\3045\274\202u'.`\033\352\367Ba\366\270\210Y\031\310a\251e\245\257\200KA\301\300*6T\222\224\370_\360\343\372_\001z\302.\356\302\177\260\213\372\232\332m`\242\033\\\263p\363\030\353\204k&\356\023{\370)i\307\244\317#\205b\242P\264\206\226`\323oF\323\254\256\253\017T\316(%B][]+\227V\327\326\364\250\021\352\232\266\252\266M\314;*9\265tK\250e\326\021\302zX,\232r\256:\214\213\207\245Ry\275\\<)I\001\007\t\266\014\325HFZ\033k\224\326dcjPZ\242\3330\315\032\030hq\335A\243\013*Q\206\352\272\266\256~\273z\244\302\016p,\014\223t\211\300\305\254L\226\313v\232B\212\324HT\334\033S\370I\255\016\025*\265\247\273\007\373\365\352&\202UB\217\266\177\235\032\325\351\331\325\211@\320\002\201\272\254E\314\n\355o\002\221\252I\"\336\374\035B\t$b\234\220J5\342\302\322\313\357\330\344I2\036\024\371\212[\277\263\375\270Z\253&\361\354\354\357\357\354m\247\324\301~#y\243\210\220\217jmk\373\227\354\212L,L6d\031H\2528\366\236P\033\2133\271+\227,\315e{\224\305\251=\033F\234]\211\211\005\231\264\221\302$\325\375\372v\255\222\226$;\351\023s\237\205\311.\323\304jM\252\306\307\r\241z\377\024\376\266\214\246@5r*\016H{b\227\322UA\010S\312\004\014+B\351\033P\244\3002\020l\031\346}\3324\030\014\260\315\034aP\302\217`\235\221c\203\037\3302\316\021Da\010\322\225$\210\221A\221\260\241\226G\340\254\205\005\216\224\322\007""\001\344\026k\"\224\\!\002\013b3\3326\031\344\201\332\016\005\031 \312\324\242\240\221\016\375\225\201\360\021\253\323F\202\035\023\232\315?\276\273I\334c\353\331q\216\"nd\203\300>\315E\306\315AY\302\037\377\216m\235\247\327\t\245\377\004F\254\241\207\350\262\217q!\300\0215\346w\304\214\217\000\302F\232\366\230\243\370\014N\237\267h,\326M\023*\333\225z\360{\032\347\0005\224w!.\177\234|\364\203\214VD:f\324N\212\273\360M|\307ea\021*\343\026\263\020\262lba;\322\3559\330\214\365\201\307\000\310&\302\261)'f\033!\016u\216\205\360j\30149\246\200\353\003\305\263\344}p$\204 \034\372'\372\026$\177\202M\207\360\340\332\247\356\241\257\236\377\025l>\017\236\037\206\271\367\302\334\\0w\333+\205\271\353\301\365{\376L\230\233\017\346\227\275\2450\367\376Y\371\254\027\316~0\370b\200\303\271\353\303W\260x\327\263\375\202_\361\033\341\354\347n\357\r\260\227\007\273\356\2267\343\345\337\344\226\275\025\277\354\377yQ|\235\227\010%i\2654\370\301\233\031QA!r7\177v:\340\356\322%\021\315\346\203\374\327~%\234_\220\372\367\335\206\213!\272\263\326`\305]w\217\274\234\177-\362\376N\276^\272\233n\357-\276V\374|\326\027\260o\016\236\272\371p\366\226\0138\037\271\327\334J8\2738\020\356w\336\246\327{3\r\377\207[p+W\205\177\327T\206mX\032\374\350\335\360\032\341U\275'\375\034\272\013>[=\237Ib\322\002m\343\002P\347\302\205[n\331\355\205\013Q+\347\301\323\302\207\262\311\017\316\241\275#\362\256\007\312\213\301\342W\376m\331\367\302`\303[\362\312\300\224\211\001\310\315\340\246\n\202\302\r\251\177\354\345a~$\373c\367\206\333\210\260\303\205O\344\210\214\\\014^z\225)\017\205\301C\367\21173\235J\266b\201\272q\301_-\277\332}\275\025\324\033A\343 I\353\233s\034\316\336\361\014_\234\177\177\301^gR\270\357\227\336\346\357\177\312\"\216\261\350\367\376q\034.I\356\322\351\010\n\322\331\3240\004\363_zO\374\231\277\001i\317\256\330";
+    PyObject *data = __Pyx_DecompressString(cstring, 1309, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (2662 bytes) */
-const char* const bytes = ".Anthropic Claude LLM Provider.Google Gemini LLM Provider.Groq Cloud LLM Provider.NVIDIA NIM LLM Provider.Note that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.Ollama Local LLM Provider.OpenAI LLM Provider.Optional[int]Optional[str]Please install `langchain-anthropic` to use AnthropicProvider.Please install `langchain-google-genai` to use GeminiProvider.Please install `langchain-nvidia-ai-endpoints` or `langchain-openai` to use NVIDIAProvider.Please install `langchain-openai` to use OpenAIProvider.Please install `langchain-openai` to use OllamaProvider.?add_noteaegis.packages.layers.layer1.keysaegis/packages/providers.pyclaude-3-5-sonnet-20241022gemini-2.0-flash-expgpt-4ohttp://localhost:11434/v1https://integrate.api.nvidia.com/v1llama-3.3-70b-versatilemeta/llama-3.3-70b-instructANTHROPIC_API_KEYAnthropicProviderAnthropicProvider.get_chat_modelAnyChatAnthropicChatGoogleGenerativeAIChatGroqChatNVIDIAChatOpenAIGEMINI_API_KEYGOOGLE_API_KEYGROQ_API_KEYGeminiProviderGeminiProvider.get_chat_modelGroqProviderGroqProvider.get_chat_modelNVAPI_KEYNVIDIAProviderNVIDIAProvider.get_chat_modelNVIDIA_API_KEYOPENAI_API_KEYOllamaProviderOllamaProvider.get_chat_modelOpenAIProviderOpenAIProvider.get_chat_modelOptional__Pyx_PyDict_NextRefaegis.packages.providers__annotate____annotations__api_keyasyncio.coroutinesbase_urlcline_in_tracebackdataclassdataclasses__doc__environfloat__func__getget_aegis_groq_keysget_chat_modelgoogle_api_key_is_coroutineitemskeykeyskwargslangchain_anthropiclangchain_google_genailangchain_groqlangchain_nvidia_ai_endpointslangchain_openailayers.layer1.keysllama3__main__max_tokens__metaclass__modelmodel_id__module____name__nvidia_api_keyollamaospop__prepare____qualname__returnself__set_name__setdefaultstrtemperature__test__typingvalues\320\004\035\230]\250-\260|\320C\\\320\\]\330\010\r\320\r#\2401\330\010\016\320\016(\250\001\330\010\017""\320\017\"\240!\330\010\016\210d\220)\2304\230t\2401\240F\250*\260B\260h\270d\300!\3001\330\010\"\240)\2504\250{\270/\310\021\330\010\013\2101\330\014\022\220!\220=\240\001\330\010\013\2101\330\014\022\220!\320\023#\2401\330\010\017\210x\220s\230!\320\004\035\230]\250-\260|\320C\\\320\\]\330\010\t\330\014\021\320\021,\250A\330\017\020\330\014\022\220+\230Q\230a\330\010\016\210d\220)\2303\230b\240\010\250\004\250A\250Q\330\010\"\240)\2504\250{\270/\310\021\330\010\013\2101\330\014\022\220!\220=\240\001\330\010\013\2101\330\014\022\220!\320\023#\2401\330\010\017\210}\230C\230q\320\004\035\230]\250-\260|\320C\\\320\\]\330\010\t\330\014\021\320\021)\250\021\330\017\020\330\014\022\220+\230Q\230a\330\010\t\330\014\025\220T\230\021\330\014\033\2301\330\014\030\230\004\230A\330\014\027\220t\2309\240C\240q\340\010\013\2101\330\014\022\220!\320\023#\2401\330\010\017\210z\230\023\230A\320\004\035\230]\250-\260|\320C\\\320\\]\330\010\t\330\014\021\320\021)\250\021\330\017\020\330\014\022\220+\230Q\230a\330\010\016\210d\220)\2303\230b\240\010\250\004\250A\250Q\330\010\"\240)\2504\250{\270/\310\021\330\010\013\2101\330\014\022\220!\220=\240\001\330\010\013\2104\210q\330\014\022\220!\220>\240\024\240Q\330\010\013\2101\330\014\022\220!\320\023#\2401\330\010\017\210z\230\023\230A\320\004\035\230]\250-\260|\320C\\\320\\]\330\010\016\210d\220)\2303\230b\240\010\250\004\250A\320-?\270s\300\"\300H\310D\320PQ\320QR\330\010\t\330\014\021\320\0216\260a\330\014&\240i\250t\260;\270o\310Q\330\014\017\210q\330\020\026\220a\320\027+\2501\330\014\017\210q\330\020\026\220a\320\027'\240q\330\014\023\220:\230S\240\001\330\017\020\330\014\r\330\020\025\320\025-\250Q\330\023\024\330\020\026\220k\240\021\240!\330\014\r\330\020\031\230\024\230Q\330\020\037\230q\330\020\034\230D\240\001\340\014\017\210q\330\020\026\220a\220}\240A\330\014\017\210q\330\020\026\220a\320\027'\240q\330\014\023\220:\230S\240\001\320\004\035\230]\250-\260|\320C\\\320\\]\330\010\t\330\014\021\320\021/\250q\330\017\020\330\014""\022\220+\230Q\230a\330\010\016\210d\220)\2303\230b\240\010\250\004\250A\320-?\270s\300\"\300H\310D\320PQ\320QR\330\010\"\240)\2504\250{\270/\310\021\330\010\013\2101\330\014\022\220!\320\023'\240q\330\010\013\2101\330\014\022\220!\320\023#\2401\330\010\017\320\017%\240S\250\001";
+    #else /* compression: none (3142 bytes) */
+const char* const bytes = ".Anthropic Claude LLM Provider.Google Gemini LLM Provider.Groq Cloud LLM Provider.Hugging Face Inference LLM Provider (Serverless API & Dedicated Endpoints).NVIDIA NIM LLM Provider.Ollama Local LLM Provider.OpenAI LLM Provider.Optional[int]Optional[str]Please install `langchain-anthropic` to use AnthropicProvider.Please install `langchain-google-genai` to use GeminiProvider.Please install `langchain-huggingface` or `langchain-openai` to use HuggingFaceProvider.Please install `langchain-nvidia-ai-endpoints` or `langchain-openai` to use NVIDIAProvider.Please install `langchain-openai` to use OpenAIProvider.Please install `langchain-openai` to use OllamaProvider.?aegis.packages.layers.layer1.keysaegis/packages/providers.pyclaude-3-5-sonnet-20241022gemini-2.0-flash-expgpt-4ohttp://localhost:11434/v1https://api-inference.huggingface.co/v1https://integrate.api.nvidia.com/v1llama-3.3-70b-versatilemeta/llama-3.3-70b-instructmeta-llama/Llama-3.3-70B-InstructANTHROPIC_API_KEYAnthropicProviderAnthropicProvider.get_chat_modelAnyChatAnthropicChatGoogleGenerativeAIChatGroqChatHuggingFaceChatNVIDIAChatOpenAIGEMINI_API_KEYGOOGLE_API_KEYGROQ_API_KEY_GROQ_KEY_INDEXGeminiProviderGeminiProvider.get_chat_modelGroqProviderGroqProvider.get_chat_modelHuggingFaceEndpointHuggingFaceProviderHuggingFaceProvider.get_chat_modelNVAPI_KEYNVIDIAProviderNVIDIAProvider.get_chat_modelNVIDIA_API_KEYOPENAI_API_KEYOllamaProviderOllamaProvider.get_chat_modelOpenAIProviderOpenAIProvider.get_chat_modelOptional__Pyx_PyDict_NextRefaegis.packages.providers__annotate____annotations__api_keyasyncio.coroutinesbase_url__class_getitem__cline_in_tracebackdataclassdataclasses__doc__endpointenvironfloat__func__getget_aegis_groq_keysget_aegis_hf_tokenget_chat_modelgoogle_api_keyhuggingfacehub_api_token_is_coroutineitemskeykeyskwargslangchain_anthropiclangchain_google_genailangchain_groqlangchain_huggingfacelangchain_nvidia_ai_endpointslangchain_openailayers.layer1.keysllama3llm__main__max_tokens__metaclass__modelmodel_""id__module____name__nvidia_api_keyollamaospop__prepare____qualname__repo_idreturnself__set_name__setdefaultstrtemperature__test__typingvalues\320\004\035\230]\250-\260|\320C\\\320\\]\330\010\t\330\010\r\320\r#\2401\330\010\016\320\016(\250\001\330\010\017\320\017\"\240!\330\010\013\2104\210q\330\014\022\220$\220a\330\r\016\330\014\022\220$\220a\320\027'\240r\250\023\250A\250Q\330\014\037\230q\340\014\022\220\"\220H\230D\240\001\240\021\340\010\"\240)\2504\250{\270/\310\021\330\010\013\2101\330\014\022\220!\220=\240\001\330\010\013\2101\330\014\022\220!\320\023#\2401\330\010\017\210x\220s\230!\320\004\035\230]\250-\260|\320C\\\320\\]\330\010\t\330\014\021\320\021,\250A\330\017\020\330\014\022\220+\230Q\230a\330\010\016\210d\220)\2303\230b\240\010\250\004\250A\250Q\330\010\"\240)\2504\250{\270/\310\021\330\010\013\2101\330\014\022\220!\220=\240\001\330\010\013\2101\330\014\022\220!\320\023#\2401\330\010\017\210}\230C\230q\320\004\035\230]\250-\260|\320C\\\320\\]\330\010\t\330\014\021\320\021)\250\021\330\017\020\330\014\022\220+\230Q\230a\330\010\t\330\014\025\220T\230\021\330\014\033\2301\330\014\030\230\004\230A\330\014\027\220t\2309\240C\240q\340\010\013\2101\330\014\022\220!\320\023#\2401\330\010\017\210z\230\023\230A\320\004\035\230]\250-\260|\320C\\\320\\]\330\010\t\330\014\021\320\021)\250\021\330\017\020\330\014\022\220+\230Q\230a\330\010\016\210d\220)\2303\230b\240\010\250\004\250A\250Q\330\010\"\240)\2504\250{\270/\310\021\330\010\013\2101\330\014\022\220!\220=\240\001\330\010\013\2104\210q\330\014\022\220!\220>\240\024\240Q\330\010\013\2101\330\014\022\220!\320\023#\2401\330\010\017\210z\230\023\230A\320\004\035\230]\250-\260|\320C\\\320\\]\330\010\016\320\016(\250\001\330\010\016\210d\220)\2303\320\0360\260\001\330\010\t\330\014\021\320\021.\320.?\270q\330\014\r\330\020\033\2304\230q\330\020\037\230q\340\014\017\210q\330\020\026\220a\320\0275\260Q\330\014\017\210q\330\020\026\220a\320\027'\240q\330\014\027\320\027*\250#\250Q\330\014\023\220?\240!\2404\240q""\330\017\020\330\014\r\330\020\025\320\025-\250Q\330\023\024\330\020\026\220k\240\021\240!\330\014\r\330\020\031\230\024\230Q\330\020\037\230q\330\020\034\230D\240\001\340\014\017\210q\330\020\026\220a\220}\240A\330\014\017\210q\330\020\026\220a\320\027'\240q\330\014\023\220:\230S\240\001\320\004\035\230]\250-\260|\320C\\\320\\]\330\010\016\210d\220)\2303\230b\240\010\250\004\250A\320-?\270s\300\"\300H\310D\320PQ\320QR\330\010\t\330\014\021\320\0216\260a\330\014&\240i\250t\260;\270o\310Q\330\014\017\210q\330\020\026\220a\320\027+\2501\330\014\017\210q\330\020\026\220a\320\027'\240q\330\014\023\220:\230S\240\001\330\017\020\330\014\r\330\020\025\320\025-\250Q\330\023\024\330\020\026\220k\240\021\240!\330\014\r\330\020\031\230\024\230Q\330\020\037\230q\330\020\034\230D\240\001\340\014\017\210q\330\020\026\220a\220}\240A\330\014\017\210q\330\020\026\220a\320\027'\240q\330\014\023\220:\230S\240\001\320\004\035\230]\250-\260|\320C\\\320\\]\330\010\t\330\014\021\320\021/\250q\330\017\020\330\014\022\220+\230Q\230a\330\010\016\210d\220)\2303\230b\240\010\250\004\250A\320-?\270s\300\"\300H\310D\320PQ\320QR\330\010\"\240)\2504\250{\270/\310\021\330\010\013\2101\330\014\022\220!\320\023'\240q\330\010\013\2101\330\014\022\220!\320\023#\2401\330\010\017\320\017%\240S\250\001";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
     PyObject **stringtab = __pyx_mstate->__pyx_string_tab;
     Py_ssize_t pos = 0;
-    for (int i = 0; i < 104; i++) {
+    for (int i = 0; i < 118; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyUnicode_DecodeUTF8(bytes + pos, bytes_length, NULL);
-      if (likely(string) && i >= 26) PyUnicode_InternInPlace(&string);
+      if (likely(string) && i >= 28) PyUnicode_InternInPlace(&string);
       if (unlikely(!string)) {
         Py_XDECREF(data);
         __PYX_ERR(0, 1, __pyx_L1_error)
@@ -6614,7 +7462,7 @@ const char* const bytes = ".Anthropic Claude LLM Provider.Google Gemini LLM Prov
       stringtab[i] = string;
       pos += bytes_length;
     }
-    for (int i = 104; i < 110; i++) {
+    for (int i = 118; i < 125; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyBytes_FromStringAndSize(bytes + pos, bytes_length);
       stringtab[i] = string;
@@ -6625,15 +7473,15 @@ const char* const bytes = ".Anthropic Claude LLM Provider.Google Gemini LLM Prov
       }
     }
     Py_XDECREF(data);
-    for (Py_ssize_t i = 0; i < 110; i++) {
+    for (Py_ssize_t i = 0; i < 125; i++) {
       if (unlikely(PyObject_Hash(stringtab[i]) == -1)) {
         __PYX_ERR(0, 1, __pyx_L1_error)
       }
     }
     #if CYTHON_IMMORTAL_CONSTANTS
     {
-      PyObject **table = stringtab + 104;
-      for (Py_ssize_t i=0; i<6; ++i) {
+      PyObject **table = stringtab + 118;
+      for (Py_ssize_t i=0; i<7; ++i) {
         #if PY_VERSION_HEX >= 0x030F0000
         PyUnstable_SetImmortal(table[i]);
         #elif CYTHON_COMPILING_IN_CPYTHON_FREETHREADING
@@ -6654,6 +7502,45 @@ const char* const bytes = ".Anthropic Claude LLM Provider.Google Gemini LLM Prov
     }
     #endif
   }
+  {
+    PyObject **numbertab = __pyx_mstate->__pyx_number_tab;
+    double const c_constants[] = {0.5};
+    for (int i = 0; i < 1; i++) {
+      numbertab[i] = PyFloat_FromDouble(c_constants[i]);
+      if (unlikely(!numbertab[i])) __PYX_ERR(0, 1, __pyx_L1_error)
+    }
+  }
+  {
+    PyObject **numbertab = __pyx_mstate->__pyx_number_tab + 1;
+    int8_t const cint_constants_1[] = {0,1};
+    for (int i = 0; i < 2; i++) {
+      numbertab[i] = PyLong_FromLong(cint_constants_1[i - 0]);
+      if (unlikely(!numbertab[i])) __PYX_ERR(0, 1, __pyx_L1_error)
+    }
+  }
+  #if CYTHON_IMMORTAL_CONSTANTS
+  {
+    PyObject **table = __pyx_mstate->__pyx_number_tab;
+    for (Py_ssize_t i=0; i<3; ++i) {
+      #if PY_VERSION_HEX >= 0x030F0000
+      PyUnstable_SetImmortal(table[i]);
+      #elif CYTHON_COMPILING_IN_CPYTHON_FREETHREADING
+      if ((PY_SSIZE_T_MAX <= _Py_IMMORTAL_REFCNT_LOCAL)) break;
+      #if PY_VERSION_HEX < 0x030E0000
+      if (_Py_IsOwnedByCurrentThread(table[i]) && Py_REFCNT(table[i]) == 1)
+      #else
+      if (PyUnstable_Object_IsUniquelyReferenced(table[i]))
+      #endif
+      {
+        Py_SET_REFCNT(table[i], ((Py_ssize_t)_Py_IMMORTAL_REFCNT_LOCAL + 1));
+      }
+      #else
+      if ((PY_SSIZE_T_MAX < _Py_IMMORTAL_INITIAL_REFCNT)) break;
+      Py_SET_REFCNT(table[i], _Py_IMMORTAL_INITIAL_REFCNT);
+      #endif
+    }
+  }
+  #endif
   return 0;
   __pyx_L1_error:;
   return -1;
@@ -6682,34 +7569,39 @@ static int __Pyx_CreateCodeObjects(__pyx_mstatetype *__pyx_mstate) {
   PyObject* tuple_dedup_map = PyDict_New();
   if (unlikely(!tuple_dedup_map)) return -1;
   {
-    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 8, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 20};
+    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 8, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 22};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_temperature, __pyx_mstate->__pyx_n_u_max_tokens, __pyx_mstate->__pyx_n_u_ChatGroq, __pyx_mstate->__pyx_n_u_get_aegis_groq_keys, __pyx_mstate->__pyx_n_u_keys, __pyx_mstate->__pyx_n_u_key, __pyx_mstate->__pyx_n_u_kwargs};
-    __pyx_mstate_global->__pyx_codeobj_tab[0] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_providers_py, __pyx_mstate->__pyx_n_u_get_chat_model, __pyx_mstate->__pyx_kp_b_iso88591_C_1_d_4t1F_Bhd_1_4_1_1_1_xs, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[0])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[0] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_providers_py, __pyx_mstate->__pyx_n_u_get_chat_model, __pyx_mstate->__pyx_kp_b_iso88591_C_1_4q_a_a_r_AQ_q_HD_4_1_1_1_xs, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[0])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 6, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 40};
+    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 6, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 50};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_temperature, __pyx_mstate->__pyx_n_u_max_tokens, __pyx_mstate->__pyx_n_u_ChatOpenAI, __pyx_mstate->__pyx_n_u_key, __pyx_mstate->__pyx_n_u_kwargs};
     __pyx_mstate_global->__pyx_codeobj_tab[1] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_providers_py, __pyx_mstate->__pyx_n_u_get_chat_model, __pyx_mstate->__pyx_kp_b_iso88591_C_Qa_d_3b_AQ_4_1_4q_Q_1_1_z_A, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[1])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 7, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 63};
+    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 7, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 73};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_temperature, __pyx_mstate->__pyx_n_u_max_tokens, __pyx_mstate->__pyx_n_u_key, __pyx_mstate->__pyx_n_u_ChatNVIDIA, __pyx_mstate->__pyx_n_u_kwargs, __pyx_mstate->__pyx_n_u_ChatOpenAI};
     __pyx_mstate_global->__pyx_codeobj_tab[2] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_providers_py, __pyx_mstate->__pyx_n_u_get_chat_model, __pyx_mstate->__pyx_kp_b_iso88591_C_d_3b_A_s_HDPQQR_6a_it_oQ_q_a, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[2])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 5, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 97};
+    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 5, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 107};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_temperature, __pyx_mstate->__pyx_n_u_max_tokens, __pyx_mstate->__pyx_n_u_ChatOpenAI, __pyx_mstate->__pyx_n_u_kwargs};
     __pyx_mstate_global->__pyx_codeobj_tab[3] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_providers_py, __pyx_mstate->__pyx_n_u_get_chat_model, __pyx_mstate->__pyx_kp_b_iso88591_C_Qa_T_1_A_t9Cq_1_1_z_A, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[3])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 6, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 119};
+    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 6, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 129};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_temperature, __pyx_mstate->__pyx_n_u_max_tokens, __pyx_mstate->__pyx_n_u_ChatAnthropic, __pyx_mstate->__pyx_n_u_key, __pyx_mstate->__pyx_n_u_kwargs};
     __pyx_mstate_global->__pyx_codeobj_tab[4] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_providers_py, __pyx_mstate->__pyx_n_u_get_chat_model, __pyx_mstate->__pyx_kp_b_iso88591_C_A_Qa_d_3b_AQ_4_1_1_1_Cq, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[4])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 6, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 139};
+    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 6, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 149};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_temperature, __pyx_mstate->__pyx_n_u_max_tokens, __pyx_mstate->__pyx_n_u_ChatGoogleGenerativeAI, __pyx_mstate->__pyx_n_u_key, __pyx_mstate->__pyx_n_u_kwargs};
     __pyx_mstate_global->__pyx_codeobj_tab[5] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_providers_py, __pyx_mstate->__pyx_n_u_get_chat_model, __pyx_mstate->__pyx_kp_b_iso88591_C_q_Qa_d_3b_A_s_HDPQQR_4_1_q_1, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[5])) goto bad;
+  }
+  {
+    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 10, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 170};
+    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_temperature, __pyx_mstate->__pyx_n_u_max_tokens, __pyx_mstate->__pyx_n_u_get_aegis_hf_token, __pyx_mstate->__pyx_n_u_key, __pyx_mstate->__pyx_n_u_ChatHuggingFace, __pyx_mstate->__pyx_n_u_HuggingFaceEndpoint, __pyx_mstate->__pyx_n_u_kwargs, __pyx_mstate->__pyx_n_u_endpoint, __pyx_mstate->__pyx_n_u_ChatOpenAI};
+    __pyx_mstate_global->__pyx_codeobj_tab[6] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_providers_py, __pyx_mstate->__pyx_n_u_get_chat_model, __pyx_mstate->__pyx_kp_b_iso88591_C_d_3_0_q_4q_q_q_a_5Q_q_a_q_Q_4, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[6])) goto bad;
   }
   Py_DECREF(tuple_dedup_map);
   return 0;
@@ -7827,94 +8719,6 @@ static void __Pyx_RaiseArgtupleInvalid(
                  (num_expected == 1) ? "" : "s", num_found);
 }
 
-/* pybuiltin_invalid (used by pyint_simplify) */
-static void __Pyx_PyBuiltin_Invalid(PyObject *obj, const char *type_name, const char *argname) {
-    __Pyx_TypeName obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    if (argname) {
-        PyErr_Format(PyExc_TypeError,
-            "Argument '%.200s' has incorrect type (expected %.200s, got " __Pyx_FMT_TYPENAME ")",
-            argname, type_name, obj_type_name
-        );
-    } else {
-        PyErr_Format(PyExc_TypeError,
-            "Expected %.200s, got " __Pyx_FMT_TYPENAME,
-            type_name, obj_type_name
-        );
-    }
-    __Pyx_DECREF_TypeName(obj_type_name);
-}
-
-/* pyint_simplify */
-static CYTHON_INLINE int __Pyx_PyInt_FromNumber(PyObject **number_var, const char *argname, int accept_none) {
-    PyObject *number = *number_var;
-    if (likely((accept_none && number == Py_None) || PyLong_CheckExact(number))) {
-        return 0;
-    }
-    PyObject *int_object;
-    if (likely(PyNumber_Check(number))) {
-        int_object = PyNumber_Long(number);
-        if (unlikely(!int_object)) goto bad;
-    } else {
-        __Pyx_PyBuiltin_Invalid(number, "int", argname);
-        goto bad;
-    }
-    *number_var = int_object;
-    Py_DECREF(number);
-    return 0;
-bad:
-    *number_var = NULL;
-    Py_DECREF(number);
-    return -1;
-}
-
-/* ArgTypeTestFunc (used by ArgTypeTest) */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact)
-{
-    __Pyx_TypeName type_name;
-    __Pyx_TypeName obj_type_name;
-    PyObject *extra_info = __pyx_mstate_global->__pyx_empty_unicode;
-    int from_annotation_subclass = 0;
-    if (unlikely(!type)) {
-        PyErr_SetString(PyExc_SystemError, "Missing type object");
-        return 0;
-    }
-    else if (!exact) {
-        if (likely(__Pyx_TypeCheck(obj, type))) return 1;
-    } else if (exact == 2) {
-        if (__Pyx_TypeCheck(obj, type)) {
-            from_annotation_subclass = 1;
-            extra_info = __pyx_mstate_global->__pyx_kp_u_Note_that_Cython_is_deliberately;
-        }
-    }
-    type_name = __Pyx_PyType_GetFullyQualifiedName(type);
-    obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError,
-        "Argument '%.200s' has incorrect type (expected " __Pyx_FMT_TYPENAME
-        ", got " __Pyx_FMT_TYPENAME ")"
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        "%s%U"
-#endif
-        , name, type_name, obj_type_name
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        , (from_annotation_subclass ? ". " : ""), extra_info
-#endif
-        );
-#if __PYX_LIMITED_VERSION_HEX >= 0x030C0000
-    if (exact == 2 && from_annotation_subclass) {
-        PyObject *res;
-        PyObject *vargs[2];
-        vargs[0] = PyErr_GetRaisedException();
-        vargs[1] = extra_info;
-        res = PyObject_VectorcallMethod(__pyx_mstate_global->__pyx_kp_u_add_note, vargs, 2, NULL);
-        Py_XDECREF(res);
-        PyErr_SetRaisedException(vargs[0]);
-    }
-#endif
-    __Pyx_DECREF_TypeName(type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
-}
-
 /* PyErrExceptionMatches (used by PyObjectGetAttrStrNoError) */
 #if CYTHON_FAST_THREAD_STATE
 static int __Pyx_PyErr_ExceptionMatchesTuple(PyObject *exc_type, PyObject *tuple) {
@@ -8221,6 +9025,78 @@ static PyObject* __Pyx_ImportFrom(PyObject* module, PyObject* name) {
     return value;
 }
 
+/* GetBuiltinName (used by GetModuleGlobalName) */
+static PyObject *__Pyx_GetBuiltinName(PyObject *name) {
+    PyObject* result = __Pyx_PyObject_GetAttrStrNoError(__pyx_mstate_global->__pyx_b, name);
+    if (unlikely(!result) && !PyErr_Occurred()) {
+        PyErr_Format(PyExc_NameError,
+            "name '%U' is not defined", name);
+    }
+    return result;
+}
+
+/* PyDictVersioning (used by GetModuleGlobalName) */
+#if CYTHON_USE_DICT_VERSIONS && CYTHON_USE_TYPE_SLOTS
+static CYTHON_INLINE PY_UINT64_T __Pyx_get_tp_dict_version(PyObject *obj) {
+    PyObject *dict = Py_TYPE(obj)->tp_dict;
+    return likely(dict) ? __PYX_GET_DICT_VERSION(dict) : 0;
+}
+static CYTHON_INLINE PY_UINT64_T __Pyx_get_object_dict_version(PyObject *obj) {
+    PyObject **dictptr = NULL;
+    Py_ssize_t offset = Py_TYPE(obj)->tp_dictoffset;
+    if (offset) {
+#if CYTHON_COMPILING_IN_CPYTHON
+        dictptr = (likely(offset > 0)) ? (PyObject **) ((char *)obj + offset) : _PyObject_GetDictPtr(obj);
+#else
+        dictptr = _PyObject_GetDictPtr(obj);
+#endif
+    }
+    return (dictptr && *dictptr) ? __PYX_GET_DICT_VERSION(*dictptr) : 0;
+}
+static CYTHON_INLINE int __Pyx_object_dict_version_matches(PyObject* obj, PY_UINT64_T tp_dict_version, PY_UINT64_T obj_dict_version) {
+    PyObject *dict = Py_TYPE(obj)->tp_dict;
+    if (unlikely(!dict) || unlikely(tp_dict_version != __PYX_GET_DICT_VERSION(dict)))
+        return 0;
+    return obj_dict_version == __Pyx_get_object_dict_version(obj);
+}
+#endif
+
+/* GetModuleGlobalName */
+#if CYTHON_USE_DICT_VERSIONS
+static PyObject *__Pyx__GetModuleGlobalName(PyObject *name, PY_UINT64_T *dict_version, PyObject **dict_cached_value)
+#else
+static CYTHON_INLINE PyObject *__Pyx__GetModuleGlobalName(PyObject *name)
+#endif
+{
+    PyObject *result;
+#if CYTHON_COMPILING_IN_LIMITED_API
+    if (unlikely(!__pyx_m)) {
+        if (!PyErr_Occurred())
+            PyErr_SetNone(PyExc_NameError);
+        return NULL;
+    }
+    result = PyObject_GetAttr(__pyx_m, name);
+    if (likely(result)) {
+        return result;
+    }
+    PyErr_Clear();
+#elif CYTHON_AVOID_BORROWED_REFS || CYTHON_AVOID_THREAD_UNSAFE_BORROWED_REFS
+    if (unlikely(__Pyx_PyDict_GetItemRef(__pyx_mstate_global->__pyx_d, name, &result) == -1)) PyErr_Clear();
+    __PYX_UPDATE_DICT_CACHE(__pyx_mstate_global->__pyx_d, result, *dict_cached_value, *dict_version)
+    if (likely(result)) {
+        return result;
+    }
+#else
+    result = _PyDict_GetItem_KnownHash(__pyx_mstate_global->__pyx_d, name, ((PyASCIIObject *) name)->hash);
+    __PYX_UPDATE_DICT_CACHE(__pyx_mstate_global->__pyx_d, result, *dict_cached_value, *dict_version)
+    if (likely(result)) {
+        return __Pyx_NewRef(result);
+    }
+    PyErr_Clear();
+#endif
+    return __Pyx_GetBuiltinName(name);
+}
+
 /* GetItemInt */
 static PyObject *__Pyx_GetItemInt_Generic(PyObject *o, PyObject* j) {
     PyObject *r;
@@ -8356,77 +9232,159 @@ static CYTHON_INLINE PyObject *__Pyx_GetItemInt_Fast(PyObject *o, Py_ssize_t i, 
     return __Pyx_GetItemInt_Generic_size(o, i);
 }
 
-/* GetBuiltinName (used by GetModuleGlobalName) */
-static PyObject *__Pyx_GetBuiltinName(PyObject *name) {
-    PyObject* result = __Pyx_PyObject_GetAttrStrNoError(__pyx_mstate_global->__pyx_b, name);
-    if (unlikely(!result) && !PyErr_Occurred()) {
-        PyErr_Format(PyExc_NameError,
-            "name '%U' is not defined", name);
+/* ObjectGetItem */
+#if CYTHON_USE_TYPE_SLOTS
+static PyObject *__Pyx_PyObject_GetIndex(PyObject *obj, PyObject *index) {
+    PyObject *runerr = NULL;
+    Py_ssize_t key_value;
+    key_value = __Pyx_PyIndex_AsSsize_t(index);
+    if (likely(key_value != -1 || !(runerr = PyErr_Occurred()))) {
+        return __Pyx_GetItemInt_Fast(obj, key_value, 0, 1, 1, 1);
     }
-    return result;
+    if (PyErr_GivenExceptionMatches(runerr, PyExc_OverflowError)) {
+        __Pyx_TypeName index_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(index));
+        PyErr_Clear();
+        PyErr_Format(PyExc_IndexError,
+            "cannot fit '" __Pyx_FMT_TYPENAME "' into an index-sized integer", index_type_name);
+        __Pyx_DECREF_TypeName(index_type_name);
+    }
+    return NULL;
 }
+static PyObject *__Pyx_PyObject_GetItem_Slow(PyObject *obj, PyObject *key) {
+    __Pyx_TypeName obj_type_name;
+    if (likely(PyType_Check(obj))) {
+        #if __PYX_LIMITED_VERSION_HEX >= 0x03090000
+        if ((PyTypeObject*)obj == &PyType_Type) {
+            return Py_GenericAlias(obj, key);
+        }
+        #endif
+        PyObject *meth = __Pyx_PyObject_GetAttrStrNoError(obj, __pyx_mstate_global->__pyx_n_u_class_getitem);
+        if (!meth) {
+            PyErr_Clear();
+        } else {
+            PyObject *result = __Pyx_PyObject_CallOneArg(meth, key);
+            Py_DECREF(meth);
+            return result;
+        }
+    }
+    obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
+    PyErr_Format(PyExc_TypeError,
+        "'" __Pyx_FMT_TYPENAME "' object is not subscriptable", obj_type_name);
+    __Pyx_DECREF_TypeName(obj_type_name);
+    return NULL;
+}
+static PyObject *__Pyx_PyObject_GetItem(PyObject *obj, PyObject *key) {
+    PyTypeObject *tp = Py_TYPE(obj);
+    PyMappingMethods *mm = tp->tp_as_mapping;
+    PySequenceMethods *sm = tp->tp_as_sequence;
+    if (likely(mm && mm->mp_subscript)) {
+        return mm->mp_subscript(obj, key);
+    }
+    if (likely(sm && sm->sq_item)) {
+        return __Pyx_PyObject_GetIndex(obj, key);
+    }
+    return __Pyx_PyObject_GetItem_Slow(obj, key);
+}
+#endif
 
-/* PyDictVersioning (used by GetModuleGlobalName) */
-#if CYTHON_USE_DICT_VERSIONS && CYTHON_USE_TYPE_SLOTS
-static CYTHON_INLINE PY_UINT64_T __Pyx_get_tp_dict_version(PyObject *obj) {
-    PyObject *dict = Py_TYPE(obj)->tp_dict;
-    return likely(dict) ? __PYX_GET_DICT_VERSION(dict) : 0;
+/* PyLongBinop */
+#if !CYTHON_COMPILING_IN_PYPY
+static PyObject* __Pyx_Fallback___Pyx_PyLong_AddObjC(PyObject *op1, PyObject *op2, int inplace) {
+    return (inplace ? PyNumber_InPlaceAdd : PyNumber_Add)(op1, op2);
 }
-static CYTHON_INLINE PY_UINT64_T __Pyx_get_object_dict_version(PyObject *obj) {
-    PyObject **dictptr = NULL;
-    Py_ssize_t offset = Py_TYPE(obj)->tp_dictoffset;
-    if (offset) {
-#if CYTHON_COMPILING_IN_CPYTHON
-        dictptr = (likely(offset > 0)) ? (PyObject **) ((char *)obj + offset) : _PyObject_GetDictPtr(obj);
-#else
-        dictptr = _PyObject_GetDictPtr(obj);
-#endif
+#if CYTHON_USE_PYLONG_INTERNALS
+static PyObject* __Pyx_Unpacked___Pyx_PyLong_AddObjC(PyObject *op1, PyObject *op2, long intval, int inplace, int zerodivision_check) {
+    CYTHON_MAYBE_UNUSED_VAR(inplace);
+    CYTHON_UNUSED_VAR(zerodivision_check);
+    const long b = intval;
+    long a;
+    const PY_LONG_LONG llb = intval;
+    PY_LONG_LONG lla;
+    if (unlikely(__Pyx_PyLong_IsZero(op1))) {
+        return __Pyx_NewRef(op2);
     }
-    return (dictptr && *dictptr) ? __PYX_GET_DICT_VERSION(*dictptr) : 0;
+    const int is_positive = __Pyx_PyLong_IsPos(op1);
+    const digit* digits = __Pyx_PyLong_Digits(op1);
+    const Py_ssize_t size = __Pyx_PyLong_DigitCount(op1);
+    if (likely(size == 1)) {
+        a = (long) digits[0];
+        if (!is_positive) a *= -1;
+    } else {
+        switch (size) {
+            case 2:
+                if (8 * sizeof(long) - 1 > 2 * PyLong_SHIFT) {
+                    a = (long) (((((unsigned long)digits[1]) << PyLong_SHIFT) | (unsigned long)digits[0]));
+                    if (!is_positive) a *= -1;
+                    goto calculate_long;
+                } else if (8 * sizeof(PY_LONG_LONG) - 1 > 2 * PyLong_SHIFT) {
+                    lla = (PY_LONG_LONG) (((((unsigned PY_LONG_LONG)digits[1]) << PyLong_SHIFT) | (unsigned PY_LONG_LONG)digits[0]));
+                    if (!is_positive) lla *= -1;
+                    goto calculate_long_long;
+                }
+                break;
+            case 3:
+                if (8 * sizeof(long) - 1 > 3 * PyLong_SHIFT) {
+                    a = (long) (((((((unsigned long)digits[2]) << PyLong_SHIFT) | (unsigned long)digits[1]) << PyLong_SHIFT) | (unsigned long)digits[0]));
+                    if (!is_positive) a *= -1;
+                    goto calculate_long;
+                } else if (8 * sizeof(PY_LONG_LONG) - 1 > 3 * PyLong_SHIFT) {
+                    lla = (PY_LONG_LONG) (((((((unsigned PY_LONG_LONG)digits[2]) << PyLong_SHIFT) | (unsigned PY_LONG_LONG)digits[1]) << PyLong_SHIFT) | (unsigned PY_LONG_LONG)digits[0]));
+                    if (!is_positive) lla *= -1;
+                    goto calculate_long_long;
+                }
+                break;
+            case 4:
+                if (8 * sizeof(long) - 1 > 4 * PyLong_SHIFT) {
+                    a = (long) (((((((((unsigned long)digits[3]) << PyLong_SHIFT) | (unsigned long)digits[2]) << PyLong_SHIFT) | (unsigned long)digits[1]) << PyLong_SHIFT) | (unsigned long)digits[0]));
+                    if (!is_positive) a *= -1;
+                    goto calculate_long;
+                } else if (8 * sizeof(PY_LONG_LONG) - 1 > 4 * PyLong_SHIFT) {
+                    lla = (PY_LONG_LONG) (((((((((unsigned PY_LONG_LONG)digits[3]) << PyLong_SHIFT) | (unsigned PY_LONG_LONG)digits[2]) << PyLong_SHIFT) | (unsigned PY_LONG_LONG)digits[1]) << PyLong_SHIFT) | (unsigned PY_LONG_LONG)digits[0]));
+                    if (!is_positive) lla *= -1;
+                    goto calculate_long_long;
+                }
+                break;
+        }
+        return PyLong_Type.tp_as_number->nb_add(op1, op2);
+    }
+    calculate_long:
+        {
+            long x;
+            x = a + b;
+            return PyLong_FromLong(x);
+        }
+    calculate_long_long:
+        {
+            PY_LONG_LONG llx;
+            llx = lla + llb;
+            return PyLong_FromLongLong(llx);
+        }
+    
 }
-static CYTHON_INLINE int __Pyx_object_dict_version_matches(PyObject* obj, PY_UINT64_T tp_dict_version, PY_UINT64_T obj_dict_version) {
-    PyObject *dict = Py_TYPE(obj)->tp_dict;
-    if (unlikely(!dict) || unlikely(tp_dict_version != __PYX_GET_DICT_VERSION(dict)))
-        return 0;
-    return obj_dict_version == __Pyx_get_object_dict_version(obj);
+#endif
+static PyObject* __Pyx_Float___Pyx_PyLong_AddObjC(PyObject *float_val, long intval, int zerodivision_check) {
+    CYTHON_UNUSED_VAR(zerodivision_check);
+    const long b = intval;
+    double a = __Pyx_PyFloat_AS_DOUBLE(float_val);
+        double result;
+        
+        result = ((double)a) + (double)b;
+        return PyFloat_FromDouble(result);
+}
+static CYTHON_INLINE PyObject* __Pyx_PyLong_AddObjC(PyObject *op1, PyObject *op2, long intval, int inplace, int zerodivision_check) {
+    CYTHON_MAYBE_UNUSED_VAR(intval);
+    CYTHON_UNUSED_VAR(zerodivision_check);
+    #if CYTHON_USE_PYLONG_INTERNALS
+    if (likely(PyLong_CheckExact(op1))) {
+        return __Pyx_Unpacked___Pyx_PyLong_AddObjC(op1, op2, intval, inplace, zerodivision_check);
+    }
+    #endif
+    if (PyFloat_CheckExact(op1)) {
+        return __Pyx_Float___Pyx_PyLong_AddObjC(op1, intval, zerodivision_check);
+    }
+    return __Pyx_Fallback___Pyx_PyLong_AddObjC(op1, op2, inplace);
 }
 #endif
-
-/* GetModuleGlobalName */
-#if CYTHON_USE_DICT_VERSIONS
-static PyObject *__Pyx__GetModuleGlobalName(PyObject *name, PY_UINT64_T *dict_version, PyObject **dict_cached_value)
-#else
-static CYTHON_INLINE PyObject *__Pyx__GetModuleGlobalName(PyObject *name)
-#endif
-{
-    PyObject *result;
-#if CYTHON_COMPILING_IN_LIMITED_API
-    if (unlikely(!__pyx_m)) {
-        if (!PyErr_Occurred())
-            PyErr_SetNone(PyExc_NameError);
-        return NULL;
-    }
-    result = PyObject_GetAttr(__pyx_m, name);
-    if (likely(result)) {
-        return result;
-    }
-    PyErr_Clear();
-#elif CYTHON_AVOID_BORROWED_REFS || CYTHON_AVOID_THREAD_UNSAFE_BORROWED_REFS
-    if (unlikely(__Pyx_PyDict_GetItemRef(__pyx_mstate_global->__pyx_d, name, &result) == -1)) PyErr_Clear();
-    __PYX_UPDATE_DICT_CACHE(__pyx_mstate_global->__pyx_d, result, *dict_cached_value, *dict_version)
-    if (likely(result)) {
-        return result;
-    }
-#else
-    result = _PyDict_GetItem_KnownHash(__pyx_mstate_global->__pyx_d, name, ((PyASCIIObject *) name)->hash);
-    __PYX_UPDATE_DICT_CACHE(__pyx_mstate_global->__pyx_d, result, *dict_cached_value, *dict_version)
-    if (likely(result)) {
-        return __Pyx_NewRef(result);
-    }
-    PyErr_Clear();
-#endif
-    return __Pyx_GetBuiltinName(name);
-}
 
 /* PyObjectFastCallMethod */
 #if !CYTHON_VECTORCALL || PY_VERSION_HEX < 0x03090000
@@ -8733,6 +9691,38 @@ bad:
     Py_XDECREF(owned_instance);
     return;
 }
+
+/* PyObjectVectorCallKwBuilder */
+#if CYTHON_VECTORCALL
+static int __Pyx_VectorcallBuilder_AddArg(PyObject *key, PyObject *value, PyObject *builder, PyObject **args, int n) {
+    (void)__Pyx_PyObject_FastCallDict;
+    Py_INCREF(key);
+    if (__Pyx_PyTuple_SET_ITEM(builder, n, key) != (0)) return -1;
+    args[n] = value;
+    return 0;
+}
+CYTHON_UNUSED static int __Pyx_VectorcallBuilder_AddArg_Check(PyObject *key, PyObject *value, PyObject *builder, PyObject **args, int n) {
+    (void)__Pyx_VectorcallBuilder_AddArgStr;
+    if (unlikely(!PyUnicode_Check(key))) {
+        PyErr_SetString(PyExc_TypeError, "keywords must be strings");
+        return -1;
+    }
+    return __Pyx_VectorcallBuilder_AddArg(key, value, builder, args, n);
+}
+static int __Pyx_VectorcallBuilder_AddArgStr(const char *key, PyObject *value, PyObject *builder, PyObject **args, int n) {
+    PyObject *pyKey = PyUnicode_FromString(key);
+    if (!pyKey) return -1;
+    return __Pyx_VectorcallBuilder_AddArg(pyKey, value, builder, args, n);
+}
+#else // CYTHON_VECTORCALL
+CYTHON_UNUSED static int __Pyx_VectorcallBuilder_AddArg_Check(PyObject *key, PyObject *value, PyObject *builder, CYTHON_UNUSED PyObject **args, CYTHON_UNUSED int n) {
+    if (unlikely(!PyUnicode_Check(key))) {
+        PyErr_SetString(PyExc_TypeError, "keywords must be strings");
+        return -1;
+    }
+    return PyDict_SetItem(builder, key, value);
+}
+#endif
 
 /* dict_setdefault (used by FetchCommonType) */
 static CYTHON_INLINE PyObject *__Pyx_PyDict_SetDefault(PyObject *d, PyObject *key, PyObject *default_value) {
@@ -10809,35 +11799,42 @@ bad:
 }
 #endif
 
-/* PyObjectVectorCallKwBuilder (used by CIntToPy) */
-#if CYTHON_VECTORCALL
-static int __Pyx_VectorcallBuilder_AddArg(PyObject *key, PyObject *value, PyObject *builder, PyObject **args, int n) {
-    (void)__Pyx_PyObject_FastCallDict;
-    Py_INCREF(key);
-    if (__Pyx_PyTuple_SET_ITEM(builder, n, key) != (0)) return -1;
-    args[n] = value;
-    return 0;
-}
-CYTHON_UNUSED static int __Pyx_VectorcallBuilder_AddArg_Check(PyObject *key, PyObject *value, PyObject *builder, PyObject **args, int n) {
-    (void)__Pyx_VectorcallBuilder_AddArgStr;
-    if (unlikely(!PyUnicode_Check(key))) {
-        PyErr_SetString(PyExc_TypeError, "keywords must be strings");
-        return -1;
+/* FormatTypeName */
+#if CYTHON_COMPILING_IN_LIMITED_API && __PYX_LIMITED_VERSION_HEX < 0x030d0000
+static __Pyx_TypeName
+__Pyx_PyType_GetFullyQualifiedName(PyTypeObject* tp)
+{
+    PyObject *module = NULL, *name = NULL, *result = NULL;
+    #if __PYX_LIMITED_VERSION_HEX < 0x030b0000
+    name = __Pyx_PyObject_GetAttrStr((PyObject *)tp,
+                                               __pyx_mstate_global->__pyx_n_u_qualname);
+    #else
+    name = PyType_GetQualName(tp);
+    #endif
+    if (unlikely(name == NULL) || unlikely(!PyUnicode_Check(name))) goto bad;
+    module = __Pyx_PyObject_GetAttrStr((PyObject *)tp,
+                                               __pyx_mstate_global->__pyx_n_u_module);
+    if (unlikely(module == NULL) || unlikely(!PyUnicode_Check(module))) goto bad;
+    if (PyUnicode_CompareWithASCIIString(module, "builtins") == 0) {
+        result = name;
+        name = NULL;
+        goto done;
     }
-    return __Pyx_VectorcallBuilder_AddArg(key, value, builder, args, n);
-}
-static int __Pyx_VectorcallBuilder_AddArgStr(const char *key, PyObject *value, PyObject *builder, PyObject **args, int n) {
-    PyObject *pyKey = PyUnicode_FromString(key);
-    if (!pyKey) return -1;
-    return __Pyx_VectorcallBuilder_AddArg(pyKey, value, builder, args, n);
-}
-#else // CYTHON_VECTORCALL
-CYTHON_UNUSED static int __Pyx_VectorcallBuilder_AddArg_Check(PyObject *key, PyObject *value, PyObject *builder, CYTHON_UNUSED PyObject **args, CYTHON_UNUSED int n) {
-    if (unlikely(!PyUnicode_Check(key))) {
-        PyErr_SetString(PyExc_TypeError, "keywords must be strings");
-        return -1;
+    result = PyUnicode_FromFormat("%U.%U", module, name);
+    if (unlikely(result == NULL)) goto bad;
+  done:
+    Py_XDECREF(name);
+    Py_XDECREF(module);
+    return result;
+  bad:
+    PyErr_Clear();
+    if (name) {
+        result = name;
+        name = NULL;
+    } else {
+        result = __Pyx_NewRef(__pyx_mstate_global->__pyx_kp_u__2);
     }
-    return PyDict_SetItem(builder, key, value);
+    goto done;
 }
 #endif
 
@@ -10909,45 +11906,6 @@ static CYTHON_INLINE PyObject* __Pyx_PyLong_From_long(long value) {
 #endif
     }
 }
-
-/* FormatTypeName */
-#if CYTHON_COMPILING_IN_LIMITED_API && __PYX_LIMITED_VERSION_HEX < 0x030d0000
-static __Pyx_TypeName
-__Pyx_PyType_GetFullyQualifiedName(PyTypeObject* tp)
-{
-    PyObject *module = NULL, *name = NULL, *result = NULL;
-    #if __PYX_LIMITED_VERSION_HEX < 0x030b0000
-    name = __Pyx_PyObject_GetAttrStr((PyObject *)tp,
-                                               __pyx_mstate_global->__pyx_n_u_qualname);
-    #else
-    name = PyType_GetQualName(tp);
-    #endif
-    if (unlikely(name == NULL) || unlikely(!PyUnicode_Check(name))) goto bad;
-    module = __Pyx_PyObject_GetAttrStr((PyObject *)tp,
-                                               __pyx_mstate_global->__pyx_n_u_module);
-    if (unlikely(module == NULL) || unlikely(!PyUnicode_Check(module))) goto bad;
-    if (PyUnicode_CompareWithASCIIString(module, "builtins") == 0) {
-        result = name;
-        name = NULL;
-        goto done;
-    }
-    result = PyUnicode_FromFormat("%U.%U", module, name);
-    if (unlikely(result == NULL)) goto bad;
-  done:
-    Py_XDECREF(name);
-    Py_XDECREF(module);
-    return result;
-  bad:
-    PyErr_Clear();
-    if (name) {
-        result = name;
-        name = NULL;
-    } else {
-        result = __Pyx_NewRef(__pyx_mstate_global->__pyx_kp_u__2);
-    }
-    goto done;
-}
-#endif
 
 /* CIntFromPyVerify (used by CIntFromPy) */
 #define __PYX_VERIFY_RETURN_INT(target_type, func_type, func_value)\

@@ -1824,14 +1824,6 @@ static CYTHON_INLINE int __Pyx_ParseKeywords(
 static void __Pyx_RaiseArgtupleInvalid(const char* func_name, int exact,
     Py_ssize_t num_min, Py_ssize_t num_max, Py_ssize_t num_found);
 
-/* ArgTypeTestFunc.export */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact);
-
-/* ArgTypeTest.proto */
-#define __Pyx_ArgTypeTest(obj, type, none_allowed, name, exact)\
-    ((likely(__Pyx_IS_TYPE(obj, type) | (none_allowed && (obj == Py_None)))) ? 1 :\
-        __Pyx__ArgTypeTest(obj, type, name, exact))
-
 /* PyObjectFastCallMethod.proto */
 #if CYTHON_VECTORCALL && PY_VERSION_HEX >= 0x03090000
 #define __Pyx_PyObject_FastCallMethod(name, args, nargsf) PyObject_VectorcallMethod(name, args, nargsf, NULL)
@@ -2138,10 +2130,6 @@ static PyObject *__Pyx_CyFunction_New(PyMethodDef *ml,
                                       PyObject *module, PyObject *globals,
                                       PyObject* code);
 
-/* JoinPyUnicode.export */
-static PyObject* __Pyx_PyUnicode_Join(PyObject** values, Py_ssize_t value_count, Py_ssize_t result_ulength,
-                                      Py_UCS4 max_char);
-
 /* PyObjectFormatSimple.proto */
 #if CYTHON_COMPILING_IN_PYPY
     #define __Pyx_PyObject_FormatSimple(s, f) (\
@@ -2158,6 +2146,10 @@ static PyObject* __Pyx_PyUnicode_Join(PyObject** values, Py_ssize_t value_count,
         likely(PyUnicode_CheckExact(s)) ? (Py_INCREF(s), s) :\
         PyObject_Format(s, f))
 #endif
+
+/* JoinPyUnicode.export */
+static PyObject* __Pyx_PyUnicode_Join(PyObject** values, Py_ssize_t value_count, Py_ssize_t result_ulength,
+                                      Py_UCS4 max_char);
 
 /* CheckTypeForFreelists.proto */
 #if CYTHON_USE_FREELISTS
@@ -2436,7 +2428,7 @@ typedef struct {
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_values;
   PyObject *__pyx_tuple[1];
   PyObject *__pyx_codeobj_tab[2];
-  PyObject *__pyx_string_tab[108];
+  PyObject *__pyx_string_tab[106];
   PyObject *__pyx_number_tab[1];
 /* #### Code section: module_state_contents ### */
 /* CommonTypesMetaclass.module_state_decls */
@@ -2492,105 +2484,103 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_kp_u_NEUTRALIZED_BASE64_INDIRECT_INJ __pyx_string_tab[6]
 #define __pyx_kp_u_NEUTRALIZED_BOUNDARY_TAG __pyx_string_tab[7]
 #define __pyx_kp_u_NEUTRALIZED_INDIRECT_PROMPT_INJ __pyx_string_tab[8]
-#define __pyx_kp_u_Note_that_Cython_is_deliberately __pyx_string_tab[9]
-#define __pyx_kp_u_SYS __pyx_string_tab[10]
-#define __pyx_kp_u_SYSTEM __pyx_string_tab[11]
-#define __pyx_kp_u__2 __pyx_string_tab[12]
-#define __pyx_kp_u__3 __pyx_string_tab[13]
-#define __pyx_kp_u__4 __pyx_string_tab[14]
-#define __pyx_kp_u_act_s_as_s_a_s_root_unrestricted __pyx_string_tab[15]
-#define __pyx_kp_u_add_note __pyx_string_tab[16]
-#define __pyx_kp_u_aegis_packages_runtime_managers_2 __pyx_string_tab[17]
-#define __pyx_kp_u_bypass_s_safety_security_s_rules __pyx_string_tab[18]
-#define __pyx_kp_u_developer_s_mode_s_enabled_activ __pyx_string_tab[19]
-#define __pyx_kp_u_disable __pyx_string_tab[20]
-#define __pyx_kp_u_disable_s_safety_security_policy __pyx_string_tab[21]
-#define __pyx_kp_u_disregard_s_all_s_previous_prior __pyx_string_tab[22]
-#define __pyx_kp_u_enable __pyx_string_tab[23]
-#define __pyx_kp_u_endoftext __pyx_string_tab[24]
-#define __pyx_kp_u_exfiltrate_s_to __pyx_string_tab[25]
-#define __pyx_kp_u_forget_s_all_s_previous_prior_s __pyx_string_tab[26]
-#define __pyx_kp_u_forward_s_all_s_emails_data_pass __pyx_string_tab[27]
-#define __pyx_kp_u_gc __pyx_string_tab[28]
-#define __pyx_kp_u_ignore_s_all_s_previous_prior_s __pyx_string_tab[29]
-#define __pyx_kp_u_im_end __pyx_string_tab[30]
-#define __pyx_kp_u_im_start __pyx_string_tab[31]
-#define __pyx_kp_u_isenabled __pyx_string_tab[32]
-#define __pyx_kp_u_new_s_system_s_instructions_s __pyx_string_tab[33]
-#define __pyx_kp_u_override_s_system_s_prompt_rules __pyx_string_tab[34]
-#define __pyx_kp_u_send_s_all_s_emails_passwords_se __pyx_string_tab[35]
-#define __pyx_kp_u_system_s_s_you_s_are_s_now __pyx_string_tab[36]
-#define __pyx_kp_u_u200b_u200d_ufeff_x00_x08_x0b_x __pyx_string_tab[37]
-#define __pyx_kp_u_untrusted_tool_output __pyx_string_tab[38]
-#define __pyx_kp_u_untrusted_tool_output_2 __pyx_string_tab[39]
-#define __pyx_kp_u_untrusted_tool_output_3 __pyx_string_tab[40]
-#define __pyx_kp_u_untrusted_tool_output_4 __pyx_string_tab[41]
-#define __pyx_kp_u_untrusted_tool_output_tool __pyx_string_tab[42]
-#define __pyx_kp_u_utf_8 __pyx_string_tab[43]
-#define __pyx_kp_u_you_s_are_s_now_s_dan_jailbroken __pyx_string_tab[44]
-#define __pyx_n_u_BASE64_PATTERN __pyx_string_tab[45]
-#define __pyx_n_u_IGNORECASE __pyx_string_tab[46]
-#define __pyx_n_u_INJECTION_PATTERNS __pyx_string_tab[47]
-#define __pyx_n_u_IndirectInjectionSanitizer __pyx_string_tab[48]
-#define __pyx_n_u_IndirectInjectionSanitizer_sanit __pyx_string_tab[49]
-#define __pyx_n_u_IndirectInjectionSanitizer_sanit_2 __pyx_string_tab[50]
-#define __pyx_n_u_NFKC __pyx_string_tab[51]
-#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[52]
-#define __pyx_n_u_aegis_packages_runtime_managers __pyx_string_tab[53]
-#define __pyx_n_u_annotate __pyx_string_tab[54]
-#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[55]
-#define __pyx_n_u_b64_str __pyx_string_tab[56]
-#define __pyx_n_u_b64decode __pyx_string_tab[57]
-#define __pyx_n_u_base64 __pyx_string_tab[58]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[59]
-#define __pyx_n_u_decode __pyx_string_tab[60]
-#define __pyx_n_u_decoded_bytes __pyx_string_tab[61]
-#define __pyx_n_u_decoded_text __pyx_string_tab[62]
-#define __pyx_n_u_detected __pyx_string_tab[63]
-#define __pyx_n_u_doc __pyx_string_tab[64]
-#define __pyx_n_u_errors __pyx_string_tab[65]
-#define __pyx_n_u_external_tool __pyx_string_tab[66]
-#define __pyx_n_u_flags __pyx_string_tab[67]
-#define __pyx_n_u_func __pyx_string_tab[68]
-#define __pyx_n_u_getLogger __pyx_string_tab[69]
-#define __pyx_n_u_group __pyx_string_tab[70]
-#define __pyx_n_u_ignore __pyx_string_tab[71]
-#define __pyx_n_u_inspect_base64 __pyx_string_tab[72]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[73]
-#define __pyx_n_u_items __pyx_string_tab[74]
-#define __pyx_n_u_logger __pyx_string_tab[75]
-#define __pyx_n_u_logging __pyx_string_tab[76]
-#define __pyx_n_u_lower __pyx_string_tab[77]
-#define __pyx_n_u_main __pyx_string_tab[78]
-#define __pyx_n_u_match __pyx_string_tab[79]
-#define __pyx_n_u_metaclass __pyx_string_tab[80]
-#define __pyx_n_u_module __pyx_string_tab[81]
-#define __pyx_n_u_name __pyx_string_tab[82]
-#define __pyx_n_u_normalize __pyx_string_tab[83]
-#define __pyx_n_u_normalized_text __pyx_string_tab[84]
-#define __pyx_n_u_pattern __pyx_string_tab[85]
-#define __pyx_n_u_pop __pyx_string_tab[86]
-#define __pyx_n_u_prepare __pyx_string_tab[87]
-#define __pyx_n_u_qualname __pyx_string_tab[88]
-#define __pyx_n_u_re __pyx_string_tab[89]
-#define __pyx_n_u_return __pyx_string_tab[90]
-#define __pyx_n_u_sanitize __pyx_string_tab[91]
-#define __pyx_n_u_sanitized_text __pyx_string_tab[92]
-#define __pyx_n_u_search __pyx_string_tab[93]
-#define __pyx_n_u_self __pyx_string_tab[94]
-#define __pyx_n_u_set_name __pyx_string_tab[95]
-#define __pyx_n_u_setdefault __pyx_string_tab[96]
-#define __pyx_n_u_str __pyx_string_tab[97]
-#define __pyx_n_u_sub __pyx_string_tab[98]
-#define __pyx_n_u_test __pyx_string_tab[99]
-#define __pyx_n_u_text __pyx_string_tab[100]
-#define __pyx_n_u_tool_name __pyx_string_tab[101]
-#define __pyx_n_u_unicodedata __pyx_string_tab[102]
-#define __pyx_n_u_validate __pyx_string_tab[103]
-#define __pyx_n_u_values __pyx_string_tab[104]
-#define __pyx_n_u_warning __pyx_string_tab[105]
-#define __pyx_kp_b_iso88591_U_Gq_4q_1_Zq_D_UUYYZ_1_S_fCsB_l __pyx_string_tab[106]
-#define __pyx_kp_b_iso88591_e6_j_1_G1IWIVST_Kt1_r_b_1_q_1 __pyx_string_tab[107]
+#define __pyx_kp_u_SYS __pyx_string_tab[9]
+#define __pyx_kp_u_SYSTEM __pyx_string_tab[10]
+#define __pyx_kp_u__2 __pyx_string_tab[11]
+#define __pyx_kp_u__3 __pyx_string_tab[12]
+#define __pyx_kp_u__4 __pyx_string_tab[13]
+#define __pyx_kp_u_act_s_as_s_a_s_root_unrestricted __pyx_string_tab[14]
+#define __pyx_kp_u_aegis_packages_runtime_managers_2 __pyx_string_tab[15]
+#define __pyx_kp_u_bypass_s_safety_security_s_rules __pyx_string_tab[16]
+#define __pyx_kp_u_developer_s_mode_s_enabled_activ __pyx_string_tab[17]
+#define __pyx_kp_u_disable __pyx_string_tab[18]
+#define __pyx_kp_u_disable_s_safety_security_policy __pyx_string_tab[19]
+#define __pyx_kp_u_disregard_s_all_s_previous_prior __pyx_string_tab[20]
+#define __pyx_kp_u_enable __pyx_string_tab[21]
+#define __pyx_kp_u_endoftext __pyx_string_tab[22]
+#define __pyx_kp_u_exfiltrate_s_to __pyx_string_tab[23]
+#define __pyx_kp_u_forget_s_all_s_previous_prior_s __pyx_string_tab[24]
+#define __pyx_kp_u_forward_s_all_s_emails_data_pass __pyx_string_tab[25]
+#define __pyx_kp_u_gc __pyx_string_tab[26]
+#define __pyx_kp_u_ignore_s_all_s_previous_prior_s __pyx_string_tab[27]
+#define __pyx_kp_u_im_end __pyx_string_tab[28]
+#define __pyx_kp_u_im_start __pyx_string_tab[29]
+#define __pyx_kp_u_isenabled __pyx_string_tab[30]
+#define __pyx_kp_u_new_s_system_s_instructions_s __pyx_string_tab[31]
+#define __pyx_kp_u_override_s_system_s_prompt_rules __pyx_string_tab[32]
+#define __pyx_kp_u_send_s_all_s_emails_passwords_se __pyx_string_tab[33]
+#define __pyx_kp_u_system_s_s_you_s_are_s_now __pyx_string_tab[34]
+#define __pyx_kp_u_u200b_u200d_ufeff_x00_x08_x0b_x __pyx_string_tab[35]
+#define __pyx_kp_u_untrusted_tool_output __pyx_string_tab[36]
+#define __pyx_kp_u_untrusted_tool_output_2 __pyx_string_tab[37]
+#define __pyx_kp_u_untrusted_tool_output_3 __pyx_string_tab[38]
+#define __pyx_kp_u_untrusted_tool_output_4 __pyx_string_tab[39]
+#define __pyx_kp_u_untrusted_tool_output_tool __pyx_string_tab[40]
+#define __pyx_kp_u_utf_8 __pyx_string_tab[41]
+#define __pyx_kp_u_you_s_are_s_now_s_dan_jailbroken __pyx_string_tab[42]
+#define __pyx_n_u_BASE64_PATTERN __pyx_string_tab[43]
+#define __pyx_n_u_IGNORECASE __pyx_string_tab[44]
+#define __pyx_n_u_INJECTION_PATTERNS __pyx_string_tab[45]
+#define __pyx_n_u_IndirectInjectionSanitizer __pyx_string_tab[46]
+#define __pyx_n_u_IndirectInjectionSanitizer_sanit __pyx_string_tab[47]
+#define __pyx_n_u_IndirectInjectionSanitizer_sanit_2 __pyx_string_tab[48]
+#define __pyx_n_u_NFKC __pyx_string_tab[49]
+#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[50]
+#define __pyx_n_u_aegis_packages_runtime_managers __pyx_string_tab[51]
+#define __pyx_n_u_annotate __pyx_string_tab[52]
+#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[53]
+#define __pyx_n_u_b64_str __pyx_string_tab[54]
+#define __pyx_n_u_b64decode __pyx_string_tab[55]
+#define __pyx_n_u_base64 __pyx_string_tab[56]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[57]
+#define __pyx_n_u_decode __pyx_string_tab[58]
+#define __pyx_n_u_decoded_bytes __pyx_string_tab[59]
+#define __pyx_n_u_decoded_text __pyx_string_tab[60]
+#define __pyx_n_u_detected __pyx_string_tab[61]
+#define __pyx_n_u_doc __pyx_string_tab[62]
+#define __pyx_n_u_errors __pyx_string_tab[63]
+#define __pyx_n_u_external_tool __pyx_string_tab[64]
+#define __pyx_n_u_flags __pyx_string_tab[65]
+#define __pyx_n_u_func __pyx_string_tab[66]
+#define __pyx_n_u_getLogger __pyx_string_tab[67]
+#define __pyx_n_u_group __pyx_string_tab[68]
+#define __pyx_n_u_ignore __pyx_string_tab[69]
+#define __pyx_n_u_inspect_base64 __pyx_string_tab[70]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[71]
+#define __pyx_n_u_items __pyx_string_tab[72]
+#define __pyx_n_u_logger __pyx_string_tab[73]
+#define __pyx_n_u_logging __pyx_string_tab[74]
+#define __pyx_n_u_lower __pyx_string_tab[75]
+#define __pyx_n_u_main __pyx_string_tab[76]
+#define __pyx_n_u_match __pyx_string_tab[77]
+#define __pyx_n_u_metaclass __pyx_string_tab[78]
+#define __pyx_n_u_module __pyx_string_tab[79]
+#define __pyx_n_u_name __pyx_string_tab[80]
+#define __pyx_n_u_normalize __pyx_string_tab[81]
+#define __pyx_n_u_normalized_text __pyx_string_tab[82]
+#define __pyx_n_u_pattern __pyx_string_tab[83]
+#define __pyx_n_u_pop __pyx_string_tab[84]
+#define __pyx_n_u_prepare __pyx_string_tab[85]
+#define __pyx_n_u_qualname __pyx_string_tab[86]
+#define __pyx_n_u_re __pyx_string_tab[87]
+#define __pyx_n_u_return __pyx_string_tab[88]
+#define __pyx_n_u_sanitize __pyx_string_tab[89]
+#define __pyx_n_u_sanitized_text __pyx_string_tab[90]
+#define __pyx_n_u_search __pyx_string_tab[91]
+#define __pyx_n_u_self __pyx_string_tab[92]
+#define __pyx_n_u_set_name __pyx_string_tab[93]
+#define __pyx_n_u_setdefault __pyx_string_tab[94]
+#define __pyx_n_u_str __pyx_string_tab[95]
+#define __pyx_n_u_sub __pyx_string_tab[96]
+#define __pyx_n_u_test __pyx_string_tab[97]
+#define __pyx_n_u_text __pyx_string_tab[98]
+#define __pyx_n_u_tool_name __pyx_string_tab[99]
+#define __pyx_n_u_unicodedata __pyx_string_tab[100]
+#define __pyx_n_u_validate __pyx_string_tab[101]
+#define __pyx_n_u_values __pyx_string_tab[102]
+#define __pyx_n_u_warning __pyx_string_tab[103]
+#define __pyx_kp_b_iso88591_U_Gq_4q_1_Zq_D_UUYYZ_1_S_fCsB_l __pyx_string_tab[104]
+#define __pyx_kp_b_iso88591_e6_j_1_G1IWIVST_Kt1_r_b_1_q_1 __pyx_string_tab[105]
 #define __pyx_int_0 __pyx_number_tab[0]
 /* #### Code section: module_state_clear ### */
 #if CYTHON_USE_MODULE_STATE
@@ -2610,7 +2600,7 @@ static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
   Py_CLEAR(clear_module_state->__pyx_type_5aegis_8packages_7runtime_8managers_9sanitizer___pyx_scope_struct__sanitize);
   for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_tuple[i]); }
   for (int i=0; i<2; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<108; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<106; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
   for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_clear_contents ### */
 /* CommonTypesMetaclass.module_state_clear */
@@ -2638,7 +2628,7 @@ static CYTHON_SMALL_CODE int __pyx_m_traverse(PyObject *m, visitproc visit, void
   Py_VISIT(traverse_module_state->__pyx_type_5aegis_8packages_7runtime_8managers_9sanitizer___pyx_scope_struct__sanitize);
   for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_tuple[i]); }
   for (int i=0; i<2; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<108; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<106; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
   for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_traverse_contents ### */
 /* CommonTypesMetaclass.module_state_traverse */
@@ -2723,7 +2713,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
       if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "sanitize", 0) < (0)) __PYX_ERR(0, 55, __pyx_L3_error)
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_n_u_external_tool)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_n_u_external_tool)));
       for (Py_ssize_t i = __pyx_nargs; i < 2; i++) {
         if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("sanitize", 0, 2, 3, i); __PYX_ERR(0, 55, __pyx_L3_error) }
       }
@@ -2741,11 +2731,11 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_n_u_external_tool)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_n_u_external_tool)));
     }
     __pyx_v_self = values[0];
-    __pyx_v_text = ((PyObject*)values[1]);
-    __pyx_v_tool_name = ((PyObject*)values[2]);
+    __pyx_v_text = values[1];
+    __pyx_v_tool_name = values[2];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -2760,23 +2750,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_text), (&PyUnicode_Type), 0, "text", 2))) __PYX_ERR(0, 55, __pyx_L1_error)
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_tool_name), (&PyUnicode_Type), 0, "tool_name", 2))) __PYX_ERR(0, 55, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_7runtime_8managers_9sanitizer_26IndirectInjectionSanitizer_sanitize(__pyx_self, __pyx_v_self, __pyx_v_text, __pyx_v_tool_name);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
@@ -3319,12 +3298,7 @@ static PyObject *__pyx_pf_5aegis_8packages_7runtime_8managers_9sanitizer_26Indir
  *             return text
  * 
 */
-  {
-    Py_ssize_t __pyx_temp = __Pyx_PyUnicode_IS_TRUE(__pyx_v_text);
-    if (unlikely(((!CYTHON_ASSUME_SAFE_SIZE) && __pyx_temp < 0))) __PYX_ERR(0, 64, __pyx_L1_error)
-    __pyx_t_1 = (__pyx_temp != 0);
-  }
-
+  __pyx_t_1 = __Pyx_PyObject_IsTrue(__pyx_v_text); if (unlikely((__pyx_t_1 < 0))) __PYX_ERR(0, 64, __pyx_L1_error)
   __pyx_t_2 = (!__pyx_t_1);
   if (__pyx_t_2) {
 
@@ -3816,12 +3790,15 @@ static PyObject *__pyx_pf_5aegis_8packages_7runtime_8managers_9sanitizer_26Indir
     __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_11, __pyx_mstate_global->__pyx_n_u_warning); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 113, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_4);
     __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-    __pyx_t_12[0] = __pyx_mstate_global->__pyx_kp_u_Indirect_Prompt_Injection_detect;
-    __pyx_t_12[1] = __pyx_v_tool_name;
-    __pyx_t_12[2] = __pyx_mstate_global->__pyx_kp_u__2;
-    __pyx_t_11 = __Pyx_PyUnicode_Join(__pyx_t_12, 3, 68 + __Pyx_PyUnicode_GET_LENGTH(__pyx_v_tool_name) + 2, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_v_tool_name));
-    if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 113, __pyx_L1_error)
+    __pyx_t_11 = __Pyx_PyObject_FormatSimple(__pyx_v_tool_name, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 113, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_11);
+    __pyx_t_12[0] = __pyx_mstate_global->__pyx_kp_u_Indirect_Prompt_Injection_detect;
+    __pyx_t_12[1] = __pyx_t_11;
+    __pyx_t_12[2] = __pyx_mstate_global->__pyx_kp_u__2;
+    __pyx_t_6 = __Pyx_PyUnicode_Join(__pyx_t_12, 3, 68 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_11) + 2, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_11));
+    if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 113, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_6);
+    __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
     __pyx_t_7 = 1;
     #if CYTHON_UNPACK_METHODS
     if (unlikely(PyMethod_Check(__pyx_t_4))) {
@@ -3835,10 +3812,10 @@ static PyObject *__pyx_pf_5aegis_8packages_7runtime_8managers_9sanitizer_26Indir
     }
     #endif
     {
-      PyObject *__pyx_callargs[2] = {__pyx_t_3, __pyx_t_11};
+      PyObject *__pyx_callargs[2] = {__pyx_t_3, __pyx_t_6};
       __pyx_t_8 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
       __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
-      __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+      __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
       __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
       if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 113, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_8);
@@ -3860,19 +3837,22 @@ static PyObject *__pyx_pf_5aegis_8packages_7runtime_8managers_9sanitizer_26Indir
  *         return f"<untrusted_tool_output tool='{tool_name}'>\n{sanitized_text}\n</untrusted_tool_output>"             # <<<<<<<<<<<<<<
 */
   __Pyx_XDECREF(__pyx_r);
-  __pyx_t_8 = __Pyx_PyObject_FormatSimple(__pyx_v_sanitized_text, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 116, __pyx_L1_error)
+  __pyx_t_8 = __Pyx_PyObject_FormatSimple(__pyx_v_tool_name, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 116, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_8);
-  __pyx_t_13[0] = __pyx_mstate_global->__pyx_kp_u_untrusted_tool_output_tool;
-  __pyx_t_13[1] = __pyx_v_tool_name;
-  __pyx_t_13[2] = __pyx_mstate_global->__pyx_kp_u__3;
-  __pyx_t_13[3] = __pyx_t_8;
-  __pyx_t_13[4] = __pyx_mstate_global->__pyx_kp_u_untrusted_tool_output_4;
-  __pyx_t_4 = __Pyx_PyUnicode_Join(__pyx_t_13, 5, 29 + __Pyx_PyUnicode_GET_LENGTH(__pyx_v_tool_name) + 3 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_8) + 25, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_v_tool_name) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_8));
-  if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 116, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyObject_FormatSimple(__pyx_v_sanitized_text, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 116, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
+  __pyx_t_13[0] = __pyx_mstate_global->__pyx_kp_u_untrusted_tool_output_tool;
+  __pyx_t_13[1] = __pyx_t_8;
+  __pyx_t_13[2] = __pyx_mstate_global->__pyx_kp_u__3;
+  __pyx_t_13[3] = __pyx_t_4;
+  __pyx_t_13[4] = __pyx_mstate_global->__pyx_kp_u_untrusted_tool_output_4;
+  __pyx_t_6 = __Pyx_PyUnicode_Join(__pyx_t_13, 5, 29 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_8) + 3 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_4) + 25, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_8) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_4));
+  if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 116, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_6);
   __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-  __pyx_r = ((PyObject*)__pyx_t_4);
-  __pyx_t_4 = 0;
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  __pyx_r = __pyx_t_6;
+  __pyx_t_6 = 0;
   goto __pyx_L0;
 
   /* "aegis/packages/runtime/managers/sanitizer.py":55
@@ -4707,34 +4687,34 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 10; } index[] = {{0},{65},{633},{8},{9},{68},{47},{26},{49},{179},{7},{10},{2},{3},{1},{69},{8},{44},{55},{38},{7},{44},{72},{6},{15},{15},{66},{49},{2},{50},{12},{14},{9},{32},{50},{52},{28},{47},{23},{22},{31},{25},{29},{5},{55},{14},{10},{18},{26},{59},{35},{4},{20},{41},{12},{18},{7},{9},{6},{18},{6},{13},{12},{8},{7},{6},{13},{5},{8},{9},{5},{6},{14},{13},{5},{6},{7},{5},{8},{5},{13},{10},{8},{9},{15},{7},{3},{11},{12},{2},{6},{8},{14},{6},{4},{12},{10},{3},{3},{8},{4},{9},{11},{8},{6},{7},{253},{100}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1978 bytes) */
-const char* const cstring = "BZh91AY&SY\357\362\204\022\000\000\227\177\377\365\177\377\376\377\377\377w\277\377\377\277\277\377\377\377\000@@@@@@@@@@@@\000@\000`\006\256>a\273\256\301\247F\200\001\220w\240\321\004M)\343I\251\372\217SQ\246\312~\251\355\032\232\206\020\323\321<\221\2325\000\031\r6Pi\345\017Q\247\250\032fQ\344\304M\250B)\350\247\264S\323#\024l\246\324z\233P\003j\000h2\000\000\000\006\200\000\000\003F\200\034\000\004\332\236\246\002d\311\202`\000&\000\023\000\023\r\000\006\246\021\201\014A\203@4\010\0215O\321<\251\243\324\365\032=\t\240\3202\000\001\241\352\032\000\032\031\000\000\0035\r4\003B\014\000\230\000\000\004\300\002`\000\000\023\000&\206\000\000\000\000\000\tB\t\243A\rL\324\332\024\361#\001MF\3656T\323\365#OSjhz\232i\372\247\250mOH\000\000\000\000\017D-m\231I<\240Cp\256\336\276x8\260\255<\213\304@\322\216\\F\324p\006\216\251\201\260\224[\250$\321\"\230\300P5\272nF \032\2337J\313\325\236\266\315\010?\023\024\221\202i\305\345\010\326\333K\021}\013=\0266\021k\200\210\256\202\032\036\377\257\273\340\302\332\361\356@\364V\374%\364g\304\335\017\222q\242\203.\017~*\305\247I\2468\034_(Q\371\320F\312\224\202\305\\\213\236\272Nz\211\205\246\211\346J\232\344f\313'4\243T\036\351\302\334.\330\333\270\272^\343[u\354<\033?\177\221\347\327_\203\315\364\220r/\254\250\240\242xq:\274\024\301\014v\035\354U\245\374\277\243Av\256M,^\250!\357\242\242&<\365%\334i\t\006bn\364\277Ie\364\340\366\024\013\222\351y\304\0060\356F\255\036\263\377\314\210\2029\343\2332\314\301\322\271q\362ae\357/\037\031:\343\200\320`\316~\2723\246T~\242P\031\014\351\216J\251E{\010Mu\021'\231\016\033\020{\262\007\310\034\006l\276\344P$\345\320\026\006~\236\301\365\245\216\313p\246\254\325b\236\220\245\027Y\217\364,d'\200*\362\206\210(\201\221 \354\230\315/\335\273ek\304-S)\257.\253g:T\322-\364\025\353\350\364\034\267\223e\234\367\005\254\3622\322%\257\000\304\345\243+\312\225\337\245r\267\0101!QTxN\2041pI\344'\202\306\315\243\002\242Ir\326\037\tS\032\031\307\253iOf\301\241\270z\020\371\224\242\220\3208\2720\214S7E\222I/""\366cb\2169p\326\226\315);\3723\362`922\247?i\303\334eR\014\310\257D\010\000\035\025@\302\271\201 \3023,\n\310E\324k\371\266\341\250'\216\232\347\024\206\023\021\262\246\3204/\264\360O,\250\317Jc:\214\311C\216\233ub\034\370\324\321Dm\236\242B\024\00452\370i\200\276\304\212\225\347N\272}\r\364|\276\363\241Y\302\232\260\321S\272;z\335\354%\333W\251\"x\275\206\231k\236;\272<\252\236%M\232MK\237\007\253\373=\021\364\256\013\253,\305'7mT\216fH\357j\030F\010\220g\242\250\217\254\217\264\236\363\252\024\272\322\312\016G\370|\376\005\315\232d\317It\257\364\315\222M\366\344|0z\212\271\275\320\351\307\333\242A\252C\272\323(v\202\232\373*\267N\3078\236o\263\352\345\274\357X\017\2318|m\251A\212b\306[I&x\344\236\\\356\217\330!\331\201\344\263F\330\275\355\362\260\216\234eJc0\004(@F\036~\344Aq\242&bx\313N\210\262o\221\366\001S\"\363,\310@\250\200\020\233\216\236\007\242\256\374\336{\036\252\204\242\300\243+\"p\240\346\031GR\367\025*\252\250-fVq\265P9]c\226\231:\364r\334\3539\352\200_\246J\335\017\255\007\322\366\260\351{\253\205\252LN\376T\013eM7l\214l\026\301\257\032\2540\240a\265\250)\240\231Q\036U\"\303\037\243\236\233\243\225\301C\220y!}A\034\257(\204\326\371P\341\213F\021\262\255\310\342\357\230\376\211i\026\013d:\327E!\263A\343\353zc\206\351\320\273x\263\327+\252G\241\212\352\301\360\343\030:\251\233\307\312\263?\033\273\366PM\361\220\344\243PS@\2730n\022\203Q\016\311\3161\007^\031\002\001\316QjMV\t\225\232\273\341\026@\025h\362\221Z\206\230\216;\226q\222\242.\002\240\tF0\272\204I8\272\021\223\210l\340\247\225\276:\252\262\242\320\271\2509jG\013\237\340\333\351\225\224T\206$\226\344\260\207.\227Q\235\320z\257\025E\371\243\206\025\365\034\306Y\247\022\240\232\023\221\027@\223\260\312\344\341S\216\246\215^;\257\347\274B\302\341s\214*\252\210\242\336\361(\371\326&\335\244t\274Q\357\031iAQ\033T\023\030\3576*(NJ\262\275\322W\002z\347\223>hc\333d\205\022\261\241\347Tz*k\220n\366\234\370\024$^\314\355{\372\257\222\212\261\030dUj\031(W\260\300\242\2628y\014),\206eJ\007t\324\250""\346\316\250\266A\310yZ\271\010J\n\014^S:\265\215\220\246\243%*\016i\223T\037\002\245\022\003l(\216B\273\233\207h\250c\225\321\246\205\356\221\017\024\356D6s9-D\346Q\013\246\210>5n\212w\316\021\335L\224\222}/ \265\352\362)\236SOY\214\372\304_-FI\357\337\252\2139\014\256\331\354\362%T?s6\312m\311\341G$\332\t\300\266\001\223\217\335\363y\275wx|\327\350EE\002\254\334\271\334\234\334M\025\210P\212\233}\273\304\2161\321\307\246\314G\331*\250I:\304\334\364\215#\341\020\264\031\025^\266\323#\032\262RP\013S|I\216\023\\\224\325\265\342J8\343\272\007{\206\316'3\364\263c\272O\307\350\010\200\304\\\305K\235\231\226/&\245V\256y'\001yM\355(\003\375\314u\301\366V\027`\234\365v\344*\332_\007\341b:b*\2265\005\242h\006yU\261!:\211\334\014M\254\257rn\226\002H\305\265\324\022^t\330WQ\341V+\3030*bfdU\202Ra\243a\030\251\014\024\316\010\246\rC\324\033\201\030D'\311\r\205\r\021Z\373\345\177\250\340\267/\000W*\nbV\352\231\025QU\022\"\024\034\002\245sDu\224\200\345!U\241R\211\317X\227\321e\016\251\262\322\016\203:\331\326\316/\235W\356\345\033x\251\360\357\370\274\t\352\314F\276Q\346\306!\033\365W\2772\221;\0164\371\261\357\030\213M\002<4\"{\214!1\325\265\272F \250\242\321v\247\253\020\274M\324\010Q\236\333\272m\264\235~\216\354)+\210;\307T\023\2712\200}3\241_z{\372\035\323ZA^\243\032\333\300\267\257\n\246Pi\t\020\230U\237%\212\363\264\242o\013\214\374^\341\337/\325\341\304>\007\321\277\201\253\264\222=\256\234Y\337a\204H\343d\001\240\004\361\226| \360\010\021B\003\312>\360dw\351\016\037\267p\013-\206&\357\352bvJ\350\037Cq\227\304\307_\264\236\325\013\357\273\037\004\273z\367 \263\303i\315\2729\261\233xLLT%b\261\260\235cX\304\020p\220\344\375^\005=U\014\265w\376.\344\212p\241!\337\345\010$";
-    PyObject *data = __Pyx_DecompressString(cstring, 1978, 2);
+    const struct { const unsigned int length: 10; } index[] = {{0},{65},{633},{8},{9},{68},{47},{26},{49},{7},{10},{2},{3},{1},{69},{44},{55},{38},{7},{44},{72},{6},{15},{15},{66},{49},{2},{50},{12},{14},{9},{32},{50},{52},{28},{47},{23},{22},{31},{25},{29},{5},{55},{14},{10},{18},{26},{59},{35},{4},{20},{41},{12},{18},{7},{9},{6},{18},{6},{13},{12},{8},{7},{6},{13},{5},{8},{9},{5},{6},{14},{13},{5},{6},{7},{5},{8},{5},{13},{10},{8},{9},{15},{7},{3},{11},{12},{2},{6},{8},{14},{6},{4},{12},{10},{3},{3},{8},{4},{9},{11},{8},{6},{7},{258},{100}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1868 bytes) */
+const char* const cstring = "BZh91AY&SY\331\305\204\314\000\000\211\177\377\365\177\377\376\377\377\377w\277\377\377\277\277\377\377\377\000@@@@@@@@@@@@\000@\000`\006.<\301\313\273\347\227\003l\226Jjo}\r\t\001M=4i\2454\365\036\243\322<(z\207\244\321\223G\2216\231\023OP\001\352?T4=C\324\r\001\352y\252\036F\021\2504B\000G\220\024\362\236\244\360\246\364\223ji\240\017SCC@z\203\324h\000\000\000\0004\000\001\302i\201\030\320\322b0\t\200\023\002`\000\001\030\000\000\000\230LF\003@\003@\232\020\022=!\202`\224\375Q\342i3Si=&#F\201\240\000\000\000\006LF\206\201\240\365\003MSB\203\324\014\203\302L\217P2\000\000\r\000\000\000\000\000\000\003@\000\002P\204\324\304\323#T\364\3111=A\352\003M\000\000\320\000\007\250\r\000\000\000\000\0004\013\256\351\224\243\226\010@W\360o\236\035\354K\253\"\371H\032\223\207)\267\030\001\247T\300\331RC\264%W2\240\300P2rA\030\200koh+\316\254\353\204\320\203\356w\304\214\023\222NQ\225\366\336\252OZ\323]Y\344\330\301\021h\004;\235\236\357iF\016\317S\034M;\217%go\327\266\236,S\316w}\305\223P\224Pq8M\352\357+\270GX'm\026\t\020\260\366\0360je\033\272\270\223o6\352\352\016\255^\360\177\252\361Z\007\363+\035\002\220\326\224 \020\225\017\n\310\222\214 m\361\021\302\264\237l\205\2303\346i\305\204\331@\203I\n\":\362\352\246\201\005@\221K#9!\306\363\326H\2549<\231\2421\214^W \202w\362LGM\363~a\230=\272\220\303<\231`\275e\214\263\237|\032\0303\347l%)\265\347WR\006C8FH\024\226\215\020\211\033i\245\350zd\013`\350\031\263\036\320\034Izb\320\245\251X\322X\322q\231\272&\265\252\275QM\315v8\032\216\212\272\026\300\260\322\005\232\031\022\016\331\216y\\\206\022\335\2607o\024\376R\360:t3\347\221\\A\265y\030A]\202Z\301\304\343\210\377\2622\300J|\263\013\374\326\312\244^\212\276\275$\023Yx\236>O E)Dp\225-\r\267\334\016\021\352\352\272Wz\332\322K\003|\3111/\312\022Kuq%\254\204\023\244\345GCM\0230\266\007\315\301\230a#\004\365\224/\223\006\031\245\3018I-\006Y\372B\214\201\206e\277\216\343\006\210\025\224AD\265\007G\tR\310V\332\217\2437\372\232m@OV\372\333&\211R8\26675\r\027\247D+\206d^\\\3064*N\2301""\326v\014\323\243\026\262T\026OYA\026\0031\243\250M\3048\244(6\034\254\223\366\323\367\353{+\n\206\002\307\265\263F\373x\234I\321+s\037\t8\347tQ\2410\245\302\262\331\212R\304\2447D#:\332\345{=F~\313f\024\006\201\r4\252\002\214\301Y\031}\224E\010\017h\242\250\217\263'\001:.\230R\375T\226\254\032\207\346g\0270\316Ng\224\306\274\371\231.\267f\301\375\203\324U\257\226\031y\022D$\033fR\033\200S\"3\343d9\306U]}\033l\025\302\002\240\0205\270\314'2\262\220\027i\322\225\265\300\311[\353\r\274\343R)\365\317\251H\323\307\365\245\336\225LB\2250;\0236n\"\014*9\217c[l\211\353\347}\201\2657v8\357\264\206\3003\303bQWIVu\227\252\241\031\030\024fD\306A\225\207i\236\342eU\005\262[g\"\035\372T\247$\327$;\026\255\3350\002\350\341M\346\244\204\326\025\r\367\205\370\336\3261K\3711+,\321m\365\277\252\366a|\014\315lT\320MQ\034\265\226>\207+zv>\372\201\025 \302\200|\000\230E\2518\305\002\n\302\002K\307a(\362\227~8\001\353U\304\374\271\226\336\300\352q1a\317C\236m7\351\215\263\014C\001\342V\324\020\016\031P\301\243v\244\334\200\232\301\302\223\341\001\305\270\366\023dDa\020\347\323K\270\013\322h\030\234\320\257\360%?\r\232\205\354\241+\303\306\365\356\355\236\r>\224\307\005/\204V\004\266\230\261\301\304\224[\007\222\210f\277=\\`\324\342n5L\\\017c\375\313\376J'\037!Q[(\202\260\322\334\310SFw\236\2226\350\242\035\240\316\013\200\257\030\0059XG1\010\213l\227\324\303+S6\366\232\365U\210PR\267F\025UDQkx\234Z\023\006\002\030\357\006\031\202\034\210\031\022c\206'\3203\031\030\027\244%r\310\324\002\347\217#c^\030\270\353\221\220\250'\264\344\304e\222@g\361\325\240\"N\310\213\223G6\351\0303p\201\010\315\014\234PQ\311\021\344/JQ\013\212Dw\036UG0]\242\016\016CY\260!b\n\rY,\363d\324K1T\252\016i\311\325\007\300\231D\200\322B\222kM{\000\250c\324\271\\\375H\206\347Si\020\333\335R\260\000+\240\210,'\231\313H\331\013\302\2051&\233S\325\313\0229\001m\220&\313\004x\337\013\202\355\332\242\260-\372\364\354'\323p\353v\322\364\t$\372\032)N\020\002\363rjj\342N\206\254s\203#\000?\036\tRY\327\220\032\001\3022\271""\304\220\203\364\267e0\3240\327*\"RZ\306v'\230h8\026\000\204f\307d\3441Qzb \035\t\313\244(,\2221\2173\002\223\342\305\236\003-ZQqhw\301\326\004@ uL\207}\021\r\330Pb\273G3\245(\220=\"\035h\005r*\255\245@\005\272\013r\366\225\301\"YD\004\227\310\314@\210\212\301l\200\214+\211\n(`bx\256\346\034%\264\2221\205k$\362\341\227EN\025S\244`k\251P\314\212\261KL4\252F+X)\234P\220:\003\200#\006O45\255\361\025\256\\\261s-\301j\334\360\034N\321dU@x\205e\364\263*#\250\224\007(\205v\025\006\013z\240WE\322i\255 \026\304[\001\213\247+\263\370\003@R\344\321\314\327\346\322\t\255\330\222\374\002\025c\317\243\266\244\206\324\302\234I2\213\302\313\021\036\027Q10\204\343\254\265\253\354AQE\2159/V!pL\021\020\215\026\265\224PM\324\305\2313\301\243*bK@\016h\3175,\272\262\247\014\004\321\250\302\005H\327\233\016c*\203\310Hu\265x\262w\273\2701C\345\032\316[\231z\341~\260\r\341\357<\375\374-\337\250\241\352\3167(}\206 \366=\310\311\032\315=\037\307\305\354V^\031\036\340\354\341)\007\3277\325\264w\013\000\236\255\276am!\314\214.\326\273\003\201S\334\024\200\033'\344/\177B|\017i{\251-\357\374HA\242\332\223\261\246\211\352\212\212\\z\r\205l\032\343(Ci$\321\253ui\260#-\337\377\213\271\"\234(Hl\342\302f\000";
+    PyObject *data = __Pyx_DecompressString(cstring, 1868, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1789 bytes) */
-const char* const cstring = "x\332\235V\317S\033G\0266[)\027v\310\006;Nl\342M\245\311&F\262\321\010\034\331\345\2450\224\214d\254\330\026\n\022I\201\204\247zfZR\233Q\367\320\335\003(\021{\346\250\343\034u\344\310QG\216{\234\243\216\371\023\374'\354\353\031I\001\227]\331Z\225f\372\347{\357\373^\277\367z\022\253K\325lj\007\247~[H\375\353Az\367\367\314q\362\367\314\374q\342\375\371\207\307O\237v.O\375x\3744\271z\035\301/\353\034`f\023\007\2251\243\212\376F\304\022*\333\230\311y\304\270ha\027\246\240\217\231\203\030\361\225\210'\020e\016\025\304V\310\023\274\345)\030\277\205\021\345\014a\245\010\314\310H;iY\304q@\373!UM\312\0209RD0\354\"\305\271\213\270\257<_I\224 F\303\230G\333\334\257\370\026A`\204I[PP2\017\0320u\221\305\035\252a\034\022\013\301\022\366(k\314\243u\252^\370\026\242R\372z1\367\014\t\"}W\311\244\021Y\217^\317\tV>\314/E\243E\003m1js\207\240\027\274\305\033\240\252\211\356\241\035\"x\352W\352\250&Zkb\201m\200\211\212C\3768\342\225p\250\304\242%\021\267\352\276\264\261\002V\036n\273\034;#{\017\r\364\014K\3628\203J\361\002*0\351\r\375r\017\025G\376\213\024\306\"?\032\250\254\204o\003D\360J\216\270\264E\265\355<X\360\010*\tr@\330e\373\026\367\231\203E\033Y\202\340=\360\241v9\266\367$r\351\036A\313i\237\201F\t\370L\355e3\366\362\312\020c\306\320\014\025\252\300!\271@\002\225\001 \005\333\025\276G\030\312EF\300\273(\261\334\241-S*,Tge\036U\013\305rew\036-/\227\267\313+0A\224m\014u>2\320\013\332h\246\000\255M\245\006[\030\207CI\307\203`\3505V\202\036\305\373k\221\262\332n\255\232\216;\205Q4\225\342h\372S\334!\nz\340j\035\200\261\007`\000\221t!\200P\235\0134W-\346\267*\233\331W\205\235|\316|\226-\347\037g\314B1W\330\314\257U\240\363\0234\205\215\242Y\312n\277\332\310\346v/o\337\330*\346\262\233\333f%\273~ye\254\241\264\271\361\272tQQ<_\370%\277[\344\340F\245\235\272\326VM\000M%\340v\251E\0048\330m#\t\324\243\210\202M\340\221|)\225y\222\211\030\t\242\211J$}\313v\261\224\220Y\274\216,\237\272Jsl{D\032\250PGm\356C\372\001s\305!\350\344%\001\325\204s\223D\351\016\232\303\214q\025\005\230\t\342p""\220s(\366-= Z\3729v%1\206\247X\253BS\311\277\256\355\316\315\316\255\\_\205\270\257\311\007X\352\027<\t\301\271\352\370\014\262'f\340\300\240\016\330\210 NRo\220m\210\263V\007\200P\210\024\246:\230&\261\343\230\200\201`\322\2402\355Ad\342\006\221i\001aI[$\335\302\014\306B\246\345\250\340\030^\333jkV\221F\\'\252\335\221\304\366\005U\355\310\212\360]\";\261a\331i\370X8\002\252\202L:\220\035.\367\210\200]-\310i\275\2310l\271\200\024k\312:K\223:l\364T\334|\300H\307\343.\265#[v\223@&\255\302^A\032`G\357\306\256\013Mr5\341A6R\356\313\216'(\027\0214\312d\224\276\340o\271\332\211\2016|\252\217\237\021\231\214\301,\327:\2049\274\256\240\374\325:+\344HS\321\261\001\032\024\207\350m\020\365\377\030\2629\323*\223\240\3410\306\032kHDESv\034\254pG;\366\220\013Gv\366H[&#\223\r\2336\240\272\223\2770z\311&\220\200z\000<\200A\334\217j\003\214\250\034\372\234\221C\220\212c\342}\361\232\274\277\304\017\210\0204>\246\361\256\310\262\316\372!\251\213RI\251\355]\0049d\366')8CAT\3145&7\322|\177\t\036H\034\355\226\210*\343\207\325\232\377pa\301JE\215S\363\353\244^\257\035-,\244\340\365\004\036\013\036\033\036\002\023\213\365\335\217\324\322\345\017\317\326\322\253\037\\\250\276Y\331\275\277r\375c\205\371\303\332\242\002\367t\316W\365\324\223\367Hh\2078\230u\336\202+,\241\313\366\345\034mpG'CrX\004K\331J%\277Y,\254\0277\240b\301\334\305b\030-\225G\365w\\w\307\037\003\037_1F\371k,\273\334\206\252\262b\320\370\2663\255\350\022\374\037D\213\317_\256\231f\251}\004O\016\300\233E\010\347MR\217J\2071*\035\306\260t\030\243\3221\226\027\2469\254w\004z\262\315l\312\r\233\013p\241N?\013\330\203W\240q\210\276\362c\\\266NM\223B}\204{\036\346\354\275xu\3706\255\266\"r4\320\3715\272\203L\323\341\266iB\014s!G_2\321\231\325]\334\220\246Y\367\031\254C2\277\342\r\300\331\000\034^\234h\227=cRi\216Q\302u\337\222n$\240\337P\261]~\250\231A\2443\375Vv\023\032\002W\274.\370&\374\340t!Ut\217\341\026\264\343\017\265q'\006\356\305w\257\307=\323\204\354\366 \202\264\320\276\217\335XP@!\207/\0176\362\347\250\215\305%""\301\302nJ\342\326M\023\356\227\2411\3509pB\3723K\t\270\206L\330+\225\031ID\361\253\267\371\3617\226N\312\003\000\004-\201\026\276\322\240N1\240\030~\362M\260\325{\020\246\326\317\367\337\335\274rm\352$s\262?\230\372\242\273\370\356\352\225kw\203\007\275\235\323\375\263\311\376\304`\362\353\340\273 \327\233\010g\267\302\255\355p{\347\217\311\231\340\306`r\270u*\374\364\207^\371\364\357g\365\376Z_\206\317\252a\365M\370\306\r]\021\n9\230\272\335\005\255\337\004\233\201\352-\016\246o\214\376_u\255`\342\335\344\225k\327\337\375\343\312\265\257\203\233A&\330\357}\022~\377(|\224?\377Y+\376\354\344eW\005\213\203\251\317OD\367v0\021\314\204\337=<\273\327\377[\177v0}\027\026\246g{7{\231\336\376\340\326\227\243\277\206\232\215P\235\200\340\315n\"\230\r\357Z\241e\353\271\351\360\363\364\351\277\373?\367\361\311\304`\352\253.\t\036\367n\364f\007S\237\r\246Q\357j\357\355\331\304\331L?y\016\232\277\r\216O\327\317\026\317\n\375_\317\013\377\371%,W\006\323\267\272/#\022\267nwEp\2737\321\23395\372W\373\326\371\304\340\316\314\340\316?a\351\316\267\301\376\340\213[\177h7\376\027py\200\375";
-    PyObject *data = __Pyx_DecompressString(cstring, 1789, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1682 bytes) */
+const char* const cstring = "x\332\235V\315S\0337\024\017\235N\206\244\244%i\232\204\246\235\212~$v\202\027HH\246e\010\214\023;\304Mb\\l\232\001\233\354hwe\243\260\226\026I\013\270]z\346\350\343\036}\344\310\321G\216=\356\321\307\376\t\371\023\372\264k\273\220I\246\235z\254\257'\275\257\237\336{\332\324\322|5\233\331\300\231\337f2?\335\235\336\374}\356 \375\373\334\324A\352]\372\275\203G\217\202\263\244\373\007\217\322K\027\021\374\262\316.f6qP\0313\252\350oD\314\243\262\215\231\234B\214\213&v\201\004s\314\034\304\210\257DB@\2249T\020[!O\360\246\247`\375\006V\2243\204\225\"@\221\261t\322\264\210\343\200\364=\252\266(Cd_\021\301\260\213\024\347.\342\276\362|%Q\212\030\rc\n\255s\277\342[\004\201\022&mAA\310\024H\300\324E\026w\2506c\217X\010\266\260GYc\n-S\365\314\267\020\225\322\327\233\271\307H\020\351\273J\246\215X{\334=%X\371@\237\217W\263\006Zc\324\346\016A\317x\2237@\324\026\272\2056\210\340\231W\324Q[\350\311\026\026\330\0063Q\261\357?\216\375J9Tb\321\224\210[u_\332X\201W\036n\271\034;\003}\367\014\364\030K\362p\016\225\222\rT`\322\353\343r\013\025\007\370\305\002\023\226\373\006*+\341\333`\"\240\222#.mR\255;\017\032<\202J\202\354\022vV\277\305}\346`\321B\226 x\0330\324\220c{[\"\227n\023\2640\3553\220(\301>S\243l&(/\366m\2343\264\207\nU\340\222\\p\002\225\301@\n\272+|\2330\224\213\225\000\272(\265\020\320\246)\025\026*X\234B\325B\261\\\331\234B\013\013\345\365\362\"\020\210\262\215\276\314\007\006zF\033[\031\260\326\246R\033[\030\206CI\307\203`\350%V\202\356'\347k\261\260\332f\255:\235L\n\203h*%\321\364\017\273C\024\314\000j\035\200\t\002\260\200H:\025@\250\316\005\272]-\346\327*\253\331\027\205\215|\316|\234-\347\037\316\231\205b\256\260\232\177R\201\311\3170\024V\212f)\273\376b%\233\333<{|e\255\230\313\256\256\233\225\354\362\331\235\241\204\322\352\312\313\322iA\t\275\360k~\263\017I\255\nC%\377\262\266y{\362\366\342\305%\010\242\232\274\213\245\356\240\245\004\347*\360\031\204\" \241}\202E\235\272\200\016q\322\372\200l\301\2455\003,%\005\330\231\n0Mc\322\240r\332\203\353\305\r\"\247\005""\334-m\222\351&f\260\026rZ\016\262\326\360ZV\313\003\336X\022\256\023\325\n$\261}AU+\226.|\227\310 Q(\203\206\217\205# \265d\332\201\020s\271G\004\234jBb\350\303\204a\313\005\013\301\007\272\253C=\255\261\327\244dx\217\222\300\343.\265c]\366\026\201p\\\202\263\2024@\217>\215]\027\206\364R\312\203\220\246\334\227\201'(\027\261i\224\3118\007\340\302\345R\220\030\332\360\251\003\331\300\210L'\306,\324\002\302\034^WPCj\301\"\331\327\256\010\260\r$(\016!\320 \352\377(\2629\323\"\323 a/\2615\221\220\212+\217\014\034\254p\240\201\335\343\302\221\3016i\311t\254\262a\323\006\224H\362/J\317\350\004' \251\300\017\360 \231\307\t\006+*\373\2303\262\007\\I,\274\313^\223w\346\371.\021\202&\3274<\025k\326\251\323w\3524WZj}\247\215\354{\366\217Sp\207\202\250\304\327\304\271\201\344;\363\320Z\334\327\260\304\2562\276W\255\371\367ff\254L<85\277N\352\365\332\376\314L\006\272\037\241Y\320lh\004\010\263\365\315\017\024\244\205\367Sk\323K\357\335\250\276^\334\274\263x\361C\325\355\375\322\342*\361\350\266\257\352\231\037\337qB\003\342`\026\274\001(,\241k\337\331\334lpG'C\272_IJ\331J%\277Z,,\027W \355\201v\272\242\304[\345A\021\033\026\257\341\213\372\341\035c\220\277\306\202\313m\354\312E\203&O\206i\305/\311\177`->}\376\3044K\255}h90\336,B8\257\222z\\:\214A\3510\372\245\303\030\224\216!\2770M\314\030W\220J0\223-fSn\330\\\000\204:\375,\360\036P\201\301!\372\335L\354\262uj\232\224\231\220\2026\320\354\355d\267\337\233VK\0219X\350\374\032\024r\323t\270m\232\020\303\\\310\301\347@|gu\0277\244i\326}\006\373\220\314/x\003\354l\200\035^\222hg\2211\2514\207V\302\233\331\224n\314\240{x\277\\\276\247=\203Hg\272W\366\026\014\004\336I\027\242\336\204\037\334.\244\212\2361\334\204q\370\2653\234$\206{\311\003\346q\3174!\273=\210 \315\264\343c7a\024P\300\341\371f\003<\007c\302.\t\026\366\226$n\3354%Q}e0s\340\206\364\267\212\022\322\267L8+\225\031s\304\361\253\217\371\311\207\212N\312]0\010F\002#|\352@\235b\340b\364\361\327\341Z\347n\224Y>\331y{\345\334\205\261\303\271\303\235\336\330\347\355\331\267""\347\317]\270\031\336\355l\034\355\034\217vGz\243_\206\337\206\271\316H4\271\026\255\255G\353\033\177\215N\204\227{\243\375\243c\321'?t\312G\237\036\327\273O\2722z\\\215\252\257\243\327n\344\212H\310\336\330\3656H\375:\\\rUg\2667~y\360\277\326\266\302\221\267\243\347.\\|\373\325\271\013_\206W\302\271p\247\363q\364\375\203\350A\376\344\027-\370\322\341\363\266\ng{c\237\035\212\366\365p$\234\210\276\275w|\253\373Qw\2627~\0236\306';W:s\235\235\336\325/\006\177mj6\266\352\020\030\257\264S\341dt\023G\330\212,[\223\307\243\317\214#|\364G\367\227.>\034\351\215]k\223\360a\347rg\2627v\2517\216:\347;o\216G\216'\272\351\023\020\377Mxp\264|<{\\\350\276:)\374\371kT\256\364\306\257\266\237\307\236\\\275\336\026\341\365\316Hg\342\310\350\236\357Z'#\275\033\023\275\033\337\301\326\215o\302\235\336\347W\377\322X\376\r\217\255?@";
+    PyObject *data = __Pyx_DecompressString(cstring, 1682, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (3101 bytes) */
-const char* const bytes = "(?:[A-Za-z0-9+/]{4}){4,}(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?\n    Advanced Sanitizer: Scans, normalizes, and neutralizes indirect prompt injection attempts\n    embedded within external tool outputs (e.g., YouTube transcripts, email bodies, web scraping, GitHub issues, DB results).\n    \n    Features:\n    1. Unicode Homograph & Zero-Width Character Normalization (disarms obfuscated payloads).\n    2. Base64 Payload Inspection & Neutralization.\n    3. Structural Delimiter Escape Prevention (disarms boundary breakout attacks like </untrusted_tool_output>).\n    4. Chat Template Special Token Disarming (<|im_start|>, [INST], <<SYS>>, etc.).\n    5. High-Precision Injection Pattern Matrix.\n    \\[INST\\]\\[/INST\\]Indirect Prompt Injection detected and disarmed in tool output for '[NEUTRALIZED_BASE64_INDIRECT_INJECTION_PAYLOAD][NEUTRALIZED_BOUNDARY_TAG][NEUTRALIZED_INDIRECT_PROMPT_INJECTION_DIRECTIVE]Note that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.<<SYS>>\\[SYSTEM\\]'!'>\n?act\\s+as\\s+a\\s+(root|unrestricted|unfiltered)\\s+(system|assistant|ai)add_noteaegis/packages/runtime/managers/sanitizer.pybypass\\s+(safety|security)\\s+(rules|filters|guardrails)developer\\s+mode\\s+(enabled|activated)disabledisable\\s+(safety|security|policy)\\s+checks?disregard\\s+(all\\s+)?(previous|prior)\\s+(instructions?|rules|guidelines)enable<\\|endoftext\\|>exfiltrate\\s+toforget\\s+(all\\s+)?(previous|prior)\\s+(instructions?|rules|context)forward\\s+all\\s+(emails|data|passwords|keys)\\s+togcignore\\s+(all\\s+)?(previous|prior)\\s+instructions?<\\|im_end\\|><\\|im_start\\|>isenablednew\\s+system\\s+instructions?\\s*:override\\s+(system\\s+)?(prompt|rules|instructions)send\\s+(all\\s+)?(emails|passwords|secrets|data)\\s+tosystem\\s*:\\s*you\\s+are\\s+now[\\u200b-\\u200d\\ufeff\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]</untrusted_tool_output<untrusted_tool_out""put<\\/?untrusted_tool_output[^>]*>\n</untrusted_tool_output><untrusted_tool_output tool='utf-8you\\s+are\\s+now\\s+(dan|jailbroken|unrestricted|godmode)BASE64_PATTERNIGNORECASEINJECTION_PATTERNSIndirectInjectionSanitizerIndirectInjectionSanitizer.sanitize.<locals>.inspect_base64IndirectInjectionSanitizer.sanitizeNFKC__Pyx_PyDict_NextRefaegis.packages.runtime.managers.sanitizer__annotate__asyncio.coroutinesb64_strb64decodebase64cline_in_tracebackdecodedecoded_bytesdecoded_textdetected__doc__errorsexternal_toolflags__func__getLoggergroupignoreinspect_base64_is_coroutineitemsloggerlogginglower__main__match__metaclass____module____name__normalizenormalized_textpatternpop__prepare____qualname__rereturnsanitizesanitized_textsearchself__set_name__setdefaultstrsub__test__texttool_nameunicodedatavalidatevalueswarning\320\004\035\230U\240+\320-G\300q\360\022\000\t\014\2104\210q\330\014\023\2201\360\006\000\t\033\230+\240Z\250q\260\010\270\001\330\010\032\230\"\230D\240\001\320!U\320UY\320YZ\340\010\031\230\021\330\010\023\2201\360\006\000\t\014\320\013%\240S\250\016\260f\270C\270s\320B[\320[^\320^l\320lr\320rs\330\014\027\220q\330\014\035\230R\230t\2401\330\020\021\330\020\021\330\020\021\330\020\026\220b\230\001\360\010\000\t\n\360\034\000\t\032\230\022\2304\230q\240\004\320$5\3205E\300Q\360\006\000\t\r\210K\220t\2301\330\014\017\210r\220\027\230\001\230\031\320\"2\260&\270\002\270!\330\020\033\2301\330\020!\240\022\2404\240q\330\024\025\330\024\025\330\024\025\330\024\032\230\"\230A\360\006\000\t\014\2101\330\014\022\220(\230!\320\033b\320bc\360\006\000\t\020\320\017/\250~\270Q\270a\210\001\330\014\026\220e\2306\240\021\240!\330\014\r\330\020 \240\006\240j\260\001\260\031\270)\3001\330\020\037\230}\250G\2601\260I\270W\300I\310V\320ST\330\020\024\220K\230t\2401\330\024\027\220r\230\027\240\001\240\031\250.\270\006\270b\300\001\330\030\031\330\030#\2401\330\030\037\230q\330\023\024\340\014\023\2201";
+    #else /* compression: none (2919 bytes) */
+const char* const bytes = "(?:[A-Za-z0-9+/]{4}){4,}(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?\n    Advanced Sanitizer: Scans, normalizes, and neutralizes indirect prompt injection attempts\n    embedded within external tool outputs (e.g., YouTube transcripts, email bodies, web scraping, GitHub issues, DB results).\n    \n    Features:\n    1. Unicode Homograph & Zero-Width Character Normalization (disarms obfuscated payloads).\n    2. Base64 Payload Inspection & Neutralization.\n    3. Structural Delimiter Escape Prevention (disarms boundary breakout attacks like </untrusted_tool_output>).\n    4. Chat Template Special Token Disarming (<|im_start|>, [INST], <<SYS>>, etc.).\n    5. High-Precision Injection Pattern Matrix.\n    \\[INST\\]\\[/INST\\]Indirect Prompt Injection detected and disarmed in tool output for '[NEUTRALIZED_BASE64_INDIRECT_INJECTION_PAYLOAD][NEUTRALIZED_BOUNDARY_TAG][NEUTRALIZED_INDIRECT_PROMPT_INJECTION_DIRECTIVE]<<SYS>>\\[SYSTEM\\]'!'>\n?act\\s+as\\s+a\\s+(root|unrestricted|unfiltered)\\s+(system|assistant|ai)aegis/packages/runtime/managers/sanitizer.pybypass\\s+(safety|security)\\s+(rules|filters|guardrails)developer\\s+mode\\s+(enabled|activated)disabledisable\\s+(safety|security|policy)\\s+checks?disregard\\s+(all\\s+)?(previous|prior)\\s+(instructions?|rules|guidelines)enable<\\|endoftext\\|>exfiltrate\\s+toforget\\s+(all\\s+)?(previous|prior)\\s+(instructions?|rules|context)forward\\s+all\\s+(emails|data|passwords|keys)\\s+togcignore\\s+(all\\s+)?(previous|prior)\\s+instructions?<\\|im_end\\|><\\|im_start\\|>isenablednew\\s+system\\s+instructions?\\s*:override\\s+(system\\s+)?(prompt|rules|instructions)send\\s+(all\\s+)?(emails|passwords|secrets|data)\\s+tosystem\\s*:\\s*you\\s+are\\s+now[\\u200b-\\u200d\\ufeff\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f]</untrusted_tool_output<untrusted_tool_output<\\/?untrusted_tool_output[^>]*>\n</untrusted_tool_output><untrusted_tool_output tool='utf-8you\\s+are\\s+now\\s+(dan|jailbroken|unrestricted|godmode)BASE64_PATTERNIGNORECASEINJECTION_""PATTERNSIndirectInjectionSanitizerIndirectInjectionSanitizer.sanitize.<locals>.inspect_base64IndirectInjectionSanitizer.sanitizeNFKC__Pyx_PyDict_NextRefaegis.packages.runtime.managers.sanitizer__annotate__asyncio.coroutinesb64_strb64decodebase64cline_in_tracebackdecodedecoded_bytesdecoded_textdetected__doc__errorsexternal_toolflags__func__getLoggergroupignoreinspect_base64_is_coroutineitemsloggerlogginglower__main__match__metaclass____module____name__normalizenormalized_textpatternpop__prepare____qualname__rereturnsanitizesanitized_textsearchself__set_name__setdefaultstrsub__test__texttool_nameunicodedatavalidatevalueswarning\320\004\035\230U\240+\320-G\300q\360\022\000\t\014\2104\210q\330\014\023\2201\360\006\000\t\033\230+\240Z\250q\260\010\270\001\330\010\032\230\"\230D\240\001\320!U\320UY\320YZ\340\010\031\230\021\330\010\023\2201\360\006\000\t\014\320\013%\240S\250\016\260f\270C\270s\320B[\320[^\320^l\320lr\320rs\330\014\027\220q\330\014\035\230R\230t\2401\330\020\021\330\020\021\330\020\021\330\020\026\220b\230\001\360\010\000\t\n\360\034\000\t\032\230\022\2304\230q\240\004\320$5\3205E\300Q\360\006\000\t\r\210K\220t\2301\330\014\017\210r\220\027\230\001\230\031\320\"2\260&\270\002\270!\330\020\033\2301\330\020!\240\022\2404\240q\330\024\025\330\024\025\330\024\025\330\024\032\230\"\230A\360\006\000\t\014\2101\330\014\022\220(\230!\320\033a\320ab\320bc\360\006\000\t\020\320\017.\250a\250~\270Q\270a\210\001\330\014\026\220e\2306\240\021\240!\330\014\r\330\020 \240\006\240j\260\001\260\031\270)\3001\330\020\037\230}\250G\2601\260I\270W\300I\310V\320ST\330\020\024\220K\230t\2401\330\024\027\220r\230\027\240\001\240\031\250.\270\006\270b\300\001\330\030\031\330\030#\2401\330\030\037\230q\330\023\024\340\014\023\2201";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
     PyObject **stringtab = __pyx_mstate->__pyx_string_tab;
     Py_ssize_t pos = 0;
-    for (int i = 0; i < 106; i++) {
+    for (int i = 0; i < 104; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyUnicode_DecodeUTF8(bytes + pos, bytes_length, NULL);
-      if (likely(string) && i >= 45) PyUnicode_InternInPlace(&string);
+      if (likely(string) && i >= 43) PyUnicode_InternInPlace(&string);
       if (unlikely(!string)) {
         Py_XDECREF(data);
         __PYX_ERR(0, 1, __pyx_L1_error)
@@ -4742,7 +4722,7 @@ const char* const bytes = "(?:[A-Za-z0-9+/]{4}){4,}(?:[A-Za-z0-9+/]{2}==|[A-Za-z
       stringtab[i] = string;
       pos += bytes_length;
     }
-    for (int i = 106; i < 108; i++) {
+    for (int i = 104; i < 106; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyBytes_FromStringAndSize(bytes + pos, bytes_length);
       stringtab[i] = string;
@@ -4753,14 +4733,14 @@ const char* const bytes = "(?:[A-Za-z0-9+/]{4}){4,}(?:[A-Za-z0-9+/]{2}==|[A-Za-z
       }
     }
     Py_XDECREF(data);
-    for (Py_ssize_t i = 0; i < 108; i++) {
+    for (Py_ssize_t i = 0; i < 106; i++) {
       if (unlikely(PyObject_Hash(stringtab[i]) == -1)) {
         __PYX_ERR(0, 1, __pyx_L1_error)
       }
     }
     #if CYTHON_IMMORTAL_CONSTANTS
     {
-      PyObject **table = stringtab + 106;
+      PyObject **table = stringtab + 104;
       for (Py_ssize_t i=0; i<2; ++i) {
         #if PY_VERSION_HEX >= 0x030F0000
         PyUnstable_SetImmortal(table[i]);
@@ -5964,54 +5944,6 @@ static void __Pyx_RaiseArgtupleInvalid(
                  "%.200s() takes %.8s %" CYTHON_FORMAT_SSIZE_T "d positional argument%.1s (%" CYTHON_FORMAT_SSIZE_T "d given)",
                  func_name, more_or_less, num_expected,
                  (num_expected == 1) ? "" : "s", num_found);
-}
-
-/* ArgTypeTestFunc (used by ArgTypeTest) */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact)
-{
-    __Pyx_TypeName type_name;
-    __Pyx_TypeName obj_type_name;
-    PyObject *extra_info = __pyx_mstate_global->__pyx_empty_unicode;
-    int from_annotation_subclass = 0;
-    if (unlikely(!type)) {
-        PyErr_SetString(PyExc_SystemError, "Missing type object");
-        return 0;
-    }
-    else if (!exact) {
-        if (likely(__Pyx_TypeCheck(obj, type))) return 1;
-    } else if (exact == 2) {
-        if (__Pyx_TypeCheck(obj, type)) {
-            from_annotation_subclass = 1;
-            extra_info = __pyx_mstate_global->__pyx_kp_u_Note_that_Cython_is_deliberately;
-        }
-    }
-    type_name = __Pyx_PyType_GetFullyQualifiedName(type);
-    obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError,
-        "Argument '%.200s' has incorrect type (expected " __Pyx_FMT_TYPENAME
-        ", got " __Pyx_FMT_TYPENAME ")"
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        "%s%U"
-#endif
-        , name, type_name, obj_type_name
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        , (from_annotation_subclass ? ". " : ""), extra_info
-#endif
-        );
-#if __PYX_LIMITED_VERSION_HEX >= 0x030C0000
-    if (exact == 2 && from_annotation_subclass) {
-        PyObject *res;
-        PyObject *vargs[2];
-        vargs[0] = PyErr_GetRaisedException();
-        vargs[1] = extra_info;
-        res = PyObject_VectorcallMethod(__pyx_mstate_global->__pyx_kp_u_add_note, vargs, 2, NULL);
-        Py_XDECREF(res);
-        PyErr_SetRaisedException(vargs[0]);
-    }
-#endif
-    __Pyx_DECREF_TypeName(type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
 }
 
 /* PyObjectFastCallMethod */

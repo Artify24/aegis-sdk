@@ -1,4 +1,5 @@
-from typing import Sequence, Any
+from __future__ import annotations
+from typing import Sequence, Any, Optional
 import asyncio
 import logging
 import time
@@ -52,7 +53,7 @@ class ExecutorNode:
         
         self.default_timeout = timeout_seconds
 
-    async def __call__(self, state: State, config: RunnableConfig | None = None):
+    async def __call__(self, state: State, config: Optional[RunnableConfig] = None):
         messages = state.get("messages", []) if isinstance(state, dict) else getattr(state, "messages", [])
         last_message = messages[-1] if messages else None
         

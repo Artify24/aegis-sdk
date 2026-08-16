@@ -11,6 +11,8 @@ from dataclasses import dataclass
 from typing import Any, Optional
 
 
+_GROQ_KEY_INDEX = 0
+
 @dataclass
 class GroqProvider:
     """Groq Cloud LLM Provider."""
@@ -18,10 +20,18 @@ class GroqProvider:
     api_key: Optional[str] = None
 
     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
+        global _GROQ_KEY_INDEX
         from langchain_groq import ChatGroq
         from .layers.layer1.keys import get_aegis_groq_keys
         keys = get_aegis_groq_keys()
-        key = self.api_key or (keys[0] if keys else os.environ.get("GROQ_API_KEY"))
+        if self.api_key:
+            key = self.api_key
+        elif keys:
+            key = keys[_GROQ_KEY_INDEX % len(keys)]
+            _GROQ_KEY_INDEX += 1
+        else:
+            key = os.environ.get("GROQ_API_KEY")
+
         kwargs: dict[str, Any] = {"model": self.model_id, "temperature": temperature}
         if key:
             kwargs["api_key"] = key
@@ -158,7 +168,8 @@ class HuggingFaceProvider:
     base_url: str = "https://api-inference.huggingface.co/v1"
 
     def get_chat_model(self, temperature: float = 0.5, max_tokens: Optional[int] = None) -> Any:
-        key = self.api_key or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or os.environ.get("HF_TOKEN")
+        from .layers.layer1.keys import get_aegis_hf_token
+        key = self.api_key or get_aegis_hf_token()
         try:
             from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
             kwargs: dict[str, Any] = {

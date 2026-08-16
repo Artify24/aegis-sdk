@@ -359,6 +359,10 @@ class ExecutionReport:
     # §12 — Audit
     audit: AuditInfo = field(default_factory=AuditInfo)
 
+    @property
+    def execution_id(self) -> str:
+        return getattr(self.context, "execution_id", "") if self.context else ""
+
     # Privacy
     privacy: PrivacyInfo = field(default_factory=PrivacyInfo)
 

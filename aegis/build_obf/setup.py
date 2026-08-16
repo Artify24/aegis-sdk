@@ -20,14 +20,14 @@ py_files = [f for f in py_files if not f.endswith("__init__.py")]
 
 ext_modules = cythonize(
     py_files,
-    compiler_directives={'language_level': "3", 'always_allow_keywords': True},
+    compiler_directives={'language_level': "3", 'always_allow_keywords': True, 'annotation_typing': False},
 )
 
 setup(
     name="aegis-security-sdk",
     ext_modules=ext_modules,
     packages=find_packages(),
-    package_data={'': ['*.pyd', '*.so', '*.dll', '.env']},
+    package_data={'': ['*.pyd', '*.so', '*.dll']},
     include_package_data=True,
     cmdclass={
         'build_py': build_py_exclude_sources,

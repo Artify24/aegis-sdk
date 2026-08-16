@@ -1536,7 +1536,7 @@ static const char* const __pyx_f[] = {
 struct __pyx_obj_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency;
 struct __pyx_obj_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr;
 
-/* "aegis/packages/observability/models.py":501
+/* "aegis/packages/observability/models.py":505
  *         self.execution_graph = ExecutionGraph(nodes=nodes, edges=edges)
  * 
  *     def ensure_consistency(self) -> None:             # <<<<<<<<<<<<<<
@@ -1549,7 +1549,7 @@ struct __pyx_obj_5aegis_8packages_13observability_6models___pyx_scope_struct__en
 };
 
 
-/* "aegis/packages/observability/models.py":535
+/* "aegis/packages/observability/models.py":539
  *         # Privacy  simple PII heuristic
  *         prompt_lower = self.prompt.lower()
  *         if any(kw in prompt_lower for kw in ("email", "password", "ssn", "credit card", "phone")):             # <<<<<<<<<<<<<<
@@ -1964,13 +1964,8 @@ static CYTHON_INLINE int __Pyx_ParseKeywords(
 static void __Pyx_RaiseArgtupleInvalid(const char* func_name, int exact,
     Py_ssize_t num_min, Py_ssize_t num_max, Py_ssize_t num_found);
 
-/* ArgTypeTestFunc.export */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact);
-
-/* ArgTypeTest.proto */
-#define __Pyx_ArgTypeTest(obj, type, none_allowed, name, exact)\
-    ((likely(__Pyx_IS_TYPE(obj, type) | (none_allowed && (obj == Py_None)))) ? 1 :\
-        __Pyx__ArgTypeTest(obj, type, name, exact))
+/* GetAttr3.proto */
+static CYTHON_INLINE PyObject *__Pyx_GetAttr3(PyObject *, PyObject *, PyObject *);
 
 /* ListAppend.proto (used by append) */
 #if CYTHON_USE_PYLIST_INTERNALS && CYTHON_ASSUME_SAFE_MACROS
@@ -2109,9 +2104,6 @@ static PyObject *__Pyx_PyDict_GetItem(PyObject *d, PyObject* key);
 #define __Pyx_PyDict_GetItem(d, key) PyObject_GetItem(d, key)
 #define __Pyx_PyObject_Dict_GetItem(obj, name)  PyObject_GetItem(obj, name)
 #endif
-
-/* RaiseUnexpectedTypeError.proto */
-static int __Pyx_RaiseUnexpectedTypeError(const char *expected, PyObject *obj);
 
 /* CheckTypeForFreelists.proto */
 #if CYTHON_USE_FREELISTS
@@ -2605,19 +2597,21 @@ int __pyx_module_is_main_aegis__packages__observability__models = 0;
 
 /* Implementation of "aegis.packages.observability.models" */
 /* #### Code section: global_var ### */
+static PyObject *__pyx_builtin_property;
 static PyObject *__pyx_builtin_round;
 /* #### Code section: string_decls ### */
 static const char __pyx_k_Aegis_SDK_Execution_Report_Mode[] = "\nAegis SDK \342\200\224 Execution Report Models (v3 Production)\n\nProduction-grade execution telemetry for enterprise debugging,\ngovernance auditing, runtime observability, and Aegis Cloud Dashboard.\n\nEvery field exists for a clear operational reason.\n";
 /* #### Code section: decls ### */
 static PyObject *__pyx_lambda_funcdef_5aegis_8packages_13observability_6models_7SDKInfo_lambda(CYTHON_UNUSED PyObject *__pyx_self); /* proto */
 static PyObject *__pyx_lambda_funcdef_5aegis_8packages_13observability_6models_7SDKInfo_lambda1(CYTHON_UNUSED PyObject *__pyx_self); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_add_timeline_event(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_layer, PyObject *__pyx_v_event, PyObject *__pyx_v_metadata); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_2compute_summary(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_4compute_governance_score(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_6build_execution_graph(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_execution_id(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_2add_timeline_event(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_layer, PyObject *__pyx_v_event, PyObject *__pyx_v_metadata); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_4compute_summary(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_6compute_governance_score(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_8build_execution_graph(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
 static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_18ensure_consistency_genexpr(PyObject *__pyx_self, PyObject *__pyx_genexpr_arg_0); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_8ensure_consistency(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_10to_dict(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_10ensure_consistency(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_12to_dict(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
 static PyObject *__pyx_tp_new_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency(PyTypeObject *t, PyObject *a, PyObject *k); /*proto*/
 static PyObject *__pyx_tp_new_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr(PyTypeObject *t, PyObject *a, PyObject *k); /*proto*/
 /* #### Code section: late_includes ### */
@@ -2648,8 +2642,8 @@ typedef struct {
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_pop;
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_values;
   PyObject *__pyx_tuple[7];
-  PyObject *__pyx_codeobj_tab[9];
-  PyObject *__pyx_string_tab[326];
+  PyObject *__pyx_codeobj_tab[10];
+  PyObject *__pyx_string_tab[327];
   PyObject *__pyx_number_tab[8];
 /* #### Code section: module_state_contents ### */
 
@@ -2740,220 +2734,220 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_kp_u_List_str __pyx_string_tab[28]
 #define __pyx_kp_u_Medium_risk_request __pyx_string_tab[29]
 #define __pyx_kp_u_Native_Aegis_SDK __pyx_string_tab[30]
-#define __pyx_kp_u_Note_that_Cython_is_deliberately __pyx_string_tab[31]
-#define __pyx_kp_u_Optional_Dict_str_Any __pyx_string_tab[32]
-#define __pyx_kp_u_Optional_str __pyx_string_tab[33]
-#define __pyx_kp_u_Policy_violation_detected __pyx_string_tab[34]
-#define __pyx_kp_u_Request_failed_validation __pyx_string_tab[35]
-#define __pyx_kp_u_Resource_consumption_counters __pyx_string_tab[36]
-#define __pyx_kp_u_Result_from_a_single_governance __pyx_string_tab[37]
-#define __pyx_kp_u_Results_from_the_Layer_1_Request __pyx_string_tab[38]
-#define __pyx_kp_u_Rich_telemetry_for_a_single_too __pyx_string_tab[39]
-#define __pyx_kp_u_Runtime_environment_metadata __pyx_string_tab[40]
-#define __pyx_kp_u_Runtime_information_about_the_LL __pyx_string_tab[41]
-#define __pyx_kp_u_Runtime_metadata_for_tracing_mul __pyx_string_tab[42]
-#define __pyx_kp_u_Runtime_security_information_for __pyx_string_tab[43]
-#define __pyx_kp_u_Structured_error_information __pyx_string_tab[44]
-#define __pyx_kp_u_The_canonical_record_of_an_Aegi __pyx_string_tab[45]
-#define __pyx_kp_u_Token_usage_and_estimated_cost __pyx_string_tab[46]
-#define __pyx_kp_u_Tool_authorization_failed __pyx_string_tab[47]
-#define __pyx_kp_u_Tools_used_exceeded_allowed_tool __pyx_string_tab[48]
-#define __pyx_kp_u_Top_level_summary_for_dashboard __pyx_string_tab[49]
-#define __pyx_kp_u__2 __pyx_string_tab[50]
-#define __pyx_kp_u__3 __pyx_string_tab[51]
-#define __pyx_kp_u_add_note __pyx_string_tab[52]
-#define __pyx_kp_u_aegis_packages_observability_mod_2 __pyx_string_tab[53]
-#define __pyx_kp_u_credit_card __pyx_string_tab[54]
-#define __pyx_kp_u_disable __pyx_string_tab[55]
-#define __pyx_kp_u_enable __pyx_string_tab[56]
-#define __pyx_kp_u_gc __pyx_string_tab[57]
-#define __pyx_kp_u_isenabled __pyx_string_tab[58]
-#define __pyx_n_u_ALLOW __pyx_string_tab[59]
-#define __pyx_n_u_APPROVAL_REQUIRED __pyx_string_tab[60]
-#define __pyx_n_u_Any __pyx_string_tab[61]
-#define __pyx_n_u_AuditInfo __pyx_string_tab[62]
-#define __pyx_n_u_BLOCKED __pyx_string_tab[63]
-#define __pyx_n_u_CANCELLED __pyx_string_tab[64]
-#define __pyx_n_u_CRITICAL __pyx_string_tab[65]
-#define __pyx_n_u_CostMetrics __pyx_string_tab[66]
-#define __pyx_n_u_DENY __pyx_string_tab[67]
-#define __pyx_n_u_Dict __pyx_string_tab[68]
-#define __pyx_n_u_Enum __pyx_string_tab[69]
-#define __pyx_n_u_ErrorReport __pyx_string_tab[70]
-#define __pyx_n_u_ExecutionGraph __pyx_string_tab[71]
-#define __pyx_n_u_ExecutionGraphEdge __pyx_string_tab[72]
-#define __pyx_n_u_ExecutionGraphNode __pyx_string_tab[73]
-#define __pyx_n_u_ExecutionMetrics __pyx_string_tab[74]
-#define __pyx_n_u_ExecutionPlanStep __pyx_string_tab[75]
-#define __pyx_n_u_ExecutionReport __pyx_string_tab[76]
-#define __pyx_n_u_ExecutionReport_add_timeline_eve __pyx_string_tab[77]
-#define __pyx_n_u_ExecutionReport_build_execution __pyx_string_tab[78]
-#define __pyx_n_u_ExecutionReport_compute_governan __pyx_string_tab[79]
-#define __pyx_n_u_ExecutionReport_compute_summary __pyx_string_tab[80]
-#define __pyx_n_u_ExecutionReport_ensure_consisten __pyx_string_tab[81]
-#define __pyx_n_u_ExecutionReport_ensure_consisten_2 __pyx_string_tab[82]
-#define __pyx_n_u_ExecutionReport_to_dict __pyx_string_tab[83]
-#define __pyx_n_u_ExecutionStatus __pyx_string_tab[84]
-#define __pyx_n_u_ExecutionSummary __pyx_string_tab[85]
-#define __pyx_n_u_FAIL __pyx_string_tab[86]
-#define __pyx_n_u_FAILED __pyx_string_tab[87]
-#define __pyx_n_u_GovernanceReport __pyx_string_tab[88]
-#define __pyx_n_u_GovernanceScore __pyx_string_tab[89]
-#define __pyx_n_u_Groq __pyx_string_tab[90]
-#define __pyx_n_u_HIGH __pyx_string_tab[91]
-#define __pyx_n_u_Layer1 __pyx_string_tab[92]
-#define __pyx_n_u_Layer1Report __pyx_string_tab[93]
-#define __pyx_n_u_Layer2 __pyx_string_tab[94]
-#define __pyx_n_u_List __pyx_string_tab[95]
-#define __pyx_n_u_MEDIUM __pyx_string_tab[96]
-#define __pyx_n_u_NONE __pyx_string_tab[97]
-#define __pyx_n_u_None __pyx_string_tab[98]
-#define __pyx_n_u_Optional __pyx_string_tab[99]
-#define __pyx_n_u_PASS __pyx_string_tab[100]
-#define __pyx_n_u_PENDING __pyx_string_tab[101]
-#define __pyx_n_u_PerformanceMetrics __pyx_string_tab[102]
-#define __pyx_n_u_Planner __pyx_string_tab[103]
-#define __pyx_n_u_PlannerReport __pyx_string_tab[104]
-#define __pyx_n_u_PrivacyInfo __pyx_string_tab[105]
-#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[106]
-#define __pyx_n_u_ReportContext __pyx_string_tab[107]
-#define __pyx_n_u_ResourceMetrics __pyx_string_tab[108]
-#define __pyx_n_u_Runtime __pyx_string_tab[109]
-#define __pyx_n_u_SDKInfo __pyx_string_tab[110]
-#define __pyx_n_u_SDKInfo_lambda __pyx_string_tab[111]
-#define __pyx_n_u_SUCCESS __pyx_string_tab[112]
-#define __pyx_n_u_ScoreBreakdown __pyx_string_tab[113]
-#define __pyx_n_u_SecurityReport __pyx_string_tab[114]
-#define __pyx_n_u_TimelineEvent __pyx_string_tab[115]
-#define __pyx_n_u_ToolCallRecord __pyx_string_tab[116]
-#define __pyx_n_u_UNKNOWN __pyx_string_tab[117]
-#define __pyx_n_u_VIOLATION __pyx_string_tab[118]
-#define __pyx_n_u_ValidatorResult __pyx_string_tab[119]
-#define __pyx_n_u_add_timeline_event __pyx_string_tab[120]
-#define __pyx_n_u_aegis_packages_observability_mod __pyx_string_tab[121]
-#define __pyx_n_u_allowed_count __pyx_string_tab[122]
-#define __pyx_n_u_allowed_tools __pyx_string_tab[123]
-#define __pyx_n_u_annotate __pyx_string_tab[124]
-#define __pyx_n_u_annotations __pyx_string_tab[125]
-#define __pyx_n_u_append __pyx_string_tab[126]
-#define __pyx_n_u_approval_given __pyx_string_tab[127]
-#define __pyx_n_u_approval_required __pyx_string_tab[128]
-#define __pyx_n_u_approval_status __pyx_string_tab[129]
-#define __pyx_n_u_asdict __pyx_string_tab[130]
-#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[131]
-#define __pyx_n_u_audit __pyx_string_tab[132]
-#define __pyx_n_u_authorization_result __pyx_string_tab[133]
-#define __pyx_n_u_blocked_actions __pyx_string_tab[134]
-#define __pyx_n_u_blocked_tools __pyx_string_tab[135]
-#define __pyx_n_u_bool __pyx_string_tab[136]
-#define __pyx_n_u_breakdown __pyx_string_tab[137]
-#define __pyx_n_u_build_execution_graph __pyx_string_tab[138]
-#define __pyx_n_u_capability_detection __pyx_string_tab[139]
-#define __pyx_n_u_category __pyx_string_tab[140]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[141]
-#define __pyx_n_u_close __pyx_string_tab[142]
-#define __pyx_n_u_compute_governance_score __pyx_string_tab[143]
-#define __pyx_n_u_compute_summary __pyx_string_tab[144]
-#define __pyx_n_u_contains_pii __pyx_string_tab[145]
-#define __pyx_n_u_context __pyx_string_tab[146]
-#define __pyx_n_u_correlation_id __pyx_string_tab[147]
-#define __pyx_n_u_cost __pyx_string_tab[148]
-#define __pyx_n_u_created_at __pyx_string_tab[149]
-#define __pyx_n_u_data __pyx_string_tab[150]
-#define __pyx_n_u_dataclass __pyx_string_tab[151]
-#define __pyx_n_u_dataclasses __pyx_string_tab[152]
-#define __pyx_n_u_datetime __pyx_string_tab[153]
-#define __pyx_n_u_decision __pyx_string_tab[154]
-#define __pyx_n_u_default_factory __pyx_string_tab[155]
-#define __pyx_n_u_detected_intent __pyx_string_tab[156]
-#define __pyx_n_u_development __pyx_string_tab[157]
-#define __pyx_n_u_doc __pyx_string_tab[158]
-#define __pyx_n_u_duration_ms __pyx_string_tab[159]
-#define __pyx_n_u_edges __pyx_string_tab[160]
-#define __pyx_n_u_email __pyx_string_tab[161]
-#define __pyx_n_u_ensure_consistency __pyx_string_tab[162]
-#define __pyx_n_u_enum __pyx_string_tab[163]
-#define __pyx_n_u_environment __pyx_string_tab[164]
-#define __pyx_n_u_error __pyx_string_tab[165]
-#define __pyx_n_u_estimated_cost_usd __pyx_string_tab[166]
-#define __pyx_n_u_event __pyx_string_tab[167]
-#define __pyx_n_u_execution_graph __pyx_string_tab[168]
-#define __pyx_n_u_execution_id __pyx_string_tab[169]
-#define __pyx_n_u_execution_plan __pyx_string_tab[170]
-#define __pyx_n_u_failed_validator __pyx_string_tab[171]
-#define __pyx_n_u_failure_reason __pyx_string_tab[172]
-#define __pyx_n_u_field __pyx_string_tab[173]
-#define __pyx_n_u_finished_at __pyx_string_tab[174]
-#define __pyx_n_u_float __pyx_string_tab[175]
-#define __pyx_n_u_framework __pyx_string_tab[176]
-#define __pyx_n_u_func __pyx_string_tab[177]
-#define __pyx_n_u_general __pyx_string_tab[178]
-#define __pyx_n_u_genexpr __pyx_string_tab[179]
-#define __pyx_n_u_get __pyx_string_tab[180]
-#define __pyx_n_u_governance __pyx_string_tab[181]
-#define __pyx_n_u_governance_score __pyx_string_tab[182]
-#define __pyx_n_u_id __pyx_string_tab[183]
-#define __pyx_n_u_infra __pyx_string_tab[184]
-#define __pyx_n_u_input_summary __pyx_string_tab[185]
-#define __pyx_n_u_input_tokens __pyx_string_tab[186]
-#define __pyx_n_u_int __pyx_string_tab[187]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[188]
-#define __pyx_n_u_is_safe __pyx_string_tab[189]
-#define __pyx_n_u_isoformat __pyx_string_tab[190]
-#define __pyx_n_u_items __pyx_string_tab[191]
-#define __pyx_n_u_kw __pyx_string_tab[192]
-#define __pyx_n_u_label __pyx_string_tab[193]
-#define __pyx_n_u_lambda __pyx_string_tab[194]
-#define __pyx_n_u_latency_ms __pyx_string_tab[195]
-#define __pyx_n_u_layer __pyx_string_tab[196]
-#define __pyx_n_u_layer1 __pyx_string_tab[197]
-#define __pyx_n_u_layer1_latency_ms __pyx_string_tab[198]
-#define __pyx_n_u_layer2_latency_ms __pyx_string_tab[199]
-#define __pyx_n_u_least_privilege __pyx_string_tab[200]
-#define __pyx_n_u_llm_calls __pyx_string_tab[201]
-#define __pyx_n_u_lower __pyx_string_tab[202]
-#define __pyx_n_u_main __pyx_string_tab[203]
-#define __pyx_n_u_major __pyx_string_tab[204]
-#define __pyx_n_u_max_score __pyx_string_tab[205]
-#define __pyx_n_u_memory_reads __pyx_string_tab[206]
-#define __pyx_n_u_memory_writes __pyx_string_tab[207]
-#define __pyx_n_u_message __pyx_string_tab[208]
-#define __pyx_n_u_metaclass __pyx_string_tab[209]
-#define __pyx_n_u_metadata __pyx_string_tab[210]
-#define __pyx_n_u_metrics __pyx_string_tab[211]
-#define __pyx_n_u_minor __pyx_string_tab[212]
-#define __pyx_n_u_model __pyx_string_tab[213]
-#define __pyx_n_u_module __pyx_string_tab[214]
-#define __pyx_n_u_mro_entries __pyx_string_tab[215]
-#define __pyx_n_u_name __pyx_string_tab[216]
-#define __pyx_n_u_name_2 __pyx_string_tab[217]
-#define __pyx_n_u_next __pyx_string_tab[218]
-#define __pyx_n_u_nid __pyx_string_tab[219]
-#define __pyx_n_u_nodes __pyx_string_tab[220]
-#define __pyx_n_u_now __pyx_string_tab[221]
-#define __pyx_n_u_os __pyx_string_tab[222]
-#define __pyx_n_u_output __pyx_string_tab[223]
-#define __pyx_n_u_output_summary __pyx_string_tab[224]
-#define __pyx_n_u_output_tokens __pyx_string_tab[225]
-#define __pyx_n_u_parent_execution_id __pyx_string_tab[226]
-#define __pyx_n_u_password __pyx_string_tab[227]
-#define __pyx_n_u_performance __pyx_string_tab[228]
-#define __pyx_n_u_phone __pyx_string_tab[229]
-#define __pyx_n_u_planner __pyx_string_tab[230]
-#define __pyx_n_u_planner_latency_ms __pyx_string_tab[231]
-#define __pyx_n_u_planning_iterations __pyx_string_tab[232]
-#define __pyx_n_u_platform __pyx_string_tab[233]
-#define __pyx_n_u_policy_compliance __pyx_string_tab[234]
-#define __pyx_n_u_policy_result __pyx_string_tab[235]
-#define __pyx_n_u_policy_version __pyx_string_tab[236]
-#define __pyx_n_u_policy_violations __pyx_string_tab[237]
-#define __pyx_n_u_pop __pyx_string_tab[238]
-#define __pyx_n_u_prepare __pyx_string_tab[239]
-#define __pyx_n_u_prev_id __pyx_string_tab[240]
-#define __pyx_n_u_privacy __pyx_string_tab[241]
-#define __pyx_n_u_project_id __pyx_string_tab[242]
-#define __pyx_n_u_prompt __pyx_string_tab[243]
-#define __pyx_n_u_prompt_lower __pyx_string_tab[244]
+#define __pyx_kp_u_Optional_Dict_str_Any __pyx_string_tab[31]
+#define __pyx_kp_u_Optional_str __pyx_string_tab[32]
+#define __pyx_kp_u_Policy_violation_detected __pyx_string_tab[33]
+#define __pyx_kp_u_Request_failed_validation __pyx_string_tab[34]
+#define __pyx_kp_u_Resource_consumption_counters __pyx_string_tab[35]
+#define __pyx_kp_u_Result_from_a_single_governance __pyx_string_tab[36]
+#define __pyx_kp_u_Results_from_the_Layer_1_Request __pyx_string_tab[37]
+#define __pyx_kp_u_Rich_telemetry_for_a_single_too __pyx_string_tab[38]
+#define __pyx_kp_u_Runtime_environment_metadata __pyx_string_tab[39]
+#define __pyx_kp_u_Runtime_information_about_the_LL __pyx_string_tab[40]
+#define __pyx_kp_u_Runtime_metadata_for_tracing_mul __pyx_string_tab[41]
+#define __pyx_kp_u_Runtime_security_information_for __pyx_string_tab[42]
+#define __pyx_kp_u_Structured_error_information __pyx_string_tab[43]
+#define __pyx_kp_u_The_canonical_record_of_an_Aegi __pyx_string_tab[44]
+#define __pyx_kp_u_Token_usage_and_estimated_cost __pyx_string_tab[45]
+#define __pyx_kp_u_Tool_authorization_failed __pyx_string_tab[46]
+#define __pyx_kp_u_Tools_used_exceeded_allowed_tool __pyx_string_tab[47]
+#define __pyx_kp_u_Top_level_summary_for_dashboard __pyx_string_tab[48]
+#define __pyx_kp_u__2 __pyx_string_tab[49]
+#define __pyx_kp_u__3 __pyx_string_tab[50]
+#define __pyx_kp_u_aegis_packages_observability_mod_2 __pyx_string_tab[51]
+#define __pyx_kp_u_credit_card __pyx_string_tab[52]
+#define __pyx_kp_u_disable __pyx_string_tab[53]
+#define __pyx_kp_u_enable __pyx_string_tab[54]
+#define __pyx_kp_u_gc __pyx_string_tab[55]
+#define __pyx_kp_u_isenabled __pyx_string_tab[56]
+#define __pyx_n_u_ALLOW __pyx_string_tab[57]
+#define __pyx_n_u_APPROVAL_REQUIRED __pyx_string_tab[58]
+#define __pyx_n_u_Any __pyx_string_tab[59]
+#define __pyx_n_u_AuditInfo __pyx_string_tab[60]
+#define __pyx_n_u_BLOCKED __pyx_string_tab[61]
+#define __pyx_n_u_CANCELLED __pyx_string_tab[62]
+#define __pyx_n_u_CRITICAL __pyx_string_tab[63]
+#define __pyx_n_u_CostMetrics __pyx_string_tab[64]
+#define __pyx_n_u_DENY __pyx_string_tab[65]
+#define __pyx_n_u_Dict __pyx_string_tab[66]
+#define __pyx_n_u_Enum __pyx_string_tab[67]
+#define __pyx_n_u_ErrorReport __pyx_string_tab[68]
+#define __pyx_n_u_ExecutionGraph __pyx_string_tab[69]
+#define __pyx_n_u_ExecutionGraphEdge __pyx_string_tab[70]
+#define __pyx_n_u_ExecutionGraphNode __pyx_string_tab[71]
+#define __pyx_n_u_ExecutionMetrics __pyx_string_tab[72]
+#define __pyx_n_u_ExecutionPlanStep __pyx_string_tab[73]
+#define __pyx_n_u_ExecutionReport __pyx_string_tab[74]
+#define __pyx_n_u_ExecutionReport_add_timeline_eve __pyx_string_tab[75]
+#define __pyx_n_u_ExecutionReport_build_execution __pyx_string_tab[76]
+#define __pyx_n_u_ExecutionReport_compute_governan __pyx_string_tab[77]
+#define __pyx_n_u_ExecutionReport_compute_summary __pyx_string_tab[78]
+#define __pyx_n_u_ExecutionReport_ensure_consisten __pyx_string_tab[79]
+#define __pyx_n_u_ExecutionReport_ensure_consisten_2 __pyx_string_tab[80]
+#define __pyx_n_u_ExecutionReport_execution_id __pyx_string_tab[81]
+#define __pyx_n_u_ExecutionReport_to_dict __pyx_string_tab[82]
+#define __pyx_n_u_ExecutionStatus __pyx_string_tab[83]
+#define __pyx_n_u_ExecutionSummary __pyx_string_tab[84]
+#define __pyx_n_u_FAIL __pyx_string_tab[85]
+#define __pyx_n_u_FAILED __pyx_string_tab[86]
+#define __pyx_n_u_GovernanceReport __pyx_string_tab[87]
+#define __pyx_n_u_GovernanceScore __pyx_string_tab[88]
+#define __pyx_n_u_Groq __pyx_string_tab[89]
+#define __pyx_n_u_HIGH __pyx_string_tab[90]
+#define __pyx_n_u_Layer1 __pyx_string_tab[91]
+#define __pyx_n_u_Layer1Report __pyx_string_tab[92]
+#define __pyx_n_u_Layer2 __pyx_string_tab[93]
+#define __pyx_n_u_List __pyx_string_tab[94]
+#define __pyx_n_u_MEDIUM __pyx_string_tab[95]
+#define __pyx_n_u_NONE __pyx_string_tab[96]
+#define __pyx_n_u_None __pyx_string_tab[97]
+#define __pyx_n_u_Optional __pyx_string_tab[98]
+#define __pyx_n_u_PASS __pyx_string_tab[99]
+#define __pyx_n_u_PENDING __pyx_string_tab[100]
+#define __pyx_n_u_PerformanceMetrics __pyx_string_tab[101]
+#define __pyx_n_u_Planner __pyx_string_tab[102]
+#define __pyx_n_u_PlannerReport __pyx_string_tab[103]
+#define __pyx_n_u_PrivacyInfo __pyx_string_tab[104]
+#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[105]
+#define __pyx_n_u_ReportContext __pyx_string_tab[106]
+#define __pyx_n_u_ResourceMetrics __pyx_string_tab[107]
+#define __pyx_n_u_Runtime __pyx_string_tab[108]
+#define __pyx_n_u_SDKInfo __pyx_string_tab[109]
+#define __pyx_n_u_SDKInfo_lambda __pyx_string_tab[110]
+#define __pyx_n_u_SUCCESS __pyx_string_tab[111]
+#define __pyx_n_u_ScoreBreakdown __pyx_string_tab[112]
+#define __pyx_n_u_SecurityReport __pyx_string_tab[113]
+#define __pyx_n_u_TimelineEvent __pyx_string_tab[114]
+#define __pyx_n_u_ToolCallRecord __pyx_string_tab[115]
+#define __pyx_n_u_UNKNOWN __pyx_string_tab[116]
+#define __pyx_n_u_VIOLATION __pyx_string_tab[117]
+#define __pyx_n_u_ValidatorResult __pyx_string_tab[118]
+#define __pyx_n_u_add_timeline_event __pyx_string_tab[119]
+#define __pyx_n_u_aegis_packages_observability_mod __pyx_string_tab[120]
+#define __pyx_n_u_allowed_count __pyx_string_tab[121]
+#define __pyx_n_u_allowed_tools __pyx_string_tab[122]
+#define __pyx_n_u_annotate __pyx_string_tab[123]
+#define __pyx_n_u_annotations __pyx_string_tab[124]
+#define __pyx_n_u_append __pyx_string_tab[125]
+#define __pyx_n_u_approval_given __pyx_string_tab[126]
+#define __pyx_n_u_approval_required __pyx_string_tab[127]
+#define __pyx_n_u_approval_status __pyx_string_tab[128]
+#define __pyx_n_u_asdict __pyx_string_tab[129]
+#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[130]
+#define __pyx_n_u_audit __pyx_string_tab[131]
+#define __pyx_n_u_authorization_result __pyx_string_tab[132]
+#define __pyx_n_u_blocked_actions __pyx_string_tab[133]
+#define __pyx_n_u_blocked_tools __pyx_string_tab[134]
+#define __pyx_n_u_bool __pyx_string_tab[135]
+#define __pyx_n_u_breakdown __pyx_string_tab[136]
+#define __pyx_n_u_build_execution_graph __pyx_string_tab[137]
+#define __pyx_n_u_capability_detection __pyx_string_tab[138]
+#define __pyx_n_u_category __pyx_string_tab[139]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[140]
+#define __pyx_n_u_close __pyx_string_tab[141]
+#define __pyx_n_u_compute_governance_score __pyx_string_tab[142]
+#define __pyx_n_u_compute_summary __pyx_string_tab[143]
+#define __pyx_n_u_contains_pii __pyx_string_tab[144]
+#define __pyx_n_u_context __pyx_string_tab[145]
+#define __pyx_n_u_correlation_id __pyx_string_tab[146]
+#define __pyx_n_u_cost __pyx_string_tab[147]
+#define __pyx_n_u_created_at __pyx_string_tab[148]
+#define __pyx_n_u_data __pyx_string_tab[149]
+#define __pyx_n_u_dataclass __pyx_string_tab[150]
+#define __pyx_n_u_dataclasses __pyx_string_tab[151]
+#define __pyx_n_u_datetime __pyx_string_tab[152]
+#define __pyx_n_u_decision __pyx_string_tab[153]
+#define __pyx_n_u_default_factory __pyx_string_tab[154]
+#define __pyx_n_u_detected_intent __pyx_string_tab[155]
+#define __pyx_n_u_development __pyx_string_tab[156]
+#define __pyx_n_u_doc __pyx_string_tab[157]
+#define __pyx_n_u_duration_ms __pyx_string_tab[158]
+#define __pyx_n_u_edges __pyx_string_tab[159]
+#define __pyx_n_u_email __pyx_string_tab[160]
+#define __pyx_n_u_ensure_consistency __pyx_string_tab[161]
+#define __pyx_n_u_enum __pyx_string_tab[162]
+#define __pyx_n_u_environment __pyx_string_tab[163]
+#define __pyx_n_u_error __pyx_string_tab[164]
+#define __pyx_n_u_estimated_cost_usd __pyx_string_tab[165]
+#define __pyx_n_u_event __pyx_string_tab[166]
+#define __pyx_n_u_execution_graph __pyx_string_tab[167]
+#define __pyx_n_u_execution_id __pyx_string_tab[168]
+#define __pyx_n_u_execution_plan __pyx_string_tab[169]
+#define __pyx_n_u_failed_validator __pyx_string_tab[170]
+#define __pyx_n_u_failure_reason __pyx_string_tab[171]
+#define __pyx_n_u_field __pyx_string_tab[172]
+#define __pyx_n_u_finished_at __pyx_string_tab[173]
+#define __pyx_n_u_float __pyx_string_tab[174]
+#define __pyx_n_u_framework __pyx_string_tab[175]
+#define __pyx_n_u_func __pyx_string_tab[176]
+#define __pyx_n_u_general __pyx_string_tab[177]
+#define __pyx_n_u_genexpr __pyx_string_tab[178]
+#define __pyx_n_u_get __pyx_string_tab[179]
+#define __pyx_n_u_governance __pyx_string_tab[180]
+#define __pyx_n_u_governance_score __pyx_string_tab[181]
+#define __pyx_n_u_id __pyx_string_tab[182]
+#define __pyx_n_u_infra __pyx_string_tab[183]
+#define __pyx_n_u_input_summary __pyx_string_tab[184]
+#define __pyx_n_u_input_tokens __pyx_string_tab[185]
+#define __pyx_n_u_int __pyx_string_tab[186]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[187]
+#define __pyx_n_u_is_safe __pyx_string_tab[188]
+#define __pyx_n_u_isoformat __pyx_string_tab[189]
+#define __pyx_n_u_items __pyx_string_tab[190]
+#define __pyx_n_u_kw __pyx_string_tab[191]
+#define __pyx_n_u_label __pyx_string_tab[192]
+#define __pyx_n_u_lambda __pyx_string_tab[193]
+#define __pyx_n_u_latency_ms __pyx_string_tab[194]
+#define __pyx_n_u_layer __pyx_string_tab[195]
+#define __pyx_n_u_layer1 __pyx_string_tab[196]
+#define __pyx_n_u_layer1_latency_ms __pyx_string_tab[197]
+#define __pyx_n_u_layer2_latency_ms __pyx_string_tab[198]
+#define __pyx_n_u_least_privilege __pyx_string_tab[199]
+#define __pyx_n_u_llm_calls __pyx_string_tab[200]
+#define __pyx_n_u_lower __pyx_string_tab[201]
+#define __pyx_n_u_main __pyx_string_tab[202]
+#define __pyx_n_u_major __pyx_string_tab[203]
+#define __pyx_n_u_max_score __pyx_string_tab[204]
+#define __pyx_n_u_memory_reads __pyx_string_tab[205]
+#define __pyx_n_u_memory_writes __pyx_string_tab[206]
+#define __pyx_n_u_message __pyx_string_tab[207]
+#define __pyx_n_u_metaclass __pyx_string_tab[208]
+#define __pyx_n_u_metadata __pyx_string_tab[209]
+#define __pyx_n_u_metrics __pyx_string_tab[210]
+#define __pyx_n_u_minor __pyx_string_tab[211]
+#define __pyx_n_u_model __pyx_string_tab[212]
+#define __pyx_n_u_module __pyx_string_tab[213]
+#define __pyx_n_u_mro_entries __pyx_string_tab[214]
+#define __pyx_n_u_name __pyx_string_tab[215]
+#define __pyx_n_u_name_2 __pyx_string_tab[216]
+#define __pyx_n_u_next __pyx_string_tab[217]
+#define __pyx_n_u_nid __pyx_string_tab[218]
+#define __pyx_n_u_nodes __pyx_string_tab[219]
+#define __pyx_n_u_now __pyx_string_tab[220]
+#define __pyx_n_u_os __pyx_string_tab[221]
+#define __pyx_n_u_output __pyx_string_tab[222]
+#define __pyx_n_u_output_summary __pyx_string_tab[223]
+#define __pyx_n_u_output_tokens __pyx_string_tab[224]
+#define __pyx_n_u_parent_execution_id __pyx_string_tab[225]
+#define __pyx_n_u_password __pyx_string_tab[226]
+#define __pyx_n_u_performance __pyx_string_tab[227]
+#define __pyx_n_u_phone __pyx_string_tab[228]
+#define __pyx_n_u_planner __pyx_string_tab[229]
+#define __pyx_n_u_planner_latency_ms __pyx_string_tab[230]
+#define __pyx_n_u_planning_iterations __pyx_string_tab[231]
+#define __pyx_n_u_platform __pyx_string_tab[232]
+#define __pyx_n_u_policy_compliance __pyx_string_tab[233]
+#define __pyx_n_u_policy_result __pyx_string_tab[234]
+#define __pyx_n_u_policy_version __pyx_string_tab[235]
+#define __pyx_n_u_policy_violations __pyx_string_tab[236]
+#define __pyx_n_u_pop __pyx_string_tab[237]
+#define __pyx_n_u_prepare __pyx_string_tab[238]
+#define __pyx_n_u_prev_id __pyx_string_tab[239]
+#define __pyx_n_u_privacy __pyx_string_tab[240]
+#define __pyx_n_u_project_id __pyx_string_tab[241]
+#define __pyx_n_u_prompt __pyx_string_tab[242]
+#define __pyx_n_u_prompt_lower __pyx_string_tab[243]
+#define __pyx_n_u_property __pyx_string_tab[244]
 #define __pyx_n_u_provider __pyx_string_tab[245]
 #define __pyx_n_u_purpose __pyx_string_tab[246]
 #define __pyx_n_u_python __pyx_string_tab[247]
@@ -3028,13 +3022,14 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_n_u_workspace_id __pyx_string_tab[316]
 #define __pyx_kp_b_iso88591_3m81C __pyx_string_tab[317]
 #define __pyx_kp_b_iso88591_A_T_AT_BXX_4_Cq_31_A_Jc_t_4Cq_K __pyx_string_tab[318]
-#define __pyx_kp_b_iso88591_E_Cggh_IWA_hd_85_Q __pyx_string_tab[319]
-#define __pyx_kp_b_iso88591_HHG1 __pyx_string_tab[320]
-#define __pyx_kp_b_iso88591_HJd_HN_gQ_HN_k_HO5_X_ATTU_HN_Qd __pyx_string_tab[321]
-#define __pyx_kp_b_iso88591_N_a_4w_A_1_1_G1A_1D_q_S_Q_Bd_S __pyx_string_tab[322]
-#define __pyx_kp_b_iso88591__4 __pyx_string_tab[323]
-#define __pyx_kp_b_iso88591_q_A_2_1_E_Q_t3it4t72DD_TU_t3m4t __pyx_string_tab[324]
-#define __pyx_kp_b_iso88591_vQa_T_AT_BXX_A_AZq_A_q __pyx_string_tab[325]
+#define __pyx_kp_b_iso88591_A_wat_5WD_a __pyx_string_tab[319]
+#define __pyx_kp_b_iso88591_E_Cggh_IWA_hd_85_Q __pyx_string_tab[320]
+#define __pyx_kp_b_iso88591_HHG1 __pyx_string_tab[321]
+#define __pyx_kp_b_iso88591_HJd_HN_gQ_HN_k_HO5_X_ATTU_HN_Qd __pyx_string_tab[322]
+#define __pyx_kp_b_iso88591_N_a_4w_A_1_1_G1A_1D_q_S_Q_Bd_S __pyx_string_tab[323]
+#define __pyx_kp_b_iso88591__4 __pyx_string_tab[324]
+#define __pyx_kp_b_iso88591_q_A_2_1_E_Q_t3it4t72DD_TU_t3m4t __pyx_string_tab[325]
+#define __pyx_kp_b_iso88591_vQa_T_AT_BXX_A_AZq_A_q __pyx_string_tab[326]
 #define __pyx_float_0_0 __pyx_number_tab[0]
 #define __pyx_int_0 __pyx_number_tab[1]
 #define __pyx_int_2 __pyx_number_tab[2]
@@ -3062,8 +3057,8 @@ static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
   Py_CLEAR(clear_module_state->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr);
   Py_CLEAR(clear_module_state->__pyx_type_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr);
   for (int i=0; i<7; ++i) { Py_CLEAR(clear_module_state->__pyx_tuple[i]); }
-  for (int i=0; i<9; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<326; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<10; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
+  for (int i=0; i<327; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
   for (int i=0; i<8; ++i) { Py_CLEAR(clear_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_clear_contents ### */
 /* CommonTypesMetaclass.module_state_clear */
@@ -3095,8 +3090,8 @@ static CYTHON_SMALL_CODE int __pyx_m_traverse(PyObject *m, visitproc visit, void
   Py_VISIT(traverse_module_state->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr);
   Py_VISIT(traverse_module_state->__pyx_type_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr);
   for (int i=0; i<7; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_tuple[i]); }
-  for (int i=0; i<9; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<326; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<10; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
+  for (int i=0; i<327; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
   for (int i=0; i<8; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_traverse_contents ### */
 /* CommonTypesMetaclass.module_state_traverse */
@@ -3278,7 +3273,161 @@ static PyObject *__pyx_lambda_funcdef_5aegis_8packages_13observability_6models_7
   return __pyx_r;
 }
 
-/* "aegis/packages/observability/models.py":373
+/* "aegis/packages/observability/models.py":362
+ *     audit: AuditInfo = field(default_factory=AuditInfo)
+ * 
+ *     @property             # <<<<<<<<<<<<<<
+ *     def execution_id(self) -> str:
+ *         return getattr(self.context, "execution_id", "") if self.context else ""
+*/
+
+/* Python wrapper */
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_1execution_id(PyObject *__pyx_self, 
+#if CYTHON_METH_FASTCALL
+PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
+#else
+PyObject *__pyx_args, PyObject *__pyx_kwds
+#endif
+); /*proto*/
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_1execution_id = {"execution_id", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_1execution_id, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_1execution_id(PyObject *__pyx_self, 
+#if CYTHON_METH_FASTCALL
+PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
+#else
+PyObject *__pyx_args, PyObject *__pyx_kwds
+#endif
+) {
+  PyObject *__pyx_v_self = 0;
+  #if !CYTHON_METH_FASTCALL
+  CYTHON_UNUSED Py_ssize_t __pyx_nargs;
+  #endif
+  CYTHON_UNUSED PyObject *const *__pyx_kwvalues;
+  PyObject* values[1] = {0};
+  int __pyx_lineno = 0;
+  const char *__pyx_filename = NULL;
+  int __pyx_clineno = 0;
+  PyObject *__pyx_r = 0;
+  __Pyx_RefNannyDeclarations
+  __Pyx_RefNannySetupContext("execution_id (wrapper)", 0);
+  #if !CYTHON_METH_FASTCALL
+  #if CYTHON_ASSUME_SAFE_SIZE
+  __pyx_nargs = PyTuple_GET_SIZE(__pyx_args);
+  #else
+  __pyx_nargs = PyTuple_Size(__pyx_args); if (unlikely(__pyx_nargs < 0)) return NULL;
+  #endif
+  #endif
+  __pyx_kwvalues = __Pyx_KwValues_FASTCALL(__pyx_args, __pyx_nargs);
+  {
+    PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,0};
+    const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 362, __pyx_L3_error)
+    if (__pyx_kwds_len > 0) {
+      switch (__pyx_nargs) {
+        case  1:
+        values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 362, __pyx_L3_error)
+        CYTHON_FALLTHROUGH;
+        case  0: break;
+        default: goto __pyx_L5_argtuple_error;
+      }
+      const Py_ssize_t kwd_pos_args = __pyx_nargs;
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "execution_id", 0) < (0)) __PYX_ERR(0, 362, __pyx_L3_error)
+      for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("execution_id", 1, 1, 1, i); __PYX_ERR(0, 362, __pyx_L3_error) }
+      }
+    } else if (unlikely(__pyx_nargs != 1)) {
+      goto __pyx_L5_argtuple_error;
+    } else {
+      values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 362, __pyx_L3_error)
+    }
+    __pyx_v_self = values[0];
+  }
+  goto __pyx_L6_skip;
+  __pyx_L5_argtuple_error:;
+  __Pyx_RaiseArgtupleInvalid("execution_id", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 362, __pyx_L3_error)
+  __pyx_L6_skip:;
+  goto __pyx_L4_argument_unpacking_done;
+  __pyx_L3_error:;
+  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
+    Py_XDECREF(values[__pyx_temp]);
+  }
+  __Pyx_AddTraceback("aegis.packages.observability.models.ExecutionReport.execution_id", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_RefNannyFinishContext();
+  return NULL;
+  __pyx_L4_argument_unpacking_done:;
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_execution_id(__pyx_self, __pyx_v_self);
+
+  /* function exit code */
+  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
+    Py_XDECREF(values[__pyx_temp]);
+  }
+  __Pyx_RefNannyFinishContext();
+  return __pyx_r;
+}
+
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_execution_id(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
+  PyObject *__pyx_r = NULL;
+  __Pyx_RefNannyDeclarations
+  PyObject *__pyx_t_1 = NULL;
+  PyObject *__pyx_t_2 = NULL;
+  int __pyx_t_3;
+  PyObject *__pyx_t_4 = NULL;
+  int __pyx_lineno = 0;
+  const char *__pyx_filename = NULL;
+  int __pyx_clineno = 0;
+  __Pyx_RefNannySetupContext("execution_id", 0);
+
+  /* "aegis/packages/observability/models.py":364
+ *     @property
+ *     def execution_id(self) -> str:
+ *         return getattr(self.context, "execution_id", "") if self.context else ""             # <<<<<<<<<<<<<<
+ * 
+ *     # Privacy
+*/
+  __Pyx_XDECREF(__pyx_r);
+  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_context); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 364, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_2);
+  __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 364, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+  if (__pyx_t_3) {
+    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_context); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 364, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_2);
+    __pyx_t_4 = __Pyx_GetAttr3(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_execution_id, __pyx_mstate_global->__pyx_kp_u__2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 364, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_4);
+    __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+    __pyx_t_1 = __pyx_t_4;
+    __pyx_t_4 = 0;
+  } else {
+    __Pyx_INCREF(__pyx_mstate_global->__pyx_kp_u__2);
+    __pyx_t_1 = __pyx_mstate_global->__pyx_kp_u__2;
+  }
+  __pyx_r = __pyx_t_1;
+  __pyx_t_1 = 0;
+  goto __pyx_L0;
+
+  /* "aegis/packages/observability/models.py":362
+ *     audit: AuditInfo = field(default_factory=AuditInfo)
+ * 
+ *     @property             # <<<<<<<<<<<<<<
+ *     def execution_id(self) -> str:
+ *         return getattr(self.context, "execution_id", "") if self.context else ""
+*/
+
+  /* function exit code */
+  __pyx_L1_error:;
+  __Pyx_XDECREF(__pyx_t_1);
+  __Pyx_XDECREF(__pyx_t_2);
+  __Pyx_XDECREF(__pyx_t_4);
+  __Pyx_AddTraceback("aegis.packages.observability.models.ExecutionReport.execution_id", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __pyx_r = NULL;
+  __pyx_L0:;
+  __Pyx_XGIVEREF(__pyx_r);
+  __Pyx_RefNannyFinishContext();
+  return __pyx_r;
+}
+
+/* "aegis/packages/observability/models.py":377
  *     #  Helper Methods
  * 
  *     def add_timeline_event(self, layer: str, event: str, metadata: Optional[Dict[str, Any]] = None) -> None:             # <<<<<<<<<<<<<<
@@ -3287,16 +3436,16 @@ static PyObject *__pyx_lambda_funcdef_5aegis_8packages_13observability_6models_7
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_1add_timeline_event(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_3add_timeline_event(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_add_timeline_event, "Append a timestamped event to the execution timeline.");
-static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_1add_timeline_event = {"add_timeline_event", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_1add_timeline_event, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_add_timeline_event};
-static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_1add_timeline_event(PyObject *__pyx_self, 
+PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_2add_timeline_event, "Append a timestamped event to the execution timeline.");
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_3add_timeline_event = {"add_timeline_event", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_3add_timeline_event, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_2add_timeline_event};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_3add_timeline_event(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -3329,60 +3478,60 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,&__pyx_mstate_global->__pyx_n_u_layer,&__pyx_mstate_global->__pyx_n_u_event,&__pyx_mstate_global->__pyx_n_u_metadata,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 373, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 377, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  4:
         values[3] = __Pyx_ArgRef_FASTCALL(__pyx_args, 3);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[3])) __PYX_ERR(0, 373, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[3])) __PYX_ERR(0, 377, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 373, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 377, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 373, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 377, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 373, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 377, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "add_timeline_event", 0) < (0)) __PYX_ERR(0, 373, __pyx_L3_error)
-      if (!values[3]) values[3] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "add_timeline_event", 0) < (0)) __PYX_ERR(0, 377, __pyx_L3_error)
+      if (!values[3]) values[3] = __Pyx_NewRef(((PyObject *)Py_None));
       for (Py_ssize_t i = __pyx_nargs; i < 3; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("add_timeline_event", 0, 3, 4, i); __PYX_ERR(0, 373, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("add_timeline_event", 0, 3, 4, i); __PYX_ERR(0, 377, __pyx_L3_error) }
       }
     } else {
       switch (__pyx_nargs) {
         case  4:
         values[3] = __Pyx_ArgRef_FASTCALL(__pyx_args, 3);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[3])) __PYX_ERR(0, 373, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[3])) __PYX_ERR(0, 377, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  3:
         values[2] = __Pyx_ArgRef_FASTCALL(__pyx_args, 2);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 373, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[2])) __PYX_ERR(0, 377, __pyx_L3_error)
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 373, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 377, __pyx_L3_error)
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 373, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 377, __pyx_L3_error)
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[3]) values[3] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (!values[3]) values[3] = __Pyx_NewRef(((PyObject *)Py_None));
     }
     __pyx_v_self = values[0];
-    __pyx_v_layer = ((PyObject*)values[1]);
-    __pyx_v_event = ((PyObject*)values[2]);
-    __pyx_v_metadata = ((PyObject*)values[3]);
+    __pyx_v_layer = values[1];
+    __pyx_v_event = values[2];
+    __pyx_v_metadata = values[3];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("add_timeline_event", 0, 3, 4, __pyx_nargs); __PYX_ERR(0, 373, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("add_timeline_event", 0, 3, 4, __pyx_nargs); __PYX_ERR(0, 377, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -3393,29 +3542,17 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_layer), (&PyUnicode_Type), 0, "layer", 2))) __PYX_ERR(0, 373, __pyx_L1_error)
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_event), (&PyUnicode_Type), 0, "event", 2))) __PYX_ERR(0, 373, __pyx_L1_error)
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_metadata), (&PyDict_Type), 1, "metadata", 2))) __PYX_ERR(0, 373, __pyx_L1_error)
-  __pyx_r = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_add_timeline_event(__pyx_self, __pyx_v_self, __pyx_v_layer, __pyx_v_event, __pyx_v_metadata);
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_2add_timeline_event(__pyx_self, __pyx_v_self, __pyx_v_layer, __pyx_v_event, __pyx_v_metadata);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_add_timeline_event(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_layer, PyObject *__pyx_v_event, PyObject *__pyx_v_metadata) {
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_2add_timeline_event(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_layer, PyObject *__pyx_v_event, PyObject *__pyx_v_metadata) {
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
   PyObject *__pyx_t_1 = NULL;
@@ -3436,20 +3573,20 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("add_timeline_event", 0);
 
-  /* "aegis/packages/observability/models.py":375
+  /* "aegis/packages/observability/models.py":379
  *     def add_timeline_event(self, layer: str, event: str, metadata: Optional[Dict[str, Any]] = None) -> None:
  *         """Append a timestamped event to the execution timeline."""
  *         self.timeline.append(TimelineEvent(             # <<<<<<<<<<<<<<
  *             timestamp=datetime.now(timezone.utc).isoformat(),
  *             layer=layer,
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_timeline); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 375, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_timeline); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 379, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __pyx_t_3 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_TimelineEvent); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 375, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_TimelineEvent); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 379, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
 
-  /* "aegis/packages/observability/models.py":376
+  /* "aegis/packages/observability/models.py":380
  *         """Append a timestamped event to the execution timeline."""
  *         self.timeline.append(TimelineEvent(
  *             timestamp=datetime.now(timezone.utc).isoformat(),             # <<<<<<<<<<<<<<
@@ -3457,14 +3594,14 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  *             event=event,
 */
   __pyx_t_8 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_datetime); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 376, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_datetime); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 380, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_10 = __Pyx_PyObject_GetAttrStr(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_now); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 376, __pyx_L1_error)
+  __pyx_t_10 = __Pyx_PyObject_GetAttrStr(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_now); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 380, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_10);
   __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
-  __Pyx_GetModuleGlobalName(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_timezone); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 376, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_timezone); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 380, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_utc); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 376, __pyx_L1_error)
+  __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_utc); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 380, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_11);
   __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
   __pyx_t_12 = 1;
@@ -3485,7 +3622,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
     __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
     __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
-    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 376, __pyx_L1_error)
+    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 380, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_7);
   }
   __pyx_t_6 = __pyx_t_7;
@@ -3496,11 +3633,11 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __pyx_t_5 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_isoformat, __pyx_callargs+__pyx_t_12, (1-__pyx_t_12) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-    if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 376, __pyx_L1_error)
+    if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 380, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_5);
   }
 
-  /* "aegis/packages/observability/models.py":379
+  /* "aegis/packages/observability/models.py":383
  *             layer=layer,
  *             event=event,
  *             metadata=metadata,             # <<<<<<<<<<<<<<
@@ -3521,33 +3658,33 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   #endif
   {
     PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 4 : 0)] = {__pyx_t_3, NULL};
-    __pyx_t_7 = __Pyx_MakeVectorcallBuilderKwds(4); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 375, __pyx_L1_error)
+    __pyx_t_7 = __Pyx_MakeVectorcallBuilderKwds(4); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 379, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_7);
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_timestamp, __pyx_t_5, __pyx_t_7, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 375, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_layer, __pyx_v_layer, __pyx_t_7, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 375, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_event, __pyx_v_event, __pyx_t_7, __pyx_callargs+1, 2) < (0)) __PYX_ERR(0, 375, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_metadata, __pyx_v_metadata, __pyx_t_7, __pyx_callargs+1, 3) < (0)) __PYX_ERR(0, 375, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_timestamp, __pyx_t_5, __pyx_t_7, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 379, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_layer, __pyx_v_layer, __pyx_t_7, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 379, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_event, __pyx_v_event, __pyx_t_7, __pyx_callargs+1, 2) < (0)) __PYX_ERR(0, 379, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_metadata, __pyx_v_metadata, __pyx_t_7, __pyx_callargs+1, 3) < (0)) __PYX_ERR(0, 379, __pyx_L1_error)
     __pyx_t_2 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_12, (1-__pyx_t_12) | (__pyx_t_12*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_7);
     __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
     __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
     __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-    if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 375, __pyx_L1_error)
+    if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 379, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
   }
 
-  /* "aegis/packages/observability/models.py":375
+  /* "aegis/packages/observability/models.py":379
  *     def add_timeline_event(self, layer: str, event: str, metadata: Optional[Dict[str, Any]] = None) -> None:
  *         """Append a timestamped event to the execution timeline."""
  *         self.timeline.append(TimelineEvent(             # <<<<<<<<<<<<<<
  *             timestamp=datetime.now(timezone.utc).isoformat(),
  *             layer=layer,
 */
-  __pyx_t_13 = __Pyx_PyObject_Append(__pyx_t_1, __pyx_t_2); if (unlikely(__pyx_t_13 == ((int)-1))) __PYX_ERR(0, 375, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyObject_Append(__pyx_t_1, __pyx_t_2); if (unlikely(__pyx_t_13 == ((int)-1))) __PYX_ERR(0, 379, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
 
-  /* "aegis/packages/observability/models.py":373
+  /* "aegis/packages/observability/models.py":377
  *     #  Helper Methods
  * 
  *     def add_timeline_event(self, layer: str, event: str, metadata: Optional[Dict[str, Any]] = None) -> None:             # <<<<<<<<<<<<<<
@@ -3578,7 +3715,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   return __pyx_r;
 }
 
-/* "aegis/packages/observability/models.py":382
+/* "aegis/packages/observability/models.py":386
  *         ))
  * 
  *     def compute_summary(self) -> None:             # <<<<<<<<<<<<<<
@@ -3587,16 +3724,16 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_3compute_summary(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_5compute_summary(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_2compute_summary, "Compute the top-level summary from collected data. Must be consistent.");
-static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_3compute_summary = {"compute_summary", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_3compute_summary, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_2compute_summary};
-static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_3compute_summary(PyObject *__pyx_self, 
+PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_4compute_summary, "Compute the top-level summary from collected data. Must be consistent.");
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_5compute_summary = {"compute_summary", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_5compute_summary, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_4compute_summary};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_5compute_summary(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -3626,32 +3763,32 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 382, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 386, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 382, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 386, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "compute_summary", 0) < (0)) __PYX_ERR(0, 382, __pyx_L3_error)
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "compute_summary", 0) < (0)) __PYX_ERR(0, 386, __pyx_L3_error)
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("compute_summary", 1, 1, 1, i); __PYX_ERR(0, 382, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("compute_summary", 1, 1, 1, i); __PYX_ERR(0, 386, __pyx_L3_error) }
       }
     } else if (unlikely(__pyx_nargs != 1)) {
       goto __pyx_L5_argtuple_error;
     } else {
       values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 382, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 386, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("compute_summary", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 382, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("compute_summary", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 386, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -3662,7 +3799,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_2compute_summary(__pyx_self, __pyx_v_self);
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_4compute_summary(__pyx_self, __pyx_v_self);
 
   /* function exit code */
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
@@ -3672,7 +3809,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_2compute_summary(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_4compute_summary(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
   PyObject *__pyx_t_1 = NULL;
@@ -3686,61 +3823,61 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("compute_summary", 0);
 
-  /* "aegis/packages/observability/models.py":384
+  /* "aegis/packages/observability/models.py":388
  *     def compute_summary(self) -> None:
  *         """Compute the top-level summary from collected data. Must be consistent."""
  *         self.summary.status = self.status.value             # <<<<<<<<<<<<<<
  *         self.summary.risk_level = self.layer1.risk_level
  *         self.summary.governance = self.governance.decision
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 384, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 388, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_value); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 384, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_value); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 388, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 384, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 388, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_status, __pyx_t_2) < (0)) __PYX_ERR(0, 384, __pyx_L1_error)
+  if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_status, __pyx_t_2) < (0)) __PYX_ERR(0, 388, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":385
+  /* "aegis/packages/observability/models.py":389
  *         """Compute the top-level summary from collected data. Must be consistent."""
  *         self.summary.status = self.status.value
  *         self.summary.risk_level = self.layer1.risk_level             # <<<<<<<<<<<<<<
  *         self.summary.governance = self.governance.decision
  *         self.summary.duration_ms = round(self.metrics.performance.total_latency_ms, 2)
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_layer1); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 385, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_layer1); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 389, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_risk_level); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 385, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_risk_level); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 389, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 385, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 389, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_risk_level, __pyx_t_2) < (0)) __PYX_ERR(0, 385, __pyx_L1_error)
+  if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_risk_level, __pyx_t_2) < (0)) __PYX_ERR(0, 389, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":386
+  /* "aegis/packages/observability/models.py":390
  *         self.summary.status = self.status.value
  *         self.summary.risk_level = self.layer1.risk_level
  *         self.summary.governance = self.governance.decision             # <<<<<<<<<<<<<<
  *         self.summary.duration_ms = round(self.metrics.performance.total_latency_ms, 2)
  *         self.summary.tools_used = len(self.tool_calls)
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 386, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 390, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_decision); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 386, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_decision); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 390, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 386, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 390, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_governance, __pyx_t_2) < (0)) __PYX_ERR(0, 386, __pyx_L1_error)
+  if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_governance, __pyx_t_2) < (0)) __PYX_ERR(0, 390, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":387
+  /* "aegis/packages/observability/models.py":391
  *         self.summary.risk_level = self.layer1.risk_level
  *         self.summary.governance = self.governance.decision
  *         self.summary.duration_ms = round(self.metrics.performance.total_latency_ms, 2)             # <<<<<<<<<<<<<<
@@ -3748,12 +3885,12 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  *         self.summary.approval_required = self.governance.approval_required
 */
   __pyx_t_2 = NULL;
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_metrics); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 387, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_metrics); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 391, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_performance); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 387, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_performance); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 391, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_total_latency_ms); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 387, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_total_latency_ms); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 391, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
   __pyx_t_5 = 1;
@@ -3762,53 +3899,53 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_builtin_round, __pyx_callargs+__pyx_t_5, (3-__pyx_t_5) | (__pyx_t_5*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 387, __pyx_L1_error)
+    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 391, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
   }
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 387, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 391, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  if (__Pyx_PyObject_SetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_duration_ms, __pyx_t_1) < (0)) __PYX_ERR(0, 387, __pyx_L1_error)
+  if (__Pyx_PyObject_SetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_duration_ms, __pyx_t_1) < (0)) __PYX_ERR(0, 391, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
 
-  /* "aegis/packages/observability/models.py":388
+  /* "aegis/packages/observability/models.py":392
  *         self.summary.governance = self.governance.decision
  *         self.summary.duration_ms = round(self.metrics.performance.total_latency_ms, 2)
  *         self.summary.tools_used = len(self.tool_calls)             # <<<<<<<<<<<<<<
  *         self.summary.approval_required = self.governance.approval_required
  * 
 */
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_tool_calls); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 388, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_tool_calls); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 392, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  __pyx_t_6 = PyObject_Length(__pyx_t_3); if (unlikely(__pyx_t_6 == ((Py_ssize_t)-1))) __PYX_ERR(0, 388, __pyx_L1_error)
+  __pyx_t_6 = PyObject_Length(__pyx_t_3); if (unlikely(__pyx_t_6 == ((Py_ssize_t)-1))) __PYX_ERR(0, 392, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-  __pyx_t_3 = PyLong_FromSsize_t(__pyx_t_6); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 388, __pyx_L1_error)
+  __pyx_t_3 = PyLong_FromSsize_t(__pyx_t_6); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 392, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 388, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 392, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_tools_used, __pyx_t_3) < (0)) __PYX_ERR(0, 388, __pyx_L1_error)
+  if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_tools_used, __pyx_t_3) < (0)) __PYX_ERR(0, 392, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":389
+  /* "aegis/packages/observability/models.py":393
  *         self.summary.duration_ms = round(self.metrics.performance.total_latency_ms, 2)
  *         self.summary.tools_used = len(self.tool_calls)
  *         self.summary.approval_required = self.governance.approval_required             # <<<<<<<<<<<<<<
  * 
  *     def compute_governance_score(self) -> None:
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 389, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 393, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_approval_required); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 389, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_approval_required); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 393, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 389, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 393, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_approval_required, __pyx_t_3) < (0)) __PYX_ERR(0, 389, __pyx_L1_error)
+  if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_approval_required, __pyx_t_3) < (0)) __PYX_ERR(0, 393, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":382
+  /* "aegis/packages/observability/models.py":386
  *         ))
  * 
  *     def compute_summary(self) -> None:             # <<<<<<<<<<<<<<
@@ -3832,7 +3969,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   return __pyx_r;
 }
 
-/* "aegis/packages/observability/models.py":391
+/* "aegis/packages/observability/models.py":395
  *         self.summary.approval_required = self.governance.approval_required
  * 
  *     def compute_governance_score(self) -> None:             # <<<<<<<<<<<<<<
@@ -3841,16 +3978,16 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_5compute_governance_score(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_7compute_governance_score(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_4compute_governance_score, "\n        Compute the governance quality score.\n\n        Scoring is deterministic and measurable \342\200\224 see ScoreBreakdown docstring.\n        ");
-static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_5compute_governance_score = {"compute_governance_score", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_5compute_governance_score, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_4compute_governance_score};
-static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_5compute_governance_score(PyObject *__pyx_self, 
+PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_6compute_governance_score, "\n        Compute the governance quality score.\n\n        Scoring is deterministic and measurable \342\200\224 see ScoreBreakdown docstring.\n        ");
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_7compute_governance_score = {"compute_governance_score", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_7compute_governance_score, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_6compute_governance_score};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_7compute_governance_score(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -3880,32 +4017,32 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 391, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 395, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 391, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 395, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "compute_governance_score", 0) < (0)) __PYX_ERR(0, 391, __pyx_L3_error)
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "compute_governance_score", 0) < (0)) __PYX_ERR(0, 395, __pyx_L3_error)
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("compute_governance_score", 1, 1, 1, i); __PYX_ERR(0, 391, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("compute_governance_score", 1, 1, 1, i); __PYX_ERR(0, 395, __pyx_L3_error) }
       }
     } else if (unlikely(__pyx_nargs != 1)) {
       goto __pyx_L5_argtuple_error;
     } else {
       values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 391, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 395, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("compute_governance_score", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 391, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("compute_governance_score", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 395, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -3916,7 +4053,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_4compute_governance_score(__pyx_self, __pyx_v_self);
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_6compute_governance_score(__pyx_self, __pyx_v_self);
 
   /* function exit code */
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
@@ -3926,9 +4063,9 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_4compute_governance_score(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_6compute_governance_score(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
   PyObject *__pyx_v_breakdown = NULL;
-  PyObject *__pyx_v_warnings = 0;
+  PyObject *__pyx_v_warnings = NULL;
   Py_ssize_t __pyx_v_allowed_count;
   Py_ssize_t __pyx_v_used_count;
   PyObject *__pyx_v_risk = NULL;
@@ -3950,7 +4087,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("compute_governance_score", 0);
 
-  /* "aegis/packages/observability/models.py":397
+  /* "aegis/packages/observability/models.py":401
  *         Scoring is deterministic and measurable  see ScoreBreakdown docstring.
  *         """
  *         breakdown = ScoreBreakdown()             # <<<<<<<<<<<<<<
@@ -3958,7 +4095,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  * 
 */
   __pyx_t_2 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_ScoreBreakdown); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 397, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_ScoreBreakdown); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 401, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
   __pyx_t_4 = 1;
   #if CYTHON_UNPACK_METHODS
@@ -3977,56 +4114,56 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_3, __pyx_callargs+__pyx_t_4, (1-__pyx_t_4) | (__pyx_t_4*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 397, __pyx_L1_error)
+    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 401, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
   }
   __pyx_v_breakdown = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":398
+  /* "aegis/packages/observability/models.py":402
  *         """
  *         breakdown = ScoreBreakdown()
  *         warnings: List[str] = []             # <<<<<<<<<<<<<<
  * 
  *         # request_validation (20 pts): 20 if is_safe=True, else 0
 */
-  __pyx_t_1 = PyList_New(0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 398, __pyx_L1_error)
+  __pyx_t_1 = PyList_New(0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 402, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __pyx_v_warnings = ((PyObject*)__pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":401
+  /* "aegis/packages/observability/models.py":405
  * 
  *         # request_validation (20 pts): 20 if is_safe=True, else 0
  *         if self.layer1.validation_result.get("is_safe", False):             # <<<<<<<<<<<<<<
  *             breakdown.request_validation = 20
  *         else:
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_layer1); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 401, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_layer1); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 405, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_validation_result); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 401, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_validation_result); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 405, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_get); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 401, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_get); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 405, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-  __pyx_t_3 = __Pyx_PyObject_Call(__pyx_t_1, __pyx_mstate_global->__pyx_tuple[0], NULL); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 401, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_Call(__pyx_t_1, __pyx_mstate_global->__pyx_tuple[0], NULL); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 405, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_3); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 401, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_3); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 405, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
   if (__pyx_t_5) {
 
-    /* "aegis/packages/observability/models.py":402
+    /* "aegis/packages/observability/models.py":406
  *         # request_validation (20 pts): 20 if is_safe=True, else 0
  *         if self.layer1.validation_result.get("is_safe", False):
  *             breakdown.request_validation = 20             # <<<<<<<<<<<<<<
  *         else:
  *             breakdown.request_validation = 0
 */
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_request_validation, __pyx_mstate_global->__pyx_int_20) < (0)) __PYX_ERR(0, 402, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_request_validation, __pyx_mstate_global->__pyx_int_20) < (0)) __PYX_ERR(0, 406, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":401
+    /* "aegis/packages/observability/models.py":405
  * 
  *         # request_validation (20 pts): 20 if is_safe=True, else 0
  *         if self.layer1.validation_result.get("is_safe", False):             # <<<<<<<<<<<<<<
@@ -4036,7 +4173,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     goto __pyx_L3;
   }
 
-  /* "aegis/packages/observability/models.py":404
+  /* "aegis/packages/observability/models.py":408
  *             breakdown.request_validation = 20
  *         else:
  *             breakdown.request_validation = 0             # <<<<<<<<<<<<<<
@@ -4044,49 +4181,49 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  * 
 */
   /*else*/ {
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_request_validation, __pyx_mstate_global->__pyx_int_0) < (0)) __PYX_ERR(0, 404, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_request_validation, __pyx_mstate_global->__pyx_int_0) < (0)) __PYX_ERR(0, 408, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":405
+    /* "aegis/packages/observability/models.py":409
  *         else:
  *             breakdown.request_validation = 0
  *             warnings.append("Request failed validation")             # <<<<<<<<<<<<<<
  * 
  *         # least_privilege (20 pts): 20 if used  allowed, else 10
 */
-    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Request_failed_validation); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 405, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Request_failed_validation); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 409, __pyx_L1_error)
   }
   __pyx_L3:;
 
-  /* "aegis/packages/observability/models.py":408
+  /* "aegis/packages/observability/models.py":412
  * 
  *         # least_privilege (20 pts): 20 if used  allowed, else 10
  *         allowed_count = len(self.layer1.allowed_tools)             # <<<<<<<<<<<<<<
  *         used_count = len(self.tool_calls)
  *         if allowed_count == 0 and used_count == 0:
 */
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_layer1); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 408, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_layer1); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 412, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_allowed_tools); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 408, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_allowed_tools); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 412, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-  __pyx_t_7 = PyObject_Length(__pyx_t_1); if (unlikely(__pyx_t_7 == ((Py_ssize_t)-1))) __PYX_ERR(0, 408, __pyx_L1_error)
+  __pyx_t_7 = PyObject_Length(__pyx_t_1); if (unlikely(__pyx_t_7 == ((Py_ssize_t)-1))) __PYX_ERR(0, 412, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   __pyx_v_allowed_count = __pyx_t_7;
 
-  /* "aegis/packages/observability/models.py":409
+  /* "aegis/packages/observability/models.py":413
  *         # least_privilege (20 pts): 20 if used  allowed, else 10
  *         allowed_count = len(self.layer1.allowed_tools)
  *         used_count = len(self.tool_calls)             # <<<<<<<<<<<<<<
  *         if allowed_count == 0 and used_count == 0:
  *             breakdown.least_privilege = 20
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_tool_calls); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 409, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_tool_calls); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 413, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_7 = PyObject_Length(__pyx_t_1); if (unlikely(__pyx_t_7 == ((Py_ssize_t)-1))) __PYX_ERR(0, 409, __pyx_L1_error)
+  __pyx_t_7 = PyObject_Length(__pyx_t_1); if (unlikely(__pyx_t_7 == ((Py_ssize_t)-1))) __PYX_ERR(0, 413, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   __pyx_v_used_count = __pyx_t_7;
 
-  /* "aegis/packages/observability/models.py":410
+  /* "aegis/packages/observability/models.py":414
  *         allowed_count = len(self.layer1.allowed_tools)
  *         used_count = len(self.tool_calls)
  *         if allowed_count == 0 and used_count == 0:             # <<<<<<<<<<<<<<
@@ -4104,16 +4241,16 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   __pyx_L5_bool_binop_done:;
   if (__pyx_t_5) {
 
-    /* "aegis/packages/observability/models.py":411
+    /* "aegis/packages/observability/models.py":415
  *         used_count = len(self.tool_calls)
  *         if allowed_count == 0 and used_count == 0:
  *             breakdown.least_privilege = 20             # <<<<<<<<<<<<<<
  *         elif used_count <= allowed_count:
  *             breakdown.least_privilege = 20
 */
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_least_privilege, __pyx_mstate_global->__pyx_int_20) < (0)) __PYX_ERR(0, 411, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_least_privilege, __pyx_mstate_global->__pyx_int_20) < (0)) __PYX_ERR(0, 415, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":410
+    /* "aegis/packages/observability/models.py":414
  *         allowed_count = len(self.layer1.allowed_tools)
  *         used_count = len(self.tool_calls)
  *         if allowed_count == 0 and used_count == 0:             # <<<<<<<<<<<<<<
@@ -4123,7 +4260,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     goto __pyx_L4;
   }
 
-  /* "aegis/packages/observability/models.py":412
+  /* "aegis/packages/observability/models.py":416
  *         if allowed_count == 0 and used_count == 0:
  *             breakdown.least_privilege = 20
  *         elif used_count <= allowed_count:             # <<<<<<<<<<<<<<
@@ -4133,16 +4270,16 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   __pyx_t_5 = (__pyx_v_used_count <= __pyx_v_allowed_count);
   if (__pyx_t_5) {
 
-    /* "aegis/packages/observability/models.py":413
+    /* "aegis/packages/observability/models.py":417
  *             breakdown.least_privilege = 20
  *         elif used_count <= allowed_count:
  *             breakdown.least_privilege = 20             # <<<<<<<<<<<<<<
  *         else:
  *             breakdown.least_privilege = 10
 */
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_least_privilege, __pyx_mstate_global->__pyx_int_20) < (0)) __PYX_ERR(0, 413, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_least_privilege, __pyx_mstate_global->__pyx_int_20) < (0)) __PYX_ERR(0, 417, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":412
+    /* "aegis/packages/observability/models.py":416
  *         if allowed_count == 0 and used_count == 0:
  *             breakdown.least_privilege = 20
  *         elif used_count <= allowed_count:             # <<<<<<<<<<<<<<
@@ -4152,7 +4289,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     goto __pyx_L4;
   }
 
-  /* "aegis/packages/observability/models.py":415
+  /* "aegis/packages/observability/models.py":419
  *             breakdown.least_privilege = 20
  *         else:
  *             breakdown.least_privilege = 10             # <<<<<<<<<<<<<<
@@ -4160,54 +4297,54 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  * 
 */
   /*else*/ {
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_least_privilege, __pyx_mstate_global->__pyx_int_10) < (0)) __PYX_ERR(0, 415, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_least_privilege, __pyx_mstate_global->__pyx_int_10) < (0)) __PYX_ERR(0, 419, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":416
+    /* "aegis/packages/observability/models.py":420
  *         else:
  *             breakdown.least_privilege = 10
  *             warnings.append("Tools used exceeded allowed tools")             # <<<<<<<<<<<<<<
  * 
  *         # policy_compliance (20 pts): 20 if PASS/PENDING, 0 if VIOLATION
 */
-    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Tools_used_exceeded_allowed_tool); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 416, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Tools_used_exceeded_allowed_tool); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 420, __pyx_L1_error)
   }
   __pyx_L4:;
 
-  /* "aegis/packages/observability/models.py":419
+  /* "aegis/packages/observability/models.py":423
  * 
  *         # policy_compliance (20 pts): 20 if PASS/PENDING, 0 if VIOLATION
  *         if self.governance.policy_result in ("PASS", "PENDING"):             # <<<<<<<<<<<<<<
  *             breakdown.policy_compliance = 20
  *         elif self.governance.policy_result == "VIOLATION":
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 419, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 423, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_policy_result); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 419, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_policy_result); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 423, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  __pyx_t_8 = (__Pyx_PyUnicode_Equals(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_PASS, Py_EQ)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 419, __pyx_L1_error)
+  __pyx_t_8 = (__Pyx_PyUnicode_Equals(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_PASS, Py_EQ)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 423, __pyx_L1_error)
   if (!__pyx_t_8) {
   } else {
     __pyx_t_5 = __pyx_t_8;
     goto __pyx_L8_bool_binop_done;
   }
-  __pyx_t_8 = (__Pyx_PyUnicode_Equals(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_PENDING, Py_EQ)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 419, __pyx_L1_error)
+  __pyx_t_8 = (__Pyx_PyUnicode_Equals(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_PENDING, Py_EQ)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 423, __pyx_L1_error)
   __pyx_t_5 = __pyx_t_8;
   __pyx_L8_bool_binop_done:;
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
   __pyx_t_8 = __pyx_t_5;
   if (__pyx_t_8) {
 
-    /* "aegis/packages/observability/models.py":420
+    /* "aegis/packages/observability/models.py":424
  *         # policy_compliance (20 pts): 20 if PASS/PENDING, 0 if VIOLATION
  *         if self.governance.policy_result in ("PASS", "PENDING"):
  *             breakdown.policy_compliance = 20             # <<<<<<<<<<<<<<
  *         elif self.governance.policy_result == "VIOLATION":
  *             breakdown.policy_compliance = 0
 */
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_policy_compliance, __pyx_mstate_global->__pyx_int_20) < (0)) __PYX_ERR(0, 420, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_policy_compliance, __pyx_mstate_global->__pyx_int_20) < (0)) __PYX_ERR(0, 424, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":419
+    /* "aegis/packages/observability/models.py":423
  * 
  *         # policy_compliance (20 pts): 20 if PASS/PENDING, 0 if VIOLATION
  *         if self.governance.policy_result in ("PASS", "PENDING"):             # <<<<<<<<<<<<<<
@@ -4217,41 +4354,41 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     goto __pyx_L7;
   }
 
-  /* "aegis/packages/observability/models.py":421
+  /* "aegis/packages/observability/models.py":425
  *         if self.governance.policy_result in ("PASS", "PENDING"):
  *             breakdown.policy_compliance = 20
  *         elif self.governance.policy_result == "VIOLATION":             # <<<<<<<<<<<<<<
  *             breakdown.policy_compliance = 0
  *             warnings.append("Policy violation detected")
 */
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 421, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 425, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_policy_result); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 421, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_policy_result); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 425, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-  __pyx_t_8 = (__Pyx_PyUnicode_Equals(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_VIOLATION, Py_EQ)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 421, __pyx_L1_error)
+  __pyx_t_8 = (__Pyx_PyUnicode_Equals(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_VIOLATION, Py_EQ)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 425, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   if (__pyx_t_8) {
 
-    /* "aegis/packages/observability/models.py":422
+    /* "aegis/packages/observability/models.py":426
  *             breakdown.policy_compliance = 20
  *         elif self.governance.policy_result == "VIOLATION":
  *             breakdown.policy_compliance = 0             # <<<<<<<<<<<<<<
  *             warnings.append("Policy violation detected")
  *         else:
 */
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_policy_compliance, __pyx_mstate_global->__pyx_int_0) < (0)) __PYX_ERR(0, 422, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_policy_compliance, __pyx_mstate_global->__pyx_int_0) < (0)) __PYX_ERR(0, 426, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":423
+    /* "aegis/packages/observability/models.py":427
  *         elif self.governance.policy_result == "VIOLATION":
  *             breakdown.policy_compliance = 0
  *             warnings.append("Policy violation detected")             # <<<<<<<<<<<<<<
  *         else:
  *             breakdown.policy_compliance = 15
 */
-    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Policy_violation_detected); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 423, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Policy_violation_detected); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 427, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":421
+    /* "aegis/packages/observability/models.py":425
  *         if self.governance.policy_result in ("PASS", "PENDING"):
  *             breakdown.policy_compliance = 20
  *         elif self.governance.policy_result == "VIOLATION":             # <<<<<<<<<<<<<<
@@ -4261,7 +4398,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     goto __pyx_L7;
   }
 
-  /* "aegis/packages/observability/models.py":425
+  /* "aegis/packages/observability/models.py":429
  *             warnings.append("Policy violation detected")
  *         else:
  *             breakdown.policy_compliance = 15             # <<<<<<<<<<<<<<
@@ -4269,45 +4406,45 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  *         # tool_authorization (20 pts): 20 if PASS/PENDING, 0 if FAIL
 */
   /*else*/ {
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_policy_compliance, __pyx_mstate_global->__pyx_int_15) < (0)) __PYX_ERR(0, 425, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_policy_compliance, __pyx_mstate_global->__pyx_int_15) < (0)) __PYX_ERR(0, 429, __pyx_L1_error)
   }
   __pyx_L7:;
 
-  /* "aegis/packages/observability/models.py":428
+  /* "aegis/packages/observability/models.py":432
  * 
  *         # tool_authorization (20 pts): 20 if PASS/PENDING, 0 if FAIL
  *         if self.governance.authorization_result in ("PASS", "PENDING"):             # <<<<<<<<<<<<<<
  *             breakdown.tool_authorization = 20
  *         else:
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 428, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 432, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_authorization_result); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 428, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_authorization_result); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 432, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  __pyx_t_5 = (__Pyx_PyUnicode_Equals(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_PASS, Py_EQ)); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 428, __pyx_L1_error)
+  __pyx_t_5 = (__Pyx_PyUnicode_Equals(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_PASS, Py_EQ)); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 432, __pyx_L1_error)
   if (!__pyx_t_5) {
   } else {
     __pyx_t_8 = __pyx_t_5;
     goto __pyx_L11_bool_binop_done;
   }
-  __pyx_t_5 = (__Pyx_PyUnicode_Equals(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_PENDING, Py_EQ)); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 428, __pyx_L1_error)
+  __pyx_t_5 = (__Pyx_PyUnicode_Equals(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_PENDING, Py_EQ)); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 432, __pyx_L1_error)
   __pyx_t_8 = __pyx_t_5;
   __pyx_L11_bool_binop_done:;
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
   __pyx_t_5 = __pyx_t_8;
   if (__pyx_t_5) {
 
-    /* "aegis/packages/observability/models.py":429
+    /* "aegis/packages/observability/models.py":433
  *         # tool_authorization (20 pts): 20 if PASS/PENDING, 0 if FAIL
  *         if self.governance.authorization_result in ("PASS", "PENDING"):
  *             breakdown.tool_authorization = 20             # <<<<<<<<<<<<<<
  *         else:
  *             breakdown.tool_authorization = 0
 */
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_tool_authorization, __pyx_mstate_global->__pyx_int_20) < (0)) __PYX_ERR(0, 429, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_tool_authorization, __pyx_mstate_global->__pyx_int_20) < (0)) __PYX_ERR(0, 433, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":428
+    /* "aegis/packages/observability/models.py":432
  * 
  *         # tool_authorization (20 pts): 20 if PASS/PENDING, 0 if FAIL
  *         if self.governance.authorization_result in ("PASS", "PENDING"):             # <<<<<<<<<<<<<<
@@ -4317,7 +4454,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     goto __pyx_L10;
   }
 
-  /* "aegis/packages/observability/models.py":431
+  /* "aegis/packages/observability/models.py":435
  *             breakdown.tool_authorization = 20
  *         else:
  *             breakdown.tool_authorization = 0             # <<<<<<<<<<<<<<
@@ -4325,50 +4462,50 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  * 
 */
   /*else*/ {
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_tool_authorization, __pyx_mstate_global->__pyx_int_0) < (0)) __PYX_ERR(0, 431, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_tool_authorization, __pyx_mstate_global->__pyx_int_0) < (0)) __PYX_ERR(0, 435, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":432
+    /* "aegis/packages/observability/models.py":436
  *         else:
  *             breakdown.tool_authorization = 0
  *             warnings.append("Tool authorization failed")             # <<<<<<<<<<<<<<
  * 
  *         # runtime_integrity (20 pts): 20 if SUCCESS, 5 if FAILED, 10 otherwise
 */
-    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Tool_authorization_failed); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 432, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Tool_authorization_failed); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 436, __pyx_L1_error)
   }
   __pyx_L10:;
 
-  /* "aegis/packages/observability/models.py":435
+  /* "aegis/packages/observability/models.py":439
  * 
  *         # runtime_integrity (20 pts): 20 if SUCCESS, 5 if FAILED, 10 otherwise
  *         if self.status == ExecutionStatus.SUCCESS:             # <<<<<<<<<<<<<<
  *             breakdown.runtime_integrity = 20
  *         elif self.status in (ExecutionStatus.FAILED, ExecutionStatus.BLOCKED):
 */
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 435, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 439, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  __Pyx_GetModuleGlobalName(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 435, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 439, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_SUCCESS); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 435, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_SUCCESS); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 439, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  __pyx_t_1 = PyObject_RichCompare(__pyx_t_3, __pyx_t_2, Py_EQ); __Pyx_XGOTREF(__pyx_t_1); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 435, __pyx_L1_error)
+  __pyx_t_1 = PyObject_RichCompare(__pyx_t_3, __pyx_t_2, Py_EQ); __Pyx_XGOTREF(__pyx_t_1); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 439, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 435, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 439, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   if (__pyx_t_5) {
 
-    /* "aegis/packages/observability/models.py":436
+    /* "aegis/packages/observability/models.py":440
  *         # runtime_integrity (20 pts): 20 if SUCCESS, 5 if FAILED, 10 otherwise
  *         if self.status == ExecutionStatus.SUCCESS:
  *             breakdown.runtime_integrity = 20             # <<<<<<<<<<<<<<
  *         elif self.status in (ExecutionStatus.FAILED, ExecutionStatus.BLOCKED):
  *             breakdown.runtime_integrity = 5
 */
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity, __pyx_mstate_global->__pyx_int_20) < (0)) __PYX_ERR(0, 436, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity, __pyx_mstate_global->__pyx_int_20) < (0)) __PYX_ERR(0, 440, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":435
+    /* "aegis/packages/observability/models.py":439
  * 
  *         # runtime_integrity (20 pts): 20 if SUCCESS, 5 if FAILED, 10 otherwise
  *         if self.status == ExecutionStatus.SUCCESS:             # <<<<<<<<<<<<<<
@@ -4378,37 +4515,37 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     goto __pyx_L13;
   }
 
-  /* "aegis/packages/observability/models.py":437
+  /* "aegis/packages/observability/models.py":441
  *         if self.status == ExecutionStatus.SUCCESS:
  *             breakdown.runtime_integrity = 20
  *         elif self.status in (ExecutionStatus.FAILED, ExecutionStatus.BLOCKED):             # <<<<<<<<<<<<<<
  *             breakdown.runtime_integrity = 5
  *             warnings.append("Execution failed or blocked")
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 437, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 441, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __Pyx_GetModuleGlobalName(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 437, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 441, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_FAILED); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 437, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_FAILED); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 441, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-  __pyx_t_2 = PyObject_RichCompare(__pyx_t_1, __pyx_t_3, Py_EQ); __Pyx_XGOTREF(__pyx_t_2); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 437, __pyx_L1_error)
+  __pyx_t_2 = PyObject_RichCompare(__pyx_t_1, __pyx_t_3, Py_EQ); __Pyx_XGOTREF(__pyx_t_2); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 441, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-  __pyx_t_8 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 437, __pyx_L1_error)
+  __pyx_t_8 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 441, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   if (!__pyx_t_8) {
   } else {
     __pyx_t_5 = __pyx_t_8;
     goto __pyx_L14_bool_binop_done;
   }
-  __Pyx_GetModuleGlobalName(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 437, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 441, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_BLOCKED); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 437, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_BLOCKED); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 441, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-  __pyx_t_2 = PyObject_RichCompare(__pyx_t_1, __pyx_t_3, Py_EQ); __Pyx_XGOTREF(__pyx_t_2); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 437, __pyx_L1_error)
+  __pyx_t_2 = PyObject_RichCompare(__pyx_t_1, __pyx_t_3, Py_EQ); __Pyx_XGOTREF(__pyx_t_2); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 441, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-  __pyx_t_8 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 437, __pyx_L1_error)
+  __pyx_t_8 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 441, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   __pyx_t_5 = __pyx_t_8;
   __pyx_L14_bool_binop_done:;
@@ -4416,25 +4553,25 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   __pyx_t_8 = __pyx_t_5;
   if (__pyx_t_8) {
 
-    /* "aegis/packages/observability/models.py":438
+    /* "aegis/packages/observability/models.py":442
  *             breakdown.runtime_integrity = 20
  *         elif self.status in (ExecutionStatus.FAILED, ExecutionStatus.BLOCKED):
  *             breakdown.runtime_integrity = 5             # <<<<<<<<<<<<<<
  *             warnings.append("Execution failed or blocked")
  *         else:
 */
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity, __pyx_mstate_global->__pyx_int_5) < (0)) __PYX_ERR(0, 438, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity, __pyx_mstate_global->__pyx_int_5) < (0)) __PYX_ERR(0, 442, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":439
+    /* "aegis/packages/observability/models.py":443
  *         elif self.status in (ExecutionStatus.FAILED, ExecutionStatus.BLOCKED):
  *             breakdown.runtime_integrity = 5
  *             warnings.append("Execution failed or blocked")             # <<<<<<<<<<<<<<
  *         else:
  *             breakdown.runtime_integrity = 10
 */
-    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Execution_failed_or_blocked); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 439, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Execution_failed_or_blocked); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 443, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":437
+    /* "aegis/packages/observability/models.py":441
  *         if self.status == ExecutionStatus.SUCCESS:
  *             breakdown.runtime_integrity = 20
  *         elif self.status in (ExecutionStatus.FAILED, ExecutionStatus.BLOCKED):             # <<<<<<<<<<<<<<
@@ -4444,7 +4581,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     goto __pyx_L13;
   }
 
-  /* "aegis/packages/observability/models.py":441
+  /* "aegis/packages/observability/models.py":445
  *             warnings.append("Execution failed or blocked")
  *         else:
  *             breakdown.runtime_integrity = 10             # <<<<<<<<<<<<<<
@@ -4452,20 +4589,20 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  *         # Risk-level cap on runtime_integrity
 */
   /*else*/ {
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity, __pyx_mstate_global->__pyx_int_10) < (0)) __PYX_ERR(0, 441, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity, __pyx_mstate_global->__pyx_int_10) < (0)) __PYX_ERR(0, 445, __pyx_L1_error)
   }
   __pyx_L13:;
 
-  /* "aegis/packages/observability/models.py":444
+  /* "aegis/packages/observability/models.py":448
  * 
  *         # Risk-level cap on runtime_integrity
  *         risk = self.layer1.risk_level.upper()             # <<<<<<<<<<<<<<
  *         if risk == "MEDIUM":
  *             warnings.append("Medium risk request")
 */
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_layer1); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 444, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_layer1); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 448, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_risk_level); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 444, __pyx_L1_error)
+  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_risk_level); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 448, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
   __pyx_t_2 = __pyx_t_9;
@@ -4476,32 +4613,32 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_upper, __pyx_callargs+__pyx_t_4, (1-__pyx_t_4) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
     __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
-    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 444, __pyx_L1_error)
+    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 448, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
   }
   __pyx_v_risk = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":445
+  /* "aegis/packages/observability/models.py":449
  *         # Risk-level cap on runtime_integrity
  *         risk = self.layer1.risk_level.upper()
  *         if risk == "MEDIUM":             # <<<<<<<<<<<<<<
  *             warnings.append("Medium risk request")
  *         elif risk == "HIGH":
 */
-  __pyx_t_8 = (__Pyx_PyUnicode_Equals(__pyx_v_risk, __pyx_mstate_global->__pyx_n_u_MEDIUM, Py_EQ)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 445, __pyx_L1_error)
+  __pyx_t_8 = (__Pyx_PyUnicode_Equals(__pyx_v_risk, __pyx_mstate_global->__pyx_n_u_MEDIUM, Py_EQ)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 449, __pyx_L1_error)
   if (__pyx_t_8) {
 
-    /* "aegis/packages/observability/models.py":446
+    /* "aegis/packages/observability/models.py":450
  *         risk = self.layer1.risk_level.upper()
  *         if risk == "MEDIUM":
  *             warnings.append("Medium risk request")             # <<<<<<<<<<<<<<
  *         elif risk == "HIGH":
  *             warnings.append("High risk request")
 */
-    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Medium_risk_request); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 446, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Medium_risk_request); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 450, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":445
+    /* "aegis/packages/observability/models.py":449
  *         # Risk-level cap on runtime_integrity
  *         risk = self.layer1.risk_level.upper()
  *         if risk == "MEDIUM":             # <<<<<<<<<<<<<<
@@ -4511,26 +4648,26 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     goto __pyx_L16;
   }
 
-  /* "aegis/packages/observability/models.py":447
+  /* "aegis/packages/observability/models.py":451
  *         if risk == "MEDIUM":
  *             warnings.append("Medium risk request")
  *         elif risk == "HIGH":             # <<<<<<<<<<<<<<
  *             warnings.append("High risk request")
  *             breakdown.runtime_integrity = min(breakdown.runtime_integrity, 15)
 */
-  __pyx_t_8 = (__Pyx_PyUnicode_Equals(__pyx_v_risk, __pyx_mstate_global->__pyx_n_u_HIGH, Py_EQ)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 447, __pyx_L1_error)
+  __pyx_t_8 = (__Pyx_PyUnicode_Equals(__pyx_v_risk, __pyx_mstate_global->__pyx_n_u_HIGH, Py_EQ)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 451, __pyx_L1_error)
   if (__pyx_t_8) {
 
-    /* "aegis/packages/observability/models.py":448
+    /* "aegis/packages/observability/models.py":452
  *             warnings.append("Medium risk request")
  *         elif risk == "HIGH":
  *             warnings.append("High risk request")             # <<<<<<<<<<<<<<
  *             breakdown.runtime_integrity = min(breakdown.runtime_integrity, 15)
  *         elif risk == "CRITICAL":
 */
-    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_High_risk_request); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 448, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_High_risk_request); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 452, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":449
+    /* "aegis/packages/observability/models.py":453
  *         elif risk == "HIGH":
  *             warnings.append("High risk request")
  *             breakdown.runtime_integrity = min(breakdown.runtime_integrity, 15)             # <<<<<<<<<<<<<<
@@ -4538,16 +4675,16 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  *             warnings.append("Critical risk request")
 */
     __pyx_t_10 = 15;
-    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 449, __pyx_L1_error)
+    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 453, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
-    __pyx_t_2 = __Pyx_PyLong_From_long(__pyx_t_10); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 449, __pyx_L1_error)
+    __pyx_t_2 = __Pyx_PyLong_From_long(__pyx_t_10); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 453, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
-    __pyx_t_3 = PyObject_RichCompare(__pyx_t_2, __pyx_t_1, Py_LT); __Pyx_XGOTREF(__pyx_t_3); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 449, __pyx_L1_error)
+    __pyx_t_3 = PyObject_RichCompare(__pyx_t_2, __pyx_t_1, Py_LT); __Pyx_XGOTREF(__pyx_t_3); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 453, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-    __pyx_t_8 = __Pyx_PyObject_IsTrue(__pyx_t_3); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 449, __pyx_L1_error)
+    __pyx_t_8 = __Pyx_PyObject_IsTrue(__pyx_t_3); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 453, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
     if (__pyx_t_8) {
-      __pyx_t_3 = __Pyx_PyLong_From_long(__pyx_t_10); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 449, __pyx_L1_error)
+      __pyx_t_3 = __Pyx_PyLong_From_long(__pyx_t_10); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 453, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_3);
       __pyx_t_9 = __pyx_t_3;
       __pyx_t_3 = 0;
@@ -4559,10 +4696,10 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __pyx_t_1 = __pyx_t_9;
     __Pyx_INCREF(__pyx_t_1);
     __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity, __pyx_t_1) < (0)) __PYX_ERR(0, 449, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity, __pyx_t_1) < (0)) __PYX_ERR(0, 453, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-    /* "aegis/packages/observability/models.py":447
+    /* "aegis/packages/observability/models.py":451
  *         if risk == "MEDIUM":
  *             warnings.append("Medium risk request")
  *         elif risk == "HIGH":             # <<<<<<<<<<<<<<
@@ -4572,26 +4709,26 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     goto __pyx_L16;
   }
 
-  /* "aegis/packages/observability/models.py":450
+  /* "aegis/packages/observability/models.py":454
  *             warnings.append("High risk request")
  *             breakdown.runtime_integrity = min(breakdown.runtime_integrity, 15)
  *         elif risk == "CRITICAL":             # <<<<<<<<<<<<<<
  *             warnings.append("Critical risk request")
  *             breakdown.runtime_integrity = min(breakdown.runtime_integrity, 10)
 */
-  __pyx_t_8 = (__Pyx_PyUnicode_Equals(__pyx_v_risk, __pyx_mstate_global->__pyx_n_u_CRITICAL, Py_EQ)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 450, __pyx_L1_error)
+  __pyx_t_8 = (__Pyx_PyUnicode_Equals(__pyx_v_risk, __pyx_mstate_global->__pyx_n_u_CRITICAL, Py_EQ)); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 454, __pyx_L1_error)
   if (__pyx_t_8) {
 
-    /* "aegis/packages/observability/models.py":451
+    /* "aegis/packages/observability/models.py":455
  *             breakdown.runtime_integrity = min(breakdown.runtime_integrity, 15)
  *         elif risk == "CRITICAL":
  *             warnings.append("Critical risk request")             # <<<<<<<<<<<<<<
  *             breakdown.runtime_integrity = min(breakdown.runtime_integrity, 10)
  * 
 */
-    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Critical_risk_request); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 451, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyList_Append(__pyx_v_warnings, __pyx_mstate_global->__pyx_kp_u_Critical_risk_request); if (unlikely(__pyx_t_6 == ((int)-1))) __PYX_ERR(0, 455, __pyx_L1_error)
 
-    /* "aegis/packages/observability/models.py":452
+    /* "aegis/packages/observability/models.py":456
  *         elif risk == "CRITICAL":
  *             warnings.append("Critical risk request")
  *             breakdown.runtime_integrity = min(breakdown.runtime_integrity, 10)             # <<<<<<<<<<<<<<
@@ -4599,16 +4736,16 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  *         total = (
 */
     __pyx_t_10 = 10;
-    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 452, __pyx_L1_error)
+    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 456, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
-    __pyx_t_3 = __Pyx_PyLong_From_long(__pyx_t_10); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 452, __pyx_L1_error)
+    __pyx_t_3 = __Pyx_PyLong_From_long(__pyx_t_10); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 456, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
-    __pyx_t_2 = PyObject_RichCompare(__pyx_t_3, __pyx_t_1, Py_LT); __Pyx_XGOTREF(__pyx_t_2); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 452, __pyx_L1_error)
+    __pyx_t_2 = PyObject_RichCompare(__pyx_t_3, __pyx_t_1, Py_LT); __Pyx_XGOTREF(__pyx_t_2); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 456, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-    __pyx_t_8 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 452, __pyx_L1_error)
+    __pyx_t_8 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_8 < 0))) __PYX_ERR(0, 456, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
     if (__pyx_t_8) {
-      __pyx_t_2 = __Pyx_PyLong_From_long(__pyx_t_10); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 452, __pyx_L1_error)
+      __pyx_t_2 = __Pyx_PyLong_From_long(__pyx_t_10); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 456, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_2);
       __pyx_t_9 = __pyx_t_2;
       __pyx_t_2 = 0;
@@ -4620,10 +4757,10 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __pyx_t_1 = __pyx_t_9;
     __Pyx_INCREF(__pyx_t_1);
     __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity, __pyx_t_1) < (0)) __PYX_ERR(0, 452, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity, __pyx_t_1) < (0)) __PYX_ERR(0, 456, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-    /* "aegis/packages/observability/models.py":450
+    /* "aegis/packages/observability/models.py":454
  *             warnings.append("High risk request")
  *             breakdown.runtime_integrity = min(breakdown.runtime_integrity, 15)
  *         elif risk == "CRITICAL":             # <<<<<<<<<<<<<<
@@ -4633,75 +4770,75 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   }
   __pyx_L16:;
 
-  /* "aegis/packages/observability/models.py":455
+  /* "aegis/packages/observability/models.py":459
  * 
  *         total = (
  *             breakdown.request_validation             # <<<<<<<<<<<<<<
  *             + breakdown.least_privilege
  *             + breakdown.policy_compliance
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_request_validation); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 455, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_request_validation); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 459, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
 
-  /* "aegis/packages/observability/models.py":456
+  /* "aegis/packages/observability/models.py":460
  *         total = (
  *             breakdown.request_validation
  *             + breakdown.least_privilege             # <<<<<<<<<<<<<<
  *             + breakdown.policy_compliance
  *             + breakdown.tool_authorization
 */
-  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_least_privilege); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 456, __pyx_L1_error)
+  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_least_privilege); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 460, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_2 = PyNumber_Add(__pyx_t_1, __pyx_t_9); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 456, __pyx_L1_error)
+  __pyx_t_2 = PyNumber_Add(__pyx_t_1, __pyx_t_9); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 460, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
 
-  /* "aegis/packages/observability/models.py":457
+  /* "aegis/packages/observability/models.py":461
  *             breakdown.request_validation
  *             + breakdown.least_privilege
  *             + breakdown.policy_compliance             # <<<<<<<<<<<<<<
  *             + breakdown.tool_authorization
  *             + breakdown.runtime_integrity
 */
-  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_policy_compliance); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 457, __pyx_L1_error)
+  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_policy_compliance); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 461, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_1 = PyNumber_Add(__pyx_t_2, __pyx_t_9); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 457, __pyx_L1_error)
+  __pyx_t_1 = PyNumber_Add(__pyx_t_2, __pyx_t_9); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 461, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
 
-  /* "aegis/packages/observability/models.py":458
+  /* "aegis/packages/observability/models.py":462
  *             + breakdown.least_privilege
  *             + breakdown.policy_compliance
  *             + breakdown.tool_authorization             # <<<<<<<<<<<<<<
  *             + breakdown.runtime_integrity
  *         )
 */
-  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_tool_authorization); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 458, __pyx_L1_error)
+  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_tool_authorization); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 462, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_2 = PyNumber_Add(__pyx_t_1, __pyx_t_9); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 458, __pyx_L1_error)
+  __pyx_t_2 = PyNumber_Add(__pyx_t_1, __pyx_t_9); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 462, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
 
-  /* "aegis/packages/observability/models.py":459
+  /* "aegis/packages/observability/models.py":463
  *             + breakdown.policy_compliance
  *             + breakdown.tool_authorization
  *             + breakdown.runtime_integrity             # <<<<<<<<<<<<<<
  *         )
  * 
 */
-  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 459, __pyx_L1_error)
+  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_v_breakdown, __pyx_mstate_global->__pyx_n_u_runtime_integrity); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 463, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __pyx_t_1 = PyNumber_Add(__pyx_t_2, __pyx_t_9); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 459, __pyx_L1_error)
+  __pyx_t_1 = PyNumber_Add(__pyx_t_2, __pyx_t_9); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 463, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
   __pyx_v_total = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":462
+  /* "aegis/packages/observability/models.py":466
  *         )
  * 
  *         self.governance_score = GovernanceScore(             # <<<<<<<<<<<<<<
@@ -4709,10 +4846,10 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  *             max_score=100,
 */
   __pyx_t_9 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_GovernanceScore); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 462, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_GovernanceScore); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 466, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
 
-  /* "aegis/packages/observability/models.py":466
+  /* "aegis/packages/observability/models.py":470
  *             max_score=100,
  *             breakdown=breakdown,
  *             warnings=warnings,             # <<<<<<<<<<<<<<
@@ -4733,31 +4870,31 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   #endif
   {
     PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 4 : 0)] = {__pyx_t_9, NULL};
-    __pyx_t_3 = __Pyx_MakeVectorcallBuilderKwds(4); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 462, __pyx_L1_error)
+    __pyx_t_3 = __Pyx_MakeVectorcallBuilderKwds(4); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 466, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_score, __pyx_v_total, __pyx_t_3, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 462, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_max_score, __pyx_mstate_global->__pyx_int_100, __pyx_t_3, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 462, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_breakdown, __pyx_v_breakdown, __pyx_t_3, __pyx_callargs+1, 2) < (0)) __PYX_ERR(0, 462, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_warnings, __pyx_v_warnings, __pyx_t_3, __pyx_callargs+1, 3) < (0)) __PYX_ERR(0, 462, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_score, __pyx_v_total, __pyx_t_3, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 466, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_max_score, __pyx_mstate_global->__pyx_int_100, __pyx_t_3, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 466, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_breakdown, __pyx_v_breakdown, __pyx_t_3, __pyx_callargs+1, 2) < (0)) __PYX_ERR(0, 466, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_warnings, __pyx_v_warnings, __pyx_t_3, __pyx_callargs+1, 3) < (0)) __PYX_ERR(0, 466, __pyx_L1_error)
     __pyx_t_1 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_2, __pyx_callargs+__pyx_t_4, (1-__pyx_t_4) | (__pyx_t_4*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_3);
     __Pyx_XDECREF(__pyx_t_9); __pyx_t_9 = 0;
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
     __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 462, __pyx_L1_error)
+    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 466, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
   }
 
-  /* "aegis/packages/observability/models.py":462
+  /* "aegis/packages/observability/models.py":466
  *         )
  * 
  *         self.governance_score = GovernanceScore(             # <<<<<<<<<<<<<<
  *             score=total,
  *             max_score=100,
 */
-  if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance_score, __pyx_t_1) < (0)) __PYX_ERR(0, 462, __pyx_L1_error)
+  if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance_score, __pyx_t_1) < (0)) __PYX_ERR(0, 466, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":391
+  /* "aegis/packages/observability/models.py":395
  *         self.summary.approval_required = self.governance.approval_required
  * 
  *     def compute_governance_score(self) -> None:             # <<<<<<<<<<<<<<
@@ -4785,7 +4922,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   return __pyx_r;
 }
 
-/* "aegis/packages/observability/models.py":469
+/* "aegis/packages/observability/models.py":473
  *         )
  * 
  *     def build_execution_graph(self) -> None:             # <<<<<<<<<<<<<<
@@ -4794,16 +4931,16 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_7build_execution_graph(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_9build_execution_graph(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_6build_execution_graph, "Build a lightweight execution graph from timeline events.");
-static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_7build_execution_graph = {"build_execution_graph", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_7build_execution_graph, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_6build_execution_graph};
-static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_7build_execution_graph(PyObject *__pyx_self, 
+PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_8build_execution_graph, "Build a lightweight execution graph from timeline events.");
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_9build_execution_graph = {"build_execution_graph", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_9build_execution_graph, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_8build_execution_graph};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_9build_execution_graph(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -4833,32 +4970,32 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 469, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 473, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 469, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 473, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "build_execution_graph", 0) < (0)) __PYX_ERR(0, 469, __pyx_L3_error)
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "build_execution_graph", 0) < (0)) __PYX_ERR(0, 473, __pyx_L3_error)
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("build_execution_graph", 1, 1, 1, i); __PYX_ERR(0, 469, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("build_execution_graph", 1, 1, 1, i); __PYX_ERR(0, 473, __pyx_L3_error) }
       }
     } else if (unlikely(__pyx_nargs != 1)) {
       goto __pyx_L5_argtuple_error;
     } else {
       values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 469, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 473, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("build_execution_graph", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 469, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("build_execution_graph", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 473, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -4869,7 +5006,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_6build_execution_graph(__pyx_self, __pyx_v_self);
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_8build_execution_graph(__pyx_self, __pyx_v_self);
 
   /* function exit code */
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
@@ -4879,9 +5016,9 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_6build_execution_graph(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
-  PyObject *__pyx_v_nodes = 0;
-  PyObject *__pyx_v_edges = 0;
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_8build_execution_graph(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
+  PyObject *__pyx_v_nodes = NULL;
+  PyObject *__pyx_v_edges = NULL;
   PyObject *__pyx_v_infra = NULL;
   PyObject *__pyx_v_nid = NULL;
   PyObject *__pyx_v_label = NULL;
@@ -4912,52 +5049,52 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("build_execution_graph", 0);
 
-  /* "aegis/packages/observability/models.py":471
+  /* "aegis/packages/observability/models.py":475
  *     def build_execution_graph(self) -> None:
  *         """Build a lightweight execution graph from timeline events."""
  *         nodes: List[ExecutionGraphNode] = []             # <<<<<<<<<<<<<<
  *         edges: List[ExecutionGraphEdge] = []
  * 
 */
-  __pyx_t_1 = PyList_New(0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 471, __pyx_L1_error)
+  __pyx_t_1 = PyList_New(0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 475, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __pyx_v_nodes = ((PyObject*)__pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":472
+  /* "aegis/packages/observability/models.py":476
  *         """Build a lightweight execution graph from timeline events."""
  *         nodes: List[ExecutionGraphNode] = []
  *         edges: List[ExecutionGraphEdge] = []             # <<<<<<<<<<<<<<
  * 
  *         # Fixed infrastructure nodes
 */
-  __pyx_t_1 = PyList_New(0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 472, __pyx_L1_error)
+  __pyx_t_1 = PyList_New(0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 476, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __pyx_v_edges = ((PyObject*)__pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":475
+  /* "aegis/packages/observability/models.py":479
  * 
  *         # Fixed infrastructure nodes
  *         infra = [             # <<<<<<<<<<<<<<
  *             ("layer1", "Layer 1: Analysis", "Layer1"),
  *             ("governance", "Layer 2: Governance", "Layer2"),
 */
-  __pyx_t_1 = PyList_New(3); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 475, __pyx_L1_error)
+  __pyx_t_1 = PyList_New(3); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 479, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __Pyx_INCREF(__pyx_mstate_global->__pyx_tuple[1]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[1]);
-  if (__Pyx_PyList_SET_ITEM(__pyx_t_1, 0, __pyx_mstate_global->__pyx_tuple[1]) != (0)) __PYX_ERR(0, 475, __pyx_L1_error);
+  if (__Pyx_PyList_SET_ITEM(__pyx_t_1, 0, __pyx_mstate_global->__pyx_tuple[1]) != (0)) __PYX_ERR(0, 479, __pyx_L1_error);
   __Pyx_INCREF(__pyx_mstate_global->__pyx_tuple[2]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[2]);
-  if (__Pyx_PyList_SET_ITEM(__pyx_t_1, 1, __pyx_mstate_global->__pyx_tuple[2]) != (0)) __PYX_ERR(0, 475, __pyx_L1_error);
+  if (__Pyx_PyList_SET_ITEM(__pyx_t_1, 1, __pyx_mstate_global->__pyx_tuple[2]) != (0)) __PYX_ERR(0, 479, __pyx_L1_error);
   __Pyx_INCREF(__pyx_mstate_global->__pyx_tuple[3]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[3]);
-  if (__Pyx_PyList_SET_ITEM(__pyx_t_1, 2, __pyx_mstate_global->__pyx_tuple[3]) != (0)) __PYX_ERR(0, 475, __pyx_L1_error);
+  if (__Pyx_PyList_SET_ITEM(__pyx_t_1, 2, __pyx_mstate_global->__pyx_tuple[3]) != (0)) __PYX_ERR(0, 479, __pyx_L1_error);
   __pyx_v_infra = ((PyObject*)__pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":480
+  /* "aegis/packages/observability/models.py":484
  *             ("planner", "Planner", "Planner"),
  *         ]
  *         for nid, label, layer in infra:             # <<<<<<<<<<<<<<
@@ -4970,13 +5107,13 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     {
       Py_ssize_t __pyx_temp = __Pyx_PyList_GET_SIZE(__pyx_t_1);
       #if !CYTHON_ASSUME_SAFE_SIZE
-      if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 480, __pyx_L1_error)
+      if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 484, __pyx_L1_error)
       #endif
       if (__pyx_t_2 >= __pyx_temp) break;
     }
     __pyx_t_3 = __Pyx_PyList_GET_ITEM_REF(__pyx_t_1, __pyx_t_2, __Pyx_ReferenceSharing_OwnStrongReference);
     ++__pyx_t_2;
-    if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 480, __pyx_L1_error)
+    if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 484, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
     if ((likely(PyTuple_CheckExact(__pyx_t_3))) || (PyList_CheckExact(__pyx_t_3))) {
       PyObject* sequence = __pyx_t_3;
@@ -4984,7 +5121,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
       if (unlikely(size != 3)) {
         if (size > 3) __Pyx_RaiseTooManyValuesError(3);
         else if (size >= 0) __Pyx_RaiseNeedMoreValuesError(size);
-        __PYX_ERR(0, 480, __pyx_L1_error)
+        __PYX_ERR(0, 484, __pyx_L1_error)
       }
       #if CYTHON_ASSUME_SAFE_MACROS && !CYTHON_AVOID_BORROWED_REFS
       if (likely(PyTuple_CheckExact(sequence))) {
@@ -4996,27 +5133,27 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
         __Pyx_INCREF(__pyx_t_6);
       } else {
         __pyx_t_4 = __Pyx_PyList_GET_ITEM_REF(sequence, 0, __Pyx_ReferenceSharing_SharedReference);
-        if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 480, __pyx_L1_error)
+        if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 484, __pyx_L1_error)
         __Pyx_XGOTREF(__pyx_t_4);
         __pyx_t_5 = __Pyx_PyList_GET_ITEM_REF(sequence, 1, __Pyx_ReferenceSharing_SharedReference);
-        if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 480, __pyx_L1_error)
+        if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 484, __pyx_L1_error)
         __Pyx_XGOTREF(__pyx_t_5);
         __pyx_t_6 = __Pyx_PyList_GET_ITEM_REF(sequence, 2, __Pyx_ReferenceSharing_SharedReference);
-        if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 480, __pyx_L1_error)
+        if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 484, __pyx_L1_error)
         __Pyx_XGOTREF(__pyx_t_6);
       }
       #else
-      __pyx_t_4 = __Pyx_PySequence_ITEM(sequence, 0); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 480, __pyx_L1_error)
+      __pyx_t_4 = __Pyx_PySequence_ITEM(sequence, 0); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 484, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_4);
-      __pyx_t_5 = __Pyx_PySequence_ITEM(sequence, 1); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 480, __pyx_L1_error)
+      __pyx_t_5 = __Pyx_PySequence_ITEM(sequence, 1); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 484, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_5);
-      __pyx_t_6 = __Pyx_PySequence_ITEM(sequence, 2); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 480, __pyx_L1_error)
+      __pyx_t_6 = __Pyx_PySequence_ITEM(sequence, 2); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 484, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_6);
       #endif
       __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
     } else {
       Py_ssize_t index = -1;
-      __pyx_t_7 = PyObject_GetIter(__pyx_t_3); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 480, __pyx_L1_error)
+      __pyx_t_7 = PyObject_GetIter(__pyx_t_3); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 484, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_7);
       __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
       __pyx_t_8 = (CYTHON_COMPILING_IN_LIMITED_API) ? PyIter_Next : __Pyx_PyObject_GetIterNextFunc(__pyx_t_7);
@@ -5026,7 +5163,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
       __Pyx_GOTREF(__pyx_t_5);
       index = 2; __pyx_t_6 = __pyx_t_8(__pyx_t_7); if (unlikely(!__pyx_t_6)) goto __pyx_L5_unpacking_failed;
       __Pyx_GOTREF(__pyx_t_6);
-      if (__Pyx_IternextUnpackEndCheck(__pyx_t_8(__pyx_t_7), 3) < (0)) __PYX_ERR(0, 480, __pyx_L1_error)
+      if (__Pyx_IternextUnpackEndCheck(__pyx_t_8(__pyx_t_7), 3) < (0)) __PYX_ERR(0, 484, __pyx_L1_error)
       __pyx_t_8 = NULL;
       __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
       goto __pyx_L6_unpacking_done;
@@ -5034,7 +5171,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
       __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
       __pyx_t_8 = NULL;
       if (__Pyx_IterFinish() == 0) __Pyx_RaiseNeedMoreValuesError(index);
-      __PYX_ERR(0, 480, __pyx_L1_error)
+      __PYX_ERR(0, 484, __pyx_L1_error)
       __pyx_L6_unpacking_done:;
     }
     __Pyx_XDECREF_SET(__pyx_v_nid, __pyx_t_4);
@@ -5044,7 +5181,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __Pyx_XDECREF_SET(__pyx_v_layer, __pyx_t_6);
     __pyx_t_6 = 0;
 
-    /* "aegis/packages/observability/models.py":481
+    /* "aegis/packages/observability/models.py":485
  *         ]
  *         for nid, label, layer in infra:
  *             status = "PASS"             # <<<<<<<<<<<<<<
@@ -5054,38 +5191,38 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __Pyx_INCREF(__pyx_mstate_global->__pyx_n_u_PASS);
     __Pyx_XDECREF_SET(__pyx_v_status, __pyx_mstate_global->__pyx_n_u_PASS);
 
-    /* "aegis/packages/observability/models.py":482
+    /* "aegis/packages/observability/models.py":486
  *         for nid, label, layer in infra:
  *             status = "PASS"
  *             if nid == "layer1" and not self.layer1.validation_result.get("is_safe", True):             # <<<<<<<<<<<<<<
  *                 status = "FAIL"
  *             if nid == "governance" and self.governance.decision == "DENY":
 */
-    __pyx_t_10 = (__Pyx_PyUnicode_Equals(__pyx_v_nid, __pyx_mstate_global->__pyx_n_u_layer1, Py_EQ)); if (unlikely((__pyx_t_10 < 0))) __PYX_ERR(0, 482, __pyx_L1_error)
+    __pyx_t_10 = (__Pyx_PyUnicode_Equals(__pyx_v_nid, __pyx_mstate_global->__pyx_n_u_layer1, Py_EQ)); if (unlikely((__pyx_t_10 < 0))) __PYX_ERR(0, 486, __pyx_L1_error)
     if (__pyx_t_10) {
     } else {
       __pyx_t_9 = __pyx_t_10;
       goto __pyx_L8_bool_binop_done;
     }
-    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_layer1); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 482, __pyx_L1_error)
+    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_layer1); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 486, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
-    __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_validation_result); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 482, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_validation_result); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 486, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_6);
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_get); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 482, __pyx_L1_error)
+    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_get); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 486, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
     __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-    __pyx_t_6 = __Pyx_PyObject_Call(__pyx_t_3, __pyx_mstate_global->__pyx_tuple[4], NULL); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 482, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyObject_Call(__pyx_t_3, __pyx_mstate_global->__pyx_tuple[4], NULL); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 486, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_6);
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-    __pyx_t_10 = __Pyx_PyObject_IsTrue(__pyx_t_6); if (unlikely((__pyx_t_10 < 0))) __PYX_ERR(0, 482, __pyx_L1_error)
+    __pyx_t_10 = __Pyx_PyObject_IsTrue(__pyx_t_6); if (unlikely((__pyx_t_10 < 0))) __PYX_ERR(0, 486, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
     __pyx_t_11 = (!__pyx_t_10);
     __pyx_t_9 = __pyx_t_11;
     __pyx_L8_bool_binop_done:;
     if (__pyx_t_9) {
 
-      /* "aegis/packages/observability/models.py":483
+      /* "aegis/packages/observability/models.py":487
  *             status = "PASS"
  *             if nid == "layer1" and not self.layer1.validation_result.get("is_safe", True):
  *                 status = "FAIL"             # <<<<<<<<<<<<<<
@@ -5095,7 +5232,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
       __Pyx_INCREF(__pyx_mstate_global->__pyx_n_u_FAIL);
       __Pyx_DECREF_SET(__pyx_v_status, __pyx_mstate_global->__pyx_n_u_FAIL);
 
-      /* "aegis/packages/observability/models.py":482
+      /* "aegis/packages/observability/models.py":486
  *         for nid, label, layer in infra:
  *             status = "PASS"
  *             if nid == "layer1" and not self.layer1.validation_result.get("is_safe", True):             # <<<<<<<<<<<<<<
@@ -5104,31 +5241,31 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
 */
     }
 
-    /* "aegis/packages/observability/models.py":484
+    /* "aegis/packages/observability/models.py":488
  *             if nid == "layer1" and not self.layer1.validation_result.get("is_safe", True):
  *                 status = "FAIL"
  *             if nid == "governance" and self.governance.decision == "DENY":             # <<<<<<<<<<<<<<
  *                 status = "FAIL"
  *             nodes.append(ExecutionGraphNode(id=nid, label=label, layer=layer, status=status))
 */
-    __pyx_t_11 = (__Pyx_PyUnicode_Equals(__pyx_v_nid, __pyx_mstate_global->__pyx_n_u_governance, Py_EQ)); if (unlikely((__pyx_t_11 < 0))) __PYX_ERR(0, 484, __pyx_L1_error)
+    __pyx_t_11 = (__Pyx_PyUnicode_Equals(__pyx_v_nid, __pyx_mstate_global->__pyx_n_u_governance, Py_EQ)); if (unlikely((__pyx_t_11 < 0))) __PYX_ERR(0, 488, __pyx_L1_error)
     if (__pyx_t_11) {
     } else {
       __pyx_t_9 = __pyx_t_11;
       goto __pyx_L11_bool_binop_done;
     }
-    __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 484, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 488, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_6);
-    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_decision); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 484, __pyx_L1_error)
+    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_decision); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 488, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
     __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-    __pyx_t_11 = (__Pyx_PyUnicode_Equals(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_DENY, Py_EQ)); if (unlikely((__pyx_t_11 < 0))) __PYX_ERR(0, 484, __pyx_L1_error)
+    __pyx_t_11 = (__Pyx_PyUnicode_Equals(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_DENY, Py_EQ)); if (unlikely((__pyx_t_11 < 0))) __PYX_ERR(0, 488, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
     __pyx_t_9 = __pyx_t_11;
     __pyx_L11_bool_binop_done:;
     if (__pyx_t_9) {
 
-      /* "aegis/packages/observability/models.py":485
+      /* "aegis/packages/observability/models.py":489
  *                 status = "FAIL"
  *             if nid == "governance" and self.governance.decision == "DENY":
  *                 status = "FAIL"             # <<<<<<<<<<<<<<
@@ -5138,7 +5275,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
       __Pyx_INCREF(__pyx_mstate_global->__pyx_n_u_FAIL);
       __Pyx_DECREF_SET(__pyx_v_status, __pyx_mstate_global->__pyx_n_u_FAIL);
 
-      /* "aegis/packages/observability/models.py":484
+      /* "aegis/packages/observability/models.py":488
  *             if nid == "layer1" and not self.layer1.validation_result.get("is_safe", True):
  *                 status = "FAIL"
  *             if nid == "governance" and self.governance.decision == "DENY":             # <<<<<<<<<<<<<<
@@ -5147,7 +5284,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
 */
     }
 
-    /* "aegis/packages/observability/models.py":486
+    /* "aegis/packages/observability/models.py":490
  *             if nid == "governance" and self.governance.decision == "DENY":
  *                 status = "FAIL"
  *             nodes.append(ExecutionGraphNode(id=nid, label=label, layer=layer, status=status))             # <<<<<<<<<<<<<<
@@ -5155,7 +5292,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  *         edges.append(ExecutionGraphEdge(source="layer1", target="governance"))
 */
     __pyx_t_6 = NULL;
-    __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_ExecutionGraphNode); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 486, __pyx_L1_error)
+    __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_ExecutionGraphNode); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 490, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_5);
     __pyx_t_12 = 1;
     #if CYTHON_UNPACK_METHODS
@@ -5171,23 +5308,23 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     #endif
     {
       PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 4 : 0)] = {__pyx_t_6, NULL};
-      __pyx_t_4 = __Pyx_MakeVectorcallBuilderKwds(4); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 486, __pyx_L1_error)
+      __pyx_t_4 = __Pyx_MakeVectorcallBuilderKwds(4); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 490, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_4);
-      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_id, __pyx_v_nid, __pyx_t_4, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 486, __pyx_L1_error)
-      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_label, __pyx_v_label, __pyx_t_4, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 486, __pyx_L1_error)
-      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_layer, __pyx_v_layer, __pyx_t_4, __pyx_callargs+1, 2) < (0)) __PYX_ERR(0, 486, __pyx_L1_error)
-      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_status, __pyx_v_status, __pyx_t_4, __pyx_callargs+1, 3) < (0)) __PYX_ERR(0, 486, __pyx_L1_error)
+      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_id, __pyx_v_nid, __pyx_t_4, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 490, __pyx_L1_error)
+      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_label, __pyx_v_label, __pyx_t_4, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 490, __pyx_L1_error)
+      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_layer, __pyx_v_layer, __pyx_t_4, __pyx_callargs+1, 2) < (0)) __PYX_ERR(0, 490, __pyx_L1_error)
+      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_status, __pyx_v_status, __pyx_t_4, __pyx_callargs+1, 3) < (0)) __PYX_ERR(0, 490, __pyx_L1_error)
       __pyx_t_3 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_12, (1-__pyx_t_12) | (__pyx_t_12*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_4);
       __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
       __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
       __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-      if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 486, __pyx_L1_error)
+      if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 490, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_3);
     }
-    __pyx_t_13 = __Pyx_PyList_Append(__pyx_v_nodes, __pyx_t_3); if (unlikely(__pyx_t_13 == ((int)-1))) __PYX_ERR(0, 486, __pyx_L1_error)
+    __pyx_t_13 = __Pyx_PyList_Append(__pyx_v_nodes, __pyx_t_3); if (unlikely(__pyx_t_13 == ((int)-1))) __PYX_ERR(0, 490, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
 
-    /* "aegis/packages/observability/models.py":480
+    /* "aegis/packages/observability/models.py":484
  *             ("planner", "Planner", "Planner"),
  *         ]
  *         for nid, label, layer in infra:             # <<<<<<<<<<<<<<
@@ -5197,7 +5334,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   }
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":488
+  /* "aegis/packages/observability/models.py":492
  *             nodes.append(ExecutionGraphNode(id=nid, label=label, layer=layer, status=status))
  * 
  *         edges.append(ExecutionGraphEdge(source="layer1", target="governance"))             # <<<<<<<<<<<<<<
@@ -5205,7 +5342,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  * 
 */
   __pyx_t_3 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_ExecutionGraphEdge); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 488, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_ExecutionGraphEdge); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 492, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
   __pyx_t_12 = 1;
   #if CYTHON_UNPACK_METHODS
@@ -5221,21 +5358,21 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   #endif
   {
     PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 2 : 0)] = {__pyx_t_3, NULL};
-    __pyx_t_4 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 488, __pyx_L1_error)
+    __pyx_t_4 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 492, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_4);
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_source, __pyx_mstate_global->__pyx_n_u_layer1, __pyx_t_4, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 488, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_target, __pyx_mstate_global->__pyx_n_u_governance, __pyx_t_4, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 488, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_source, __pyx_mstate_global->__pyx_n_u_layer1, __pyx_t_4, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 492, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_target, __pyx_mstate_global->__pyx_n_u_governance, __pyx_t_4, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 492, __pyx_L1_error)
     __pyx_t_1 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_12, (1-__pyx_t_12) | (__pyx_t_12*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_4);
     __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
     __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 488, __pyx_L1_error)
+    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 492, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
   }
-  __pyx_t_13 = __Pyx_PyList_Append(__pyx_v_edges, __pyx_t_1); if (unlikely(__pyx_t_13 == ((int)-1))) __PYX_ERR(0, 488, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyList_Append(__pyx_v_edges, __pyx_t_1); if (unlikely(__pyx_t_13 == ((int)-1))) __PYX_ERR(0, 492, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":489
+  /* "aegis/packages/observability/models.py":493
  * 
  *         edges.append(ExecutionGraphEdge(source="layer1", target="governance"))
  *         edges.append(ExecutionGraphEdge(source="governance", target="planner"))             # <<<<<<<<<<<<<<
@@ -5243,7 +5380,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  *         # Tool nodes
 */
   __pyx_t_5 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_ExecutionGraphEdge); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 489, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_ExecutionGraphEdge); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 493, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
   __pyx_t_12 = 1;
   #if CYTHON_UNPACK_METHODS
@@ -5259,21 +5396,21 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   #endif
   {
     PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 2 : 0)] = {__pyx_t_5, NULL};
-    __pyx_t_3 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 489, __pyx_L1_error)
+    __pyx_t_3 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 493, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_source, __pyx_mstate_global->__pyx_n_u_governance, __pyx_t_3, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 489, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_target, __pyx_mstate_global->__pyx_n_u_planner, __pyx_t_3, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 489, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_source, __pyx_mstate_global->__pyx_n_u_governance, __pyx_t_3, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 493, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_target, __pyx_mstate_global->__pyx_n_u_planner, __pyx_t_3, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 493, __pyx_L1_error)
     __pyx_t_1 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_12, (1-__pyx_t_12) | (__pyx_t_12*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_3);
     __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
     __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 489, __pyx_L1_error)
+    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 493, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
   }
-  __pyx_t_13 = __Pyx_PyList_Append(__pyx_v_edges, __pyx_t_1); if (unlikely(__pyx_t_13 == ((int)-1))) __PYX_ERR(0, 489, __pyx_L1_error)
+  __pyx_t_13 = __Pyx_PyList_Append(__pyx_v_edges, __pyx_t_1); if (unlikely(__pyx_t_13 == ((int)-1))) __PYX_ERR(0, 493, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":492
+  /* "aegis/packages/observability/models.py":496
  * 
  *         # Tool nodes
  *         prev_id = "planner"             # <<<<<<<<<<<<<<
@@ -5283,23 +5420,23 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   __Pyx_INCREF(__pyx_mstate_global->__pyx_n_u_planner);
   __pyx_v_prev_id = __pyx_mstate_global->__pyx_n_u_planner;
 
-  /* "aegis/packages/observability/models.py":493
+  /* "aegis/packages/observability/models.py":497
  *         # Tool nodes
  *         prev_id = "planner"
  *         for tc in self.tool_calls:             # <<<<<<<<<<<<<<
  *             tid = tc.tool_call_id or tc.tool
  *             nodes.append(ExecutionGraphNode(id=tid, label=tc.tool, layer="Runtime", status=tc.status))
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_tool_calls); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 493, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_tool_calls); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 497, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   if (likely(PyList_CheckExact(__pyx_t_1)) || PyTuple_CheckExact(__pyx_t_1)) {
     __pyx_t_4 = __pyx_t_1; __Pyx_INCREF(__pyx_t_4);
     __pyx_t_2 = 0;
     __pyx_t_14 = NULL;
   } else {
-    __pyx_t_2 = -1; __pyx_t_4 = PyObject_GetIter(__pyx_t_1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 493, __pyx_L1_error)
+    __pyx_t_2 = -1; __pyx_t_4 = PyObject_GetIter(__pyx_t_1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 497, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_4);
-    __pyx_t_14 = (CYTHON_COMPILING_IN_LIMITED_API) ? PyIter_Next : __Pyx_PyObject_GetIterNextFunc(__pyx_t_4); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 493, __pyx_L1_error)
+    __pyx_t_14 = (CYTHON_COMPILING_IN_LIMITED_API) ? PyIter_Next : __Pyx_PyObject_GetIterNextFunc(__pyx_t_4); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 497, __pyx_L1_error)
   }
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   for (;;) {
@@ -5308,7 +5445,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
         {
           Py_ssize_t __pyx_temp = __Pyx_PyList_GET_SIZE(__pyx_t_4);
           #if !CYTHON_ASSUME_SAFE_SIZE
-          if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 493, __pyx_L1_error)
+          if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 497, __pyx_L1_error)
           #endif
           if (__pyx_t_2 >= __pyx_temp) break;
         }
@@ -5318,7 +5455,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
         {
           Py_ssize_t __pyx_temp = __Pyx_PyTuple_GET_SIZE(__pyx_t_4);
           #if !CYTHON_ASSUME_SAFE_SIZE
-          if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 493, __pyx_L1_error)
+          if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 497, __pyx_L1_error)
           #endif
           if (__pyx_t_2 >= __pyx_temp) break;
         }
@@ -5329,13 +5466,13 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
         #endif
         ++__pyx_t_2;
       }
-      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 493, __pyx_L1_error)
+      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 497, __pyx_L1_error)
     } else {
       __pyx_t_1 = __pyx_t_14(__pyx_t_4);
       if (unlikely(!__pyx_t_1)) {
         PyObject* exc_type = PyErr_Occurred();
         if (exc_type) {
-          if (unlikely(!__Pyx_PyErr_GivenExceptionMatches(exc_type, PyExc_StopIteration))) __PYX_ERR(0, 493, __pyx_L1_error)
+          if (unlikely(!__Pyx_PyErr_GivenExceptionMatches(exc_type, PyExc_StopIteration))) __PYX_ERR(0, 497, __pyx_L1_error)
           PyErr_Clear();
         }
         break;
@@ -5345,16 +5482,16 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __Pyx_XDECREF_SET(__pyx_v_tc, __pyx_t_1);
     __pyx_t_1 = 0;
 
-    /* "aegis/packages/observability/models.py":494
+    /* "aegis/packages/observability/models.py":498
  *         prev_id = "planner"
  *         for tc in self.tool_calls:
  *             tid = tc.tool_call_id or tc.tool             # <<<<<<<<<<<<<<
  *             nodes.append(ExecutionGraphNode(id=tid, label=tc.tool, layer="Runtime", status=tc.status))
  *             edges.append(ExecutionGraphEdge(source=prev_id, target=tid))
 */
-    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_tool_call_id); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 494, __pyx_L1_error)
+    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_tool_call_id); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 498, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
-    __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_t_3); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 494, __pyx_L1_error)
+    __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_t_3); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 498, __pyx_L1_error)
     if (!__pyx_t_9) {
       __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
     } else {
@@ -5363,7 +5500,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
       __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
       goto __pyx_L16_bool_binop_done;
     }
-    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_tool); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 494, __pyx_L1_error)
+    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_tool); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 498, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
     __Pyx_INCREF(__pyx_t_3);
     __pyx_t_1 = __pyx_t_3;
@@ -5372,7 +5509,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __Pyx_XDECREF_SET(__pyx_v_tid, __pyx_t_1);
     __pyx_t_1 = 0;
 
-    /* "aegis/packages/observability/models.py":495
+    /* "aegis/packages/observability/models.py":499
  *         for tc in self.tool_calls:
  *             tid = tc.tool_call_id or tc.tool
  *             nodes.append(ExecutionGraphNode(id=tid, label=tc.tool, layer="Runtime", status=tc.status))             # <<<<<<<<<<<<<<
@@ -5380,11 +5517,11 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  *             prev_id = tid
 */
     __pyx_t_3 = NULL;
-    __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_ExecutionGraphNode); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 495, __pyx_L1_error)
+    __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_ExecutionGraphNode); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 499, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_5);
-    __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_tool); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 495, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_tool); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 499, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_6);
-    __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 495, __pyx_L1_error)
+    __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 499, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_7);
     __pyx_t_12 = 1;
     #if CYTHON_UNPACK_METHODS
@@ -5400,25 +5537,25 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     #endif
     {
       PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 4 : 0)] = {__pyx_t_3, NULL};
-      __pyx_t_15 = __Pyx_MakeVectorcallBuilderKwds(4); if (unlikely(!__pyx_t_15)) __PYX_ERR(0, 495, __pyx_L1_error)
+      __pyx_t_15 = __Pyx_MakeVectorcallBuilderKwds(4); if (unlikely(!__pyx_t_15)) __PYX_ERR(0, 499, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_15);
-      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_id, __pyx_v_tid, __pyx_t_15, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 495, __pyx_L1_error)
-      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_label, __pyx_t_6, __pyx_t_15, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 495, __pyx_L1_error)
-      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_layer, __pyx_mstate_global->__pyx_n_u_Runtime, __pyx_t_15, __pyx_callargs+1, 2) < (0)) __PYX_ERR(0, 495, __pyx_L1_error)
-      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_status, __pyx_t_7, __pyx_t_15, __pyx_callargs+1, 3) < (0)) __PYX_ERR(0, 495, __pyx_L1_error)
+      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_id, __pyx_v_tid, __pyx_t_15, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 499, __pyx_L1_error)
+      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_label, __pyx_t_6, __pyx_t_15, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 499, __pyx_L1_error)
+      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_layer, __pyx_mstate_global->__pyx_n_u_Runtime, __pyx_t_15, __pyx_callargs+1, 2) < (0)) __PYX_ERR(0, 499, __pyx_L1_error)
+      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_status, __pyx_t_7, __pyx_t_15, __pyx_callargs+1, 3) < (0)) __PYX_ERR(0, 499, __pyx_L1_error)
       __pyx_t_1 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_12, (1-__pyx_t_12) | (__pyx_t_12*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_15);
       __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
       __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
       __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
       __Pyx_DECREF(__pyx_t_15); __pyx_t_15 = 0;
       __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 495, __pyx_L1_error)
+      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 499, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
     }
-    __pyx_t_13 = __Pyx_PyList_Append(__pyx_v_nodes, __pyx_t_1); if (unlikely(__pyx_t_13 == ((int)-1))) __PYX_ERR(0, 495, __pyx_L1_error)
+    __pyx_t_13 = __Pyx_PyList_Append(__pyx_v_nodes, __pyx_t_1); if (unlikely(__pyx_t_13 == ((int)-1))) __PYX_ERR(0, 499, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-    /* "aegis/packages/observability/models.py":496
+    /* "aegis/packages/observability/models.py":500
  *             tid = tc.tool_call_id or tc.tool
  *             nodes.append(ExecutionGraphNode(id=tid, label=tc.tool, layer="Runtime", status=tc.status))
  *             edges.append(ExecutionGraphEdge(source=prev_id, target=tid))             # <<<<<<<<<<<<<<
@@ -5426,7 +5563,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  * 
 */
     __pyx_t_5 = NULL;
-    __Pyx_GetModuleGlobalName(__pyx_t_15, __pyx_mstate_global->__pyx_n_u_ExecutionGraphEdge); if (unlikely(!__pyx_t_15)) __PYX_ERR(0, 496, __pyx_L1_error)
+    __Pyx_GetModuleGlobalName(__pyx_t_15, __pyx_mstate_global->__pyx_n_u_ExecutionGraphEdge); if (unlikely(!__pyx_t_15)) __PYX_ERR(0, 500, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_15);
     __pyx_t_12 = 1;
     #if CYTHON_UNPACK_METHODS
@@ -5442,21 +5579,21 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     #endif
     {
       PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 2 : 0)] = {__pyx_t_5, NULL};
-      __pyx_t_7 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 496, __pyx_L1_error)
+      __pyx_t_7 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 500, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_7);
-      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_source, __pyx_v_prev_id, __pyx_t_7, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 496, __pyx_L1_error)
-      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_target, __pyx_v_tid, __pyx_t_7, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 496, __pyx_L1_error)
+      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_source, __pyx_v_prev_id, __pyx_t_7, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 500, __pyx_L1_error)
+      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_target, __pyx_v_tid, __pyx_t_7, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 500, __pyx_L1_error)
       __pyx_t_1 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_15, __pyx_callargs+__pyx_t_12, (1-__pyx_t_12) | (__pyx_t_12*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_7);
       __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
       __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
       __Pyx_DECREF(__pyx_t_15); __pyx_t_15 = 0;
-      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 496, __pyx_L1_error)
+      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 500, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
     }
-    __pyx_t_13 = __Pyx_PyList_Append(__pyx_v_edges, __pyx_t_1); if (unlikely(__pyx_t_13 == ((int)-1))) __PYX_ERR(0, 496, __pyx_L1_error)
+    __pyx_t_13 = __Pyx_PyList_Append(__pyx_v_edges, __pyx_t_1); if (unlikely(__pyx_t_13 == ((int)-1))) __PYX_ERR(0, 500, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-    /* "aegis/packages/observability/models.py":497
+    /* "aegis/packages/observability/models.py":501
  *             nodes.append(ExecutionGraphNode(id=tid, label=tc.tool, layer="Runtime", status=tc.status))
  *             edges.append(ExecutionGraphEdge(source=prev_id, target=tid))
  *             prev_id = tid             # <<<<<<<<<<<<<<
@@ -5466,7 +5603,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __Pyx_INCREF(__pyx_v_tid);
     __Pyx_DECREF_SET(__pyx_v_prev_id, __pyx_v_tid);
 
-    /* "aegis/packages/observability/models.py":493
+    /* "aegis/packages/observability/models.py":497
  *         # Tool nodes
  *         prev_id = "planner"
  *         for tc in self.tool_calls:             # <<<<<<<<<<<<<<
@@ -5476,7 +5613,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   }
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "aegis/packages/observability/models.py":499
+  /* "aegis/packages/observability/models.py":503
  *             prev_id = tid
  * 
  *         self.execution_graph = ExecutionGraph(nodes=nodes, edges=edges)             # <<<<<<<<<<<<<<
@@ -5484,7 +5621,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
  *     def ensure_consistency(self) -> None:
 */
   __pyx_t_1 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_15, __pyx_mstate_global->__pyx_n_u_ExecutionGraph); if (unlikely(!__pyx_t_15)) __PYX_ERR(0, 499, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_15, __pyx_mstate_global->__pyx_n_u_ExecutionGraph); if (unlikely(!__pyx_t_15)) __PYX_ERR(0, 503, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_15);
   __pyx_t_12 = 1;
   #if CYTHON_UNPACK_METHODS
@@ -5500,21 +5637,21 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   #endif
   {
     PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 2 : 0)] = {__pyx_t_1, NULL};
-    __pyx_t_7 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 499, __pyx_L1_error)
+    __pyx_t_7 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 503, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_7);
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_nodes, __pyx_v_nodes, __pyx_t_7, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 499, __pyx_L1_error)
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_edges, __pyx_v_edges, __pyx_t_7, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 499, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_nodes, __pyx_v_nodes, __pyx_t_7, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 503, __pyx_L1_error)
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_edges, __pyx_v_edges, __pyx_t_7, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 503, __pyx_L1_error)
     __pyx_t_4 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_15, __pyx_callargs+__pyx_t_12, (1-__pyx_t_12) | (__pyx_t_12*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_7);
     __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
     __Pyx_DECREF(__pyx_t_15); __pyx_t_15 = 0;
-    if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 499, __pyx_L1_error)
+    if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 503, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_4);
   }
-  if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_execution_graph, __pyx_t_4) < (0)) __PYX_ERR(0, 499, __pyx_L1_error)
+  if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_execution_graph, __pyx_t_4) < (0)) __PYX_ERR(0, 503, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "aegis/packages/observability/models.py":469
+  /* "aegis/packages/observability/models.py":473
  *         )
  * 
  *     def build_execution_graph(self) -> None:             # <<<<<<<<<<<<<<
@@ -5551,7 +5688,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   return __pyx_r;
 }
 
-/* "aegis/packages/observability/models.py":501
+/* "aegis/packages/observability/models.py":505
  *         self.execution_graph = ExecutionGraph(nodes=nodes, edges=edges)
  * 
  *     def ensure_consistency(self) -> None:             # <<<<<<<<<<<<<<
@@ -5560,16 +5697,16 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_9ensure_consistency(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_11ensure_consistency(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_8ensure_consistency, "\n        Ensure all report states are internally consistent.\n        Must be called before serialisation.\n        ");
-static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_9ensure_consistency = {"ensure_consistency", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_9ensure_consistency, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_8ensure_consistency};
-static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_9ensure_consistency(PyObject *__pyx_self, 
+PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_10ensure_consistency, "\n        Ensure all report states are internally consistent.\n        Must be called before serialisation.\n        ");
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_11ensure_consistency = {"ensure_consistency", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_11ensure_consistency, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_10ensure_consistency};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_11ensure_consistency(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -5599,32 +5736,32 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 501, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 505, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 501, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 505, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "ensure_consistency", 0) < (0)) __PYX_ERR(0, 501, __pyx_L3_error)
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "ensure_consistency", 0) < (0)) __PYX_ERR(0, 505, __pyx_L3_error)
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("ensure_consistency", 1, 1, 1, i); __PYX_ERR(0, 501, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("ensure_consistency", 1, 1, 1, i); __PYX_ERR(0, 505, __pyx_L3_error) }
       }
     } else if (unlikely(__pyx_nargs != 1)) {
       goto __pyx_L5_argtuple_error;
     } else {
       values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 501, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 505, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("ensure_consistency", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 501, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("ensure_consistency", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 505, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -5635,7 +5772,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_8ensure_consistency(__pyx_self, __pyx_v_self);
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_10ensure_consistency(__pyx_self, __pyx_v_self);
 
   /* function exit code */
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
@@ -5646,7 +5783,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
 }
 static PyObject *__pyx_gb_5aegis_8packages_13observability_6models_15ExecutionReport_18ensure_consistency_2generator(__pyx_CoroutineObject *__pyx_generator, CYTHON_UNUSED PyThreadState *__pyx_tstate, PyObject *__pyx_sent_value); /* proto */
 
-/* "aegis/packages/observability/models.py":535
+/* "aegis/packages/observability/models.py":539
  *         # Privacy  simple PII heuristic
  *         prompt_lower = self.prompt.lower()
  *         if any(kw in prompt_lower for kw in ("email", "password", "ssn", "credit card", "phone")):             # <<<<<<<<<<<<<<
@@ -5666,7 +5803,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   if (unlikely(!__pyx_cur_scope)) {
     __pyx_cur_scope = ((struct __pyx_obj_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr *)Py_None);
     __Pyx_INCREF(Py_None);
-    __PYX_ERR(0, 535, __pyx_L1_error)
+    __PYX_ERR(0, 539, __pyx_L1_error)
   } else {
     __Pyx_GOTREF((PyObject *)__pyx_cur_scope);
   }
@@ -5677,7 +5814,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   __Pyx_INCREF(__pyx_cur_scope->__pyx_genexpr_arg_0);
   __Pyx_GIVEREF(__pyx_cur_scope->__pyx_genexpr_arg_0);
   {
-    __pyx_CoroutineObject *gen = __Pyx_Generator_New((__pyx_coroutine_body_t) __pyx_gb_5aegis_8packages_13observability_6models_15ExecutionReport_18ensure_consistency_2generator, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0]), (PyObject *) __pyx_cur_scope, __pyx_mstate_global->__pyx_n_u_genexpr, __pyx_mstate_global->__pyx_n_u_ExecutionReport_ensure_consisten, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod); if (unlikely(!gen)) __PYX_ERR(0, 535, __pyx_L1_error)
+    __pyx_CoroutineObject *gen = __Pyx_Generator_New((__pyx_coroutine_body_t) __pyx_gb_5aegis_8packages_13observability_6models_15ExecutionReport_18ensure_consistency_2generator, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0]), (PyObject *) __pyx_cur_scope, __pyx_mstate_global->__pyx_n_u_genexpr, __pyx_mstate_global->__pyx_n_u_ExecutionReport_ensure_consisten, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod); if (unlikely(!gen)) __PYX_ERR(0, 539, __pyx_L1_error)
     __Pyx_DECREF(__pyx_cur_scope);
     __Pyx_RefNannyFinishContext();
     return (PyObject *) gen;
@@ -5713,15 +5850,15 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_6models_15ExecutionRe
     return NULL;
   }
   __pyx_L3_first_run:;
-  if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 535, __pyx_L1_error)
-  if (unlikely(!__pyx_cur_scope->__pyx_genexpr_arg_0)) { __Pyx_RaiseUnboundLocalError(".0"); __PYX_ERR(0, 535, __pyx_L1_error) }
+  if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 539, __pyx_L1_error)
+  if (unlikely(!__pyx_cur_scope->__pyx_genexpr_arg_0)) { __Pyx_RaiseUnboundLocalError(".0"); __PYX_ERR(0, 539, __pyx_L1_error) }
   __pyx_t_1 = __pyx_cur_scope->__pyx_genexpr_arg_0; __Pyx_INCREF(__pyx_t_1);
   __pyx_t_2 = 0;
   for (;;) {
     {
       Py_ssize_t __pyx_temp = __Pyx_PyTuple_GET_SIZE(__pyx_t_1);
       #if !CYTHON_ASSUME_SAFE_SIZE
-      if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 535, __pyx_L1_error)
+      if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 539, __pyx_L1_error)
       #endif
       if (__pyx_t_2 >= __pyx_temp) break;
     }
@@ -5731,14 +5868,14 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_6models_15ExecutionRe
     __pyx_t_3 = __Pyx_PySequence_ITEM(__pyx_t_1, __pyx_t_2);
     #endif
     ++__pyx_t_2;
-    if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 535, __pyx_L1_error)
+    if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 539, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
     __Pyx_XGOTREF(__pyx_cur_scope->__pyx_v_kw);
     __Pyx_XDECREF_SET(__pyx_cur_scope->__pyx_v_kw, ((PyObject*)__pyx_t_3));
     __Pyx_GIVEREF(__pyx_t_3);
     __pyx_t_3 = 0;
-    if (unlikely(!__pyx_cur_scope->__pyx_outer_scope->__pyx_v_prompt_lower)) { __Pyx_RaiseClosureNameError("prompt_lower"); __PYX_ERR(0, 535, __pyx_L1_error) }
-    __pyx_t_4 = (__Pyx_PySequence_ContainsTF(__pyx_cur_scope->__pyx_v_kw, __pyx_cur_scope->__pyx_outer_scope->__pyx_v_prompt_lower, Py_EQ)); if (unlikely((__pyx_t_4 < 0))) __PYX_ERR(0, 535, __pyx_L1_error)
+    if (unlikely(!__pyx_cur_scope->__pyx_outer_scope->__pyx_v_prompt_lower)) { __Pyx_RaiseClosureNameError("prompt_lower"); __PYX_ERR(0, 539, __pyx_L1_error) }
+    __pyx_t_4 = (__Pyx_PySequence_ContainsTF(__pyx_cur_scope->__pyx_v_kw, __pyx_cur_scope->__pyx_outer_scope->__pyx_v_prompt_lower, Py_EQ)); if (unlikely((__pyx_t_4 < 0))) __PYX_ERR(0, 539, __pyx_L1_error)
     if (__pyx_t_4) {
       __Pyx_XDECREF(__pyx_r);
       __Pyx_INCREF(Py_True);
@@ -5776,7 +5913,7 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_6models_15ExecutionRe
   return __pyx_r;
 }
 
-/* "aegis/packages/observability/models.py":501
+/* "aegis/packages/observability/models.py":505
  *         self.execution_graph = ExecutionGraph(nodes=nodes, edges=edges)
  * 
  *     def ensure_consistency(self) -> None:             # <<<<<<<<<<<<<<
@@ -5784,7 +5921,7 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_6models_15ExecutionRe
  *         Ensure all report states are internally consistent.
 */
 
-static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_8ensure_consistency(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_10ensure_consistency(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
   struct __pyx_obj_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency *__pyx_cur_scope;
   PyObject *__pyx_v_status_val = NULL;
   PyObject *__pyx_v_tc = NULL;
@@ -5809,35 +5946,35 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   if (unlikely(!__pyx_cur_scope)) {
     __pyx_cur_scope = ((struct __pyx_obj_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency *)Py_None);
     __Pyx_INCREF(Py_None);
-    __PYX_ERR(0, 501, __pyx_L1_error)
+    __PYX_ERR(0, 505, __pyx_L1_error)
   } else {
     __Pyx_GOTREF((PyObject *)__pyx_cur_scope);
   }
 
-  /* "aegis/packages/observability/models.py":506
+  /* "aegis/packages/observability/models.py":510
  *         Must be called before serialisation.
  *         """
  *         status_val = self.status.value if isinstance(self.status, ExecutionStatus) else self.status             # <<<<<<<<<<<<<<
  * 
  *         # Governance consistency
 */
-  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 506, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 510, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 506, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 510, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  __pyx_t_4 = PyObject_IsInstance(__pyx_t_2, __pyx_t_3); if (unlikely(__pyx_t_4 == ((int)-1))) __PYX_ERR(0, 506, __pyx_L1_error)
+  __pyx_t_4 = PyObject_IsInstance(__pyx_t_2, __pyx_t_3); if (unlikely(__pyx_t_4 == ((int)-1))) __PYX_ERR(0, 510, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
   if (__pyx_t_4) {
-    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 506, __pyx_L1_error)
+    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 510, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
-    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_value); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 506, __pyx_L1_error)
+    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_value); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 510, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
     __pyx_t_1 = __pyx_t_2;
     __pyx_t_2 = 0;
   } else {
-    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 506, __pyx_L1_error)
+    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 510, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
     __pyx_t_1 = __pyx_t_2;
     __pyx_t_2 = 0;
@@ -5845,47 +5982,47 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   __pyx_v_status_val = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":509
+  /* "aegis/packages/observability/models.py":513
  * 
  *         # Governance consistency
  *         if self.governance.decision == "ALLOW":             # <<<<<<<<<<<<<<
  *             self.governance.authorization_result = "PASS"
  *             self.governance.policy_result = "PASS"
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 509, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 513, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_decision); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 509, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_decision); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 513, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  __pyx_t_4 = (__Pyx_PyUnicode_Equals(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_ALLOW, Py_EQ)); if (unlikely((__pyx_t_4 < 0))) __PYX_ERR(0, 509, __pyx_L1_error)
+  __pyx_t_4 = (__Pyx_PyUnicode_Equals(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_ALLOW, Py_EQ)); if (unlikely((__pyx_t_4 < 0))) __PYX_ERR(0, 513, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   if (__pyx_t_4) {
 
-    /* "aegis/packages/observability/models.py":510
+    /* "aegis/packages/observability/models.py":514
  *         # Governance consistency
  *         if self.governance.decision == "ALLOW":
  *             self.governance.authorization_result = "PASS"             # <<<<<<<<<<<<<<
  *             self.governance.policy_result = "PASS"
  *         elif self.governance.decision == "DENY":
 */
-    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 510, __pyx_L1_error)
+    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 514, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
-    if (__Pyx_PyObject_SetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_authorization_result, __pyx_mstate_global->__pyx_n_u_PASS) < (0)) __PYX_ERR(0, 510, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_authorization_result, __pyx_mstate_global->__pyx_n_u_PASS) < (0)) __PYX_ERR(0, 514, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
 
-    /* "aegis/packages/observability/models.py":511
+    /* "aegis/packages/observability/models.py":515
  *         if self.governance.decision == "ALLOW":
  *             self.governance.authorization_result = "PASS"
  *             self.governance.policy_result = "PASS"             # <<<<<<<<<<<<<<
  *         elif self.governance.decision == "DENY":
  *             if self.governance.authorization_result == "PENDING":
 */
-    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 511, __pyx_L1_error)
+    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 515, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
-    if (__Pyx_PyObject_SetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_policy_result, __pyx_mstate_global->__pyx_n_u_PASS) < (0)) __PYX_ERR(0, 511, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_policy_result, __pyx_mstate_global->__pyx_n_u_PASS) < (0)) __PYX_ERR(0, 515, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
 
-    /* "aegis/packages/observability/models.py":509
+    /* "aegis/packages/observability/models.py":513
  * 
  *         # Governance consistency
  *         if self.governance.decision == "ALLOW":             # <<<<<<<<<<<<<<
@@ -5895,51 +6032,51 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     goto __pyx_L3;
   }
 
-  /* "aegis/packages/observability/models.py":512
+  /* "aegis/packages/observability/models.py":516
  *             self.governance.authorization_result = "PASS"
  *             self.governance.policy_result = "PASS"
  *         elif self.governance.decision == "DENY":             # <<<<<<<<<<<<<<
  *             if self.governance.authorization_result == "PENDING":
  *                 self.governance.authorization_result = "FAIL"
 */
-  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 512, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 516, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_decision); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 512, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_decision); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 516, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-  __pyx_t_4 = (__Pyx_PyUnicode_Equals(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_DENY, Py_EQ)); if (unlikely((__pyx_t_4 < 0))) __PYX_ERR(0, 512, __pyx_L1_error)
+  __pyx_t_4 = (__Pyx_PyUnicode_Equals(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_DENY, Py_EQ)); if (unlikely((__pyx_t_4 < 0))) __PYX_ERR(0, 516, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   if (__pyx_t_4) {
 
-    /* "aegis/packages/observability/models.py":513
+    /* "aegis/packages/observability/models.py":517
  *             self.governance.policy_result = "PASS"
  *         elif self.governance.decision == "DENY":
  *             if self.governance.authorization_result == "PENDING":             # <<<<<<<<<<<<<<
  *                 self.governance.authorization_result = "FAIL"
  * 
 */
-    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 513, __pyx_L1_error)
+    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 517, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
-    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_authorization_result); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 513, __pyx_L1_error)
+    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_authorization_result); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 517, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-    __pyx_t_4 = (__Pyx_PyUnicode_Equals(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_PENDING, Py_EQ)); if (unlikely((__pyx_t_4 < 0))) __PYX_ERR(0, 513, __pyx_L1_error)
+    __pyx_t_4 = (__Pyx_PyUnicode_Equals(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_PENDING, Py_EQ)); if (unlikely((__pyx_t_4 < 0))) __PYX_ERR(0, 517, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
     if (__pyx_t_4) {
 
-      /* "aegis/packages/observability/models.py":514
+      /* "aegis/packages/observability/models.py":518
  *         elif self.governance.decision == "DENY":
  *             if self.governance.authorization_result == "PENDING":
  *                 self.governance.authorization_result = "FAIL"             # <<<<<<<<<<<<<<
  * 
  *         # Status consistency
 */
-      __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 514, __pyx_L1_error)
+      __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 518, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_2);
-      if (__Pyx_PyObject_SetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_authorization_result, __pyx_mstate_global->__pyx_n_u_FAIL) < (0)) __PYX_ERR(0, 514, __pyx_L1_error)
+      if (__Pyx_PyObject_SetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_authorization_result, __pyx_mstate_global->__pyx_n_u_FAIL) < (0)) __PYX_ERR(0, 518, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
 
-      /* "aegis/packages/observability/models.py":513
+      /* "aegis/packages/observability/models.py":517
  *             self.governance.policy_result = "PASS"
  *         elif self.governance.decision == "DENY":
  *             if self.governance.authorization_result == "PENDING":             # <<<<<<<<<<<<<<
@@ -5948,7 +6085,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
 */
     }
 
-    /* "aegis/packages/observability/models.py":512
+    /* "aegis/packages/observability/models.py":516
  *             self.governance.authorization_result = "PASS"
  *             self.governance.policy_result = "PASS"
  *         elif self.governance.decision == "DENY":             # <<<<<<<<<<<<<<
@@ -5958,57 +6095,57 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   }
   __pyx_L3:;
 
-  /* "aegis/packages/observability/models.py":517
+  /* "aegis/packages/observability/models.py":521
  * 
  *         # Status consistency
  *         if self.governance.decision == "DENY" and self.status != ExecutionStatus.BLOCKED:             # <<<<<<<<<<<<<<
  *             self.status = ExecutionStatus.BLOCKED
  *             status_val = "BLOCKED"
 */
-  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 517, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 521, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_decision); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 517, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_decision); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 521, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-  __pyx_t_5 = (__Pyx_PyUnicode_Equals(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_DENY, Py_EQ)); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 517, __pyx_L1_error)
+  __pyx_t_5 = (__Pyx_PyUnicode_Equals(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_DENY, Py_EQ)); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 521, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   if (__pyx_t_5) {
   } else {
     __pyx_t_4 = __pyx_t_5;
     goto __pyx_L6_bool_binop_done;
   }
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 517, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 521, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __Pyx_GetModuleGlobalName(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 517, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 521, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_BLOCKED); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 517, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_BLOCKED); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 521, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-  __pyx_t_2 = PyObject_RichCompare(__pyx_t_1, __pyx_t_3, Py_NE); __Pyx_XGOTREF(__pyx_t_2); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 517, __pyx_L1_error)
+  __pyx_t_2 = PyObject_RichCompare(__pyx_t_1, __pyx_t_3, Py_NE); __Pyx_XGOTREF(__pyx_t_2); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 521, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 517, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 521, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   __pyx_t_4 = __pyx_t_5;
   __pyx_L6_bool_binop_done:;
   if (__pyx_t_4) {
 
-    /* "aegis/packages/observability/models.py":518
+    /* "aegis/packages/observability/models.py":522
  *         # Status consistency
  *         if self.governance.decision == "DENY" and self.status != ExecutionStatus.BLOCKED:
  *             self.status = ExecutionStatus.BLOCKED             # <<<<<<<<<<<<<<
  *             status_val = "BLOCKED"
  * 
 */
-    __Pyx_GetModuleGlobalName(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 518, __pyx_L1_error)
+    __Pyx_GetModuleGlobalName(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 522, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
-    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_BLOCKED); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 518, __pyx_L1_error)
+    __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_BLOCKED); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 522, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
     __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status, __pyx_t_3) < (0)) __PYX_ERR(0, 518, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status, __pyx_t_3) < (0)) __PYX_ERR(0, 522, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
 
-    /* "aegis/packages/observability/models.py":519
+    /* "aegis/packages/observability/models.py":523
  *         if self.governance.decision == "DENY" and self.status != ExecutionStatus.BLOCKED:
  *             self.status = ExecutionStatus.BLOCKED
  *             status_val = "BLOCKED"             # <<<<<<<<<<<<<<
@@ -6018,7 +6155,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __Pyx_INCREF(__pyx_mstate_global->__pyx_n_u_BLOCKED);
     __Pyx_DECREF_SET(__pyx_v_status_val, __pyx_mstate_global->__pyx_n_u_BLOCKED);
 
-    /* "aegis/packages/observability/models.py":517
+    /* "aegis/packages/observability/models.py":521
  * 
  *         # Status consistency
  *         if self.governance.decision == "DENY" and self.status != ExecutionStatus.BLOCKED:             # <<<<<<<<<<<<<<
@@ -6027,57 +6164,57 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
 */
   }
 
-  /* "aegis/packages/observability/models.py":521
+  /* "aegis/packages/observability/models.py":525
  *             status_val = "BLOCKED"
  * 
  *         if self.governance.decision == "APPROVAL_REQUIRED" and self.status == ExecutionStatus.PENDING:             # <<<<<<<<<<<<<<
  *             self.status = ExecutionStatus.BLOCKED
  *             status_val = "BLOCKED"
 */
-  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 521, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_governance); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 525, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_decision); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 521, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_decision); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 525, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-  __pyx_t_5 = (__Pyx_PyUnicode_Equals(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_APPROVAL_REQUIRED, Py_EQ)); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 521, __pyx_L1_error)
+  __pyx_t_5 = (__Pyx_PyUnicode_Equals(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_APPROVAL_REQUIRED, Py_EQ)); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 525, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   if (__pyx_t_5) {
   } else {
     __pyx_t_4 = __pyx_t_5;
     goto __pyx_L9_bool_binop_done;
   }
-  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 521, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 525, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
-  __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 521, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 525, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_PENDING); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 521, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_PENDING); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 525, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-  __pyx_t_3 = PyObject_RichCompare(__pyx_t_2, __pyx_t_1, Py_EQ); __Pyx_XGOTREF(__pyx_t_3); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 521, __pyx_L1_error)
+  __pyx_t_3 = PyObject_RichCompare(__pyx_t_2, __pyx_t_1, Py_EQ); __Pyx_XGOTREF(__pyx_t_3); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 525, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_3); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 521, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_3); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 525, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
   __pyx_t_4 = __pyx_t_5;
   __pyx_L9_bool_binop_done:;
   if (__pyx_t_4) {
 
-    /* "aegis/packages/observability/models.py":522
+    /* "aegis/packages/observability/models.py":526
  * 
  *         if self.governance.decision == "APPROVAL_REQUIRED" and self.status == ExecutionStatus.PENDING:
  *             self.status = ExecutionStatus.BLOCKED             # <<<<<<<<<<<<<<
  *             status_val = "BLOCKED"
  * 
 */
-    __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 522, __pyx_L1_error)
+    __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 526, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
-    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_BLOCKED); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 522, __pyx_L1_error)
+    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_BLOCKED); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 526, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-    if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status, __pyx_t_1) < (0)) __PYX_ERR(0, 522, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status, __pyx_t_1) < (0)) __PYX_ERR(0, 526, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-    /* "aegis/packages/observability/models.py":523
+    /* "aegis/packages/observability/models.py":527
  *         if self.governance.decision == "APPROVAL_REQUIRED" and self.status == ExecutionStatus.PENDING:
  *             self.status = ExecutionStatus.BLOCKED
  *             status_val = "BLOCKED"             # <<<<<<<<<<<<<<
@@ -6087,7 +6224,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __Pyx_INCREF(__pyx_mstate_global->__pyx_n_u_BLOCKED);
     __Pyx_DECREF_SET(__pyx_v_status_val, __pyx_mstate_global->__pyx_n_u_BLOCKED);
 
-    /* "aegis/packages/observability/models.py":521
+    /* "aegis/packages/observability/models.py":525
  *             status_val = "BLOCKED"
  * 
  *         if self.governance.decision == "APPROVAL_REQUIRED" and self.status == ExecutionStatus.PENDING:             # <<<<<<<<<<<<<<
@@ -6096,35 +6233,35 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
 */
   }
 
-  /* "aegis/packages/observability/models.py":526
+  /* "aegis/packages/observability/models.py":530
  * 
  *         # Summary must match
  *         self.summary.status = status_val             # <<<<<<<<<<<<<<
  * 
  *         # Security blocked_tools from tool_calls
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 526, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 530, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_status, __pyx_v_status_val) < (0)) __PYX_ERR(0, 526, __pyx_L1_error)
+  if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_status, __pyx_v_status_val) < (0)) __PYX_ERR(0, 530, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":529
+  /* "aegis/packages/observability/models.py":533
  * 
  *         # Security blocked_tools from tool_calls
  *         for tc in self.tool_calls:             # <<<<<<<<<<<<<<
  *             if tc.status == "BLOCKED" and tc.tool not in self.security.blocked_tools:
  *                 self.security.blocked_tools.append(tc.tool)
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_tool_calls); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 529, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_tool_calls); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 533, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   if (likely(PyList_CheckExact(__pyx_t_1)) || PyTuple_CheckExact(__pyx_t_1)) {
     __pyx_t_3 = __pyx_t_1; __Pyx_INCREF(__pyx_t_3);
     __pyx_t_6 = 0;
     __pyx_t_7 = NULL;
   } else {
-    __pyx_t_6 = -1; __pyx_t_3 = PyObject_GetIter(__pyx_t_1); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 529, __pyx_L1_error)
+    __pyx_t_6 = -1; __pyx_t_3 = PyObject_GetIter(__pyx_t_1); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 533, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
-    __pyx_t_7 = (CYTHON_COMPILING_IN_LIMITED_API) ? PyIter_Next : __Pyx_PyObject_GetIterNextFunc(__pyx_t_3); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 529, __pyx_L1_error)
+    __pyx_t_7 = (CYTHON_COMPILING_IN_LIMITED_API) ? PyIter_Next : __Pyx_PyObject_GetIterNextFunc(__pyx_t_3); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 533, __pyx_L1_error)
   }
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   for (;;) {
@@ -6133,7 +6270,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
         {
           Py_ssize_t __pyx_temp = __Pyx_PyList_GET_SIZE(__pyx_t_3);
           #if !CYTHON_ASSUME_SAFE_SIZE
-          if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 529, __pyx_L1_error)
+          if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 533, __pyx_L1_error)
           #endif
           if (__pyx_t_6 >= __pyx_temp) break;
         }
@@ -6143,7 +6280,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
         {
           Py_ssize_t __pyx_temp = __Pyx_PyTuple_GET_SIZE(__pyx_t_3);
           #if !CYTHON_ASSUME_SAFE_SIZE
-          if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 529, __pyx_L1_error)
+          if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 533, __pyx_L1_error)
           #endif
           if (__pyx_t_6 >= __pyx_temp) break;
         }
@@ -6154,13 +6291,13 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
         #endif
         ++__pyx_t_6;
       }
-      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 529, __pyx_L1_error)
+      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 533, __pyx_L1_error)
     } else {
       __pyx_t_1 = __pyx_t_7(__pyx_t_3);
       if (unlikely(!__pyx_t_1)) {
         PyObject* exc_type = PyErr_Occurred();
         if (exc_type) {
-          if (unlikely(!__Pyx_PyErr_GivenExceptionMatches(exc_type, PyExc_StopIteration))) __PYX_ERR(0, 529, __pyx_L1_error)
+          if (unlikely(!__Pyx_PyErr_GivenExceptionMatches(exc_type, PyExc_StopIteration))) __PYX_ERR(0, 533, __pyx_L1_error)
           PyErr_Clear();
         }
         break;
@@ -6170,55 +6307,55 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __Pyx_XDECREF_SET(__pyx_v_tc, __pyx_t_1);
     __pyx_t_1 = 0;
 
-    /* "aegis/packages/observability/models.py":530
+    /* "aegis/packages/observability/models.py":534
  *         # Security blocked_tools from tool_calls
  *         for tc in self.tool_calls:
  *             if tc.status == "BLOCKED" and tc.tool not in self.security.blocked_tools:             # <<<<<<<<<<<<<<
  *                 self.security.blocked_tools.append(tc.tool)
  * 
 */
-    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 530, __pyx_L1_error)
+    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 534, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
-    __pyx_t_5 = (__Pyx_PyUnicode_Equals(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_BLOCKED, Py_EQ)); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 530, __pyx_L1_error)
+    __pyx_t_5 = (__Pyx_PyUnicode_Equals(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_BLOCKED, Py_EQ)); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 534, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
     if (__pyx_t_5) {
     } else {
       __pyx_t_4 = __pyx_t_5;
       goto __pyx_L14_bool_binop_done;
     }
-    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_tool); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 530, __pyx_L1_error)
+    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_tool); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 534, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
-    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_security); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 530, __pyx_L1_error)
+    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_security); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 534, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
-    __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_blocked_tools); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 530, __pyx_L1_error)
+    __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_blocked_tools); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 534, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_8);
     __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-    __pyx_t_5 = (__Pyx_PySequence_ContainsTF(__pyx_t_1, __pyx_t_8, Py_NE)); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 530, __pyx_L1_error)
+    __pyx_t_5 = (__Pyx_PySequence_ContainsTF(__pyx_t_1, __pyx_t_8, Py_NE)); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 534, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
     __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
     __pyx_t_4 = __pyx_t_5;
     __pyx_L14_bool_binop_done:;
     if (__pyx_t_4) {
 
-      /* "aegis/packages/observability/models.py":531
+      /* "aegis/packages/observability/models.py":535
  *         for tc in self.tool_calls:
  *             if tc.status == "BLOCKED" and tc.tool not in self.security.blocked_tools:
  *                 self.security.blocked_tools.append(tc.tool)             # <<<<<<<<<<<<<<
  * 
  *         # Privacy  simple PII heuristic
 */
-      __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_security); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 531, __pyx_L1_error)
+      __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_security); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 535, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_8);
-      __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_8, __pyx_mstate_global->__pyx_n_u_blocked_tools); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 531, __pyx_L1_error)
+      __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_8, __pyx_mstate_global->__pyx_n_u_blocked_tools); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 535, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-      __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_tool); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 531, __pyx_L1_error)
+      __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_v_tc, __pyx_mstate_global->__pyx_n_u_tool); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 535, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_8);
-      __pyx_t_9 = __Pyx_PyObject_Append(__pyx_t_1, __pyx_t_8); if (unlikely(__pyx_t_9 == ((int)-1))) __PYX_ERR(0, 531, __pyx_L1_error)
+      __pyx_t_9 = __Pyx_PyObject_Append(__pyx_t_1, __pyx_t_8); if (unlikely(__pyx_t_9 == ((int)-1))) __PYX_ERR(0, 535, __pyx_L1_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
       __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
 
-      /* "aegis/packages/observability/models.py":530
+      /* "aegis/packages/observability/models.py":534
  *         # Security blocked_tools from tool_calls
  *         for tc in self.tool_calls:
  *             if tc.status == "BLOCKED" and tc.tool not in self.security.blocked_tools:             # <<<<<<<<<<<<<<
@@ -6227,7 +6364,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
 */
     }
 
-    /* "aegis/packages/observability/models.py":529
+    /* "aegis/packages/observability/models.py":533
  * 
  *         # Security blocked_tools from tool_calls
  *         for tc in self.tool_calls:             # <<<<<<<<<<<<<<
@@ -6237,14 +6374,14 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   }
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
 
-  /* "aegis/packages/observability/models.py":534
+  /* "aegis/packages/observability/models.py":538
  * 
  *         # Privacy  simple PII heuristic
  *         prompt_lower = self.prompt.lower()             # <<<<<<<<<<<<<<
  *         if any(kw in prompt_lower for kw in ("email", "password", "ssn", "credit card", "phone")):
  *             self.privacy.contains_pii = True
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_prompt); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 534, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_prompt); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 538, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __pyx_t_8 = __pyx_t_1;
   __Pyx_INCREF(__pyx_t_8);
@@ -6254,42 +6391,42 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __pyx_t_3 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_lower, __pyx_callargs+__pyx_t_10, (1-__pyx_t_10) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-    if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 534, __pyx_L1_error)
+    if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 538, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
   }
   __Pyx_GIVEREF(__pyx_t_3);
   __pyx_cur_scope->__pyx_v_prompt_lower = __pyx_t_3;
   __pyx_t_3 = 0;
 
-  /* "aegis/packages/observability/models.py":535
+  /* "aegis/packages/observability/models.py":539
  *         # Privacy  simple PII heuristic
  *         prompt_lower = self.prompt.lower()
  *         if any(kw in prompt_lower for kw in ("email", "password", "ssn", "credit card", "phone")):             # <<<<<<<<<<<<<<
  *             self.privacy.contains_pii = True
  * 
 */
-  __pyx_t_3 = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_18ensure_consistency_genexpr(((PyObject*)__pyx_cur_scope), __pyx_mstate_global->__pyx_tuple[5]); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 535, __pyx_L1_error)
+  __pyx_t_3 = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_18ensure_consistency_genexpr(((PyObject*)__pyx_cur_scope), __pyx_mstate_global->__pyx_tuple[5]); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 539, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  __pyx_t_1 = __Pyx_Generator_GetInlinedResult(__pyx_t_3); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 535, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_Generator_GetInlinedResult(__pyx_t_3); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 539, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-  __pyx_t_4 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_4 < 0))) __PYX_ERR(0, 535, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_4 < 0))) __PYX_ERR(0, 539, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   if (__pyx_t_4) {
 
-    /* "aegis/packages/observability/models.py":536
+    /* "aegis/packages/observability/models.py":540
  *         prompt_lower = self.prompt.lower()
  *         if any(kw in prompt_lower for kw in ("email", "password", "ssn", "credit card", "phone")):
  *             self.privacy.contains_pii = True             # <<<<<<<<<<<<<<
  * 
  *     def to_dict(self) -> Dict[str, Any]:
 */
-    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_privacy); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 536, __pyx_L1_error)
+    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_privacy); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 540, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
-    if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_contains_pii, Py_True) < (0)) __PYX_ERR(0, 536, __pyx_L1_error)
+    if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_contains_pii, Py_True) < (0)) __PYX_ERR(0, 540, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-    /* "aegis/packages/observability/models.py":535
+    /* "aegis/packages/observability/models.py":539
  *         # Privacy  simple PII heuristic
  *         prompt_lower = self.prompt.lower()
  *         if any(kw in prompt_lower for kw in ("email", "password", "ssn", "credit card", "phone")):             # <<<<<<<<<<<<<<
@@ -6298,7 +6435,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
 */
   }
 
-  /* "aegis/packages/observability/models.py":501
+  /* "aegis/packages/observability/models.py":505
  *         self.execution_graph = ExecutionGraph(nodes=nodes, edges=edges)
  * 
  *     def ensure_consistency(self) -> None:             # <<<<<<<<<<<<<<
@@ -6326,7 +6463,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   return __pyx_r;
 }
 
-/* "aegis/packages/observability/models.py":538
+/* "aegis/packages/observability/models.py":542
  *             self.privacy.contains_pii = True
  * 
  *     def to_dict(self) -> Dict[str, Any]:             # <<<<<<<<<<<<<<
@@ -6335,16 +6472,16 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_11to_dict(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_13to_dict(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_10to_dict, "Convert the complete report to a JSON-serializable dictionary.");
-static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_11to_dict = {"to_dict", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_11to_dict, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_10to_dict};
-static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_11to_dict(PyObject *__pyx_self, 
+PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_12to_dict, "Convert the complete report to a JSON-serializable dictionary.");
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_13to_dict = {"to_dict", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_13to_dict, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_6models_15ExecutionReport_12to_dict};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_6models_15ExecutionReport_13to_dict(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -6374,32 +6511,32 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 538, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 542, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 538, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 542, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "to_dict", 0) < (0)) __PYX_ERR(0, 538, __pyx_L3_error)
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "to_dict", 0) < (0)) __PYX_ERR(0, 542, __pyx_L3_error)
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("to_dict", 1, 1, 1, i); __PYX_ERR(0, 538, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("to_dict", 1, 1, 1, i); __PYX_ERR(0, 542, __pyx_L3_error) }
       }
     } else if (unlikely(__pyx_nargs != 1)) {
       goto __pyx_L5_argtuple_error;
     } else {
       values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 538, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 542, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("to_dict", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 538, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("to_dict", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 542, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -6410,7 +6547,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_10to_dict(__pyx_self, __pyx_v_self);
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_12to_dict(__pyx_self, __pyx_v_self);
 
   /* function exit code */
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
@@ -6420,7 +6557,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_10to_dict(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
+static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionReport_12to_dict(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
   PyObject *__pyx_v_asdict = NULL;
   PyObject *__pyx_v_data = NULL;
   PyObject *__pyx_v_status_val = NULL;
@@ -6438,7 +6575,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("to_dict", 0);
 
-  /* "aegis/packages/observability/models.py":540
+  /* "aegis/packages/observability/models.py":544
  *     def to_dict(self) -> Dict[str, Any]:
  *         """Convert the complete report to a JSON-serializable dictionary."""
  *         from dataclasses import asdict             # <<<<<<<<<<<<<<
@@ -6447,14 +6584,14 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
 */
   {
     PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_asdict};
-    __pyx_t_2 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_dataclasses, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 540, __pyx_L1_error)
+    __pyx_t_2 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_dataclasses, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 544, __pyx_L1_error)
   }
   __pyx_t_1 = __pyx_t_2;
   __Pyx_GOTREF(__pyx_t_1);
   {
     PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_asdict};
     __pyx_t_3 = 0; {
-      __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_3]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 540, __pyx_L1_error)
+      __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_3]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 544, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_4);
       switch (__pyx_t_3) {
         case 0:
@@ -6468,7 +6605,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   }
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":542
+  /* "aegis/packages/observability/models.py":546
  *         from dataclasses import asdict
  * 
  *         data = asdict(self)             # <<<<<<<<<<<<<<
@@ -6495,36 +6632,36 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
     __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 542, __pyx_L1_error)
+    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 546, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
   }
   __pyx_v_data = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":545
+  /* "aegis/packages/observability/models.py":549
  * 
  *         # Normalise enum values
  *         status_val = self.status.value if isinstance(self.status, ExecutionStatus) else self.status             # <<<<<<<<<<<<<<
  *         data["status"] = status_val
  *         data["summary"]["status"] = status_val
 */
-  __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 545, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 549, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
-  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 545, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_ExecutionStatus); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 549, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
-  __pyx_t_7 = PyObject_IsInstance(__pyx_t_5, __pyx_t_4); if (unlikely(__pyx_t_7 == ((int)-1))) __PYX_ERR(0, 545, __pyx_L1_error)
+  __pyx_t_7 = PyObject_IsInstance(__pyx_t_5, __pyx_t_4); if (unlikely(__pyx_t_7 == ((int)-1))) __PYX_ERR(0, 549, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
   if (__pyx_t_7) {
-    __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 545, __pyx_L1_error)
+    __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 549, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_4);
-    __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_value); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 545, __pyx_L1_error)
+    __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_value); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 549, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_5);
     __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
     __pyx_t_1 = __pyx_t_5;
     __pyx_t_5 = 0;
   } else {
-    __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 545, __pyx_L1_error)
+    __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_status); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 549, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_5);
     __pyx_t_1 = __pyx_t_5;
     __pyx_t_5 = 0;
@@ -6532,41 +6669,38 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_6models_15ExecutionRe
   __pyx_v_status_val = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":546
+  /* "aegis/packages/observability/models.py":550
  *         # Normalise enum values
  *         status_val = self.status.value if isinstance(self.status, ExecutionStatus) else self.status
  *         data["status"] = status_val             # <<<<<<<<<<<<<<
  *         data["summary"]["status"] = status_val
  * 
 */
-  if (unlikely((PyObject_SetItem(__pyx_v_data, __pyx_mstate_global->__pyx_n_u_status, __pyx_v_status_val) < 0))) __PYX_ERR(0, 546, __pyx_L1_error)
+  if (unlikely((PyObject_SetItem(__pyx_v_data, __pyx_mstate_global->__pyx_n_u_status, __pyx_v_status_val) < 0))) __PYX_ERR(0, 550, __pyx_L1_error)
 
-  /* "aegis/packages/observability/models.py":547
+  /* "aegis/packages/observability/models.py":551
  *         status_val = self.status.value if isinstance(self.status, ExecutionStatus) else self.status
  *         data["status"] = status_val
  *         data["summary"]["status"] = status_val             # <<<<<<<<<<<<<<
  * 
  *         return data
 */
-  __pyx_t_1 = __Pyx_PyObject_Dict_GetItem(__pyx_v_data, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 547, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_Dict_GetItem(__pyx_v_data, __pyx_mstate_global->__pyx_n_u_summary); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 551, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  if (unlikely((PyObject_SetItem(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_status, __pyx_v_status_val) < 0))) __PYX_ERR(0, 547, __pyx_L1_error)
+  if (unlikely((PyObject_SetItem(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_status, __pyx_v_status_val) < 0))) __PYX_ERR(0, 551, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/models.py":549
+  /* "aegis/packages/observability/models.py":553
  *         data["summary"]["status"] = status_val
  * 
  *         return data             # <<<<<<<<<<<<<<
 */
   __Pyx_XDECREF(__pyx_r);
-  __pyx_t_1 = __pyx_v_data;
-  __Pyx_INCREF(__pyx_t_1);
-  if (!(likely(PyDict_CheckExact(__pyx_t_1))||((__pyx_t_1) == Py_None) || __Pyx_RaiseUnexpectedTypeError("dict", __pyx_t_1))) __PYX_ERR(0, 549, __pyx_L1_error)
-  __pyx_r = ((PyObject*)__pyx_t_1);
-  __pyx_t_1 = 0;
+  __Pyx_INCREF(__pyx_v_data);
+  __pyx_r = __pyx_v_data;
   goto __pyx_L0;
 
-  /* "aegis/packages/observability/models.py":538
+  /* "aegis/packages/observability/models.py":542
  *             self.privacy.contains_pii = True
  * 
  *     def to_dict(self) -> Dict[str, Any]:             # <<<<<<<<<<<<<<
@@ -6978,15 +7112,15 @@ static int __Pyx_modinit_type_init_code(__pyx_mstatetype *__pyx_mstate) {
   __Pyx_RefNannySetupContext("__Pyx_modinit_type_init_code", 0);
   /*--- Type init code ---*/
   #if CYTHON_USE_TYPE_SPECS
-  __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency = (PyTypeObject *) __Pyx_PyType_FromModuleAndSpec(__pyx_m, &__pyx_type_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency_spec, NULL); if (unlikely(!__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency)) __PYX_ERR(0, 501, __pyx_L1_error)
-  if (__Pyx_fix_up_extension_type_from_spec(&__pyx_type_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency_spec, __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency) < (0)) __PYX_ERR(0, 501, __pyx_L1_error)
+  __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency = (PyTypeObject *) __Pyx_PyType_FromModuleAndSpec(__pyx_m, &__pyx_type_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency_spec, NULL); if (unlikely(!__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency)) __PYX_ERR(0, 505, __pyx_L1_error)
+  if (__Pyx_fix_up_extension_type_from_spec(&__pyx_type_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency_spec, __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency) < (0)) __PYX_ERR(0, 505, __pyx_L1_error)
   #else
   __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency = &__pyx_type_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency;
   #endif
   #if !CYTHON_COMPILING_IN_LIMITED_API
   #endif
   #if !CYTHON_USE_TYPE_SPECS
-  if (__Pyx_PyType_Ready(__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency) < (0)) __PYX_ERR(0, 501, __pyx_L1_error)
+  if (__Pyx_PyType_Ready(__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency) < (0)) __PYX_ERR(0, 505, __pyx_L1_error)
   #endif
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount((PyObject*)__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct__ensure_consistency);
@@ -6997,15 +7131,15 @@ static int __Pyx_modinit_type_init_code(__pyx_mstatetype *__pyx_mstate) {
   }
   #endif
   #if CYTHON_USE_TYPE_SPECS
-  __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr = (PyTypeObject *) __Pyx_PyType_FromModuleAndSpec(__pyx_m, &__pyx_type_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr_spec, NULL); if (unlikely(!__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr)) __PYX_ERR(0, 535, __pyx_L1_error)
-  if (__Pyx_fix_up_extension_type_from_spec(&__pyx_type_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr_spec, __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr) < (0)) __PYX_ERR(0, 535, __pyx_L1_error)
+  __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr = (PyTypeObject *) __Pyx_PyType_FromModuleAndSpec(__pyx_m, &__pyx_type_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr_spec, NULL); if (unlikely(!__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr)) __PYX_ERR(0, 539, __pyx_L1_error)
+  if (__Pyx_fix_up_extension_type_from_spec(&__pyx_type_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr_spec, __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr) < (0)) __PYX_ERR(0, 539, __pyx_L1_error)
   #else
   __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr = &__pyx_type_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr;
   #endif
   #if !CYTHON_COMPILING_IN_LIMITED_API
   #endif
   #if !CYTHON_USE_TYPE_SPECS
-  if (__Pyx_PyType_Ready(__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr) < (0)) __PYX_ERR(0, 535, __pyx_L1_error)
+  if (__Pyx_PyType_Ready(__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr) < (0)) __PYX_ERR(0, 539, __pyx_L1_error)
   #endif
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount((PyObject*)__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_6models___pyx_scope_struct_1_genexpr);
@@ -10562,7 +10696,7 @@ __Pyx_RefNannySetupContext("PyInit_models", 0);
  *     # 12  Audit
  *     audit: AuditInfo = field(default_factory=AuditInfo)             # <<<<<<<<<<<<<<
  * 
- *     # Privacy
+ *     @property
 */
   __pyx_t_9 = NULL;
   __Pyx_GetModuleGlobalName(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_field); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 360, __pyx_L1_error)
@@ -10586,65 +10720,95 @@ __Pyx_RefNannySetupContext("PyInit_models", 0);
   if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_audit, __pyx_t_6) < (0)) __PYX_ERR(0, 360, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
 
-  /* "aegis/packages/observability/models.py":363
+  /* "aegis/packages/observability/models.py":362
+ *     audit: AuditInfo = field(default_factory=AuditInfo)
+ * 
+ *     @property             # <<<<<<<<<<<<<<
+ *     def execution_id(self) -> str:
+ *         return getattr(self.context, "execution_id", "") if self.context else ""
+*/
+  __pyx_t_7 = NULL;
+  __pyx_t_5 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 362, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 362, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_1execution_id, 0, __pyx_mstate_global->__pyx_n_u_ExecutionReport_execution_id, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[3])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 362, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
+  #endif
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_5);
+  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+  __pyx_t_8 = 1;
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_7, __pyx_t_4};
+    __pyx_t_6 = __Pyx_PyObject_FastCall((PyObject*)__pyx_builtin_property, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 362, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_6);
+  }
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_execution_id, __pyx_t_6) < (0)) __PYX_ERR(0, 362, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+
+  /* "aegis/packages/observability/models.py":367
  * 
  *     # Privacy
  *     privacy: PrivacyInfo = field(default_factory=PrivacyInfo)             # <<<<<<<<<<<<<<
  * 
  *     # Execution Graph
 */
-  __pyx_t_7 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_field); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 363, __pyx_L1_error)
+  __pyx_t_4 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_field); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 367, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_7);
+  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_PrivacyInfo); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 367, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
-  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_PrivacyInfo); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 363, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_4);
   __pyx_t_8 = 1;
   {
-    PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_7, NULL};
-    __pyx_t_9 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 363, __pyx_L1_error)
+    PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_4, NULL};
+    __pyx_t_9 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 367, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_9);
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_default_factory, __pyx_t_4, __pyx_t_9, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 363, __pyx_L1_error)
-    __pyx_t_6 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_9);
-    __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
-    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-    __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_default_factory, __pyx_t_5, __pyx_t_9, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 367, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_7, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_9);
+    __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 363, __pyx_L1_error)
+    __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
+    __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+    if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 367, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_6);
   }
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_privacy, __pyx_t_6) < (0)) __PYX_ERR(0, 363, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_privacy, __pyx_t_6) < (0)) __PYX_ERR(0, 367, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
 
-  /* "aegis/packages/observability/models.py":366
+  /* "aegis/packages/observability/models.py":370
  * 
  *     # Execution Graph
  *     execution_graph: ExecutionGraph = field(default_factory=ExecutionGraph)             # <<<<<<<<<<<<<<
  * 
  *     # 13  Governance Score
 */
-  __pyx_t_5 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_field); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 366, __pyx_L1_error)
+  __pyx_t_7 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_field); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 370, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_9);
-  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_ExecutionGraph); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 366, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_4);
+  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_ExecutionGraph); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 370, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
   __pyx_t_8 = 1;
   {
-    PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_5, NULL};
-    __pyx_t_7 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 366, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_7);
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_default_factory, __pyx_t_4, __pyx_t_7, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 366, __pyx_L1_error)
-    __pyx_t_6 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_9, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_7);
-    __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
+    PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_7, NULL};
+    __pyx_t_4 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 370, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_4);
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_default_factory, __pyx_t_5, __pyx_t_4, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 370, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_9, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_4);
+    __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
+    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
     __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-    __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
     __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
-    if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 366, __pyx_L1_error)
+    if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 370, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_6);
   }
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_execution_graph, __pyx_t_6) < (0)) __PYX_ERR(0, 366, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_execution_graph, __pyx_t_6) < (0)) __PYX_ERR(0, 370, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
 
-  /* "aegis/packages/observability/models.py":369
+  /* "aegis/packages/observability/models.py":373
  * 
  *     # 13  Governance Score
  *     governance_score: GovernanceScore = field(default_factory=GovernanceScore)             # <<<<<<<<<<<<<<
@@ -10652,149 +10816,149 @@ __Pyx_RefNannySetupContext("PyInit_models", 0);
  *     #  Helper Methods
 */
   __pyx_t_9 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_field); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 369, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_GovernanceScore); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 369, __pyx_L1_error)
+  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_field); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 373, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
+  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_GovernanceScore); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 373, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
   __pyx_t_8 = 1;
   {
     PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_9, NULL};
-    __pyx_t_5 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 369, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_5);
-    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_default_factory, __pyx_t_4, __pyx_t_5, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 369, __pyx_L1_error)
-    __pyx_t_6 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_7, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_5);
+    __pyx_t_7 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 373, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_7);
+    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_default_factory, __pyx_t_5, __pyx_t_7, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 373, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_7);
     __Pyx_XDECREF(__pyx_t_9); __pyx_t_9 = 0;
-    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
     __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-    if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 369, __pyx_L1_error)
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 373, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_6);
   }
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_governance_score, __pyx_t_6) < (0)) __PYX_ERR(0, 369, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_governance_score, __pyx_t_6) < (0)) __PYX_ERR(0, 373, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
 
-  /* "aegis/packages/observability/models.py":373
+  /* "aegis/packages/observability/models.py":377
  *     #  Helper Methods
  * 
  *     def add_timeline_event(self, layer: str, event: str, metadata: Optional[Dict[str, Any]] = None) -> None:             # <<<<<<<<<<<<<<
  *         """Append a timestamped event to the execution timeline."""
  *         self.timeline.append(TimelineEvent(
 */
-  __pyx_t_6 = __Pyx_PyDict_NewPresized(4); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 373, __pyx_L1_error)
+  __pyx_t_6 = __Pyx_PyDict_NewPresized(4); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 377, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_6);
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_layer, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 373, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_event, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 373, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_metadata, __pyx_mstate_global->__pyx_kp_u_Optional_Dict_str_Any) < (0)) __PYX_ERR(0, 373, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 373, __pyx_L1_error)
-  __pyx_t_7 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_1add_timeline_event, 0, __pyx_mstate_global->__pyx_n_u_ExecutionReport_add_timeline_eve, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[3])); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 373, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_layer, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 377, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_event, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 377, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_metadata, __pyx_mstate_global->__pyx_kp_u_Optional_Dict_str_Any) < (0)) __PYX_ERR(0, 377, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 377, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_3add_timeline_event, 0, __pyx_mstate_global->__pyx_n_u_ExecutionReport_add_timeline_eve, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[4])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 377, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_7);
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
   #endif
-  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_7, __pyx_mstate_global->__pyx_tuple[6]);
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_7, __pyx_t_6);
+  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_4, __pyx_mstate_global->__pyx_tuple[6]);
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_6);
   __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_add_timeline_event, __pyx_t_7) < (0)) __PYX_ERR(0, 373, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_add_timeline_event, __pyx_t_4) < (0)) __PYX_ERR(0, 377, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "aegis/packages/observability/models.py":382
+  /* "aegis/packages/observability/models.py":386
  *         ))
  * 
  *     def compute_summary(self) -> None:             # <<<<<<<<<<<<<<
  *         """Compute the top-level summary from collected data. Must be consistent."""
  *         self.summary.status = self.status.value
 */
-  __pyx_t_7 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 382, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 382, __pyx_L1_error)
-  __pyx_t_6 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_3compute_summary, 0, __pyx_mstate_global->__pyx_n_u_ExecutionReport_compute_summary, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[4])); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 382, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 386, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 386, __pyx_L1_error)
+  __pyx_t_6 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_5compute_summary, 0, __pyx_mstate_global->__pyx_n_u_ExecutionReport_compute_summary, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[5])); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 386, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_6);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_6);
   #endif
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_6, __pyx_t_7);
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_compute_summary, __pyx_t_6) < (0)) __PYX_ERR(0, 382, __pyx_L1_error)
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_6, __pyx_t_4);
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_compute_summary, __pyx_t_6) < (0)) __PYX_ERR(0, 386, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
 
-  /* "aegis/packages/observability/models.py":391
+  /* "aegis/packages/observability/models.py":395
  *         self.summary.approval_required = self.governance.approval_required
  * 
  *     def compute_governance_score(self) -> None:             # <<<<<<<<<<<<<<
  *         """
  *         Compute the governance quality score.
 */
-  __pyx_t_6 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 391, __pyx_L1_error)
+  __pyx_t_6 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 395, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_6);
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 391, __pyx_L1_error)
-  __pyx_t_7 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_5compute_governance_score, 0, __pyx_mstate_global->__pyx_n_u_ExecutionReport_compute_governan, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[5])); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 391, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 395, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_7compute_governance_score, 0, __pyx_mstate_global->__pyx_n_u_ExecutionReport_compute_governan, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[6])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 395, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_7);
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
   #endif
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_7, __pyx_t_6);
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_6);
   __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_compute_governance_score, __pyx_t_7) < (0)) __PYX_ERR(0, 391, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_compute_governance_score, __pyx_t_4) < (0)) __PYX_ERR(0, 395, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "aegis/packages/observability/models.py":469
+  /* "aegis/packages/observability/models.py":473
  *         )
  * 
  *     def build_execution_graph(self) -> None:             # <<<<<<<<<<<<<<
  *         """Build a lightweight execution graph from timeline events."""
  *         nodes: List[ExecutionGraphNode] = []
 */
-  __pyx_t_7 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 469, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 469, __pyx_L1_error)
-  __pyx_t_6 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_7build_execution_graph, 0, __pyx_mstate_global->__pyx_n_u_ExecutionReport_build_execution, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[6])); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 469, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 473, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 473, __pyx_L1_error)
+  __pyx_t_6 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_9build_execution_graph, 0, __pyx_mstate_global->__pyx_n_u_ExecutionReport_build_execution, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[7])); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 473, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_6);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_6);
   #endif
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_6, __pyx_t_7);
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_build_execution_graph, __pyx_t_6) < (0)) __PYX_ERR(0, 469, __pyx_L1_error)
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_6, __pyx_t_4);
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_build_execution_graph, __pyx_t_6) < (0)) __PYX_ERR(0, 473, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
 
-  /* "aegis/packages/observability/models.py":501
+  /* "aegis/packages/observability/models.py":505
  *         self.execution_graph = ExecutionGraph(nodes=nodes, edges=edges)
  * 
  *     def ensure_consistency(self) -> None:             # <<<<<<<<<<<<<<
  *         """
  *         Ensure all report states are internally consistent.
 */
-  __pyx_t_6 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 501, __pyx_L1_error)
+  __pyx_t_6 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 505, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_6);
-  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 501, __pyx_L1_error)
-  __pyx_t_7 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_9ensure_consistency, 0, __pyx_mstate_global->__pyx_n_u_ExecutionReport_ensure_consisten_2, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[7])); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 501, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
+  if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 505, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_11ensure_consistency, 0, __pyx_mstate_global->__pyx_n_u_ExecutionReport_ensure_consisten_2, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[8])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 505, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_7);
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
   #endif
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_7, __pyx_t_6);
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_6);
   __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_ensure_consistency, __pyx_t_7) < (0)) __PYX_ERR(0, 501, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_ensure_consistency, __pyx_t_4) < (0)) __PYX_ERR(0, 505, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "aegis/packages/observability/models.py":538
+  /* "aegis/packages/observability/models.py":542
  *             self.privacy.contains_pii = True
  * 
  *     def to_dict(self) -> Dict[str, Any]:             # <<<<<<<<<<<<<<
  *         """Convert the complete report to a JSON-serializable dictionary."""
  *         from dataclasses import asdict
 */
-  __pyx_t_7 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 538, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_7);
-  if (PyDict_SetItem(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_kp_u_Dict_str_Any) < (0)) __PYX_ERR(0, 538, __pyx_L1_error)
-  __pyx_t_6 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_11to_dict, 0, __pyx_mstate_global->__pyx_n_u_ExecutionReport_to_dict, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[8])); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 538, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 542, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_kp_u_Dict_str_Any) < (0)) __PYX_ERR(0, 542, __pyx_L1_error)
+  __pyx_t_6 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_6models_15ExecutionReport_13to_dict, 0, __pyx_mstate_global->__pyx_n_u_ExecutionReport_to_dict, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_mod, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[9])); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 542, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_6);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_6);
   #endif
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_6, __pyx_t_7);
-  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_to_dict, __pyx_t_6) < (0)) __PYX_ERR(0, 538, __pyx_L1_error)
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_6, __pyx_t_4);
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_to_dict, __pyx_t_6) < (0)) __PYX_ERR(0, 542, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
 
   /* "aegis/packages/observability/models.py":307
@@ -10804,9 +10968,9 @@ __Pyx_RefNannySetupContext("PyInit_models", 0);
  * class ExecutionReport:
  *     """
 */
-  __pyx_t_7 = NULL;
-  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 307, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
+  __pyx_t_4 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_dataclass); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 307, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_7);
 
   /* "aegis/packages/observability/models.py":308
  * 
@@ -10815,18 +10979,18 @@ __Pyx_RefNannySetupContext("PyInit_models", 0);
  *     """
  *     The canonical record of an Aegis runtime execution.
 */
-  __pyx_t_4 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_ExecutionReport, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 308, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_4);
+  __pyx_t_5 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_ExecutionReport, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 308, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_5);
   #endif
   __pyx_t_8 = 1;
   {
-    PyObject *__pyx_callargs[2] = {__pyx_t_7, __pyx_t_4};
-    __pyx_t_6 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-    __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
-    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_t_5};
+    __pyx_t_6 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_7, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+    __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
     if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 307, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_6);
   }
@@ -10885,7 +11049,8 @@ __Pyx_RefNannySetupContext("PyInit_models", 0);
 
 static int __Pyx_InitCachedBuiltins(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
-  __pyx_builtin_round = __Pyx_GetBuiltinName(__pyx_mstate->__pyx_n_u_round); if (!__pyx_builtin_round) __PYX_ERR(0, 387, __pyx_L1_error)
+  __pyx_builtin_property = __Pyx_GetBuiltinName(__pyx_mstate->__pyx_n_u_property); if (!__pyx_builtin_property) __PYX_ERR(0, 362, __pyx_L1_error)
+  __pyx_builtin_round = __Pyx_GetBuiltinName(__pyx_mstate->__pyx_n_u_round); if (!__pyx_builtin_round) __PYX_ERR(0, 391, __pyx_L1_error)
 
   /* Cached unbound methods */
   __pyx_mstate->__pyx_umethod_PyDict_Type_items.type = (PyObject*)&PyDict_Type;
@@ -10905,80 +11070,80 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   __Pyx_RefNannySetupContext("__Pyx_InitCachedConstants", 0);
 
-  /* "aegis/packages/observability/models.py":401
+  /* "aegis/packages/observability/models.py":405
  * 
  *         # request_validation (20 pts): 20 if is_safe=True, else 0
  *         if self.layer1.validation_result.get("is_safe", False):             # <<<<<<<<<<<<<<
  *             breakdown.request_validation = 20
  *         else:
 */
-  __pyx_mstate_global->__pyx_tuple[0] = PyTuple_Pack(2, __pyx_mstate_global->__pyx_n_u_is_safe, Py_False); if (unlikely(!__pyx_mstate_global->__pyx_tuple[0])) __PYX_ERR(0, 401, __pyx_L1_error)
+  __pyx_mstate_global->__pyx_tuple[0] = PyTuple_Pack(2, __pyx_mstate_global->__pyx_n_u_is_safe, Py_False); if (unlikely(!__pyx_mstate_global->__pyx_tuple[0])) __PYX_ERR(0, 405, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[0]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[0]);
 
-  /* "aegis/packages/observability/models.py":476
+  /* "aegis/packages/observability/models.py":480
  *         # Fixed infrastructure nodes
  *         infra = [
  *             ("layer1", "Layer 1: Analysis", "Layer1"),             # <<<<<<<<<<<<<<
  *             ("governance", "Layer 2: Governance", "Layer2"),
  *             ("planner", "Planner", "Planner"),
 */
-  __pyx_mstate_global->__pyx_tuple[1] = PyTuple_Pack(3, __pyx_mstate_global->__pyx_n_u_layer1, __pyx_mstate_global->__pyx_kp_u_Layer_1_Analysis, __pyx_mstate_global->__pyx_n_u_Layer1); if (unlikely(!__pyx_mstate_global->__pyx_tuple[1])) __PYX_ERR(0, 476, __pyx_L1_error)
+  __pyx_mstate_global->__pyx_tuple[1] = PyTuple_Pack(3, __pyx_mstate_global->__pyx_n_u_layer1, __pyx_mstate_global->__pyx_kp_u_Layer_1_Analysis, __pyx_mstate_global->__pyx_n_u_Layer1); if (unlikely(!__pyx_mstate_global->__pyx_tuple[1])) __PYX_ERR(0, 480, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[1]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[1]);
 
-  /* "aegis/packages/observability/models.py":477
+  /* "aegis/packages/observability/models.py":481
  *         infra = [
  *             ("layer1", "Layer 1: Analysis", "Layer1"),
  *             ("governance", "Layer 2: Governance", "Layer2"),             # <<<<<<<<<<<<<<
  *             ("planner", "Planner", "Planner"),
  *         ]
 */
-  __pyx_mstate_global->__pyx_tuple[2] = PyTuple_Pack(3, __pyx_mstate_global->__pyx_n_u_governance, __pyx_mstate_global->__pyx_kp_u_Layer_2_Governance, __pyx_mstate_global->__pyx_n_u_Layer2); if (unlikely(!__pyx_mstate_global->__pyx_tuple[2])) __PYX_ERR(0, 477, __pyx_L1_error)
+  __pyx_mstate_global->__pyx_tuple[2] = PyTuple_Pack(3, __pyx_mstate_global->__pyx_n_u_governance, __pyx_mstate_global->__pyx_kp_u_Layer_2_Governance, __pyx_mstate_global->__pyx_n_u_Layer2); if (unlikely(!__pyx_mstate_global->__pyx_tuple[2])) __PYX_ERR(0, 481, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[2]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[2]);
 
-  /* "aegis/packages/observability/models.py":478
+  /* "aegis/packages/observability/models.py":482
  *             ("layer1", "Layer 1: Analysis", "Layer1"),
  *             ("governance", "Layer 2: Governance", "Layer2"),
  *             ("planner", "Planner", "Planner"),             # <<<<<<<<<<<<<<
  *         ]
  *         for nid, label, layer in infra:
 */
-  __pyx_mstate_global->__pyx_tuple[3] = PyTuple_Pack(3, __pyx_mstate_global->__pyx_n_u_planner, __pyx_mstate_global->__pyx_n_u_Planner, __pyx_mstate_global->__pyx_n_u_Planner); if (unlikely(!__pyx_mstate_global->__pyx_tuple[3])) __PYX_ERR(0, 478, __pyx_L1_error)
+  __pyx_mstate_global->__pyx_tuple[3] = PyTuple_Pack(3, __pyx_mstate_global->__pyx_n_u_planner, __pyx_mstate_global->__pyx_n_u_Planner, __pyx_mstate_global->__pyx_n_u_Planner); if (unlikely(!__pyx_mstate_global->__pyx_tuple[3])) __PYX_ERR(0, 482, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[3]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[3]);
 
-  /* "aegis/packages/observability/models.py":482
+  /* "aegis/packages/observability/models.py":486
  *         for nid, label, layer in infra:
  *             status = "PASS"
  *             if nid == "layer1" and not self.layer1.validation_result.get("is_safe", True):             # <<<<<<<<<<<<<<
  *                 status = "FAIL"
  *             if nid == "governance" and self.governance.decision == "DENY":
 */
-  __pyx_mstate_global->__pyx_tuple[4] = PyTuple_Pack(2, __pyx_mstate_global->__pyx_n_u_is_safe, Py_True); if (unlikely(!__pyx_mstate_global->__pyx_tuple[4])) __PYX_ERR(0, 482, __pyx_L1_error)
+  __pyx_mstate_global->__pyx_tuple[4] = PyTuple_Pack(2, __pyx_mstate_global->__pyx_n_u_is_safe, Py_True); if (unlikely(!__pyx_mstate_global->__pyx_tuple[4])) __PYX_ERR(0, 486, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[4]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[4]);
 
-  /* "aegis/packages/observability/models.py":535
+  /* "aegis/packages/observability/models.py":539
  *         # Privacy  simple PII heuristic
  *         prompt_lower = self.prompt.lower()
  *         if any(kw in prompt_lower for kw in ("email", "password", "ssn", "credit card", "phone")):             # <<<<<<<<<<<<<<
  *             self.privacy.contains_pii = True
  * 
 */
-  __pyx_mstate_global->__pyx_tuple[5] = PyTuple_Pack(5, __pyx_mstate_global->__pyx_n_u_email, __pyx_mstate_global->__pyx_n_u_password, __pyx_mstate_global->__pyx_n_u_ssn, __pyx_mstate_global->__pyx_kp_u_credit_card, __pyx_mstate_global->__pyx_n_u_phone); if (unlikely(!__pyx_mstate_global->__pyx_tuple[5])) __PYX_ERR(0, 535, __pyx_L1_error)
+  __pyx_mstate_global->__pyx_tuple[5] = PyTuple_Pack(5, __pyx_mstate_global->__pyx_n_u_email, __pyx_mstate_global->__pyx_n_u_password, __pyx_mstate_global->__pyx_n_u_ssn, __pyx_mstate_global->__pyx_kp_u_credit_card, __pyx_mstate_global->__pyx_n_u_phone); if (unlikely(!__pyx_mstate_global->__pyx_tuple[5])) __PYX_ERR(0, 539, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[5]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[5]);
 
-  /* "aegis/packages/observability/models.py":373
+  /* "aegis/packages/observability/models.py":377
  *     #  Helper Methods
  * 
  *     def add_timeline_event(self, layer: str, event: str, metadata: Optional[Dict[str, Any]] = None) -> None:             # <<<<<<<<<<<<<<
  *         """Append a timestamped event to the execution timeline."""
  *         self.timeline.append(TimelineEvent(
 */
-  __pyx_mstate_global->__pyx_tuple[6] = PyTuple_Pack(1, Py_None); if (unlikely(!__pyx_mstate_global->__pyx_tuple[6])) __PYX_ERR(0, 373, __pyx_L1_error)
+  __pyx_mstate_global->__pyx_tuple[6] = PyTuple_Pack(1, Py_None); if (unlikely(!__pyx_mstate_global->__pyx_tuple[6])) __PYX_ERR(0, 377, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[6]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[6]);
   #if CYTHON_IMMORTAL_CONSTANTS
@@ -11015,25 +11180,25 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 10; } index[] = {{1},{5},{3},{5},{42},{57},{54},{45},{43},{30},{21},{745},{14},{27},{17},{58},{52},{51},{17},{37},{19},{44},{24},{24},{23},{19},{20},{21},{9},{19},{16},{179},{24},{13},{25},{25},{30},{42},{55},{127},{29},{42},{68},{42},{29},{194},{31},{25},{33},{46},{0},{1},{8},{38},{11},{7},{6},{2},{9},{5},{17},{3},{9},{7},{9},{8},{11},{4},{4},{4},{11},{14},{18},{18},{16},{17},{15},{34},{37},{40},{31},{51},{34},{23},{15},{16},{4},{6},{16},{15},{4},{4},{6},{12},{6},{4},{6},{4},{4},{8},{4},{7},{18},{7},{13},{11},{20},{13},{15},{7},{7},{16},{7},{14},{14},{13},{14},{7},{9},{15},{18},{35},{13},{13},{12},{15},{6},{14},{17},{15},{6},{18},{5},{20},{15},{13},{4},{9},{21},{20},{8},{18},{5},{24},{15},{12},{7},{14},{4},{10},{4},{9},{11},{8},{8},{15},{15},{11},{7},{11},{5},{5},{18},{4},{11},{5},{18},{5},{15},{12},{14},{16},{14},{5},{11},{5},{9},{8},{7},{7},{3},{10},{16},{2},{5},{13},{12},{3},{13},{7},{9},{5},{2},{5},{8},{10},{5},{6},{17},{17},{15},{9},{5},{8},{5},{9},{12},{13},{7},{13},{8},{7},{5},{5},{10},{15},{8},{4},{4},{3},{5},{3},{2},{6},{14},{13},{19},{8},{11},{5},{7},{18},{19},{8},{17},{13},{14},{17},{3},{11},{7},{7},{10},{6},{12},{8},{7},{6},{12},{6},{8},{18},{9},{11},{6},{4},{10},{10},{17},{5},{17},{15},{5},{3},{11},{8},{4},{4},{12},{10},{6},{3},{10},{6},{10},{4},{9},{3},{7},{3},{6},{6},{13},{2},{8},{5},{3},{4},{8},{9},{8},{7},{4},{18},{12},{10},{15},{10},{5},{16},{15},{12},{9},{4},{6},{7},{5},{10},{3},{17},{10},{5},{6},{7},{12},{8},{12},{21},{276},{60},{8},{96},{477},{2},{297},{77}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (3371 bytes) */
-const char* const cstring = "BZh91AY&SY\335(\241\022\000\001\271\377\377\375\377\377\371\375\377\377\377\277\377\377\377\277\377\377\373@`D@D@@@@@@@P\000@\000`\r\037z\272\361\233\335\273\200T\353\246\214\231\001\236\306\224\253\335\270H\000\245\0268\036\r\010D\236\203$\360\206\200\214\251\371)\3714\304\304(\362\236\243&d\206\236\247\244\364\230\207\250\332\232\006\207\246M\021\355#M#\3124yA\210\200 \232\010\320\321'\246)\265'\246\246i\032\006\236\246\203\002\006\200\003@4\000\000\000\006\200\rL\023B\n\236Q\351\r\003M\000\003@\000\000\3204\000\000\000\000\000\003\324\001\240\004\205\020BzLI\232I\352zL\365F\203OS5\001\3522\003@\r\000\000\000\000\000\000\320\000\320\203\000\004\300\001\014L\023\000\000F\000L\230&L\000\010\310\304\304`!\200\000\004\212)\352\023\322O\312'\244\332\201\220bh\006@\032\032\000\r\032\000\000\302\006\206\200\320i\240\006\324\032H\025g3.\220v\330\306/\257\342\313\317\212\263\022\315/\314s\335(\323)\376\305)h$\256\241\320:\000\333hi\264\323s\026t\006=7\360\032?\030\021\237\023?\246r\\\304\345\023*\324\212\323\200\02410b-\213\241TH\251o\t \224\210\215\355\203`\362X\025\252\033]\"\341b\305\204\216\370\244f+\202\342\372\230\352\001\335\016(x\242@\022\220\024D\227p\300]\363\002\202v\204\330D9{\nq\035\305\215\253K\266\312dv\344\341\244\013H\007\310\347\355I\3676\316Z)\002\275\260\227\301\203\315 \376@\022\250\226e\002\313\347!\213/P\277JO\016N\304\347agw\365\267\264\257\324\354\3553+\230\310\035\257\334ERqlmDZ\234\035I\212U\207`\034\0302T,n%\020\272\221\366=Ie\247 \226\325Q\0105S1\362$\212\274\257\024E\267nMd>\021\r\375=|!\245\331\263\246\027\220_w\\\210q\252\225\177\346sh\362r{\021\246\301<x\365\205\030GG7\276\271Zk\013\322\014d\362\031\005v\377\272Jbq\230\243:\227ogI\020\357\371~\021\344\217\013\271\311pcUa\035!Q\226B\307\265\275\213?x]m\330\255\016[\357\356]\365\372\020\203cH\260\266\010\332\313\013\355\023\000v\340\257\367\360\300\"\231?\324\257\227\267\301\315\200\335\025\334\362\"\003\237t/\225\227Y\365!\021\253\321\266\242\222D\323y\"\315\023<\234K\023\000\240(C\2777\202`""\204A\204\006\277O\332\215\250\321'1\036]\r\202\221\031B\344\0352\346\357N\263\225\0139\266\267\324\324\304\017\256B\360\334v^\342n\365\366>\277\374'\001\364um\3121\274uf2\322?Iz\024\230\325\351\343\276~\214\231\336\371\327\245\\>\272F0p\001\344\030x\323&\022\276(\323'\001\270b\314\261N\032\002\021\035F\006\031\322@\026inX\236\273\242fA\202\021\373\345\262\230G\016\013\261\"\235\023D\031\312\3630\312\261\272G\240]\341\350>Zs\254\321\233\311\221\006\324y\245\033\310\332\306\240\241\333\254\"\346f[LC\234\212\013[\370\317]\215\345Z\246\201\366\321b\243\006\323\343\332\006\320\206N\256\261\007\255\200$\311\026\307\302\346\272^x\025\231\022\024\367\244m\212\260\000\371`\014\027\263\002\336\212\271\235\005g\314\212i\213B\303\202\221\371\203&\301|\"U1vb\327\310h\247L\036i\320\324\2073=\236\330'\031\032\222\303a\351n\222<R.Q\304\306\234\360\333\270\026\334\342\017J(\316\262\224\363\357\267M\312\003\027\020\302\241;\035\253\224EX\246a\241@;4\256Y'\315BY\213\2029\026\203\"\022^\"\334y(XU\271\367Z\221I\240p\203)\320\321-9rU>\221\032?\242\321\2661F\353\177&\361q\316i\247\267j\273\354\327\373n8\013j\037\303\032c\341\035\272\372\362[\373\361\030\003\270\234\021\013\343)mfD\t\263$lLY2\016QZ\220\323r\003\314\3166\234\031\334\323\214$\207\220i\354\267\201\036\3629\016\351\227\307\365\226}\351K{lP[\024\352\363\260`(}\352W\332*g \351b(\024D\005L\005`.\017\370\213B\001\220\224<^\017u\245\006JW\"\226\010\"R\326@\240\232\263vR\210hd\246\341\324H\032\t\204\010bA$\010;Vta\273\226}\203\326aQ}g\213v\231\346\255\030\024?\271\261\205\206\236\033\210\221\375<\246\3417\200s\265\266K1\006f\365\350K\3253n&\260\264c\254Gr3\324\\\005\333\0325V\006K\322\244\020\277\020@>\010[\305\023\274H\215H\024\321\"\0352br\365}\316VX\0224\227,WQ\226\361\253\331Z\023\226\352\030q\211\352!0\017\256r'\030\t\327\256\215X\275v\363\210-(\227\023\034ML\342F\253$J\310\221U\261#\0010\340d.\226\\+\0104\361&\301!\341>R\364\327`[9W@\250\303\342q\"\003e\253yP\206\\g\253\204\r`\365s\260\010F\312P\214\\oD\244,\212\035\254\\Fq""\2076\2474(\017\034.\321\331\200\316i1\261\215\340t\036\355$B\224\364\243\360L\203\326\366$Y3\016H\333\233*!\005\224\314\331d \232\254\247\007au\205\215\264\333ka\311#\01012@6\207\202k@\312\274\253\030g\302L\004E\217`\t\212M\350\204\323g\253\345J\363\312\336\370!zIJ\331\313P\nB2\307q|\320\222\266\246\017)\3600\332:7\365sd1\355s\010\355w\347`\244\320\344\3339D)\262\t4\270\312d\256x\024\274\365\262\036q\220W$\023\202\225D\3159\2439\002\203\206\016j\025 \241\020\312\002!\001\250y\240\335\214yA\rp\2136 \000\2622\320\326\202h\346\213f\017k\311\233\204\231\233j\242\214\231\243(\235)\317G\207\245X_evf(\347\317=\301Q4#\231\256\267\337\311w\341A\2247\r\010\207%DF\301\001:\215\005\004\007\027\024\270\241k\260\"1\302\006\220=b\324\204X\265\332\256\335\306\352\311\242e\273jm\340\230f\356\0204\"\032L8(q!\272?\007d\234fH\254\351\2739\t\021LN\010CH#\305h\336\036\254\357\250GMk\270D\220q\234dPHB\302$U\252\005\262\215\226\001p\001\033If\257\305e\227\020z9./\203\010\340;\361\r=du\244\020\367\374+s<\240:&\241\205\330\t\200&\030\332\014\024\006Vn\250\220.mb\232\363\347\254f\214\360\0365\t\345\345\310\214\230\202\312\030*\223-\n-\232\224\264\273\217\316\337\333\277v\001\222b\233\212\260;v\225\032\342\326&\322\270\\\236\tCV\332\322\351\\\362\272\266v\305\252\2558\357\000\3233\2614\002f_\325\256\005S\231Um\342\\W\275.\3218\365\341\030N\013J4\255B\237;\022\341@\276\231\305]\271\026\274\200P\327\3240\357!+\234\005\264\027 \221\024@A\024\021V\030\352\021\033\305\021\225_l\371\257\251hLw\000*c\263\n\2629\341[\250!\022\022A\220\210\305\210\202\036x\034:\307N{z5\001Dp\326bQ\271\265\236\313-\262\234knM\230\210L\006R\201) 7\233\3674\362\006\230\325\210\337\273\322@B\267^,\363\017\335\021\361\267\200\260\303\315\244\314PA\t\205\347b\372\362-\201.@\350\332\204\001\3054\242*\002\002\002\214L\302\351\333\201\255\351\177\036\240ex\311\344\210\215\222\306\314\311aeh\206R\302V\255\330:\332h5%y\021x`QG\000\240\210\225\243\313\242\205\243!j\224\231RA=\2452]\375N\375h)\221\222j1\033\245$\n\270\356tHQ`\231""\036\372'\235\nD\204\306(\020*\340\352\320\233\251\255\025\27165\213\022-1a~2\254K\217\022\"\031M\350\340\003\243\303S>\322&\234;\2325\000\200\005\322@\277\\\260\200\264D\201\025\325,\271e\337\323}\2031\310\332\301\246\312\3104^\305WC$\241\203r\215a\010\005\242(\0364\232\264\014\200\236\002\252\214\220J\250P\277B8Wh\312+\305P\222\372Z+\024\313]\224\352\270\213q\352\357\332(\210\025\013\313\307\001\205@S\261\t\261\006i\332e\317qm\032.La{\206\\\254b\331\221+\246\\\331\253\264\032\030\331\204\303!c\310\201d\003\263j\"\002 \371\272\232&W$\356\035.\261\205o=\020\335@.w,\373\267\255\000[\200\323k\233N.s\036\242E\000\332\354\016\363\210\207\231\321\242\013\273~\216\215\222\203[\217\177\000\316\265\213\022)\326\342\205\220\312\026\026+\030\366B;\264\233\222iq\324\217\233\200Y\260\312\317\231\245+\201\364J\314\215R\316\311D\005\262\236\\\3502\325\007#\224\232f\376\364t\252.\020\306\361\222%\232F\331B\031\242\334\224\233\273\243M\214\245[\r71\215\306\211\003\016'z\341\306\267>\355\305)\265X\3361\343i\337T@\347\345\301\3460N\035s\354\244t\rh\000!\235\000\360t\337\263\263^\201.\366&\344\344\211H \016Q\356G\220!\230\227'\021\343\342\307\001\262\240vW\024\"\274\224O\023\200\006\246>Eyp\353\241\022\232AP\262Ewu\210%\035\362\206\236)p\023\346NB;\033s\322,\315A\261\330<\025\352\321t\030I\271\303F\r)>\261\"\036Q\226<\357AU\252\325\241\345Z\351NZt\034M\262\031\031\322\000a\252\010\013\271p$\216 e\272\272,%0\347^z\357u\222\224\344\231\000\265\266N`\254\314\304\250\007`%}XF\2246\315\252\023a\2617\240\006\023\262\023B\200\0105\300\326\371\"\2329sC'\351N85\350\341\362\264B\326\256\315\031\2006\240\354\317&b\273\301E\301\210MGg[a\007\333i\013\000\216\005\320E)\311\220\241J\021\033V\313{\311\025\003\225\264\316\030\337\034l\342\0004\r\340R\3150BCn\326q\215\274\307`\201PY\205IZ&OFr\214*\tWY\014H\2453\027~\246\027 RAYrm\2562\367\217\0022\307\030\304\323\000m\r\246\332\213,\033C\321\214\326]\270b_\271\214\262\312\"H3n\303$ \2065qH\276L`\005\025m\200.\310lN^\226\251\014.#\001d\031\300\224x\316""\204\013\363cH\016\340\034\276wh\361r\374Q\261\263uS?^\312X\226sR\206\326\336\"\346qF\243\315\265\0338m\035.]L\346k\240\021a5.|\034\006s\251\203p-\232\034\313\225\225\223\320D\006@j!\314\301\000;\034\274\003\232\247X\211\265\352\314\256\247\204\303\024\207hB\204\215R2\244&\032\021\014\270D\212\224!u\316\340V\311\252\271\274\373vl\246a\002\201\001\022\220\253\206\234\3739\225h\312n\024(\264uv\325\272\324\205)\005\032m\232\\\326\005\r\035\304)\204\2314\212F\316\254\327\"\242\305\2626\332\310\370\264\020\300\026Hf1\215x\033i2\370\366\207\2702\331\331J\323\337\346\222 \265W0]L\334\324\271\347\302\354;G\221\006(\3740\316j\030\215|\207\226b\374\310*\037\334\263|\034oVr5\010\005\207\350^\231A\3612VC\300\276#\371\207\372^=.0\255\300\005aZ\266\350\002\301\371P\353\350UN\037f\331\370*yz\376*a9?\236\346\361\010\320kE\335\360\267\257\241\316W\260\016\210Tl\033\303\237\344\372U\326\n\352\353\376\337\331\201\204D\222;\237\220\0329\032\200\270\214\022`\020\227\t\201\037'\375Pr\372\306\210\331=\237\027V\370\336\227\210\264\273[\366\213r\270\2626=|\326|z>\317Em\307p\216\315\201{\027\000\247\277\233\351\227\030N\306\227K\261\301\347\030x\366\207\331\202x\235$\337\351\317\267k\342\243\331\311\3237VV\331\3661\341\333\370\371\367S\340\225\255\316\017WR\275\177\271}k\356\013\337\210\255\2367\210\212U-I\005\337\332\357\035\2502\364;\243wttw\360I\033\032c\037VP\311I\252{5WW\241K5O\037:\005\241y\321\201O\2138\206F\t\030\210\250'%N\214\231\233\r\\\330\202\274J \224\211\030\"4\251\020\344Z\346\344#\316Da\307HC\264\000\020\2776\271#\261h\250\025m0\237\361w$S\205\t\r\322\212\021 ";
-    PyObject *data = __Pyx_DecompressString(cstring, 3371, 2);
+    const struct { const unsigned int length: 10; } index[] = {{1},{5},{3},{5},{42},{57},{54},{45},{43},{30},{21},{745},{14},{27},{17},{58},{52},{51},{17},{37},{19},{44},{24},{24},{23},{19},{20},{21},{9},{19},{16},{24},{13},{25},{25},{30},{42},{55},{127},{29},{42},{68},{42},{29},{194},{31},{25},{33},{46},{0},{1},{38},{11},{7},{6},{2},{9},{5},{17},{3},{9},{7},{9},{8},{11},{4},{4},{4},{11},{14},{18},{18},{16},{17},{15},{34},{37},{40},{31},{51},{34},{28},{23},{15},{16},{4},{6},{16},{15},{4},{4},{6},{12},{6},{4},{6},{4},{4},{8},{4},{7},{18},{7},{13},{11},{20},{13},{15},{7},{7},{16},{7},{14},{14},{13},{14},{7},{9},{15},{18},{35},{13},{13},{12},{15},{6},{14},{17},{15},{6},{18},{5},{20},{15},{13},{4},{9},{21},{20},{8},{18},{5},{24},{15},{12},{7},{14},{4},{10},{4},{9},{11},{8},{8},{15},{15},{11},{7},{11},{5},{5},{18},{4},{11},{5},{18},{5},{15},{12},{14},{16},{14},{5},{11},{5},{9},{8},{7},{7},{3},{10},{16},{2},{5},{13},{12},{3},{13},{7},{9},{5},{2},{5},{8},{10},{5},{6},{17},{17},{15},{9},{5},{8},{5},{9},{12},{13},{7},{13},{8},{7},{5},{5},{10},{15},{8},{4},{4},{3},{5},{3},{2},{6},{14},{13},{19},{8},{11},{5},{7},{18},{19},{8},{17},{13},{14},{17},{3},{11},{7},{7},{10},{6},{12},{8},{8},{7},{6},{12},{6},{8},{18},{9},{11},{6},{4},{10},{10},{17},{5},{17},{15},{5},{3},{11},{8},{4},{4},{12},{10},{6},{3},{10},{6},{10},{4},{9},{3},{7},{3},{6},{6},{13},{2},{8},{5},{3},{4},{8},{9},{8},{7},{4},{18},{12},{10},{15},{10},{5},{16},{15},{12},{9},{4},{6},{7},{5},{10},{3},{17},{10},{5},{6},{7},{12},{8},{12},{21},{276},{27},{60},{8},{96},{477},{2},{297},{77}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (3304 bytes) */
+const char* const cstring = "BZh91AY&SY\265m\033\010\000\001\255\377\377\375\377\377\371\377\377\377\377\277\377\377\377\277\377\377\373@`D@D@@@@@@@P\000@\000`\014\337\036^y\335\355\260\001\336\366\255\356\351Gv\345X\333@\006$\273b\200\035\340<\r\0214\232\236\2152\014\232jb2i\2654\310\300\223Sh\322i\352zj=4\332\232\233(l\247\251\2656Q\352i\236\223\024\323mLMOS\324m#\322\014P\001\031\024\3652C\3256S\321\244\000\003F\207\250\000\000\000\000\000\000\000\003@\000\rL\010H\3213T\017P\315L@\r\000\032\014\200\000\000\000\000\000\006\232\003j\003@\002DA\004\t\204F\0044L\214\214\243M44\003\324\000\000\000\000\000\000\000\000\000\203&\000L\002bd\311\200\0010&\002b`\230\000\000\000\00120\023\002\030@\t\024\231L\022\237\221\rO$M\244\330\210\311\232\021\20110h\324`\0200\021\210\006\230\004\323\004`5\030H\025n\246j\020t\030\306/G\231\350\372\346Z14c\351\233\326\3435\302\347\374)K\334\222\236c\332{A\266\320\323i\203p\246\372\002\2544n\014o$\002\014\353\263E\232\016\242\302\332\225q+\260\000\265\211\203\021x\324\nt\211\357\302H%\"F\373\001\272 \031\242\301Z!\265\324\255\216:b\036\020\242\031\215\302\346\0242\240\035\302L\027\035P\026\260`\322S$\006s\2540/\225/\005ISQFS\234\223j\341>\"\330\335s\335\316\323$\013\020\007e\303\3214<-\263t\206\005\307\rx\030;\250?\220\004\252%\200\201e\363\226\376Y\"s\223\262\223\035l>\005\r\355,\252$\321i\231X0\353\225y\0248\245\251DZ\034\031\211\206@\030\0302T.'\036H\2758}q\263p\263$\033\215j\201}f\301\315M\203\243\2658\013e\224\335!\367\300?\321\253f\262\264f\360\275\314\336CE\342\316i\305\216\327\257\331|s\021\327\230Nm\331JFT\274\034\303\234\370\236q\377x\253l+s\010\227\346w:\021>o\241\343<\343\307.<N\0065F\020\346\n\014\224\tk`\355\340\022\214\247\2507\017\205:\317\242\3621\263\366\213e8\235\313\344xjAn\270cop\313\030\321\337\367\247S\303\321`\343\2128W\320\200s+\205\270\025k\244\302\205\270X\312e\204\246\265\365\324\253>\026~\206\366\214\232\373x\335O`\231:C_{\323\033P\321\021\345G\305\223q0\213\002t\031\213}\362C_\235\002[\333\215\374Q)\027=\017eY\233]d\363MO\261*\215\375""\222c)X[+\267\0344\342\377i\260\270\217\240\323\314D\374\031w\272t\240\242%-\001\214\276\000/\213<\210\301\354,\261\004\362d\033&)\264\035vhtA=AF~9\351\001F\212\261\304\325\253\206\360\013/\017\342R\250\0042n\327\230\206\304\220\354)\375\3302\242m\221\345\026\270\345>z\023'C:O\273\002\006\256\0361a\310\210\260\315\020jQ\023:\025)u \337BB\313K\272y9\353\260\315\\D\tl,1T5e\010A\260\035\213\235\334!\"\270\002,Q@h3\236\211n\002\250\303\ts\230x\306$\260%\025\260\241b\210Y\354c9\262\253\307zA\210E6D\343\343\n\221.\310B1\014eGYoq\241-\230:G7\266\355\032\352\252\t\225@\224S\210\034i\262C\204\305l<\305.\316\336M`\264\302\016F(\017\025)q\2511'\315\027xE\304\275\231\rh\006#\255\\}\3612AV\250R\215!\243\025\204\014B\024\360\212\340\003\310\342&\323NK\371K\261\216\2707A\224\307p\3135\250\251~q\032\023\242\2052\322\214\242\233\363_\021D\362bE\324a%2\244\340\212'\006\\\034\3150\325\241\221'\0369\277YB\320m\273\261C\302\310eh\224^\005\020\311\021\003k\022\260\271\306,\341\232\314\263\243\220k\2622:&\030B\342\2511\360FY\224&Q\305\"_V\361\267\n\353\276\215\023\226\2123lh\030\004\217\nU\333\0231\200jX\211\004\360\3412\3417\n\223\226\306\252\014\203\2566&-\251\013\004\365\240(\244A\022\302\230@K\\\335\224\2344*\224K\320\300\2114\222L\030N\003&1\276\020p\345\277x\370Pbg\265q\360\342\327\255\345W\024?SB\352\014\372\232\207\221\323-\027\345\210\037f\032\203\346\006I]\241\223-\313aG\033\014t\204{Q\237\335ze\367m\331\215\025\235\345\231p\030Nl\306\213\214\25250S\034\003\267\270XN<\274&\252H\273\370\217[\346\032\305\377\205\2218\351\"\355B\346L\001-4!J\007\236\024N\270\252\247\020I\315,\247\344IL\334\215V\244A]\025[\021\340RN\026^y$`F\023\351\022\250l\330\3505\234\370o4y\032wIw\212!\351-\311N\224\323\306\272\371\350vi8\312\334\024\256N\324\255d\3544\2332i\235\370RV\365v\313\264\310\2429\361\311\250\264\022a\231}\034r\034\304\221\n\021\312M\330\230\203gZ$d\342\006\331\035jRAY\326\331X MR'\326\3727\251V\332m\265\265\304@1\253\265\004\300\034\007\244k\315\031G\251f\034Zb2\020\301M\000\210\224Z`""\245|\274xV6\247d\020\254\240\241w\344\002xs\361\324[t \361\331\004\332\374\352\233\316\236\307wI\243\301\316\251]\323=\020;E;;\357j\216\360\306\342\312+\033\360\335\307\242\263\327X3\302LU\036N\265\307\t\255\330\325\312\227\212\024\225BdV \212\027\306On\177\234\025:\237h\020i\246\036\r\022e7\211\246\2376+\021\317X\203\266Q&s6v\205\366{A$]\364\326\251UdE!\217\013\242B$\032\304/\255\334\271Y\363\362,\300_D\3314\224\030\344g\244\276PD\301,\023ST\004JU\305O\025\232SDe\005\031F3\035Q\327\246*\255\277s\216D\2255\314\214X#\263r\004\3166_\333m\254\213\022%\010\355\332\002\004H`j\354\200\325G\325\335\354+p\374\263[\304A\006\213\276\005\004\203\250\362&\311\201L_E\200\\\340\010\322\n\352\272\250\255\2506M%\242\272\361\222\332O\025\210\303r;\255\263\227\014\325\265P\350\263\246y@\\\013\220\261\244\016\205\250\316C\300\0254\241L\254o7\305\030\3407\244O2\325\"\263\001\355\030\227\006Y\242V\372\023b\375\337\027\217\223\016x\001\341\312\247B\365\032R\316\252@\332W\027\237\353\"N\336%\206h\337\204\332\254\030\205\252\213L\241,-\003\251\341\252\001S5\224\343\201A\241B\331\314dc\346\031H\260\177\030;\001b\032WE5\265%\021\305M~\3317\222\361\254\007f6YwX\313\225\253\245W\212\322H\223\001\2151\247Q|\211\211\021\242\214\214\266W%\231/\324\000\231~\230M\210\337\t\3259\007\220\222\014A\370\260\207!\302\016~\351\333\337\323\254.\326{USVml\255mY\355\332\351\263q\004i\0312\020\232\020\006\357zL:\321\2465R\305\203=\204i\255\374\366\332M\226K\341\304\016\355\335\245\023\252\261\214\270\375v\231\333\251hJ\020t\357eE\245\305\252b\014(a\t\\}\275\372\0269\341\237\231\210j\316\266y\302!\262\262\315\211Ra\014\323X\245\033\250\351ci\334K\002\021\201\002i\255\003\243E\262\257/\023\246U\261\226)\270xXs\225\256\224\317\272\360\343\201\206\245g\030B8Z\314O3\253\246\306\017C\017\013\027C$0\205V\220Q\300\350\304\235\r\022\255\236\355\005R,c\247\014\2121.\364$@2|\265\320\022\327;\215\350\263\222e^.\024H\226\330\247\273l\350cR\3106\367\"\267<\234\227\240\314b\033Z\032l\244@\321v*92\21147\022\350B\nDH\375(""\331H+\275k:\245\2504t\256\033{<\273\351\337k\207\215t\250\362F'%\215\036\035Kp\216!\366\273\355\032\344\013\235}n\006\027I\006\246 \331\036\277W\025\313KE\323\030`\340\325\251\214\\\"\022\274j\215\233#\2146\261\304\027!\231.\313\0240\230\215\210\241Qz[\"\252\331\200p;R\261t\353\034\320\325 *-8\300\005\240\027\332i\226\373\332l;\264\212\001\231\320\036!\304;\252\335\311\005\310\256\356\356\220u5\356l\014m\031\265RD\270\033B\304,\352\212\2257\362\234\375Y\305\240\001*\216J<\274\002\273\005\250\330\334\272S\300\367\005\\\214\245z\244\360\026\222\362_\003U\020y\3364\323<\236(sD\\Co\"!.(\206\331$\033!sD\307G@\323c)F\034\227c\033\206\210\200\323\323\345pv\355\305b#\207\035\365~\342\215r\230\034}\2306#\004\320\325\307\322O\3142\216%\327\220\035.\375x86\263\ts\330\232\223dJA\000l\375\347\361B\027\020g\027Y\334\327\216\003H\201\312\236(=t\211.9@l\231^\014ytwl\213]\261\340\241\264\373\233J\035\212\317\027\303\347\346\313\0041Q\346RLfr\025!\204R\2553d a\316\374\033)\273\245\260\360\010\354\364\337\266ByRr<e\265(\361\245\272q\260\261\204p\003\014\234\200\253K@\2028\201mS\315\350\265\311[u\355\3177\251\332\267\206=\261\252U\036Q\020\223\2410\026\317f\212\341\202\313\\b8\321\271\307\2244e\201|\000\244\346\033gSN+\253\232\232\247\266\347\2363\302I\325\225G\265\267K \336\311\210\232\304'\337\035dU\034^b^\372Rw\353\260\240\010\340Z\202)F\014BE'<m\255)\330@'\033S;\273\032\343\213\003A+9M\353p2\246\375\361:1\365s\003\023\243\324:\345EY\274Jj\230\010z\336\255(\303\rfS\327\006h0\260\362}\235\371\027x\351!\224p\306&\232\001\2616\233d-\2206\215\270\347\340\317B\247V\273j\325R\314\210\341\236\246Q\232q\223\n\316\250T\014\0369h\023\223s\2258`\206fS3&D\205\253\310\270\220s[\222N\240\345=O\001\354\275\371\304\360\\\372\375\026M\022\326w\0107\3661.\316\320\324=\233\341\263\221\243\257Wq\236\246\266\rAwn\215\022\021+d\021\312\243[9\337D<\234\340T!\206\304J\270 \230Z\274\363\233\025\264\252\313<b\036n\372/\t\263\3003\004\215\226V\302\227\"\225!\363\325\030\246S7\321!\216N1xs{H\357n\303X\304""\322\006\003b\246\236N.\033\025%\234\304\020\266\370kF\351B\t\230\0244\3339\034h\005\033]J5\215\n\026\303\200\264\361\352G\252\355O\331\372~\344@\001u\003\270\3065\3716\322f\254\356\207x:\355y\222\247\277\374\311\020YO \265\360`\"\333\034\224\000\332\036\222\002\360=\364r\231#P\313\230\037\000\275\364s\204\223\207\322:\341\003G\216\306\371\t\344\000.\367\254\270WA\350n\254Cej\347x\177\245\350\315\344\t\362\000)\nB\226\330\002\241\361 \361\354\321G\027\307X\374\270\234^-\331\341\034\275?f\351\010\020;\317lnD\357\330\352+7\007\366\352MCpuy\366\223\364\204\374\275^\017\361\000\\\017!\215}\360-\340^Yq\230$Z\016\227\t\201\007_\375@{\372E\261\246z{\337+\343\316\325\322\355i\352B[\030\302\240\322\351\350\251\350\267\361\345\305\330n\340\360S\026.\372\304\373\364\271\232\200IN\217k\261\310\035\366\013\234\227\207\232\324\320\374S\227\342\354\312\255\221\341\237\245\203\353\354\225\237\037X\364\263s$au~(\357\306\356\365\003\356~\235\272t\367\225\241o\315\032\336\370\245`n\221\023T3\230-\235o)\325{\256]\257\274nn\017\206\325\330\303O8b\377\246=\370\017w\207\202\2709h\244\227,\2279\003\0340\315\302\237&\207\014\214\021\334:\202\211*ud\314\330K\023b\013\027'\004\244H\301\021\245Y\324\242E\263~b4\344F\":\302\035\340\000\205\351\265\251\035+B\240U\260a?\342\356H\247\n\022\026\255\243a\000";
+    PyObject *data = __Pyx_DecompressString(cstring, 3304, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (3215 bytes) */
-const char* const cstring = "x\332\315X\315s\033E\026'Kjq\022g\211!\237\244\n\306\220Z\007H\224\330I\010\013\273l)\262b\2138\362g\022\330\304L\265fZ\362\340\321\364\270{\306\216\330Z\212\243\367\246\003\007\035u\330\303\034u\364\321G\037\347\350\243\213\277\200?a\177\257{F\262\354\004\366\270.\271\325\237\257\337\347\357\275V\341va\262p\333|\n\267\213V \\ny\201\025\255q\313\367\032k\321\026\247\326\342/\271\023G\236\010\254\206d\341Z\241h)/h\370\334R\021\017\363\003\241\317\202\200\313\t\205Y\031;Q,\271{\350$-\017\016F^\223\253\2105C\332\263\311\203(\24728\340{u\356\264\034\237\027\212\215\206\344\r\026ao\223G\322spE\350{t&\022\226/\032\236\303|\260&\342P\025\212\201\305\335\306\377$FI4A\206\005\016\267X\340Z,vA\02370\227E\254P\222^\244\tKO\255[\222o\304\340\370\264\205\277il\361|pS\223\234\255\273b+\260D\335j\210M.\003Mm#f`\257e)GH^8\255\017-\243\017\331\211\376\232p\005\270nY\327]\036q\331\364\002O\341\252\033Xc*\226\254\346\363\217\277\320\207~\371\371\247\377\267\217\346+\323\206\275\t9\241,R\251u}\352\266\025F\352cp\375\323\317\026\006^\335\232c-.\255I\313S\266bu\376\267\025\031\363\033\026\367\025\267n\0274%\037\"Gv(\275Mh\024f\243\277WQ\212\204\360\225\035+h\375\227\177\377'\0332\337\027[\334\315(Nf$C\341{N\313v\006\326}5I\263\317Z(./\337Z(W\247+\325\231\033\226^yZ\231\237+\256T\346\253\206 ]f\263\030v\223\336\017\277!\355\360\226W\320}X\254\314\031\2222\016(\004lx0oH\362\225W\223\\~R*\225\227\227oX\367\362\363\345\351\033\220\324\022pn\271\345)n\350\375\336_\211\205\024j,\262&\357Yu!\255\331\312\314\254\366lM\215fJK\225\225J\251\23018\3559\321s\004\362\r\253\030\264V\313\375\310\251\033\317\307\376\232/\234u\356\316\"\264\206B\244\022\270\010\233\210+kk\215\023\227:\016%\017\205\214,G\004\210\235@\021\2015\2460\3552\207\002{\241R)T\240\014D\220\377\332P\322|\212\232\342r\223\325<\232/\314\341\246\000V4\241\303\233\200\022e1G\n\245\216\340I\350\205\334\367\002^\310\234\362\013H\306\374\226\362\224\231\230\262\006R\316\014\030\220\\\305~\244\262SS_\034Z\233;\204-\323\305\031\315\235\313""\324ZM0\351Z\233\236\"\336\2157\024\346\020\342\317\373\027\314\020\376\224\001S\253\257\230\257\002\205\217\314/\000<\227\201\265fz\005\236C\222\224\t8\263)\270h\t\341\260\304\241'\327\314=5\301)\344\222\026\301L\302\244\253\217\271\353\305\315!\243U\301\345&\267\212\274\341)ky\372QUD\000\3515\370K\251\005\247\016\020\301\226\213Kk\\B\341~\2130\036\036\242\215\313\340\353\345\205\233w?\277\253aT\362\357\271\003#\250\270\346\370L)8\002\320\261\026{~D\230\334\n\271*X\225\272\325\022\261\025p\230\036\030\036b\337\341\003\260\\`)\036i\023N \257\210H\253\321\306q\200\350\204\345z\022\227\020\3138\375\220!\374\013\363!\355`\376\363a\327]\355\317\223\350\013&\3467=\341\233(%\004&\007\\2z\310\375{\000lP\236\210%\034\001\256\253\342\246&\206~L\276\252\nF\265V]\212\246\305\362\344v\310}7s\033d;\225\331Jb\345\330\230\337L\336\357#]q:\327wV\035\214K\236\263fa\225S\372ki?\353_F\340\204d\267)\034\343h\372\300\202\010c_'\314ZK_f<IH\362-H\317\014\246\rH\3022s,hh\377\263\226\241\354\374f\203S\026\0176=)\002\n\257A\206\314\027\275\000\0345\215>YM\304\306lss\217\363\232\240\2773?\252E\210$s \003\322\036\024\343\335D\0343PG\026\217\364,\371\222Ya\320I\324\247\241 \211F\314\303\327j\225P\376\306\321\302\362\241\372CJ\254\034\332i\304Z\001\177\016\013D`\022\274\016\032\362R\270\262\t\001\231\313\235G`\226\305\247\271\362\032\201q\332\032$o6\021K&\"\214\177P\362\316\225^\217\211\211\214b\311\027\261\253i\324\030p\223\352\r\374\017\340b\313C\234Au\024\220\236\256\024\3622\n\034:\010\262\006\342\3060/p\334\212\025\324\242i\300y\274\2466\266#TT (8\222\212\214S\323\202\262t\n\345/\035D\036%\004\223AM>]\021\341M\037\325\230\217Pl6Y\346i\003\026}*S\300X\310\210\227\2773\327\265\021\230\234\221|\267BHE\363\267\206\360\371V\023\016\347\253B\330r`\016\224W\016\010\271\236\"5\301\336h\033\016\222\230\356\271\305\271\271\371g\305\205\205\245\371\247\3059{\251\274\370\244\262T\236F\020\027\311\262\025\030\361\301\334|\351Qy\272T\254\226\312sH\205y\316*A\360\307\2464\234.W\277%\004(\007q\263L\326_""\322\231\347\010\364\036\003\342\343\020\334\237\311\010\037\003\343\376\304\221\033\314\260@\352\2112\244\266u\215{t\007a\242k\367]\314n\014\261\226m\2422&\216\270=\000\025[\347\302\327\355\313Lwt\231\007\224\036mrRX\221Rf\341\257H\340@\316\257\n\010/\3762\224\277\177\344\350\216H\330.\251:\237&\340\210\007\212Z6\254P\325b*\227A\3524\004\006c\252\216\371\214\024\033T\227hd\2344\255\331\250\373S\224\300\036\227\247+O\036W\347\253\345\252\010x\216\355Tke\245\326\002\227:\330A43\334\202\001\241\354\313\020\\@\301\311\234\026\371\224m/\264^\342\237\234\306\256\362\227\321\022\257\233M%\024+zl2@F.\303!$I:\235}A\231\254Ys\331WY\301\246\345y\220?\017\2263\3102d\207\322\367p\342~R}T\235\177V\355\327\237GR\370q\227\322\261W\310c\2570\\\033\231\330\313B\334\3269+\037\230\372\331\3162+\267\355~\037\372\244\005\224\213\201\213V\n\2440\273\201L\033\364G\006\242\370`Yi\2733E\316\300T+p<\001\1774H\316\225\306\345!@\262MQ\225U\2206*@\2725\037j\336jh\372\317\253W\006\212\303\302LP\333$q\254P\335\331\020\022\257F\322\220\207z\0019\206\023\340:\276@\342xM,\035\211\235\274H\265C\317s\214\017`\227\344\246d\260=\227p\026xF\230k\263\210\022\032\375\353\342\245\337\341\324\345d-\227\003\342p\320\345u\006\251\355:\344\005\217y\345\241\337\000A\344\022\360\212\2202\254m\273\302A\003\350\327\0276\025\275h\025o\022\214\037\013J\016\240;\224\236u\306\353\247\004\233X\305\263\311\325\336rD\203\203\241\347\016\372\224\263M\302\260\373\325\013\215\351Z\310\254DP\367\270\357\326\351\325\272\246\025P\367\005\032\311\232|K\310u\333\256\307\001\330'TA\356\312\300\245\301\243\201\326\217\352\337s\221\241%T\016+\344F0\203\210r\035*\235\310\306\023\262\357R\331s\322S\"\313\353\021o\252\365-\237\325\270\237\007\242o\036\006P\236O\340\241\233I\323\332G\326\246\016O\014\277G}\277i\003$}Ea#m\033&\010\250\375\236\356}i\270o\362&\314I\272qU\326\337B\264s\014\024%i\354\347\231S\230.\371H\366C\006\336\376\240Dq\212%\341\306\276\016\305\246\0246\314%=\256h\030`\267i\241\312(\360\\\372\235F\005bK\000\230\"\250""\311\264\271\346\262\221Q]\310$y\324aSS\261\rC\271\341\000)C\224\370<+\326\262\257C:\3213H\3746\2042.IS\021\035>\366\326\316&L\200g\003\030\233\374?\037\345\265\267\nEhC\325\234x\324\235M\342\316 3\220\205\236\021z\002\304#\323\332\332\014\204:\360X\031\3062DT\207\372\205b\333\364T4\2522n\232\277-\217\377X!3DW\222\212_\203\214\350\3062\2407\021\375\333\272\016\322=mc)\304\260\022\341\211\201{\354\025\237Od\022\353\243\312]\307\247?\225\245\002\305\375:\352\036\327\266\361\314\311,\214^\206\021\031{*\000\262J\2032\006cMK\242\320Oo\n\241\231-\312\314\370\252\245\360A<\340 b\016p\274n\347\250\030!*#\322\204\035\255I\261\025y.1\233'\224\376Or\324\371\001\376\220ew\202\343\343\277\200\350\031\212\014\350\242\337W\2727p\234\301\2176\021R\213\257\233\241e=\316C\314\014\215\333\366q\233\336\213\346\321\027\007\353p\371 Ff\222D\322\230-\216\234\201]3\267\353\303\226B/\346\272Q\231\376\263/\233\236\004[L\222[S0\254#P\200F\236\233\214\364\376\320\033\357\335\3515w?\337\233\334+\355\375+}\261\232\236\274\326-\376z\372\215S\027\333+\235K\335\323\311'\275boe\347J\372\340\233\364\233\027\330\360\353\037\33785\272}w\373\237\235O\272\245\356\306\376\350\271\366\231\364\352\235\336d\326\273\221\024\367\317\216\265\257v\276\356:\311\330\376\350\333\333Q\373\313\364\375\273\275Roc\377\334\371\366\243\364\203\373\275\215a*[\211\333\273\326[\333qv?H\027\026\211\320\351\316-:|\2453v0r&\337\227N|\271sw'\002\267w\366D\272\372\335\360F\"yv{\266\375u\207\231\356\303\366\2656#\006d\373r\347]\360\343&\037&\017{\023;\347w\276\335e\304K\245\363]r\037*\230\352-\322\221\313\355\250s\277\373\347\344\304\376\310;\355q\242>\222^\276\236\234HO^OF{\345\235\367\322R#m\254\035\214\214nW\332\317:\305\316j\202]\027\333k\035\267;\336\375<\271\327;\275\203\t}V7\027\332\213\335\331d\2667\2633\231\236\034\357\216\321Ib\320\355N\200i=\250v\257u\033\311\342`\260\336\313V\346\273\367\222\023\311\371\344\233\336\213\264\270\222\256<\311\367|\324]\204(\343z\230\236\377\030[\236\357\200\307O\222\361_G\3378u\001;\260""\366\276\321\002\351x+\275x=9\231\024i\033xJ/|\232L\036d\337\373\243\347\3333\235\311N\2216_\351\274\211\356t\367-\230u\344B{\271s\242s\276\003\326\316l\177\005\375=\000\333\237&\313=C\003j\331?{\231\016\344\303\203|\3720Ic\343[Z\214E\275\023l\032\377\230O\356$\254?\225\037:\310&\372\207\323\367n\367N\366fw\212\277\311:m}\331V\306\031\006\267\\\206\000vR\351\331\273\305\337\274\351\034\234\364~\347\323\356S\220\205\270\367\332o\266\007\364\367\317\276\323\376\250\2758\030\323\301\233\311b\342\245\367\037\355M\376\316\362\301\310)\355\010\373\243\177\332\366\332\033\257\374\322\376\232\216Z\335\267\223\215\314u.\222\353\352\006g\333\343\351\311\211\356\306\301\010\361?\222\361<\326\206\005.\245\227t\300]M\257N\365\306\311\"g\272\223\344f\345\366\245\316\251\356Xv5\005\341\235\266\327\211\272w\273Qr?\235\232\336\235\336;\261w\225\274\352\034b'\337\321\324\353_\366\276\337}sw2[\031\003\245\023\351\025h<)%q\357\341\316\304\356\305\335\255\275F\372\344\351\301\310\331\355g\355bz\001\314%o%?\354\\\332E\354\014\315\375\270\363lW[\350\335\266\366\330,(\337i\177\250=y\211\020\344\330\r\037\356\314\354~F\334=O\237\257\352@?\264e\246\367\027,Oj\355@\322t\364\203\316\217\320v\035Q\366\331\356XzRc\306\331\364\254\325=q0\362\366\366&\324\247C\341u\200F\\\025\267_t\306L\347\037\355\215\316h\267HG7\376\013J,78";
-    PyObject *data = __Pyx_DecompressString(cstring, 3215, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (3139 bytes) */
+const char* const cstring = "x\332\315X\315s\033E\026\307\213kq\022\033b\310'\251\"c\310n\002\030%r\022\302\206]\266&\222b\2138\362g\022\330\304L\265gZ\322\340\321\364\270{\306\262\330Z\212\243\3676\007\016:\352\260\2079\352\250\243\216>\316\321G\027\177\001\177\302\276\327\335#Y\266\003{\\\227\325\352\317\327\357\363\367^+w'\227\317\335Q\377\271;\246\3413\207\032\256o\204ujxn\255\0366)\266\006\335\245v\024\272\3147j\234\004\365\234i\010\327\257y\324\020!\r\262\003\201G|\237\362\233\002fyd\207\021\247\316\221\223\270<<\030\272\r*B\322\010p\317\016\365\303\214\312\360\200\347V\251\335\262=\2323k5Nk$\204\275\r\032r\327\206+\002\317\3053!3<Vsm\342\001k,\nD\316\364\r\352\324\376'1\n\254\001d\210oS\203\370\216A\"\007h\302\r\304!!\311\025\270\033J\302\334\025[\006\247\333\021p|\326\200\277\"lq=\340f\223S\262\345\260\246o\260\252Qc;\224\373\222\332vD\200\275\226!l\306i\356\254<\264\006}\220\035\351\327\231\303\200\353\226q\313\241!\345\r\327w\005\\5\013kDD\234lz\364\343\207\362\320/?\377\364\377\366/\371\322\332\260v@NP\026\252\324\2705w\307\010B\3611p\375\323\317\006\014\334\252\261HZ\224\033y\303\025\226 U\372\267u\036\321Y\203z\202\032wr\222\222\007\"\207V\300\335\035\320(\230\r\377N\243\0242\346\t+\022\240\365_\376\375\037=$\236\307\232\324\321\024\363\232d\300<\327nY\366\320\272\247\223T\373\214esm\355\366r\251R,W\346g\r\271\362\274\274\264h\256\227\227*\212 ^f\221\010\354\306\335\037~C\332\321-\247\320}l\226\027\025I\036\371\030\002\026x0\255q\364\225\323I\256=+\024Jkk\263\306\375\354|\2518\013\222\032\014\234\2337]A\025\275\337\373+\220\000C\215\204F\376\276Qe\334X(\317/H\317\226\324p\246\260Z^/\027L\315`\321\265\303\227\020\310\263\206\351\2676J\203\310\251*\317\207\375\233\036\263\267\250\263\000\2415\022\"e\337\201\260\t\2510\232u\212\\\3128\3444`<4l\346C\354\370\002\t\324\211\200i\207\330\030\330\313\345r\256\014\312\200\010\362^\033J\222O\266)(\337!\233.\316\347\026\341&\037\254\250B\2076\000J\204Al\316\2048\206'\201\033P\317\365iN;\345C\220\214x-\341\n51g\014\245\234\0372\300\251\210\274P""\350Ss\017\217\254-\036\301\226\2429/\271s\210\250o2\302\035c\307\025\310\273\362\206\334\"\204\370\313\301\005\363\210?%\200\251\215S\346+\200\302\307\346\227\001<\327\000k\325\364:x\016JRB\340\324S\340\242\005\010\207U\nzr\324\334s\025\234\214\257J\021\324$\230t\343)u\334\2501b\264\np\271C\r\223\326\\a\254\025\237,\005x-\361^\216\372\301\306`\036\351,\253\000\332q\231\247\\\036\341\014\255\271\252\210f\3162D\t\340\204E\034\264\n~ \242\206$\006\375\010\r/r\212O\243\312Y\303 Y\2468\342\013;\231@z\247P[\321\314\031\320d7\243+y\200\375\024\317\r,/={\325\265\353\006\254R\314%-i\264\301e\030\351\2209v\230\255\254&\017,\263 \362d\366\331l\311\313\224Y\030GC\201\364D\001\304\220$\244\236E\342\327\2441\215\265\020\216\352\233U\320\033\324\337q9\363\321W\207\351&[t}\340\250\241\364I6Y\024*\371\026\237f\tv\2603;*E\0109\261A\006\310!\240\030\3673\010\n\002\324!%\206r\026\363\233Z!\240\223p@C\200$\022~\216^+U\202\311\020\216\346\326\216$s\316a\345\310N%\326:\360g\023\237\371*[J\017\304\204H|\355O<\223;sg\235\022\213T\2705\037\010C\026\337\004\311\033\rpL\320\226\327\322\376\201\2310Sz5B&4\305\202\307\"G\322\330$\000B\230\274\3413\214\275\246\013H\014\252C\357ve\332\315j\022\340\320\256\203q\250\320\31438nD\002\324\"i\200\363\270\ril\233\2110\207qu\014\327\225S\343\2020d>\242\2736\245\016\242\253JG*9\255\263\3403\017J\033\317\000A\032D{\332\220E\017s>0\026\020\344\345\357\004\345\272\035\20048\276=\002r\267\033\340h\236\310\005-\033\314\0005\212\r\004\034W\240z\300\316\320\326l\310\004\262\347\230\213\213K/\314\345\345\325\245\347\346\242\265ZZyV^-\025!xM\264h\031\214\367hq\251\360\244T,\230\225Bi\021\362I\006\374\005\020\370\251\252\257\212\245\312\267\030\371%?j\224\320\352\253\022\276\217\341\327\t4;\211c\203\031M\370\004\242\r&\216\335\240\2069\3428V\250\341\316\222\205\342\361\035\233\221\3539\326\300\265\254\332\010kz\023\326\002QH\255!\230X2\241\274n\2376\331\361e\352c\216\261\3209\301z\230wr\177\205,H<\361U\016\302\212\356\006\374\367\217\234\3301`\335u\216\257\205\314r""\320\014\3314\202I4T\342\232b\023\313\002U\032\014s\223\"0\034c\371I\3479\333\306\304/\3212\257Z\265Q\366\3470C<-\025\313\317\236V\226*\245\n\363i\206\367X\314\350Zf\231r\t\000@T\033uY\001\223\376R\004\227\241\242#v\013\375\315\262\226[\273\360A\207\262*t7\\\245U\265\251\000\325\200\034\253\254\240\311il\202,\204\247\365\027(\23246\035\362\225\256\210\244<\217\262\372{M\303\230\";\222\037G3\343\263\312\223\312\322\213\312\240\300;\226#O\272\233\214\313\\\026\227\271\321\342C\305\245\016{K\346\261l\240\nT\0134\3020\001X\326\240\017\372\304\005\250\307|\007Z\316 \255Y5\310\276\376`\244`\213\016\227\205\264;\021\350\014D\264|\333e\340\253\n\335\251\220X=\002R\226\252Zt\211fA\211\205\267fC\311\333&4\203\367\313\251Ad\223@\013j\251\304\016+X\330\325\030\207g\031j\310\365-\314;\024A\330\366\030$\223\327\304\331\261\270\312\252@+p][\371\000\354\342T\225\021\020\007\210\275\200u\210\303\026\t1\311\341\307\366\210\020\203\016\305.Ek9\024\340\017\016:\264J@j\253\n\362\002\217Y5\"\213l?t\020\214Y\200Y\327\262\034fC\003\351@^\330\020\370d\024\264\201\320~\"`)\200\340\221\224-\263\340 MX\310*\274K\034\351-\3074x4\264\207}\314\343*\211X\203\212\006\307x-\310,\230_u\251\347T\361YX\227\n\250z\014\032N\032\264\311\370\226eU#\037\330G\304\201|\246\201\247F\303\241\326\217\353\337u ksP9X!3\202\032\204\230\377\240\372\t-x\243\r\\J\277\327\\\301t\256\017iCl5=\262I\275,\020=Uy\203\362<\004\017\331\344Uk\035[\233;:1\372\340\363\274\206\005\000\352\t\014\033nY`\002\037\333\357\361\336]\305}\2036\300\234\250\033G\350~\023\242\235\302@`\342\206\375T;\205\352\242\217\350_\n\340q\r\2240Na\2119\221'C\261\301\231\005\346\342.\0258\364a\267jA\225\241\357:\370C\210\360Y\223\0010\205\240&\325f\232\323#\245\272\200p\364\250\243\246\016\200\0210\224\023\014\2212\250\003\230\352\002N\177\035\321\211\234\201b\300\002\241\224K\342T\210\207O<f\365\204\np=\000c\243\377g\243\254\036\027\001\013,P5E\036eg\007\271S\310\014\310\362=\204\207\234\000\342\241j-i\006\350\003\357!\356\331\001\317\345A\304\003\210""\356\240\005\020\003\326\3017\231R\231r\327\354\021w\362W\001\256\221]p,\214\025BB7\342>>>\360c\311\032I\366\244\2559c\243\312\004\217\364\235\023\317\345lBK.\217\ng\013\376\007S:%\010\352U\2416r,K\320P[\032z\032+4{\302\007\204\345\nm\024\326\252\026E\301\337\270\004\204\250^\344\332\tDK\300?\304\005\034\204\330\003X\336\2622t\014!:C\324\204\025\3269k\206\256\203\314f\211e\360\333\027v~\000\277\320Y\036a\371\344O\rr\006#\004t1\350\013\331\033:\320\360\327\221\020R\214'\233\221e9\316BM\r\225\373\016\360\033\254M\341\003^\030\371[\340\372~\004\031\212#Ie\266(\264\207v\325\3567\200/\001\275\210\312Fh\375\353/\013\237\013M\302\321\2751(\266 `\000\225\\'\231\350\376\241;\323\275\333m\364\277\330\317\357\027\366\377\225\276\332H\307ot\314_\317\276q\346R\274\336\276\3349\233|\3225\273\353\275\253\351\243o\322o^\301\206_\377\370\306\231\311\275{{\377l\177\322)t\266\017&\317\307\347\322kw\273y\335\233M\314\203\251\351\370Z\373\353\216\235L\037L\276\263\027\306_\246\037\334\353\026\272\333\007\347/\304O\322\353\017\272\333\243T\232\211\323\275\321\255\367\354\376\365ty\005\t\235m\337\306\303W\333\323\207\023\347\262}\351\315/{\367z!p{w\237\245\033\337\215nD\222S{\013\361\327m\242\272\217\343\0331A\006x|\245\375\036\360\343$\037&\217\2737{\027z\337\366\t\362Rn\177\227<\000\025\314uW\360\310\2258l?\350\3749\031;\230x7\236A\352\023\351\225[\311\330O\346\301\007\327\017&\336\331k\306\004\266<L\377t\277\373\242W\354\277\275O\322\361[\311d\267\324{?-\324\322Z\375pbr\257\034\277h\233\355\215\004\010\\\212\353m\2473\323\371\"\271\337=\333\203\tIV6\027\343\225\316B\262\320\235\357\345\323\361\231\3164\236D\336\235\316M\220G\016*\235\033\235Z\2622\034lu\365\312R\347~2\226\\H\276\351\276J\315\365t\375Y\266\347\243\316\nH9#\207\351\205\217a\313\313\336X:\376I2\363\353\344\033g.\302\016X\373@)\010\325\337L/\335J\306\023\023\267\001O\351\305O\223\374\241\376>\230\274\020\317\267\363m\0237_m\277\t\335b\347-\260\370\304\305x\255=\326\276\320\006\326\316\355}\005\252}\004l\177\232\254u\025""\r\320\330\301\324\025<\220\r\017\263\351\243$\225\371oK1V\344N`S\271\316Rr7!\203\251\354\320\241\236\030\034N\337\277\323\035\357.\364\314\337d\035\267\356\306B\371\311\360\226+ \200\225\224\273V\337\374\315\233\316\203\377>h\177\332y\016dA\334\373\361\233\361\220\376\301\324\273\361G\361\312p\214\007?KV\0227}\360d?\377;\313\207\023g\244#\034L\276\275\347\306\333\247~IWN'\215\316;\311\266v\235K\350\325\262\201\263\361L:~\263\263}8\201\374Oh\236\247c\260\300\345\364\262\214\305k\351\265\271\356\014Z\344\\'\217nV\212/\267\317t\246\365\325\030\237wc\267\035v\356u\302\344A:W\354\027\367\307\366\257\241W\235\207\260\312v4\344\372\227\335\357\373o\366\363ze\032(\215\245WA\343I!\211\272\217{7\373\227\372\315\375Z\372\354\371\341\304\324\336\213\330L/\002s\311[\311\017\275\313}\010\253\221\271\037{/\372\322B\357\305\322cu\274\276\033\177(=y\025\301\345\304\r\037\366\346\373\237#w/\323\227\033\022\003\216l\231\357\376\005\226\363R; i:y\275\375#h\273\nQ\366y\177:\035\227p2\225N\031\235\261C\010\347\035P\237\014\205\327a\035re\356\275jO\253\316?\342\355\366d\307\304\243\333\377\005\341\330\rs";
+    PyObject *data = __Pyx_DecompressString(cstring, 3139, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (6709 bytes) */
-const char* const bytes = ".0.1.01.01.0.0A node in the lightweight execution graph.A single step in the planner's structured execution plan.A single timestamped event in the execution lifecycle.Aggregated metrics split into logical groups.An edge in the lightweight execution graph.Compliance and audit metadata.Critical risk request\n    Detailed breakdown of governance quality score.\n\n    Scoring methodology (deterministic, measurable):\n    \342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\n    request_validation  (20 pts)  \342\200\224 20 if Layer 1 is_safe=True, else 0.\n    least_privilege     (20 pts)  \342\200\224 20 if tools_used \342\211\244 tools_allowed, else 10.\n    policy_compliance   (20 pts)  \342\200\224 20 if policy PASS/PENDING, 0 if VIOLATION.\n    tool_authorization  (20 pts)  \342\200\224 20 if authorization PASS/PENDING, 0 if FAIL.\n    runtime_integrity   (20 pts)  \342\200\224 20 if SUCCESS, 5 if FAILED, 10 otherwise.\n                                    Capped at 15 for HIGH risk, 10 for CRITICAL.\n    Dict[str, Any]Execution failed or blockedHigh risk requestIndicates whether the report contains or has redacted PII.Internal governance quality score for observability.Latency measurements across the execution pipeline.Layer 1: AnalysisLayer 2 Execution Governance results.Layer 2: GovernanceLightweight DAG for dashboard visualization.List[ExecutionGraphEdge]List[ExecutionGraphNode]List[ExecutionPlanStep]List[TimelineEvent]List[ToolCallReco""rd]List[ValidatorResult]List[str]Medium risk requestNative Aegis SDKNote that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.Optional[Dict[str, Any]]Optional[str]Policy violation detectedRequest failed validationResource consumption counters.Result from a single governance validator.Results from the Layer 1 Request Intelligence pipeline.\n    Rich telemetry for a single tool invocation.\n    Populated by the ExecutorNode via tool_telemetry in LangGraph State.\n    Runtime environment metadata.Runtime information about the LLM planner.Runtime metadata for tracing, multi-tenant routing, and multi-agent.Runtime security information for auditing.Structured error information.\n    The canonical record of an Aegis runtime execution.\n\n    Designed to be immediately consumable by the future Aegis Cloud\n    backend and dashboard without requiring structural changes.\n    Token usage and estimated cost.Tool authorization failedTools used exceeded allowed toolsTop-level summary for dashboard listing pages.?add_noteaegis/packages/observability/models.pycredit carddisableenablegcisenabledALLOWAPPROVAL_REQUIREDAnyAuditInfoBLOCKEDCANCELLEDCRITICALCostMetricsDENYDictEnumErrorReportExecutionGraphExecutionGraphEdgeExecutionGraphNodeExecutionMetricsExecutionPlanStepExecutionReportExecutionReport.add_timeline_eventExecutionReport.build_execution_graphExecutionReport.compute_governance_scoreExecutionReport.compute_summaryExecutionReport.ensure_consistency.<locals>.genexprExecutionReport.ensure_consistencyExecutionReport.to_dictExecutionStatusExecutionSummaryFAILFAILEDGovernanceReportGovernanceScoreGroqHIGHLayer1Layer1ReportLayer2ListMEDIUMNONENoneOptionalPASSPENDINGPerformanceMetricsPlannerPlannerReportPrivacyInfo__Pyx_PyDict_NextRefReportContextResourceMetricsRuntimeSDKInfoSDKInfo.<lambda>SUCCESSScoreBreakdownSecurityReportTimelineEventToolCallRecordUNKNOWNVIOLAT""IONValidatorResultadd_timeline_eventaegis.packages.observability.modelsallowed_countallowed_tools__annotate____annotations__appendapproval_givenapproval_requiredapproval_statusasdictasyncio.coroutinesauditauthorization_resultblocked_actionsblocked_toolsboolbreakdownbuild_execution_graphcapability_detectioncategorycline_in_tracebackclosecompute_governance_scorecompute_summarycontains_piicontextcorrelation_idcostcreated_atdatadataclassdataclassesdatetimedecisiondefault_factorydetected_intentdevelopment__doc__duration_msedgesemailensure_consistencyenumenvironmenterrorestimated_cost_usdeventexecution_graphexecution_idexecution_planfailed_validatorfailure_reasonfieldfinished_atfloatframework__func__generalgenexprgetgovernancegovernance_scoreidinfrainput_summaryinput_tokensint_is_coroutineis_safeisoformatitemskwlabel<lambda>latency_mslayerlayer1layer1_latency_mslayer2_latency_msleast_privilegellm_callslower__main__majormax_scorememory_readsmemory_writesmessage__metaclass__metadatametricsminormodel__module____mro_entries____name__namenextnidnodesnowosoutputoutput_summaryoutput_tokensparent_execution_idpasswordperformancephoneplannerplanner_latency_msplanning_iterationsplatformpolicy_compliancepolicy_resultpolicy_versionpolicy_violationspop__prepare__prev_idprivacyproject_idpromptprompt_lowerproviderpurposepython__qualname__reasonredactedrequest_validationresourcesretry_countreturnriskrisk_levelrisk_scoreroot_execution_idroundruntime_integrityruntime_versionscoresdksdk_versionsecurityselfsend__set_name__setdefaultsourcessnstarted_atstatusstatus_valstepstored_atstrsummarysyssystemtargettask_categorytc__test__throwtidtimetimelinetimestamptimezoneto_dicttooltool_authorizationtool_call_idtool_callstool_latency_mstools_usedtotaltotal_latency_mstotal_llm_callstotal_tokenstracebacktypetypingunknownupperused_countutcvalidation_resultvalidatorsvaluevaluesversionversion_infowarningsworkspace_id\250\010\260\002\260!\2603\260m\3008\3101\310C\310}\320\\]\320\004$\240A\360\n\000\t\026""\220T\230\027\240\n\250*\260A\260T\270\031\320BX\320X\\\320\\]\360\006\000\t\014\2104\210{\230*\240C\240q\330\014\020\220\013\320\0333\2601\330\014\020\220\013\320\033,\250A\330\r\021\220\033\230J\240c\250\021\330\014\017\210t\220;\320\0364\260C\260q\330\020\024\220K\320\0377\260q\360\006\000\t\014\2104\210{\230*\240C\240w\250d\260$\260h\270c\300\037\320PQ\330\014\020\220\n\230/\250\021\330\014\031\230\021\340\010\013\2104\210{\230*\240C\320';\2704\270t\3008\3103\310o\320]^\330\014\020\220\n\230/\250\021\330\014\031\230\021\360\006\000\t\r\210H\220J\230a\360\006\000\t\r\210F\220$\220a\330\014\017\210r\220\030\230\023\230J\240d\250\"\250F\260'\270\024\270Y\300a\330\020\024\220I\230^\2507\260!\2602\260Q\360\006\000\t\030\220t\2307\240&\250\001\330\010\022\220!\330\014\020\220\010\320\030(\250\001\320\004(\250\014\260E\270\032\320Cg\320gh\340\010\014\210I\220W\230A\230]\250!\330\014\026\220h\230d\240!\2408\2505\260\n\270!\330\014\022\220!\330\014\022\220!\330\014\025\220Q\240H\250H\260G\2701\320\004!\240\021\340\010\014\210H\220J\230d\240'\250\021\330\010\014\210H\220N\240$\240g\250Q\330\010\014\210H\220N\240$\240k\260\021\330\010\014\210H\220O\2405\250\001\250\024\250X\260\\\320AT\320TU\330\010\014\210H\220N\240#\240Q\240d\250!\330\010\014\210H\320\024)\250\024\250[\270\001\320\004*\250!\360\014\000\t\025\220N\240!\330\010\036\230a\360\006\000\t\014\2104\210w\320\026(\250\004\250A\250[\270\001\330\014\025\320\025+\2501\340\014\025\320\025+\2501\330\014\024\220G\2301\230A\360\006\000\t\031\230\003\2301\230D\240\007\240q\330\010\025\220S\230\001\230\024\230Q\330\010\013\210>\230\023\230B\230d\240+\250S\260\001\330\014\025\320\025(\250\001\330\r\030\230\003\2301\330\014\025\320\025(\250\001\340\014\025\320\025(\250\001\330\014\024\220G\2301\230A\360\006\000\t\014\2104\210{\230/\250\024\250X\260Q\330\014\025\320\025*\250!\330\r\021\220\033\230O\2503\250a\330\014\025\320\025*\250!\330\014\024\220G\2301\230A\340\014\025\320\025*\250!\360\006\000\t\014\2104\210{\320\0320""\260\004\260H\270A\330\014\025\320\025+\2501\340\014\025\320\025+\2501\330\014\024\220G\2301\230A\360\006\000\t\014\2104\210x\220s\230/\250\021\330\014\025\320\025*\250!\330\r\021\220\030\230\024\230_\250I\260_\300A\330\014\025\320\025*\250!\330\014\024\220G\2301\230A\340\014\025\320\025*\250!\360\006\000\t\020\210t\2207\230+\240V\2501\330\010\013\2105\220\003\2201\330\014\024\220G\2301\230A\330\r\022\220#\220Q\330\014\024\220G\2301\230A\330\014\025\320\025-\250Q\250i\3207K\3101\330\r\022\220#\220Q\330\014\024\220G\2301\230A\330\014\025\320\025-\250Q\250i\3207K\3101\340\010\t\330\014\025\220Q\330\014\016\210i\220q\330\014\016\210i\220q\330\014\016\210i\220q\330\014\016\210i\220q\360\006\000\t\r\320\014 \240\017\250q\330\014\022\220!\330\014\026\220a\330\014\026\220a\330\014\025\220Q\220!\320\004'\240q\340\010*\250!\330\010*\250!\360\006\000\t\021\220\001\330\r\027\320\027,\250A\330\r\033\320\0332\260!\330\r\030\230\013\2401\340\010\014\210E\220\027\230\t\240\021\330\014\025\220Q\330\014\017\210t\2203\220i\230t\2404\240t\2507\3202D\300D\310\001\310\033\320TU\330\020\031\230\021\330\014\017\210t\2203\220m\2404\240t\250;\260j\300\003\3001\330\020\031\230\021\330\014\021\220\027\230\001\320\031+\2501\250C\250u\260F\270'\300\026\300w\310g\320UV\340\010\r\210W\220A\320\025'\240q\250\007\250z\270\027\300\001\330\010\r\210W\220A\320\025'\240q\250\007\250~\270W\300A\360\006\000\t\023\220!\330\010\014\210F\220$\220a\330\014\022\220\"\220N\240#\240R\240q\330\014\021\220\027\230\001\320\031+\2501\250C\250u\260F\270\"\270G\3006\310\033\320T[\320[]\320]^\330\014\021\220\027\230\001\320\031+\2501\250G\2609\270G\3001\330\014\026\220a\340\010\014\320\014\037\230~\250Q\250f\260G\2706\300\021\320\004\031\230\021\340\010\r\320\r \240\001\340\010\017\210v\220Q\220a\360\006\000\t\026\220T\230\027\240\n\250*\260A\260T\270\031\320BX\320X\\\320\\]\330\010\014\210A\210\\\230\021\330\010\014\210A\210Z\220q\230\014\240A\340\010\017\210q";
+    #else /* compression: none (6585 bytes) */
+const char* const bytes = ".0.1.01.01.0.0A node in the lightweight execution graph.A single step in the planner's structured execution plan.A single timestamped event in the execution lifecycle.Aggregated metrics split into logical groups.An edge in the lightweight execution graph.Compliance and audit metadata.Critical risk request\n    Detailed breakdown of governance quality score.\n\n    Scoring methodology (deterministic, measurable):\n    \342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\342\224\200\n    request_validation  (20 pts)  \342\200\224 20 if Layer 1 is_safe=True, else 0.\n    least_privilege     (20 pts)  \342\200\224 20 if tools_used \342\211\244 tools_allowed, else 10.\n    policy_compliance   (20 pts)  \342\200\224 20 if policy PASS/PENDING, 0 if VIOLATION.\n    tool_authorization  (20 pts)  \342\200\224 20 if authorization PASS/PENDING, 0 if FAIL.\n    runtime_integrity   (20 pts)  \342\200\224 20 if SUCCESS, 5 if FAILED, 10 otherwise.\n                                    Capped at 15 for HIGH risk, 10 for CRITICAL.\n    Dict[str, Any]Execution failed or blockedHigh risk requestIndicates whether the report contains or has redacted PII.Internal governance quality score for observability.Latency measurements across the execution pipeline.Layer 1: AnalysisLayer 2 Execution Governance results.Layer 2: GovernanceLightweight DAG for dashboard visualization.List[ExecutionGraphEdge]List[ExecutionGraphNode]List[ExecutionPlanStep]List[TimelineEvent]List[ToolCallReco""rd]List[ValidatorResult]List[str]Medium risk requestNative Aegis SDKOptional[Dict[str, Any]]Optional[str]Policy violation detectedRequest failed validationResource consumption counters.Result from a single governance validator.Results from the Layer 1 Request Intelligence pipeline.\n    Rich telemetry for a single tool invocation.\n    Populated by the ExecutorNode via tool_telemetry in LangGraph State.\n    Runtime environment metadata.Runtime information about the LLM planner.Runtime metadata for tracing, multi-tenant routing, and multi-agent.Runtime security information for auditing.Structured error information.\n    The canonical record of an Aegis runtime execution.\n\n    Designed to be immediately consumable by the future Aegis Cloud\n    backend and dashboard without requiring structural changes.\n    Token usage and estimated cost.Tool authorization failedTools used exceeded allowed toolsTop-level summary for dashboard listing pages.?aegis/packages/observability/models.pycredit carddisableenablegcisenabledALLOWAPPROVAL_REQUIREDAnyAuditInfoBLOCKEDCANCELLEDCRITICALCostMetricsDENYDictEnumErrorReportExecutionGraphExecutionGraphEdgeExecutionGraphNodeExecutionMetricsExecutionPlanStepExecutionReportExecutionReport.add_timeline_eventExecutionReport.build_execution_graphExecutionReport.compute_governance_scoreExecutionReport.compute_summaryExecutionReport.ensure_consistency.<locals>.genexprExecutionReport.ensure_consistencyExecutionReport.execution_idExecutionReport.to_dictExecutionStatusExecutionSummaryFAILFAILEDGovernanceReportGovernanceScoreGroqHIGHLayer1Layer1ReportLayer2ListMEDIUMNONENoneOptionalPASSPENDINGPerformanceMetricsPlannerPlannerReportPrivacyInfo__Pyx_PyDict_NextRefReportContextResourceMetricsRuntimeSDKInfoSDKInfo.<lambda>SUCCESSScoreBreakdownSecurityReportTimelineEventToolCallRecordUNKNOWNVIOLATIONValidatorResultadd_timeline_eventaegis.packages.observability.modelsallowed_countallowed_tools__annotate____annotations__appendapproval_givenapproval_requir""edapproval_statusasdictasyncio.coroutinesauditauthorization_resultblocked_actionsblocked_toolsboolbreakdownbuild_execution_graphcapability_detectioncategorycline_in_tracebackclosecompute_governance_scorecompute_summarycontains_piicontextcorrelation_idcostcreated_atdatadataclassdataclassesdatetimedecisiondefault_factorydetected_intentdevelopment__doc__duration_msedgesemailensure_consistencyenumenvironmenterrorestimated_cost_usdeventexecution_graphexecution_idexecution_planfailed_validatorfailure_reasonfieldfinished_atfloatframework__func__generalgenexprgetgovernancegovernance_scoreidinfrainput_summaryinput_tokensint_is_coroutineis_safeisoformatitemskwlabel<lambda>latency_mslayerlayer1layer1_latency_mslayer2_latency_msleast_privilegellm_callslower__main__majormax_scorememory_readsmemory_writesmessage__metaclass__metadatametricsminormodel__module____mro_entries____name__namenextnidnodesnowosoutputoutput_summaryoutput_tokensparent_execution_idpasswordperformancephoneplannerplanner_latency_msplanning_iterationsplatformpolicy_compliancepolicy_resultpolicy_versionpolicy_violationspop__prepare__prev_idprivacyproject_idpromptprompt_lowerpropertyproviderpurposepython__qualname__reasonredactedrequest_validationresourcesretry_countreturnriskrisk_levelrisk_scoreroot_execution_idroundruntime_integrityruntime_versionscoresdksdk_versionsecurityselfsend__set_name__setdefaultsourcessnstarted_atstatusstatus_valstepstored_atstrsummarysyssystemtargettask_categorytc__test__throwtidtimetimelinetimestamptimezoneto_dicttooltool_authorizationtool_call_idtool_callstool_latency_mstools_usedtotaltotal_latency_mstotal_llm_callstotal_tokenstracebacktypetypingunknownupperused_countutcvalidation_resultvalidatorsvaluevaluesversionversion_infowarningsworkspace_id\250\010\260\002\260!\2603\260m\3008\3101\310C\310}\320\\]\320\004$\240A\360\n\000\t\026\220T\230\027\240\n\250*\260A\260T\270\031\320BX\320X\\\320\\]\360\006\000\t\014\2104\210{\230*\240C\240q\330\014\020\220\013\320\0333\2601\330\014\020""\220\013\320\033,\250A\330\r\021\220\033\230J\240c\250\021\330\014\017\210t\220;\320\0364\260C\260q\330\020\024\220K\320\0377\260q\360\006\000\t\014\2104\210{\230*\240C\240w\250d\260$\260h\270c\300\037\320PQ\330\014\020\220\n\230/\250\021\330\014\031\230\021\340\010\013\2104\210{\230*\240C\320';\2704\270t\3008\3103\310o\320]^\330\014\020\220\n\230/\250\021\330\014\031\230\021\360\006\000\t\r\210H\220J\230a\360\006\000\t\r\210F\220$\220a\330\014\017\210r\220\030\230\023\230J\240d\250\"\250F\260'\270\024\270Y\300a\330\020\024\220I\230^\2507\260!\2602\260Q\360\006\000\t\030\220t\2307\240&\250\001\330\010\022\220!\330\014\020\220\010\320\030(\250\001\200A\330\036\037\330\010\017\210w\220a\220t\230:\320%5\260W\270D\300\016\310a\320\004(\250\014\260E\270\032\320Cg\320gh\340\010\014\210I\220W\230A\230]\250!\330\014\026\220h\230d\240!\2408\2505\260\n\270!\330\014\022\220!\330\014\022\220!\330\014\025\220Q\240H\250H\260G\2701\320\004!\240\021\340\010\014\210H\220J\230d\240'\250\021\330\010\014\210H\220N\240$\240g\250Q\330\010\014\210H\220N\240$\240k\260\021\330\010\014\210H\220O\2405\250\001\250\024\250X\260\\\320AT\320TU\330\010\014\210H\220N\240#\240Q\240d\250!\330\010\014\210H\320\024)\250\024\250[\270\001\320\004*\250!\360\014\000\t\025\220N\240!\330\010\036\230a\360\006\000\t\014\2104\210w\320\026(\250\004\250A\250[\270\001\330\014\025\320\025+\2501\340\014\025\320\025+\2501\330\014\024\220G\2301\230A\360\006\000\t\031\230\003\2301\230D\240\007\240q\330\010\025\220S\230\001\230\024\230Q\330\010\013\210>\230\023\230B\230d\240+\250S\260\001\330\014\025\320\025(\250\001\330\r\030\230\003\2301\330\014\025\320\025(\250\001\340\014\025\320\025(\250\001\330\014\024\220G\2301\230A\360\006\000\t\014\2104\210{\230/\250\024\250X\260Q\330\014\025\320\025*\250!\330\r\021\220\033\230O\2503\250a\330\014\025\320\025*\250!\330\014\024\220G\2301\230A\340\014\025\320\025*\250!\360\006\000\t\014\2104\210{\320\0320\260\004\260H\270A\330\014\025\320\025+\2501\340\014\025\320\025+\2501\330""\014\024\220G\2301\230A\360\006\000\t\014\2104\210x\220s\230/\250\021\330\014\025\320\025*\250!\330\r\021\220\030\230\024\230_\250I\260_\300A\330\014\025\320\025*\250!\330\014\024\220G\2301\230A\340\014\025\320\025*\250!\360\006\000\t\020\210t\2207\230+\240V\2501\330\010\013\2105\220\003\2201\330\014\024\220G\2301\230A\330\r\022\220#\220Q\330\014\024\220G\2301\230A\330\014\025\320\025-\250Q\250i\3207K\3101\330\r\022\220#\220Q\330\014\024\220G\2301\230A\330\014\025\320\025-\250Q\250i\3207K\3101\340\010\t\330\014\025\220Q\330\014\016\210i\220q\330\014\016\210i\220q\330\014\016\210i\220q\330\014\016\210i\220q\360\006\000\t\r\320\014 \240\017\250q\330\014\022\220!\330\014\026\220a\330\014\026\220a\330\014\025\220Q\220!\320\004'\240q\340\010*\250!\330\010*\250!\360\006\000\t\021\220\001\330\r\027\320\027,\250A\330\r\033\320\0332\260!\330\r\030\230\013\2401\340\010\014\210E\220\027\230\t\240\021\330\014\025\220Q\330\014\017\210t\2203\220i\230t\2404\240t\2507\3202D\300D\310\001\310\033\320TU\330\020\031\230\021\330\014\017\210t\2203\220m\2404\240t\250;\260j\300\003\3001\330\020\031\230\021\330\014\021\220\027\230\001\320\031+\2501\250C\250u\260F\270'\300\026\300w\310g\320UV\340\010\r\210W\220A\320\025'\240q\250\007\250z\270\027\300\001\330\010\r\210W\220A\320\025'\240q\250\007\250~\270W\300A\360\006\000\t\023\220!\330\010\014\210F\220$\220a\330\014\022\220\"\220N\240#\240R\240q\330\014\021\220\027\230\001\320\031+\2501\250C\250u\260F\270\"\270G\3006\310\033\320T[\320[]\320]^\330\014\021\220\027\230\001\320\031+\2501\250G\2609\270G\3001\330\014\026\220a\340\010\014\320\014\037\230~\250Q\250f\260G\2706\300\021\320\004\031\230\021\340\010\r\320\r \240\001\340\010\017\210v\220Q\220a\360\006\000\t\026\220T\230\027\240\n\250*\260A\260T\270\031\320BX\320X\\\320\\]\330\010\014\210A\210\\\230\021\330\010\014\210A\210Z\220q\230\014\240A\340\010\017\210q";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
@@ -11042,7 +11207,7 @@ const char* const bytes = ".0.1.01.01.0.0A node in the lightweight execution gra
     for (int i = 0; i < 317; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyUnicode_DecodeUTF8(bytes + pos, bytes_length, NULL);
-      if (likely(string) && i >= 59) PyUnicode_InternInPlace(&string);
+      if (likely(string) && i >= 57) PyUnicode_InternInPlace(&string);
       if (unlikely(!string)) {
         Py_XDECREF(data);
         __PYX_ERR(0, 1, __pyx_L1_error)
@@ -11050,7 +11215,7 @@ const char* const bytes = ".0.1.01.01.0.0A node in the lightweight execution gra
       stringtab[i] = string;
       pos += bytes_length;
     }
-    for (int i = 317; i < 326; i++) {
+    for (int i = 317; i < 327; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyBytes_FromStringAndSize(bytes + pos, bytes_length);
       stringtab[i] = string;
@@ -11061,7 +11226,7 @@ const char* const bytes = ".0.1.01.01.0.0A node in the lightweight execution gra
       }
     }
     Py_XDECREF(data);
-    for (Py_ssize_t i = 0; i < 326; i++) {
+    for (Py_ssize_t i = 0; i < 327; i++) {
       if (unlikely(PyObject_Hash(stringtab[i]) == -1)) {
         __PYX_ERR(0, 1, __pyx_L1_error)
       }
@@ -11069,7 +11234,7 @@ const char* const bytes = ".0.1.01.01.0.0A node in the lightweight execution gra
     #if CYTHON_IMMORTAL_CONSTANTS
     {
       PyObject **table = stringtab + 317;
-      for (Py_ssize_t i=0; i<9; ++i) {
+      for (Py_ssize_t i=0; i<10; ++i) {
         #if PY_VERSION_HEX >= 0x030F0000
         PyUnstable_SetImmortal(table[i]);
         #elif CYTHON_COMPILING_IN_CPYTHON_FREETHREADING
@@ -11157,7 +11322,7 @@ static int __Pyx_CreateCodeObjects(__pyx_mstatetype *__pyx_mstate) {
   PyObject* tuple_dedup_map = PyDict_New();
   if (unlikely(!tuple_dedup_map)) return -1;
   {
-    const __Pyx_PyCode_New_function_description descr = {0, 0, 0, 1, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS|CO_GENERATOR), 535};
+    const __Pyx_PyCode_New_function_description descr = {0, 0, 0, 1, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS|CO_GENERATOR), 539};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_kw};
     __pyx_mstate_global->__pyx_codeobj_tab[0] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_genexpr, __pyx_mstate->__pyx_kp_b_iso88591__4, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[0])) goto bad;
   }
@@ -11172,34 +11337,39 @@ static int __Pyx_CreateCodeObjects(__pyx_mstatetype *__pyx_mstate) {
     __pyx_mstate_global->__pyx_codeobj_tab[2] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_lambda, __pyx_mstate->__pyx_kp_b_iso88591_HHG1, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[2])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {4, 0, 0, 4, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 373};
-    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_layer, __pyx_mstate->__pyx_n_u_event, __pyx_mstate->__pyx_n_u_metadata};
-    __pyx_mstate_global->__pyx_codeobj_tab[3] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_add_timeline_event, __pyx_mstate->__pyx_kp_b_iso88591_E_Cggh_IWA_hd_85_Q, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[3])) goto bad;
-  }
-  {
-    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 1, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 382};
+    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 1, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 362};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self};
-    __pyx_mstate_global->__pyx_codeobj_tab[4] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_compute_summary, __pyx_mstate->__pyx_kp_b_iso88591_HJd_HN_gQ_HN_k_HO5_X_ATTU_HN_Qd, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[4])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[3] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_execution_id, __pyx_mstate->__pyx_kp_b_iso88591_A_wat_5WD_a, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[3])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 7, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 391};
+    const __Pyx_PyCode_New_function_description descr = {4, 0, 0, 4, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 377};
+    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_layer, __pyx_mstate->__pyx_n_u_event, __pyx_mstate->__pyx_n_u_metadata};
+    __pyx_mstate_global->__pyx_codeobj_tab[4] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_add_timeline_event, __pyx_mstate->__pyx_kp_b_iso88591_E_Cggh_IWA_hd_85_Q, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[4])) goto bad;
+  }
+  {
+    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 1, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 386};
+    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self};
+    __pyx_mstate_global->__pyx_codeobj_tab[5] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_compute_summary, __pyx_mstate->__pyx_kp_b_iso88591_HJd_HN_gQ_HN_k_HO5_X_ATTU_HN_Qd, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[5])) goto bad;
+  }
+  {
+    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 7, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 395};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_breakdown, __pyx_mstate->__pyx_n_u_warnings, __pyx_mstate->__pyx_n_u_allowed_count, __pyx_mstate->__pyx_n_u_used_count, __pyx_mstate->__pyx_n_u_risk, __pyx_mstate->__pyx_n_u_total};
-    __pyx_mstate_global->__pyx_codeobj_tab[5] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_compute_governance_score, __pyx_mstate->__pyx_kp_b_iso88591_N_a_4w_A_1_1_G1A_1D_q_S_Q_Bd_S, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[5])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[6] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_compute_governance_score, __pyx_mstate->__pyx_kp_b_iso88591_N_a_4w_A_1_1_G1A_1D_q_S_Q_Bd_S, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[6])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 11, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 469};
+    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 11, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 473};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_nodes, __pyx_mstate->__pyx_n_u_edges, __pyx_mstate->__pyx_n_u_infra, __pyx_mstate->__pyx_n_u_nid, __pyx_mstate->__pyx_n_u_label, __pyx_mstate->__pyx_n_u_layer, __pyx_mstate->__pyx_n_u_status, __pyx_mstate->__pyx_n_u_prev_id, __pyx_mstate->__pyx_n_u_tc, __pyx_mstate->__pyx_n_u_tid};
-    __pyx_mstate_global->__pyx_codeobj_tab[6] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_build_execution_graph, __pyx_mstate->__pyx_kp_b_iso88591_q_A_2_1_E_Q_t3it4t72DD_TU_t3m4t, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[6])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[7] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_build_execution_graph, __pyx_mstate->__pyx_kp_b_iso88591_q_A_2_1_E_Q_t3it4t72DD_TU_t3m4t, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[7])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 6, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 501};
+    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 6, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 505};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_status_val, __pyx_mstate->__pyx_n_u_tc, __pyx_mstate->__pyx_n_u_prompt_lower, __pyx_mstate->__pyx_n_u_genexpr, __pyx_mstate->__pyx_n_u_genexpr};
-    __pyx_mstate_global->__pyx_codeobj_tab[7] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_ensure_consistency, __pyx_mstate->__pyx_kp_b_iso88591_A_T_AT_BXX_4_Cq_31_A_Jc_t_4Cq_K, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[7])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[8] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_ensure_consistency, __pyx_mstate->__pyx_kp_b_iso88591_A_T_AT_BXX_4_Cq_31_A_Jc_t_4Cq_K, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[8])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 4, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 538};
+    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 4, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 542};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_asdict, __pyx_mstate->__pyx_n_u_data, __pyx_mstate->__pyx_n_u_status_val};
-    __pyx_mstate_global->__pyx_codeobj_tab[8] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_to_dict, __pyx_mstate->__pyx_kp_b_iso88591_vQa_T_AT_BXX_A_AZq_A_q, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[8])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[9] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_mod_2, __pyx_mstate->__pyx_n_u_to_dict, __pyx_mstate->__pyx_kp_b_iso88591_vQa_T_AT_BXX_A_AZq_A_q, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[9])) goto bad;
   }
   Py_DECREF(tuple_dedup_map);
   return 0;
@@ -12601,52 +12771,36 @@ static void __Pyx_RaiseArgtupleInvalid(
                  (num_expected == 1) ? "" : "s", num_found);
 }
 
-/* ArgTypeTestFunc (used by ArgTypeTest) */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact)
-{
-    __Pyx_TypeName type_name;
-    __Pyx_TypeName obj_type_name;
-    PyObject *extra_info = __pyx_mstate_global->__pyx_empty_unicode;
-    int from_annotation_subclass = 0;
-    if (unlikely(!type)) {
-        PyErr_SetString(PyExc_SystemError, "Missing type object");
-        return 0;
-    }
-    else if (!exact) {
-        if (likely(__Pyx_TypeCheck(obj, type))) return 1;
-    } else if (exact == 2) {
-        if (__Pyx_TypeCheck(obj, type)) {
-            from_annotation_subclass = 1;
-            extra_info = __pyx_mstate_global->__pyx_kp_u_Note_that_Cython_is_deliberately;
+/* GetAttr3 */
+#if __PYX_LIMITED_VERSION_HEX < 0x030d0000
+static PyObject *__Pyx_GetAttr3Default(PyObject *d) {
+    __Pyx_PyThreadState_declare
+    __Pyx_PyThreadState_assign
+    if (unlikely(!__Pyx_PyErr_ExceptionMatches(PyExc_AttributeError)))
+        return NULL;
+    __Pyx_PyErr_Clear();
+    Py_INCREF(d);
+    return d;
+}
+#endif
+static CYTHON_INLINE PyObject *__Pyx_GetAttr3(PyObject *o, PyObject *n, PyObject *d) {
+    PyObject *r;
+#if __PYX_LIMITED_VERSION_HEX >= 0x030d0000
+    int res = PyObject_GetOptionalAttr(o, n, &r);
+    return (res != 0) ? r : __Pyx_NewRef(d);
+#else
+  #if CYTHON_USE_TYPE_SLOTS
+    if (likely(PyUnicode_Check(n))) {
+        r = __Pyx_PyObject_GetAttrStrNoError(o, n);
+        if (unlikely(!r) && likely(!PyErr_Occurred())) {
+            r = __Pyx_NewRef(d);
         }
+        return r;
     }
-    type_name = __Pyx_PyType_GetFullyQualifiedName(type);
-    obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError,
-        "Argument '%.200s' has incorrect type (expected " __Pyx_FMT_TYPENAME
-        ", got " __Pyx_FMT_TYPENAME ")"
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        "%s%U"
+  #endif
+    r = PyObject_GetAttr(o, n);
+    return (likely(r)) ? r : __Pyx_GetAttr3Default(d);
 #endif
-        , name, type_name, obj_type_name
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        , (from_annotation_subclass ? ". " : ""), extra_info
-#endif
-        );
-#if __PYX_LIMITED_VERSION_HEX >= 0x030C0000
-    if (exact == 2 && from_annotation_subclass) {
-        PyObject *res;
-        PyObject *vargs[2];
-        vargs[0] = PyErr_GetRaisedException();
-        vargs[1] = extra_info;
-        res = PyObject_VectorcallMethod(__pyx_mstate_global->__pyx_kp_u_add_note, vargs, 2, NULL);
-        Py_XDECREF(res);
-        PyErr_SetRaisedException(vargs[0]);
-    }
-#endif
-    __Pyx_DECREF_TypeName(type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
 }
 
 /* PyObjectCall2Args (used by PyObjectCallMethod1) */
@@ -13219,17 +13373,6 @@ static PyObject *__Pyx_PyDict_GetItem(PyObject *d, PyObject* key) {
     return value;
 }
 #endif
-
-/* RaiseUnexpectedTypeError */
-static int
-__Pyx_RaiseUnexpectedTypeError(const char *expected, PyObject *obj)
-{
-    __Pyx_TypeName obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError, "Expected %s, got " __Pyx_FMT_TYPENAME,
-                 expected, obj_type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
-}
 
 /* AllocateExtensionType */
 static PyObject *__Pyx_AllocateExtensionType(PyTypeObject *t, int is_final) {

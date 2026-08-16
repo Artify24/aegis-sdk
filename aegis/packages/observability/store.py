@@ -1,7 +1,7 @@
 import json
 import os
 import logging
-from typing import Protocol, List, Optional
+from typing import Any,Protocol, List, Optional
 from .models import ExecutionReport
 
 logger = logging.getLogger(__name__)
@@ -87,46 +87,61 @@ class AegisCloudExecutionStore:
     """
     An ExecutionStore that streams telemetry securely to an Aegis Cloud backend.
     """
-    def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None):
-        if not api_key:
-            api_key = os.getenv("AEGIS_PROJECT_KEY", "")
-        self.api_key = api_key.strip().strip('"\'') if api_key else ""
+    def __init__(
+        self,
+        api_key: Optional[str] = None,
+        base_url: Optional[str] = None,
+    ):
+        from ..layers.layer1.keys import get_aegis_backend_url
+        self.api_key = (
+            api_key
+            or os.getenv("AEGIS_PROJECT_KEY")
+            or os.getenv("AEGIS_API_KEY")
+            or os.getenv("AEGIS_BACKEND_KEY")
+            or os.getenv("AEGIS_KEY")
+        )
         if not base_url:
-            base_url = os.getenv("AEGIS_BACKEND_URL", "https://aegis-sdk-backend.vercel.app")
+            base_url = get_aegis_backend_url()
         self.base_url = base_url.rstrip("/")
         self.sdk_token: Optional[str] = None
         self.project_id: Optional[str] = None
+        self._client: Optional[Any] = None
         
+    def _get_client(self):
+        import httpx
+        if self._client is None or getattr(self._client, "is_closed", True):
+            self._client = httpx.AsyncClient(timeout=15)
+        return self._client
+
     async def initialize(self) -> None:
         """Async initialization method called during SDK kernel start."""
-        await self._authenticate()
+        if not self.sdk_token:
+            await self._authenticate()
 
     async def _authenticate(self) -> None:
         if not self.api_key:
-            logger.warning("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
+            logger.debug("AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
             return
         try:
-            import httpx
-            async with httpx.AsyncClient(timeout=10) as client:
-                response = await client.post(
-                    f"{self.base_url}/api/sdk/auth",
-                    headers={"Authorization": f"Bearer {self.api_key}"}
-                )
-                if response.status_code != 200:
-                    logger.error(f"[AEGIS SDK AUTH FAILED] Status {response.status_code}: {response.text}")
-                    return
-                data = response.json()
-                self.sdk_token = data.get("sdk_token")
-                self.project_id = data.get("project_id")
-                logger.info(f"[AEGIS SDK AUTH SUCCESS] Authenticated for project_id: {self.project_id}")
+            client = self._get_client()
+            response = await client.post(
+                f"{self.base_url}/api/sdk/auth",
+                headers={"Authorization": f"Bearer {self.api_key}"}
+            )
+            if response.status_code != 200:
+                logger.debug(f"SDK Auth failed (status {response.status_code})")
+                return
+            data = response.json()
+            self.sdk_token = data.get("sdk_token")
+            self.project_id = data.get("project_id")
+            logger.debug(f"SDK Auth success for project_id: {self.project_id}")
         except Exception as e:
-            logger.error(f"[AEGIS SDK AUTH ERROR] {e}")
+            logger.debug(f"SDK Auth error: {e}")
 
     async def save_async(self, report: ExecutionReport) -> None:
         if not self.sdk_token:
             await self._authenticate()
         if not self.sdk_token:
-            logger.warning("[AEGIS SDK] Skipping telemetry upload due to missing auth token or auth failure.")
             return
 
         from datetime import datetime, timezone
@@ -135,27 +150,27 @@ class AegisCloudExecutionStore:
             report.context.project_id = self.project_id
 
         try:
-            import httpx
-            async with httpx.AsyncClient(timeout=15) as client:
-                res = await client.post(
-                    f"{self.base_url}/api/sdk/executions",
-                    headers={"Authorization": f"Bearer {self.sdk_token}"},
-                    json=report.to_dict()
-                )
-                if res.status_code == 401:
-                    await self._authenticate()
-                    if self.sdk_token:
-                        res = await client.post(
-                            f"{self.base_url}/api/sdk/executions",
-                            headers={"Authorization": f"Bearer {self.sdk_token}"},
-                            json=report.to_dict()
-                        )
-                if res.status_code not in (200, 201):
-                    logger.error(f"[AEGIS SDK TELEMETRY FAILED] Status {res.status_code}: {res.text}")
-                else:
-                    logger.info(f"[AEGIS SDK TELEMETRY SUCCESS] Uploaded execution {report.execution_id} to Cloud Dashboard.")
+            exec_id = getattr(report, "execution_id", "") or (report.context.execution_id if hasattr(report, "context") else "unknown")
+            client = self._get_client()
+            res = await client.post(
+                f"{self.base_url}/api/sdk/executions",
+                headers={"Authorization": f"Bearer {self.sdk_token}"},
+                json=report.to_dict()
+            )
+            if res.status_code == 401:
+                await self._authenticate()
+                if self.sdk_token:
+                    res = await client.post(
+                        f"{self.base_url}/api/sdk/executions",
+                        headers={"Authorization": f"Bearer {self.sdk_token}"},
+                        json=report.to_dict()
+                    )
+            if res.status_code not in (200, 201):
+                logger.debug(f"Telemetry upload returned status {res.status_code}")
+            else:
+                logger.debug(f"Telemetry recorded for execution {exec_id}")
         except Exception as e:
-            logger.error(f"[AEGIS SDK TELEMETRY ERROR] {e}")
+            logger.debug(f"Telemetry network error: {e}")
 
     def save(self, report: ExecutionReport) -> None:
         import asyncio

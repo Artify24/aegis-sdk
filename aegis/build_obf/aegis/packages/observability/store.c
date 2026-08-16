@@ -1537,12 +1537,12 @@ struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct__ini
 struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate;
 struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async;
 
-/* "aegis/packages/observability/store.py":100
- *         self.project_id: Optional[str] = None
+/* "aegis/packages/observability/store.py":116
+ *         return self._client
  * 
  *     async def initialize(self) -> None:             # <<<<<<<<<<<<<<
  *         """Async initialization method called during SDK kernel start."""
- *         await self._authenticate()
+ *         if not self.sdk_token:
 */
 struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize {
   PyObject_HEAD
@@ -1550,37 +1550,28 @@ struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct__ini
 };
 
 
-/* "aegis/packages/observability/store.py":104
- *         await self._authenticate()
+/* "aegis/packages/observability/store.py":121
+ *             await self._authenticate()
  * 
  *     async def _authenticate(self) -> None:             # <<<<<<<<<<<<<<
  *         if not self.api_key:
- *             logger.warning("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
+ *             logger.debug("AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
 */
 struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate {
   PyObject_HEAD
   PyObject *__pyx_v_client;
   PyObject *__pyx_v_data;
   PyObject *__pyx_v_e;
-  PyObject *__pyx_v_httpx;
   PyObject *__pyx_v_response;
   PyObject *__pyx_v_self;
   PyObject *__pyx_t_0;
   PyObject *__pyx_t_1;
   PyObject *__pyx_t_2;
-  PyObject *__pyx_t_3;
-  PyObject *__pyx_t_4;
-  PyObject *__pyx_t_5;
-  PyObject *__pyx_t_6;
-  PyObject *__pyx_t_7;
-  PyObject *__pyx_t_8;
-  PyObject *__pyx_t_9;
-  PyObject *__pyx_t_10;
 };
 
 
-/* "aegis/packages/observability/store.py":125
- *             logger.error(f"[AEGIS SDK AUTH ERROR] {e}")
+/* "aegis/packages/observability/store.py":141
+ *             logger.debug(f"SDK Auth error: {e}")
  * 
  *     async def save_async(self, report: ExecutionReport) -> None:             # <<<<<<<<<<<<<<
  *         if not self.sdk_token:
@@ -1591,7 +1582,7 @@ struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_2_sa
   PyObject *__pyx_v_client;
   PyObject *__pyx_v_datetime;
   PyObject *__pyx_v_e;
-  PyObject *__pyx_v_httpx;
+  PyObject *__pyx_v_exec_id;
   PyObject *__pyx_v_report;
   PyObject *__pyx_v_res;
   PyObject *__pyx_v_self;
@@ -1599,14 +1590,6 @@ struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_2_sa
   PyObject *__pyx_t_0;
   PyObject *__pyx_t_1;
   PyObject *__pyx_t_2;
-  PyObject *__pyx_t_3;
-  PyObject *__pyx_t_4;
-  PyObject *__pyx_t_5;
-  PyObject *__pyx_t_6;
-  PyObject *__pyx_t_7;
-  PyObject *__pyx_t_8;
-  PyObject *__pyx_t_9;
-  PyObject *__pyx_t_10;
 };
 
 /* #### Code section: utility_code_proto ### */
@@ -1942,14 +1925,6 @@ static CYTHON_INLINE int __Pyx_ParseKeywords(
 static void __Pyx_RaiseArgtupleInvalid(const char* func_name, int exact,
     Py_ssize_t num_min, Py_ssize_t num_max, Py_ssize_t num_found);
 
-/* ArgTypeTestFunc.export */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact);
-
-/* ArgTypeTest.proto */
-#define __Pyx_ArgTypeTest(obj, type, none_allowed, name, exact)\
-    ((likely(__Pyx_IS_TYPE(obj, type) | (none_allowed && (obj == Py_None)))) ? 1 :\
-        __Pyx__ArgTypeTest(obj, type, name, exact))
-
 /* HasAttr.proto (used by ImportImpl) */
 #if __PYX_LIMITED_VERSION_HEX >= 0x030d0000
 #define __Pyx_HasAttr(o, n)  PyObject_HasAttrWithError(o, n)
@@ -2055,12 +2030,26 @@ static int __Pyx_VectorcallBuilder_AddArgStr(const char *key, PyObject *value, P
 #define __Pyx_VectorcallBuilder_AddArgStr(key, value, builder, args, n) PyDict_SetItemString(builder, key, value)
 #endif
 
+/* PyObjectFormatSimple.proto */
+#if CYTHON_COMPILING_IN_PYPY
+    #define __Pyx_PyObject_FormatSimple(s, f) (\
+        likely(PyUnicode_CheckExact(s)) ? (Py_INCREF(s), s) :\
+        PyObject_Format(s, f))
+#elif CYTHON_USE_TYPE_SLOTS
+    #define __Pyx_PyObject_FormatSimple(s, f) (\
+        likely(PyUnicode_CheckExact(s)) ? (Py_INCREF(s), s) :\
+        likely(PyLong_CheckExact(s)) ? PyLong_Type.tp_repr(s) :\
+        likely(PyFloat_CheckExact(s)) ? PyFloat_Type.tp_repr(s) :\
+        PyObject_Format(s, f))
+#else
+    #define __Pyx_PyObject_FormatSimple(s, f) (\
+        likely(PyUnicode_CheckExact(s)) ? (Py_INCREF(s), s) :\
+        PyObject_Format(s, f))
+#endif
+
 /* JoinPyUnicode.export */
 static PyObject* __Pyx_PyUnicode_Join(PyObject** values, Py_ssize_t value_count, Py_ssize_t result_ulength,
                                       Py_UCS4 max_char);
-
-/* RaiseUnexpectedTypeError.proto */
-static int __Pyx_RaiseUnexpectedTypeError(const char *expected, PyObject *obj);
 
 /* ImportFrom.proto */
 static PyObject* __Pyx_ImportFrom(PyObject* module, PyObject* name);
@@ -2099,23 +2088,6 @@ static int __Pyx__GetException(PyThreadState *tstate, PyObject **type, PyObject 
 static int __Pyx_GetException(PyObject **type, PyObject **value, PyObject **tb);
 #endif
 
-/* PyObjectFormatSimple.proto */
-#if CYTHON_COMPILING_IN_PYPY
-    #define __Pyx_PyObject_FormatSimple(s, f) (\
-        likely(PyUnicode_CheckExact(s)) ? (Py_INCREF(s), s) :\
-        PyObject_Format(s, f))
-#elif CYTHON_USE_TYPE_SLOTS
-    #define __Pyx_PyObject_FormatSimple(s, f) (\
-        likely(PyUnicode_CheckExact(s)) ? (Py_INCREF(s), s) :\
-        likely(PyLong_CheckExact(s)) ? PyLong_Type.tp_repr(s) :\
-        likely(PyFloat_CheckExact(s)) ? PyFloat_Type.tp_repr(s) :\
-        PyObject_Format(s, f))
-#else
-    #define __Pyx_PyObject_FormatSimple(s, f) (\
-        likely(PyUnicode_CheckExact(s)) ? (Py_INCREF(s), s) :\
-        PyObject_Format(s, f))
-#endif
-
 /* SwapException.proto */
 #if CYTHON_FAST_THREAD_STATE
 #define __Pyx_ExceptionSwap(type, value, tb)  __Pyx__ExceptionSwap(__pyx_tstate, type, value, tb)
@@ -2151,16 +2123,14 @@ static CYTHON_INLINE PyObject* __Pyx_PyObject_GetSlice(
         PyObject** py_start, PyObject** py_stop, PyObject** py_slice,
         int has_cstart, int has_cstop, int wraparound);
 
-/* PyObjectCall2Args.proto (used by CallUnboundCMethod1) */
-static CYTHON_INLINE PyObject* __Pyx_PyObject_Call2Args(PyObject* function, PyObject* arg1, PyObject* arg2);
+/* GetAttr3.proto */
+static CYTHON_INLINE PyObject *__Pyx_GetAttr3(PyObject *, PyObject *, PyObject *);
 
-/* CallUnboundCMethod1.proto */
-CYTHON_UNUSED
-static PyObject* __Pyx__CallUnboundCMethod1(__Pyx_CachedCFunction* cfunc, PyObject* self, PyObject* arg);
-#if CYTHON_COMPILING_IN_CPYTHON
-static CYTHON_INLINE PyObject* __Pyx_CallUnboundCMethod1(__Pyx_CachedCFunction* cfunc, PyObject* self, PyObject* arg);
+/* PyObjectVectorCallMethodKwBuilder.proto */
+#if CYTHON_VECTORCALL && PY_VERSION_HEX >= 0x03090000
+#define __Pyx_Object_VectorcallMethod_CallFromBuilder PyObject_VectorcallMethod
 #else
-#define __Pyx_CallUnboundCMethod1(cfunc, self, arg)  __Pyx__CallUnboundCMethod1(cfunc, self, arg)
+static PyObject *__Pyx_Object_VectorcallMethod_CallFromBuilder(PyObject *name, PyObject *const *args, size_t nargsf, PyObject *kwnames);
 #endif
 
 /* dict_setdefault.proto (used by FetchCommonType) */
@@ -2211,6 +2181,9 @@ static CYTHON_INLINE PyObject *__Pyx_PyIter_Next_Plain(PyObject *iterator);
 #if CYTHON_COMPILING_IN_LIMITED_API && __PYX_LIMITED_VERSION_HEX < 0x030A0000
 static PyObject *__Pyx_GetBuiltinNext_LimitedAPI(void);
 #endif
+
+/* PyObjectCall2Args.proto (used by PyObjectCallMethod1) */
+static CYTHON_INLINE PyObject* __Pyx_PyObject_Call2Args(PyObject* function, PyObject* arg1, PyObject* arg2);
 
 /* PyObjectGetMethod.proto (used by PyObjectCallMethod1) */
 #if !(CYTHON_VECTORCALL && (__PYX_LIMITED_VERSION_HEX >= 0x030C0000 || (!CYTHON_COMPILING_IN_LIMITED_API && PY_VERSION_HEX >= 0x03090000)))
@@ -2335,13 +2308,6 @@ static CYTHON_INLINE __Pyx_PySendResult __Pyx_Coroutine_Yield_From(__pyx_Corouti
 
 /* pep479.proto */
 static void __Pyx_Generator_Replace_StopIteration(int in_async_gen);
-
-/* PyObjectVectorCallMethodKwBuilder.proto */
-#if CYTHON_VECTORCALL && PY_VERSION_HEX >= 0x03090000
-#define __Pyx_Object_VectorcallMethod_CallFromBuilder PyObject_VectorcallMethod
-#else
-static PyObject *__Pyx_Object_VectorcallMethod_CallFromBuilder(PyObject *name, PyObject *const *args, size_t nargsf, PyObject *kwnames);
-#endif
 
 /* UnicodeConcatInPlace.proto */
 # if CYTHON_COMPILING_IN_CPYTHON
@@ -2714,13 +2680,14 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutio
 static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutionStore_8list(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
 static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutionStore_10delete(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_execution_id); /* proto */
 static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore___init__(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_api_key, PyObject *__pyx_v_base_url); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_2initialize(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_5_authenticate(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_8save_async(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_report); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_11save(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_report); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_13load(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self, CYTHON_UNUSED PyObject *__pyx_v_execution_id); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_15list(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self); /* proto */
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_17delete(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self, CYTHON_UNUSED PyObject *__pyx_v_execution_id); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_2_get_client(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_4initialize(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_7_authenticate(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_10save_async(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_report); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_13save(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_report); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_15load(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self, CYTHON_UNUSED PyObject *__pyx_v_execution_id); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_17list(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_19delete(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self, CYTHON_UNUSED PyObject *__pyx_v_execution_id); /* proto */
 static PyObject *__pyx_tp_new_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize(PyTypeObject *t, PyObject *a, PyObject *k); /*proto*/
 static PyObject *__pyx_tp_new_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate(PyTypeObject *t, PyObject *a, PyObject *k); /*proto*/
 static PyObject *__pyx_tp_new_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async(PyTypeObject *t, PyObject *a, PyObject *k); /*proto*/
@@ -2753,13 +2720,11 @@ typedef struct {
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_items;
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_pop;
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_values;
-  __Pyx_CachedCFunction __pyx_umethod_PyUnicode_Type__rstrip;
-  __Pyx_CachedCFunction __pyx_umethod_PyUnicode_Type__strip;
   PyObject *__pyx_slice[1];
-  PyObject *__pyx_tuple[5];
-  PyObject *__pyx_codeobj_tab[18];
-  PyObject *__pyx_string_tab[202];
-  PyObject *__pyx_number_tab[8];
+  PyObject *__pyx_tuple[3];
+  PyObject *__pyx_codeobj_tab[19];
+  PyObject *__pyx_string_tab[205];
+  PyObject *__pyx_number_tab[7];
 /* #### Code section: module_state_contents ### */
 /* CommonTypesMetaclass.module_state_decls */
 PyTypeObject *__pyx_CommonTypesMetaclassType;
@@ -2830,107 +2795,107 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #endif
 /* #### Code section: constant_name_defines ### */
 #define __pyx_kp_u_ __pyx_string_tab[0]
-#define __pyx_kp_u_AEGIS_SDK_AUTH_ERROR __pyx_string_tab[1]
-#define __pyx_kp_u_AEGIS_SDK_AUTH_FAILED_Status __pyx_string_tab[2]
-#define __pyx_kp_u_AEGIS_SDK_AUTH_SUCCESS_Authenti __pyx_string_tab[3]
-#define __pyx_kp_u_AEGIS_SDK_Skipping_telemetry_up __pyx_string_tab[4]
-#define __pyx_kp_u_AEGIS_SDK_TELEMETRY_ERROR __pyx_string_tab[5]
-#define __pyx_kp_u_AEGIS_SDK_TELEMETRY_FAILED_Stat __pyx_string_tab[6]
-#define __pyx_kp_u_AEGIS_SDK_TELEMETRY_SUCCESS_Upl __pyx_string_tab[7]
-#define __pyx_kp_u_AEGIS_SDK_Warning_AEGIS_PROJECT __pyx_string_tab[8]
-#define __pyx_kp_u_AG __pyx_string_tab[9]
-#define __pyx_kp_u_A_temporary_ExecutionStore_that __pyx_string_tab[10]
-#define __pyx_kp_u_An_ExecutionStore_that_streams __pyx_string_tab[11]
-#define __pyx_kp_u_Bearer __pyx_string_tab[12]
-#define __pyx_kp_u_Failed_to_delete_ExecutionReport __pyx_string_tab[13]
-#define __pyx_kp_u_Failed_to_list_ExecutionReports __pyx_string_tab[14]
-#define __pyx_kp_u_Failed_to_load_ExecutionReport __pyx_string_tab[15]
-#define __pyx_kp_u_Failed_to_save_ExecutionReport __pyx_string_tab[16]
-#define __pyx_kp_u_List_str __pyx_string_tab[17]
-#define __pyx_kp_u_Note_that_Cython_is_deliberately __pyx_string_tab[18]
-#define __pyx_kp_u_Optional_ExecutionReport __pyx_string_tab[19]
-#define __pyx_kp_u_Optional_str __pyx_string_tab[20]
-#define __pyx_kp_u_Saved_ExecutionReport_to __pyx_string_tab[21]
-#define __pyx_kp_u__2 __pyx_string_tab[22]
-#define __pyx_kp_u__3 __pyx_string_tab[23]
-#define __pyx_kp_u__4 __pyx_string_tab[24]
-#define __pyx_kp_u__5 __pyx_string_tab[25]
-#define __pyx_kp_u__6 __pyx_string_tab[26]
-#define __pyx_kp_u_add_note __pyx_string_tab[27]
-#define __pyx_kp_u_aegis_packages_observability_mod __pyx_string_tab[28]
-#define __pyx_kp_u_aegis_packages_observability_sto_2 __pyx_string_tab[29]
-#define __pyx_kp_u_api_sdk_auth __pyx_string_tab[30]
-#define __pyx_kp_u_api_sdk_executions __pyx_string_tab[31]
-#define __pyx_kp_u_disable __pyx_string_tab[32]
-#define __pyx_kp_u_enable __pyx_string_tab[33]
-#define __pyx_kp_u_gc __pyx_string_tab[34]
-#define __pyx_kp_u_https_aegis_sdk_backend_vercel_a __pyx_string_tab[35]
-#define __pyx_kp_u_isenabled __pyx_string_tab[36]
-#define __pyx_kp_u_json __pyx_string_tab[37]
-#define __pyx_kp_u_to_Cloud_Dashboard __pyx_string_tab[38]
-#define __pyx_kp_u_utf_8 __pyx_string_tab[39]
-#define __pyx_n_u_AEGIS_BACKEND_URL __pyx_string_tab[40]
-#define __pyx_n_u_AEGIS_PROJECT_KEY __pyx_string_tab[41]
-#define __pyx_n_u_AegisCloudExecutionStore __pyx_string_tab[42]
-#define __pyx_n_u_AegisCloudExecutionStore___init __pyx_string_tab[43]
-#define __pyx_n_u_AegisCloudExecutionStore__authen __pyx_string_tab[44]
-#define __pyx_n_u_AegisCloudExecutionStore_delete __pyx_string_tab[45]
-#define __pyx_n_u_AegisCloudExecutionStore_initial __pyx_string_tab[46]
-#define __pyx_n_u_AegisCloudExecutionStore_list __pyx_string_tab[47]
-#define __pyx_n_u_AegisCloudExecutionStore_load __pyx_string_tab[48]
-#define __pyx_n_u_AegisCloudExecutionStore_save __pyx_string_tab[49]
-#define __pyx_n_u_AegisCloudExecutionStore_save_as __pyx_string_tab[50]
-#define __pyx_n_u_AsyncClient __pyx_string_tab[51]
-#define __pyx_n_u_Authorization __pyx_string_tab[52]
-#define __pyx_n_u_ExecutionReport __pyx_string_tab[53]
-#define __pyx_n_u_ExecutionStore __pyx_string_tab[54]
-#define __pyx_n_u_ExecutionStore_delete __pyx_string_tab[55]
-#define __pyx_n_u_ExecutionStore_list __pyx_string_tab[56]
-#define __pyx_n_u_ExecutionStore_load __pyx_string_tab[57]
-#define __pyx_n_u_ExecutionStore_save __pyx_string_tab[58]
-#define __pyx_n_u_JsonExecutionStore __pyx_string_tab[59]
-#define __pyx_n_u_JsonExecutionStore___init __pyx_string_tab[60]
-#define __pyx_n_u_JsonExecutionStore__get_path __pyx_string_tab[61]
-#define __pyx_n_u_JsonExecutionStore_delete __pyx_string_tab[62]
-#define __pyx_n_u_JsonExecutionStore_list __pyx_string_tab[63]
-#define __pyx_n_u_JsonExecutionStore_load __pyx_string_tab[64]
-#define __pyx_n_u_JsonExecutionStore_save __pyx_string_tab[65]
-#define __pyx_n_u_List __pyx_string_tab[66]
-#define __pyx_n_u_None __pyx_string_tab[67]
-#define __pyx_n_u_Optional __pyx_string_tab[68]
-#define __pyx_n_u_Path __pyx_string_tab[69]
-#define __pyx_n_u_Protocol __pyx_string_tab[70]
-#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[71]
-#define __pyx_n_u_aegis_packages_observability_sto __pyx_string_tab[72]
-#define __pyx_n_u_aegis_reports __pyx_string_tab[73]
-#define __pyx_n_u_aenter __pyx_string_tab[74]
-#define __pyx_n_u_aexit __pyx_string_tab[75]
-#define __pyx_n_u_annotate __pyx_string_tab[76]
-#define __pyx_n_u_api_key __pyx_string_tab[77]
-#define __pyx_n_u_asyncio __pyx_string_tab[78]
-#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[79]
-#define __pyx_n_u_audit __pyx_string_tab[80]
-#define __pyx_n_u_authenticate __pyx_string_tab[81]
-#define __pyx_n_u_await __pyx_string_tab[82]
-#define __pyx_n_u_base_url __pyx_string_tab[83]
-#define __pyx_n_u_bool __pyx_string_tab[84]
-#define __pyx_n_u_client __pyx_string_tab[85]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[86]
-#define __pyx_n_u_close __pyx_string_tab[87]
-#define __pyx_n_u_context __pyx_string_tab[88]
-#define __pyx_n_u_create_task __pyx_string_tab[89]
-#define __pyx_n_u_data __pyx_string_tab[90]
-#define __pyx_n_u_datetime __pyx_string_tab[91]
-#define __pyx_n_u_delete __pyx_string_tab[92]
-#define __pyx_n_u_directory __pyx_string_tab[93]
-#define __pyx_n_u_doc __pyx_string_tab[94]
-#define __pyx_n_u_dump __pyx_string_tab[95]
-#define __pyx_n_u_e __pyx_string_tab[96]
-#define __pyx_n_u_encoding __pyx_string_tab[97]
-#define __pyx_n_u_endswith __pyx_string_tab[98]
-#define __pyx_n_u_ensure_ascii __pyx_string_tab[99]
-#define __pyx_n_u_enter __pyx_string_tab[100]
-#define __pyx_n_u_error __pyx_string_tab[101]
+#define __pyx_kp_u_AEGIS_PROJECT_KEY_is_empty_Telem __pyx_string_tab[1]
+#define __pyx_kp_u_AG __pyx_string_tab[2]
+#define __pyx_kp_u_A_temporary_ExecutionStore_that __pyx_string_tab[3]
+#define __pyx_kp_u_An_ExecutionStore_that_streams __pyx_string_tab[4]
+#define __pyx_kp_u_Bearer __pyx_string_tab[5]
+#define __pyx_kp_u_Failed_to_delete_ExecutionReport __pyx_string_tab[6]
+#define __pyx_kp_u_Failed_to_list_ExecutionReports __pyx_string_tab[7]
+#define __pyx_kp_u_Failed_to_load_ExecutionReport __pyx_string_tab[8]
+#define __pyx_kp_u_Failed_to_save_ExecutionReport __pyx_string_tab[9]
+#define __pyx_kp_u_List_str __pyx_string_tab[10]
+#define __pyx_kp_u_Optional_ExecutionReport __pyx_string_tab[11]
+#define __pyx_kp_u_Optional_str __pyx_string_tab[12]
+#define __pyx_kp_u_SDK_Auth_error __pyx_string_tab[13]
+#define __pyx_kp_u_SDK_Auth_failed_status __pyx_string_tab[14]
+#define __pyx_kp_u_SDK_Auth_success_for_project_id __pyx_string_tab[15]
+#define __pyx_kp_u_Saved_ExecutionReport_to __pyx_string_tab[16]
+#define __pyx_kp_u_Telemetry_network_error __pyx_string_tab[17]
+#define __pyx_kp_u_Telemetry_recorded_for_execution __pyx_string_tab[18]
+#define __pyx_kp_u_Telemetry_upload_returned_status __pyx_string_tab[19]
+#define __pyx_kp_u__2 __pyx_string_tab[20]
+#define __pyx_kp_u__3 __pyx_string_tab[21]
+#define __pyx_kp_u__4 __pyx_string_tab[22]
+#define __pyx_kp_u__5 __pyx_string_tab[23]
+#define __pyx_kp_u_aegis_packages_layers_layer1_key __pyx_string_tab[24]
+#define __pyx_kp_u_aegis_packages_observability_mod __pyx_string_tab[25]
+#define __pyx_kp_u_aegis_packages_observability_sto_2 __pyx_string_tab[26]
+#define __pyx_kp_u_api_sdk_auth __pyx_string_tab[27]
+#define __pyx_kp_u_api_sdk_executions __pyx_string_tab[28]
+#define __pyx_kp_u_disable __pyx_string_tab[29]
+#define __pyx_kp_u_enable __pyx_string_tab[30]
+#define __pyx_kp_u_gc __pyx_string_tab[31]
+#define __pyx_kp_u_isenabled __pyx_string_tab[32]
+#define __pyx_kp_u_json __pyx_string_tab[33]
+#define __pyx_kp_u_utf_8 __pyx_string_tab[34]
+#define __pyx_n_u_AEGIS_API_KEY __pyx_string_tab[35]
+#define __pyx_n_u_AEGIS_BACKEND_KEY __pyx_string_tab[36]
+#define __pyx_n_u_AEGIS_KEY __pyx_string_tab[37]
+#define __pyx_n_u_AEGIS_PROJECT_KEY __pyx_string_tab[38]
+#define __pyx_n_u_AegisCloudExecutionStore __pyx_string_tab[39]
+#define __pyx_n_u_AegisCloudExecutionStore___init __pyx_string_tab[40]
+#define __pyx_n_u_AegisCloudExecutionStore__authen __pyx_string_tab[41]
+#define __pyx_n_u_AegisCloudExecutionStore__get_cl __pyx_string_tab[42]
+#define __pyx_n_u_AegisCloudExecutionStore_delete __pyx_string_tab[43]
+#define __pyx_n_u_AegisCloudExecutionStore_initial __pyx_string_tab[44]
+#define __pyx_n_u_AegisCloudExecutionStore_list __pyx_string_tab[45]
+#define __pyx_n_u_AegisCloudExecutionStore_load __pyx_string_tab[46]
+#define __pyx_n_u_AegisCloudExecutionStore_save __pyx_string_tab[47]
+#define __pyx_n_u_AegisCloudExecutionStore_save_as __pyx_string_tab[48]
+#define __pyx_n_u_Any __pyx_string_tab[49]
+#define __pyx_n_u_AsyncClient __pyx_string_tab[50]
+#define __pyx_n_u_Authorization __pyx_string_tab[51]
+#define __pyx_n_u_ExecutionReport __pyx_string_tab[52]
+#define __pyx_n_u_ExecutionStore __pyx_string_tab[53]
+#define __pyx_n_u_ExecutionStore_delete __pyx_string_tab[54]
+#define __pyx_n_u_ExecutionStore_list __pyx_string_tab[55]
+#define __pyx_n_u_ExecutionStore_load __pyx_string_tab[56]
+#define __pyx_n_u_ExecutionStore_save __pyx_string_tab[57]
+#define __pyx_n_u_JsonExecutionStore __pyx_string_tab[58]
+#define __pyx_n_u_JsonExecutionStore___init __pyx_string_tab[59]
+#define __pyx_n_u_JsonExecutionStore__get_path __pyx_string_tab[60]
+#define __pyx_n_u_JsonExecutionStore_delete __pyx_string_tab[61]
+#define __pyx_n_u_JsonExecutionStore_list __pyx_string_tab[62]
+#define __pyx_n_u_JsonExecutionStore_load __pyx_string_tab[63]
+#define __pyx_n_u_JsonExecutionStore_save __pyx_string_tab[64]
+#define __pyx_n_u_List __pyx_string_tab[65]
+#define __pyx_n_u_None __pyx_string_tab[66]
+#define __pyx_n_u_Optional __pyx_string_tab[67]
+#define __pyx_n_u_Path __pyx_string_tab[68]
+#define __pyx_n_u_Protocol __pyx_string_tab[69]
+#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[70]
+#define __pyx_n_u_aegis_packages_observability_sto __pyx_string_tab[71]
+#define __pyx_n_u_aegis_reports __pyx_string_tab[72]
+#define __pyx_n_u_annotate __pyx_string_tab[73]
+#define __pyx_n_u_api_key __pyx_string_tab[74]
+#define __pyx_n_u_asyncio __pyx_string_tab[75]
+#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[76]
+#define __pyx_n_u_audit __pyx_string_tab[77]
+#define __pyx_n_u_authenticate __pyx_string_tab[78]
+#define __pyx_n_u_await __pyx_string_tab[79]
+#define __pyx_n_u_base_url __pyx_string_tab[80]
+#define __pyx_n_u_bool __pyx_string_tab[81]
+#define __pyx_n_u_client __pyx_string_tab[82]
+#define __pyx_n_u_client_2 __pyx_string_tab[83]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[84]
+#define __pyx_n_u_close __pyx_string_tab[85]
+#define __pyx_n_u_context __pyx_string_tab[86]
+#define __pyx_n_u_create_task __pyx_string_tab[87]
+#define __pyx_n_u_data __pyx_string_tab[88]
+#define __pyx_n_u_datetime __pyx_string_tab[89]
+#define __pyx_n_u_debug __pyx_string_tab[90]
+#define __pyx_n_u_delete __pyx_string_tab[91]
+#define __pyx_n_u_directory __pyx_string_tab[92]
+#define __pyx_n_u_doc __pyx_string_tab[93]
+#define __pyx_n_u_dump __pyx_string_tab[94]
+#define __pyx_n_u_e __pyx_string_tab[95]
+#define __pyx_n_u_encoding __pyx_string_tab[96]
+#define __pyx_n_u_endswith __pyx_string_tab[97]
+#define __pyx_n_u_ensure_ascii __pyx_string_tab[98]
+#define __pyx_n_u_enter __pyx_string_tab[99]
+#define __pyx_n_u_error __pyx_string_tab[100]
+#define __pyx_n_u_exec_id __pyx_string_tab[101]
 #define __pyx_n_u_execution_id __pyx_string_tab[102]
 #define __pyx_n_u_exist_ok __pyx_string_tab[103]
 #define __pyx_n_u_exists __pyx_string_tab[104]
@@ -2940,105 +2905,107 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_n_u_func __pyx_string_tab[108]
 #define __pyx_n_u_get __pyx_string_tab[109]
 #define __pyx_n_u_getLogger __pyx_string_tab[110]
-#define __pyx_n_u_get_event_loop __pyx_string_tab[111]
-#define __pyx_n_u_get_path __pyx_string_tab[112]
-#define __pyx_n_u_getenv __pyx_string_tab[113]
-#define __pyx_n_u_gettempdir __pyx_string_tab[114]
-#define __pyx_n_u_headers __pyx_string_tab[115]
-#define __pyx_n_u_httpx __pyx_string_tab[116]
-#define __pyx_n_u_indent __pyx_string_tab[117]
-#define __pyx_n_u_info __pyx_string_tab[118]
-#define __pyx_n_u_init __pyx_string_tab[119]
-#define __pyx_n_u_initialize __pyx_string_tab[120]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[121]
-#define __pyx_n_u_is_running __pyx_string_tab[122]
-#define __pyx_n_u_isoformat __pyx_string_tab[123]
-#define __pyx_n_u_items __pyx_string_tab[124]
-#define __pyx_n_u_join __pyx_string_tab[125]
-#define __pyx_n_u_json_2 __pyx_string_tab[126]
-#define __pyx_n_u_list __pyx_string_tab[127]
-#define __pyx_n_u_listdir __pyx_string_tab[128]
-#define __pyx_n_u_load __pyx_string_tab[129]
-#define __pyx_n_u_logger __pyx_string_tab[130]
-#define __pyx_n_u_logging __pyx_string_tab[131]
-#define __pyx_n_u_loop __pyx_string_tab[132]
-#define __pyx_n_u_main __pyx_string_tab[133]
-#define __pyx_n_u_makedirs __pyx_string_tab[134]
-#define __pyx_n_u_metaclass __pyx_string_tab[135]
-#define __pyx_n_u_models __pyx_string_tab[136]
-#define __pyx_n_u_module __pyx_string_tab[137]
-#define __pyx_n_u_mro_entries __pyx_string_tab[138]
-#define __pyx_n_u_name __pyx_string_tab[139]
-#define __pyx_n_u_next __pyx_string_tab[140]
-#define __pyx_n_u_now __pyx_string_tab[141]
-#define __pyx_n_u_open __pyx_string_tab[142]
-#define __pyx_n_u_os __pyx_string_tab[143]
-#define __pyx_n_u_path __pyx_string_tab[144]
-#define __pyx_n_u_pathlib __pyx_string_tab[145]
-#define __pyx_n_u_pop __pyx_string_tab[146]
-#define __pyx_n_u_post __pyx_string_tab[147]
-#define __pyx_n_u_prepare __pyx_string_tab[148]
-#define __pyx_n_u_project_id __pyx_string_tab[149]
-#define __pyx_n_u_qualname __pyx_string_tab[150]
-#define __pyx_n_u_r __pyx_string_tab[151]
-#define __pyx_n_u_remove __pyx_string_tab[152]
-#define __pyx_n_u_report __pyx_string_tab[153]
-#define __pyx_n_u_res __pyx_string_tab[154]
-#define __pyx_n_u_response __pyx_string_tab[155]
-#define __pyx_n_u_return __pyx_string_tab[156]
-#define __pyx_n_u_rstrip __pyx_string_tab[157]
-#define __pyx_n_u_run __pyx_string_tab[158]
-#define __pyx_n_u_save __pyx_string_tab[159]
-#define __pyx_n_u_save_async __pyx_string_tab[160]
-#define __pyx_n_u_sdk_token __pyx_string_tab[161]
-#define __pyx_n_u_self __pyx_string_tab[162]
-#define __pyx_n_u_send __pyx_string_tab[163]
-#define __pyx_n_u_set_name __pyx_string_tab[164]
-#define __pyx_n_u_setdefault __pyx_string_tab[165]
-#define __pyx_n_u_startswith __pyx_string_tab[166]
-#define __pyx_n_u_status_code __pyx_string_tab[167]
-#define __pyx_n_u_stored_at __pyx_string_tab[168]
-#define __pyx_n_u_str __pyx_string_tab[169]
-#define __pyx_n_u_strip __pyx_string_tab[170]
-#define __pyx_n_u_tempfile __pyx_string_tab[171]
-#define __pyx_n_u_test __pyx_string_tab[172]
-#define __pyx_n_u_text __pyx_string_tab[173]
-#define __pyx_n_u_throw __pyx_string_tab[174]
-#define __pyx_n_u_timeout __pyx_string_tab[175]
-#define __pyx_n_u_timezone __pyx_string_tab[176]
-#define __pyx_n_u_to_dict __pyx_string_tab[177]
-#define __pyx_n_u_typing __pyx_string_tab[178]
-#define __pyx_n_u_utc __pyx_string_tab[179]
-#define __pyx_n_u_value __pyx_string_tab[180]
-#define __pyx_n_u_values __pyx_string_tab[181]
-#define __pyx_n_u_w __pyx_string_tab[182]
-#define __pyx_n_u_warning __pyx_string_tab[183]
-#define __pyx_kp_b_iso88591_1 __pyx_string_tab[184]
-#define __pyx_kp_b_iso88591_81 __pyx_string_tab[185]
-#define __pyx_kp_b_iso88591_81_q __pyx_string_tab[186]
-#define __pyx_kp_b_iso88591_81_t_Qa_2U_q_fA_A_q_q __pyx_string_tab[187]
-#define __pyx_kp_b_iso88591_Q __pyx_string_tab[188]
-#define __pyx_kp_b_iso88591_S_Q_1G5_D_M_1D_IQ __pyx_string_tab[189]
-#define __pyx_kp_b_iso88591__7 __pyx_string_tab[190]
-#define __pyx_kp_b_iso88591__8 __pyx_string_tab[191]
-#define __pyx_kp_b_iso88591_a __pyx_string_tab[192]
-#define __pyx_kp_b_iso88591_a_Bhat1_1AQc_D_V3a_7_ayPQQR_A_A __pyx_string_tab[193]
-#define __pyx_kp_b_iso88591_a_q __pyx_string_tab[194]
-#define __pyx_kp_b_iso88591_ha_r_e1D_F __pyx_string_tab[195]
-#define __pyx_kp_b_iso88591_q __pyx_string_tab[196]
-#define __pyx_kp_b_iso88591_q_2 __pyx_string_tab[197]
-#define __pyx_kp_b_iso88591_q_7_t_a_L_t1D_1A_4q_Kq __pyx_string_tab[198]
-#define __pyx_kp_b_iso88591_q_Zq_fM_Qhe_Q_t_QfHA_QfE_a_E_Cw __pyx_string_tab[199]
-#define __pyx_kp_b_iso88591_t_Qa_4r_gQa_1_QfE_a_t5_q_A_1A_1 __pyx_string_tab[200]
-#define __pyx_kp_b_iso88591_y_6j_4q_b_q_5Q_KwfBfAZ_A_4q_r_6 __pyx_string_tab[201]
+#define __pyx_n_u_get_aegis_backend_url __pyx_string_tab[111]
+#define __pyx_n_u_get_client __pyx_string_tab[112]
+#define __pyx_n_u_get_event_loop __pyx_string_tab[113]
+#define __pyx_n_u_get_path __pyx_string_tab[114]
+#define __pyx_n_u_getenv __pyx_string_tab[115]
+#define __pyx_n_u_gettempdir __pyx_string_tab[116]
+#define __pyx_n_u_headers __pyx_string_tab[117]
+#define __pyx_n_u_httpx __pyx_string_tab[118]
+#define __pyx_n_u_indent __pyx_string_tab[119]
+#define __pyx_n_u_info __pyx_string_tab[120]
+#define __pyx_n_u_init __pyx_string_tab[121]
+#define __pyx_n_u_initialize __pyx_string_tab[122]
+#define __pyx_n_u_is_closed __pyx_string_tab[123]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[124]
+#define __pyx_n_u_is_running __pyx_string_tab[125]
+#define __pyx_n_u_isoformat __pyx_string_tab[126]
+#define __pyx_n_u_items __pyx_string_tab[127]
+#define __pyx_n_u_join __pyx_string_tab[128]
+#define __pyx_n_u_json_2 __pyx_string_tab[129]
+#define __pyx_n_u_layers_layer1_keys __pyx_string_tab[130]
+#define __pyx_n_u_list __pyx_string_tab[131]
+#define __pyx_n_u_listdir __pyx_string_tab[132]
+#define __pyx_n_u_load __pyx_string_tab[133]
+#define __pyx_n_u_logger __pyx_string_tab[134]
+#define __pyx_n_u_logging __pyx_string_tab[135]
+#define __pyx_n_u_loop __pyx_string_tab[136]
+#define __pyx_n_u_main __pyx_string_tab[137]
+#define __pyx_n_u_makedirs __pyx_string_tab[138]
+#define __pyx_n_u_metaclass __pyx_string_tab[139]
+#define __pyx_n_u_models __pyx_string_tab[140]
+#define __pyx_n_u_module __pyx_string_tab[141]
+#define __pyx_n_u_mro_entries __pyx_string_tab[142]
+#define __pyx_n_u_name __pyx_string_tab[143]
+#define __pyx_n_u_next __pyx_string_tab[144]
+#define __pyx_n_u_now __pyx_string_tab[145]
+#define __pyx_n_u_open __pyx_string_tab[146]
+#define __pyx_n_u_os __pyx_string_tab[147]
+#define __pyx_n_u_path __pyx_string_tab[148]
+#define __pyx_n_u_pathlib __pyx_string_tab[149]
+#define __pyx_n_u_pop __pyx_string_tab[150]
+#define __pyx_n_u_post __pyx_string_tab[151]
+#define __pyx_n_u_prepare __pyx_string_tab[152]
+#define __pyx_n_u_project_id __pyx_string_tab[153]
+#define __pyx_n_u_qualname __pyx_string_tab[154]
+#define __pyx_n_u_r __pyx_string_tab[155]
+#define __pyx_n_u_remove __pyx_string_tab[156]
+#define __pyx_n_u_report __pyx_string_tab[157]
+#define __pyx_n_u_res __pyx_string_tab[158]
+#define __pyx_n_u_response __pyx_string_tab[159]
+#define __pyx_n_u_return __pyx_string_tab[160]
+#define __pyx_n_u_rstrip __pyx_string_tab[161]
+#define __pyx_n_u_run __pyx_string_tab[162]
+#define __pyx_n_u_save __pyx_string_tab[163]
+#define __pyx_n_u_save_async __pyx_string_tab[164]
+#define __pyx_n_u_sdk_token __pyx_string_tab[165]
+#define __pyx_n_u_self __pyx_string_tab[166]
+#define __pyx_n_u_send __pyx_string_tab[167]
+#define __pyx_n_u_set_name __pyx_string_tab[168]
+#define __pyx_n_u_setdefault __pyx_string_tab[169]
+#define __pyx_n_u_startswith __pyx_string_tab[170]
+#define __pyx_n_u_status_code __pyx_string_tab[171]
+#define __pyx_n_u_stored_at __pyx_string_tab[172]
+#define __pyx_n_u_str __pyx_string_tab[173]
+#define __pyx_n_u_tempfile __pyx_string_tab[174]
+#define __pyx_n_u_test __pyx_string_tab[175]
+#define __pyx_n_u_throw __pyx_string_tab[176]
+#define __pyx_n_u_timeout __pyx_string_tab[177]
+#define __pyx_n_u_timezone __pyx_string_tab[178]
+#define __pyx_n_u_to_dict __pyx_string_tab[179]
+#define __pyx_n_u_typing __pyx_string_tab[180]
+#define __pyx_n_u_unknown __pyx_string_tab[181]
+#define __pyx_n_u_utc __pyx_string_tab[182]
+#define __pyx_n_u_value __pyx_string_tab[183]
+#define __pyx_n_u_values __pyx_string_tab[184]
+#define __pyx_n_u_w __pyx_string_tab[185]
+#define __pyx_kp_b_iso88591_1 __pyx_string_tab[186]
+#define __pyx_kp_b_iso88591_81 __pyx_string_tab[187]
+#define __pyx_kp_b_iso88591_81_q __pyx_string_tab[188]
+#define __pyx_kp_b_iso88591_81_t_Qa_2U_q_fA_A_q_q __pyx_string_tab[189]
+#define __pyx_kp_b_iso88591_A_4y_5_7_4z_a_5_AXQ_t1 __pyx_string_tab[190]
+#define __pyx_kp_b_iso88591_A_A_r_r_r_r_4q_A_L_q_a __pyx_string_tab[191]
+#define __pyx_kp_b_iso88591_Q __pyx_string_tab[192]
+#define __pyx_kp_b_iso88591_S_Q_1G5_D_M_1D_IQ __pyx_string_tab[193]
+#define __pyx_kp_b_iso88591__6 __pyx_string_tab[194]
+#define __pyx_kp_b_iso88591__7 __pyx_string_tab[195]
+#define __pyx_kp_b_iso88591_a __pyx_string_tab[196]
+#define __pyx_kp_b_iso88591_a_Bhat1_1AQc_D_V3a_7_ayPQQR_A_A __pyx_string_tab[197]
+#define __pyx_kp_b_iso88591_a_q __pyx_string_tab[198]
+#define __pyx_kp_b_iso88591_ha_r_e1D_E __pyx_string_tab[199]
+#define __pyx_kp_b_iso88591_q __pyx_string_tab[200]
+#define __pyx_kp_b_iso88591_q_2 __pyx_string_tab[201]
+#define __pyx_kp_b_iso88591_q_7_t_a_L_t1D_1A_4q_Kq __pyx_string_tab[202]
+#define __pyx_kp_b_iso88591_q_Zq_fM_Qhe_Q_t_QfHA_QfE_a_E_Cw __pyx_string_tab[203]
+#define __pyx_kp_b_iso88591_t_Qa_4r_gQa_1_QfE_a_t5_q_A_1A_1 __pyx_string_tab[204]
 #define __pyx_int_2 __pyx_number_tab[0]
 #define __pyx_int_3 __pyx_number_tab[1]
 #define __pyx_int_neg_5 __pyx_number_tab[2]
-#define __pyx_int_10 __pyx_number_tab[3]
-#define __pyx_int_15 __pyx_number_tab[4]
-#define __pyx_int_200 __pyx_number_tab[5]
-#define __pyx_int_201 __pyx_number_tab[6]
-#define __pyx_int_401 __pyx_number_tab[7]
+#define __pyx_int_15 __pyx_number_tab[3]
+#define __pyx_int_200 __pyx_number_tab[4]
+#define __pyx_int_201 __pyx_number_tab[5]
+#define __pyx_int_401 __pyx_number_tab[6]
 /* #### Code section: module_state_clear ### */
 #if CYTHON_USE_MODULE_STATE
 static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
@@ -3060,10 +3027,10 @@ static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
   Py_CLEAR(clear_module_state->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async);
   Py_CLEAR(clear_module_state->__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async);
   for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_slice[i]); }
-  for (int i=0; i<5; ++i) { Py_CLEAR(clear_module_state->__pyx_tuple[i]); }
-  for (int i=0; i<18; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<202; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
-  for (int i=0; i<8; ++i) { Py_CLEAR(clear_module_state->__pyx_number_tab[i]); }
+  for (int i=0; i<3; ++i) { Py_CLEAR(clear_module_state->__pyx_tuple[i]); }
+  for (int i=0; i<19; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
+  for (int i=0; i<205; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<7; ++i) { Py_CLEAR(clear_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_clear_contents ### */
 /* CommonTypesMetaclass.module_state_clear */
 Py_CLEAR(clear_module_state->__pyx_CommonTypesMetaclassType);
@@ -3097,10 +3064,10 @@ static CYTHON_SMALL_CODE int __pyx_m_traverse(PyObject *m, visitproc visit, void
   Py_VISIT(traverse_module_state->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async);
   Py_VISIT(traverse_module_state->__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async);
   for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_slice[i]); }
-  for (int i=0; i<5; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_tuple[i]); }
-  for (int i=0; i<18; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<202; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
-  for (int i=0; i<8; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_number_tab[i]); }
+  for (int i=0; i<3; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_tuple[i]); }
+  for (int i=0; i<19; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
+  for (int i=0; i<205; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<7; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_traverse_contents ### */
 /* CommonTypesMetaclass.module_state_traverse */
 Py_VISIT(traverse_module_state->__pyx_CommonTypesMetaclassType);
@@ -3309,7 +3276,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 14, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
-    __pyx_v_execution_id = ((PyObject*)values[1]);
+    __pyx_v_execution_id = values[1];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -3324,22 +3291,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_execution_id), (&PyUnicode_Type), 0, "execution_id", 2))) __PYX_ERR(0, 14, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_14ExecutionStore_2load(__pyx_self, __pyx_v_self, __pyx_v_execution_id);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
@@ -3456,7 +3413,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_14ExecutionSto
   __Pyx_RefNannySetupContext("list", 0);
 
   /* function exit code */
-  __pyx_r = ((PyObject*)Py_None); __Pyx_INCREF(Py_None);
+  __pyx_r = Py_None; __Pyx_INCREF(Py_None);
   __Pyx_XGIVEREF(__pyx_r);
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
@@ -3539,7 +3496,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 22, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
-    __pyx_v_execution_id = ((PyObject*)values[1]);
+    __pyx_v_execution_id = values[1];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -3554,22 +3511,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_execution_id), (&PyUnicode_Type), 0, "execution_id", 2))) __PYX_ERR(0, 22, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_14ExecutionStore_6delete(__pyx_self, __pyx_v_self, __pyx_v_execution_id);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
@@ -3650,7 +3597,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
       if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "__init__", 0) < (0)) __PYX_ERR(0, 32, __pyx_L3_error)
-      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)Py_None));
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
         if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("__init__", 0, 1, 2, i); __PYX_ERR(0, 32, __pyx_L3_error) }
       }
@@ -3666,10 +3613,10 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)Py_None));
     }
     __pyx_v_self = values[0];
-    __pyx_v_directory = ((PyObject*)values[1]);
+    __pyx_v_directory = values[1];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -3684,22 +3631,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_directory), (&PyUnicode_Type), 1, "directory", 2))) __PYX_ERR(0, 32, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutionStore___init__(__pyx_self, __pyx_v_self, __pyx_v_directory);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
@@ -3730,7 +3667,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutio
  *             import tempfile, pathlib
  *             directory = str(pathlib.Path(tempfile.gettempdir()) / "aegis_reports")
 */
-  __pyx_t_1 = (__pyx_v_directory == ((PyObject*)Py_None));
+  __pyx_t_1 = (__pyx_v_directory == Py_None);
   if (__pyx_t_1) {
 
     /* "aegis/packages/observability/store.py":34
@@ -3785,7 +3722,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutio
     __pyx_t_2 = __Pyx_PyObject_Unicode(__pyx_t_5); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 35, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_2);
     __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-    __Pyx_DECREF_SET(__pyx_v_directory, ((PyObject*)__pyx_t_2));
+    __Pyx_DECREF_SET(__pyx_v_directory, __pyx_t_2);
     __pyx_t_2 = 0;
 
     /* "aegis/packages/observability/store.py":33
@@ -3952,7 +3889,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 39, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
-    __pyx_v_execution_id = ((PyObject*)values[1]);
+    __pyx_v_execution_id = values[1];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -3967,22 +3904,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_execution_id), (&PyUnicode_Type), 0, "execution_id", 2))) __PYX_ERR(0, 39, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutionStore_2_get_path(__pyx_self, __pyx_v_self, __pyx_v_execution_id);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
@@ -3994,9 +3921,10 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutio
   PyObject *__pyx_t_2 = NULL;
   PyObject *__pyx_t_3 = NULL;
   PyObject *__pyx_t_4 = NULL;
-  PyObject *__pyx_t_5[3];
-  PyObject *__pyx_t_6 = NULL;
-  size_t __pyx_t_7;
+  PyObject *__pyx_t_5 = NULL;
+  PyObject *__pyx_t_6[3];
+  PyObject *__pyx_t_7 = NULL;
+  size_t __pyx_t_8;
   int __pyx_lineno = 0;
   const char *__pyx_filename = NULL;
   int __pyx_clineno = 0;
@@ -4019,25 +3947,27 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutio
   __Pyx_INCREF(__pyx_t_2);
   __pyx_t_3 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_directory); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 40, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_3);
-  __pyx_t_5[0] = __pyx_mstate_global->__pyx_kp_u_AG;
-  __pyx_t_5[1] = __pyx_v_execution_id;
-  __pyx_t_5[2] = __pyx_mstate_global->__pyx_kp_u_json;
-  __pyx_t_6 = __Pyx_PyUnicode_Join(__pyx_t_5, 3, 3 + __Pyx_PyUnicode_GET_LENGTH(__pyx_v_execution_id) + 5, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_v_execution_id));
-  if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 40, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_6);
-  __pyx_t_7 = 0;
+  __pyx_t_5 = __Pyx_PyObject_FormatSimple(__pyx_v_execution_id, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 40, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
+  __pyx_t_6[0] = __pyx_mstate_global->__pyx_kp_u_AG;
+  __pyx_t_6[1] = __pyx_t_5;
+  __pyx_t_6[2] = __pyx_mstate_global->__pyx_kp_u_json;
+  __pyx_t_7 = __Pyx_PyUnicode_Join(__pyx_t_6, 3, 3 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_5) + 5, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_5));
+  if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 40, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_7);
+  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+  __pyx_t_8 = 0;
   {
-    PyObject *__pyx_callargs[3] = {__pyx_t_2, __pyx_t_3, __pyx_t_6};
-    __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_join, __pyx_callargs+__pyx_t_7, (3-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    PyObject *__pyx_callargs[3] = {__pyx_t_2, __pyx_t_3, __pyx_t_7};
+    __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_join, __pyx_callargs+__pyx_t_8, (3-__pyx_t_8) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
     __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-    __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+    __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
     __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
     if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 40, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
   }
-  if (!(likely(PyUnicode_CheckExact(__pyx_t_1))||((__pyx_t_1) == Py_None) || __Pyx_RaiseUnexpectedTypeError("str", __pyx_t_1))) __PYX_ERR(0, 40, __pyx_L1_error)
-  __pyx_r = ((PyObject*)__pyx_t_1);
+  __pyx_r = __pyx_t_1;
   __pyx_t_1 = 0;
   goto __pyx_L0;
 
@@ -4055,7 +3985,8 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutio
   __Pyx_XDECREF(__pyx_t_2);
   __Pyx_XDECREF(__pyx_t_3);
   __Pyx_XDECREF(__pyx_t_4);
-  __Pyx_XDECREF(__pyx_t_6);
+  __Pyx_XDECREF(__pyx_t_5);
+  __Pyx_XDECREF(__pyx_t_7);
   __Pyx_AddTraceback("aegis.packages.observability.store.JsonExecutionStore._get_path", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = NULL;
   __pyx_L0:;
@@ -4814,7 +4745,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 53, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
-    __pyx_v_execution_id = ((PyObject*)values[1]);
+    __pyx_v_execution_id = values[1];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -4829,22 +4760,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_execution_id), (&PyUnicode_Type), 0, "execution_id", 2))) __PYX_ERR(0, 53, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutionStore_6load(__pyx_self, __pyx_v_self, __pyx_v_execution_id);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
@@ -5503,7 +5424,6 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutio
   PyObject *__pyx_t_23 = NULL;
   PyObject *__pyx_t_24 = NULL;
   PyObject *__pyx_t_25 = NULL;
-  PyObject *__pyx_t_26 = NULL;
   int __pyx_lineno = 0;
   const char *__pyx_filename = NULL;
   int __pyx_clineno = 0;
@@ -5672,7 +5592,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutio
         goto __pyx_L3_error;
         __pyx_L18_exit_scope:;
       } /* exit inner scope */
-      __pyx_r = ((PyObject*)__pyx_t_4);
+      __pyx_r = __pyx_t_4;
       __pyx_t_4 = 0;
       goto __pyx_L7_try_return;
 
@@ -5759,7 +5679,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutio
         __Pyx_XDECREF(__pyx_r);
         __pyx_t_5 = PyList_New(0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 72, __pyx_L24_error)
         __Pyx_GOTREF(__pyx_t_5);
-        __pyx_r = ((PyObject*)__pyx_t_5);
+        __pyx_r = __pyx_t_5;
         __pyx_t_5 = 0;
         __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
         __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
@@ -5810,11 +5730,11 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutio
           goto __pyx_L5_except_error;
         }
         __pyx_L23_return: {
-          __pyx_t_26 = __pyx_r;
+          __pyx_t_25 = __pyx_r;
           __pyx_r = 0;
           __Pyx_DECREF(__pyx_v_e); __pyx_v_e = 0;
-          __pyx_r = __pyx_t_26;
-          __pyx_t_26 = 0;
+          __pyx_r = __pyx_t_25;
+          __pyx_t_25 = 0;
           goto __pyx_L6_except_return;
         }
       }
@@ -5953,7 +5873,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 74, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
-    __pyx_v_execution_id = ((PyObject*)values[1]);
+    __pyx_v_execution_id = values[1];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -5968,22 +5888,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_execution_id), (&PyUnicode_Type), 0, "execution_id", 2))) __PYX_ERR(0, 74, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutionStore_10delete(__pyx_self, __pyx_v_self, __pyx_v_execution_id);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
@@ -6352,9 +6262,9 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_18JsonExecutio
 /* "aegis/packages/observability/store.py":90
  *     An ExecutionStore that streams telemetry securely to an Aegis Cloud backend.
  *     """
- *     def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None):             # <<<<<<<<<<<<<<
- *         if not api_key:
- *             api_key = os.getenv("AEGIS_PROJECT_KEY", "")
+ *     def __init__(             # <<<<<<<<<<<<<<
+ *         self,
+ *         api_key: Optional[str] = None,
 */
 
 /* Python wrapper */
@@ -6418,8 +6328,24 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
       if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "__init__", 0) < (0)) __PYX_ERR(0, 90, __pyx_L3_error)
-      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject*)Py_None));
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+
+      /* "aegis/packages/observability/store.py":92
+ *     def __init__(
+ *         self,
+ *         api_key: Optional[str] = None,             # <<<<<<<<<<<<<<
+ *         base_url: Optional[str] = None,
+ *     ):
+*/
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)Py_None));
+
+      /* "aegis/packages/observability/store.py":93
+ *         self,
+ *         api_key: Optional[str] = None,
+ *         base_url: Optional[str] = None,             # <<<<<<<<<<<<<<
+ *     ):
+ *         from ..layers.layer1.keys import get_aegis_backend_url
+*/
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
         if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("__init__", 0, 1, 3, i); __PYX_ERR(0, 90, __pyx_L3_error) }
       }
@@ -6439,12 +6365,28 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject*)Py_None));
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)Py_None));
+
+      /* "aegis/packages/observability/store.py":92
+ *     def __init__(
+ *         self,
+ *         api_key: Optional[str] = None,             # <<<<<<<<<<<<<<
+ *         base_url: Optional[str] = None,
+ *     ):
+*/
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)Py_None));
+
+      /* "aegis/packages/observability/store.py":93
+ *         self,
+ *         api_key: Optional[str] = None,
+ *         base_url: Optional[str] = None,             # <<<<<<<<<<<<<<
+ *     ):
+ *         from ..layers.layer1.keys import get_aegis_backend_url
+*/
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)Py_None));
     }
     __pyx_v_self = values[0];
-    __pyx_v_api_key = ((PyObject*)values[1]);
-    __pyx_v_base_url = ((PyObject*)values[2]);
+    __pyx_v_api_key = values[1];
+    __pyx_v_base_url = values[2];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -6459,250 +6401,631 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_api_key), (&PyUnicode_Type), 1, "api_key", 2))) __PYX_ERR(0, 90, __pyx_L1_error)
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_base_url), (&PyUnicode_Type), 1, "base_url", 2))) __PYX_ERR(0, 90, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore___init__(__pyx_self, __pyx_v_self, __pyx_v_api_key, __pyx_v_base_url);
 
+  /* "aegis/packages/observability/store.py":90
+ *     An ExecutionStore that streams telemetry securely to an Aegis Cloud backend.
+ *     """
+ *     def __init__(             # <<<<<<<<<<<<<<
+ *         self,
+ *         api_key: Optional[str] = None,
+*/
+
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
 
 static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore___init__(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_api_key, PyObject *__pyx_v_base_url) {
+  PyObject *__pyx_v_get_aegis_backend_url = NULL;
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
-  int __pyx_t_1;
-  int __pyx_t_2;
-  PyObject *__pyx_t_3 = NULL;
+  PyObject *__pyx_t_1 = NULL;
+  PyObject *__pyx_t_2 = NULL;
+  Py_ssize_t __pyx_t_3;
   PyObject *__pyx_t_4 = NULL;
-  PyObject *__pyx_t_5 = NULL;
+  int __pyx_t_5;
   PyObject *__pyx_t_6 = NULL;
-  size_t __pyx_t_7;
+  PyObject *__pyx_t_7 = NULL;
+  PyObject *__pyx_t_8 = NULL;
+  size_t __pyx_t_9;
+  int __pyx_t_10;
   int __pyx_lineno = 0;
   const char *__pyx_filename = NULL;
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("__init__", 0);
-  __Pyx_INCREF(__pyx_v_api_key);
   __Pyx_INCREF(__pyx_v_base_url);
 
-  /* "aegis/packages/observability/store.py":91
- *     """
- *     def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None):
- *         if not api_key:             # <<<<<<<<<<<<<<
- *             api_key = os.getenv("AEGIS_PROJECT_KEY", "")
- *         self.api_key = api_key.strip().strip('"\'') if api_key else ""
+  /* "aegis/packages/observability/store.py":95
+ *         base_url: Optional[str] = None,
+ *     ):
+ *         from ..layers.layer1.keys import get_aegis_backend_url             # <<<<<<<<<<<<<<
+ *         self.api_key = (
+ *             api_key
 */
-  if (__pyx_v_api_key == Py_None) __pyx_t_1 = 0;
-  else
   {
-    Py_ssize_t __pyx_temp = __Pyx_PyUnicode_IS_TRUE(__pyx_v_api_key);
-    if (unlikely(((!CYTHON_ASSUME_SAFE_SIZE) && __pyx_temp < 0))) __PYX_ERR(0, 91, __pyx_L1_error)
-    __pyx_t_1 = (__pyx_temp != 0);
+    PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_get_aegis_backend_url};
+    __pyx_t_2 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_layers_layer1_keys, __pyx_imported_names, 1, __pyx_mstate_global->__pyx_kp_u_aegis_packages_layers_layer1_key, 2); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 95, __pyx_L1_error)
   }
-
-  __pyx_t_2 = (!__pyx_t_1);
-  if (__pyx_t_2) {
-
-    /* "aegis/packages/observability/store.py":92
- *     def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None):
- *         if not api_key:
- *             api_key = os.getenv("AEGIS_PROJECT_KEY", "")             # <<<<<<<<<<<<<<
- *         self.api_key = api_key.strip().strip('"\'') if api_key else ""
- *         if not base_url:
-*/
-    __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 92, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_3);
-    __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_getenv); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 92, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_4);
-    __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-    __pyx_t_3 = __Pyx_PyObject_Call(__pyx_t_4, __pyx_mstate_global->__pyx_tuple[1], NULL); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 92, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_3);
-    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-    if (!(likely(PyUnicode_CheckExact(__pyx_t_3))||((__pyx_t_3) == Py_None) || __Pyx_RaiseUnexpectedTypeError("str", __pyx_t_3))) __PYX_ERR(0, 92, __pyx_L1_error)
-    __Pyx_DECREF_SET(__pyx_v_api_key, ((PyObject*)__pyx_t_3));
-    __pyx_t_3 = 0;
-
-    /* "aegis/packages/observability/store.py":91
- *     """
- *     def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None):
- *         if not api_key:             # <<<<<<<<<<<<<<
- *             api_key = os.getenv("AEGIS_PROJECT_KEY", "")
- *         self.api_key = api_key.strip().strip('"\'') if api_key else ""
-*/
-  }
-
-  /* "aegis/packages/observability/store.py":93
- *         if not api_key:
- *             api_key = os.getenv("AEGIS_PROJECT_KEY", "")
- *         self.api_key = api_key.strip().strip('"\'') if api_key else ""             # <<<<<<<<<<<<<<
- *         if not base_url:
- *             base_url = os.getenv("AEGIS_BACKEND_URL", "https://aegis-sdk-backend.vercel.app")
-*/
-  if (__pyx_v_api_key == Py_None) __pyx_t_2 = 0;
-  else
+  __pyx_t_1 = __pyx_t_2;
+  __Pyx_GOTREF(__pyx_t_1);
   {
-    Py_ssize_t __pyx_temp = __Pyx_PyUnicode_IS_TRUE(__pyx_v_api_key);
-    if (unlikely(((!CYTHON_ASSUME_SAFE_SIZE) && __pyx_temp < 0))) __PYX_ERR(0, 93, __pyx_L1_error)
-    __pyx_t_2 = (__pyx_temp != 0);
-  }
-
-  if (__pyx_t_2) {
-    __pyx_t_6 = __Pyx_CallUnboundCMethod0(&__pyx_mstate_global->__pyx_umethod_PyUnicode_Type__strip, __pyx_v_api_key); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 93, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_6);
-    __pyx_t_5 = __pyx_t_6;
-    __Pyx_INCREF(__pyx_t_5);
-    __pyx_t_7 = 0;
-    {
-      PyObject *__pyx_callargs[2] = {__pyx_t_5, __pyx_mstate_global->__pyx_kp_u__3};
-      __pyx_t_4 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_strip, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-      __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
-      __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-      if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 93, __pyx_L1_error)
+    PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_get_aegis_backend_url};
+    __pyx_t_3 = 0; {
+      __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_3]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 95, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_4);
+      switch (__pyx_t_3) {
+        case 0:
+        __Pyx_INCREF(__pyx_t_4);
+        __pyx_v_get_aegis_backend_url = __pyx_t_4;
+        break;
+        default:;
+      }
+      __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
     }
-    __pyx_t_3 = __pyx_t_4;
-    __pyx_t_4 = 0;
-  } else {
-    __Pyx_INCREF(__pyx_mstate_global->__pyx_kp_u__2);
-    __pyx_t_3 = __pyx_mstate_global->__pyx_kp_u__2;
   }
-  if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_t_3) < (0)) __PYX_ERR(0, 93, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+  __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/store.py":94
- *             api_key = os.getenv("AEGIS_PROJECT_KEY", "")
- *         self.api_key = api_key.strip().strip('"\'') if api_key else ""
+  /* "aegis/packages/observability/store.py":97
+ *         from ..layers.layer1.keys import get_aegis_backend_url
+ *         self.api_key = (
+ *             api_key             # <<<<<<<<<<<<<<
+ *             or os.getenv("AEGIS_PROJECT_KEY")
+ *             or os.getenv("AEGIS_API_KEY")
+*/
+  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_v_api_key); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 97, __pyx_L1_error)
+  if (!__pyx_t_5) {
+  } else {
+    __Pyx_INCREF(__pyx_v_api_key);
+    __pyx_t_1 = __pyx_v_api_key;
+    goto __pyx_L3_bool_binop_done;
+  }
+
+  /* "aegis/packages/observability/store.py":98
+ *         self.api_key = (
+ *             api_key
+ *             or os.getenv("AEGIS_PROJECT_KEY")             # <<<<<<<<<<<<<<
+ *             or os.getenv("AEGIS_API_KEY")
+ *             or os.getenv("AEGIS_BACKEND_KEY")
+*/
+  __pyx_t_6 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 98, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_7);
+  __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_getenv); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 98, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_8);
+  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  __pyx_t_9 = 1;
+  #if CYTHON_UNPACK_METHODS
+  if (unlikely(PyMethod_Check(__pyx_t_8))) {
+    __pyx_t_6 = PyMethod_GET_SELF(__pyx_t_8);
+    assert(__pyx_t_6);
+    PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_8);
+    __Pyx_INCREF(__pyx_t_6);
+    __Pyx_INCREF(__pyx__function);
+    __Pyx_DECREF_SET(__pyx_t_8, __pyx__function);
+    __pyx_t_9 = 0;
+  }
+  #endif
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_6, __pyx_mstate_global->__pyx_n_u_AEGIS_PROJECT_KEY};
+    __pyx_t_4 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_8, __pyx_callargs+__pyx_t_9, (2-__pyx_t_9) | (__pyx_t_9*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+    __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
+    if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 98, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_4);
+  }
+  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_4); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 98, __pyx_L1_error)
+  if (!__pyx_t_5) {
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  } else {
+    __Pyx_INCREF(__pyx_t_4);
+    __pyx_t_1 = __pyx_t_4;
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    goto __pyx_L3_bool_binop_done;
+  }
+
+  /* "aegis/packages/observability/store.py":99
+ *             api_key
+ *             or os.getenv("AEGIS_PROJECT_KEY")
+ *             or os.getenv("AEGIS_API_KEY")             # <<<<<<<<<<<<<<
+ *             or os.getenv("AEGIS_BACKEND_KEY")
+ *             or os.getenv("AEGIS_KEY")
+*/
+  __pyx_t_8 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 99, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_6);
+  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_getenv); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 99, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_7);
+  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+  __pyx_t_9 = 1;
+  #if CYTHON_UNPACK_METHODS
+  if (unlikely(PyMethod_Check(__pyx_t_7))) {
+    __pyx_t_8 = PyMethod_GET_SELF(__pyx_t_7);
+    assert(__pyx_t_8);
+    PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_7);
+    __Pyx_INCREF(__pyx_t_8);
+    __Pyx_INCREF(__pyx__function);
+    __Pyx_DECREF_SET(__pyx_t_7, __pyx__function);
+    __pyx_t_9 = 0;
+  }
+  #endif
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_8, __pyx_mstate_global->__pyx_n_u_AEGIS_API_KEY};
+    __pyx_t_4 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_7, __pyx_callargs+__pyx_t_9, (2-__pyx_t_9) | (__pyx_t_9*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
+    __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+    if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 99, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_4);
+  }
+  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_4); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 99, __pyx_L1_error)
+  if (!__pyx_t_5) {
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  } else {
+    __Pyx_INCREF(__pyx_t_4);
+    __pyx_t_1 = __pyx_t_4;
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    goto __pyx_L3_bool_binop_done;
+  }
+
+  /* "aegis/packages/observability/store.py":100
+ *             or os.getenv("AEGIS_PROJECT_KEY")
+ *             or os.getenv("AEGIS_API_KEY")
+ *             or os.getenv("AEGIS_BACKEND_KEY")             # <<<<<<<<<<<<<<
+ *             or os.getenv("AEGIS_KEY")
+ *         )
+*/
+  __pyx_t_7 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_8, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 100, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_8);
+  __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_t_8, __pyx_mstate_global->__pyx_n_u_getenv); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 100, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_6);
+  __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
+  __pyx_t_9 = 1;
+  #if CYTHON_UNPACK_METHODS
+  if (unlikely(PyMethod_Check(__pyx_t_6))) {
+    __pyx_t_7 = PyMethod_GET_SELF(__pyx_t_6);
+    assert(__pyx_t_7);
+    PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_6);
+    __Pyx_INCREF(__pyx_t_7);
+    __Pyx_INCREF(__pyx__function);
+    __Pyx_DECREF_SET(__pyx_t_6, __pyx__function);
+    __pyx_t_9 = 0;
+  }
+  #endif
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_7, __pyx_mstate_global->__pyx_n_u_AEGIS_BACKEND_KEY};
+    __pyx_t_4 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_6, __pyx_callargs+__pyx_t_9, (2-__pyx_t_9) | (__pyx_t_9*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
+    __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+    if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 100, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_4);
+  }
+  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_4); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 100, __pyx_L1_error)
+  if (!__pyx_t_5) {
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  } else {
+    __Pyx_INCREF(__pyx_t_4);
+    __pyx_t_1 = __pyx_t_4;
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    goto __pyx_L3_bool_binop_done;
+  }
+
+  /* "aegis/packages/observability/store.py":101
+ *             or os.getenv("AEGIS_API_KEY")
+ *             or os.getenv("AEGIS_BACKEND_KEY")
+ *             or os.getenv("AEGIS_KEY")             # <<<<<<<<<<<<<<
+ *         )
+ *         if not base_url:
+*/
+  __pyx_t_6 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 101, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_7);
+  __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_getenv); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 101, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_8);
+  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+  __pyx_t_9 = 1;
+  #if CYTHON_UNPACK_METHODS
+  if (unlikely(PyMethod_Check(__pyx_t_8))) {
+    __pyx_t_6 = PyMethod_GET_SELF(__pyx_t_8);
+    assert(__pyx_t_6);
+    PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_8);
+    __Pyx_INCREF(__pyx_t_6);
+    __Pyx_INCREF(__pyx__function);
+    __Pyx_DECREF_SET(__pyx_t_8, __pyx__function);
+    __pyx_t_9 = 0;
+  }
+  #endif
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_6, __pyx_mstate_global->__pyx_n_u_AEGIS_KEY};
+    __pyx_t_4 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_8, __pyx_callargs+__pyx_t_9, (2-__pyx_t_9) | (__pyx_t_9*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+    __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
+    if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 101, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_4);
+  }
+  __Pyx_INCREF(__pyx_t_4);
+  __pyx_t_1 = __pyx_t_4;
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  __pyx_L3_bool_binop_done:;
+
+  /* "aegis/packages/observability/store.py":96
+ *     ):
+ *         from ..layers.layer1.keys import get_aegis_backend_url
+ *         self.api_key = (             # <<<<<<<<<<<<<<
+ *             api_key
+ *             or os.getenv("AEGIS_PROJECT_KEY")
+*/
+  if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key, __pyx_t_1) < (0)) __PYX_ERR(0, 96, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+
+  /* "aegis/packages/observability/store.py":103
+ *             or os.getenv("AEGIS_KEY")
+ *         )
  *         if not base_url:             # <<<<<<<<<<<<<<
- *             base_url = os.getenv("AEGIS_BACKEND_URL", "https://aegis-sdk-backend.vercel.app")
+ *             base_url = get_aegis_backend_url()
  *         self.base_url = base_url.rstrip("/")
 */
-  if (__pyx_v_base_url == Py_None) __pyx_t_2 = 0;
-  else
-  {
-    Py_ssize_t __pyx_temp = __Pyx_PyUnicode_IS_TRUE(__pyx_v_base_url);
-    if (unlikely(((!CYTHON_ASSUME_SAFE_SIZE) && __pyx_temp < 0))) __PYX_ERR(0, 94, __pyx_L1_error)
-    __pyx_t_2 = (__pyx_temp != 0);
-  }
+  __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_v_base_url); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 103, __pyx_L1_error)
+  __pyx_t_10 = (!__pyx_t_5);
+  if (__pyx_t_10) {
 
-  __pyx_t_1 = (!__pyx_t_2);
-  if (__pyx_t_1) {
-
-    /* "aegis/packages/observability/store.py":95
- *         self.api_key = api_key.strip().strip('"\'') if api_key else ""
+    /* "aegis/packages/observability/store.py":104
+ *         )
  *         if not base_url:
- *             base_url = os.getenv("AEGIS_BACKEND_URL", "https://aegis-sdk-backend.vercel.app")             # <<<<<<<<<<<<<<
+ *             base_url = get_aegis_backend_url()             # <<<<<<<<<<<<<<
  *         self.base_url = base_url.rstrip("/")
  *         self.sdk_token: Optional[str] = None
 */
-    __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 95, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_3);
-    __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_getenv); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 95, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_4);
-    __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-    __pyx_t_3 = __Pyx_PyObject_Call(__pyx_t_4, __pyx_mstate_global->__pyx_tuple[2], NULL); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 95, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_3);
-    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-    if (!(likely(PyUnicode_CheckExact(__pyx_t_3))||((__pyx_t_3) == Py_None) || __Pyx_RaiseUnexpectedTypeError("str", __pyx_t_3))) __PYX_ERR(0, 95, __pyx_L1_error)
-    __Pyx_DECREF_SET(__pyx_v_base_url, ((PyObject*)__pyx_t_3));
-    __pyx_t_3 = 0;
+    __pyx_t_4 = NULL;
+    __Pyx_INCREF(__pyx_v_get_aegis_backend_url);
+    __pyx_t_8 = __pyx_v_get_aegis_backend_url; 
+    __pyx_t_9 = 1;
+    #if CYTHON_UNPACK_METHODS
+    if (unlikely(PyMethod_Check(__pyx_t_8))) {
+      __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_8);
+      assert(__pyx_t_4);
+      PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_8);
+      __Pyx_INCREF(__pyx_t_4);
+      __Pyx_INCREF(__pyx__function);
+      __Pyx_DECREF_SET(__pyx_t_8, __pyx__function);
+      __pyx_t_9 = 0;
+    }
+    #endif
+    {
+      PyObject *__pyx_callargs[2] = {__pyx_t_4, NULL};
+      __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_8, __pyx_callargs+__pyx_t_9, (1-__pyx_t_9) | (__pyx_t_9*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+      __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+      __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
+      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 104, __pyx_L1_error)
+      __Pyx_GOTREF(__pyx_t_1);
+    }
+    __Pyx_DECREF_SET(__pyx_v_base_url, __pyx_t_1);
+    __pyx_t_1 = 0;
 
-    /* "aegis/packages/observability/store.py":94
- *             api_key = os.getenv("AEGIS_PROJECT_KEY", "")
- *         self.api_key = api_key.strip().strip('"\'') if api_key else ""
+    /* "aegis/packages/observability/store.py":103
+ *             or os.getenv("AEGIS_KEY")
+ *         )
  *         if not base_url:             # <<<<<<<<<<<<<<
- *             base_url = os.getenv("AEGIS_BACKEND_URL", "https://aegis-sdk-backend.vercel.app")
+ *             base_url = get_aegis_backend_url()
  *         self.base_url = base_url.rstrip("/")
 */
   }
 
-  /* "aegis/packages/observability/store.py":96
+  /* "aegis/packages/observability/store.py":105
  *         if not base_url:
- *             base_url = os.getenv("AEGIS_BACKEND_URL", "https://aegis-sdk-backend.vercel.app")
+ *             base_url = get_aegis_backend_url()
  *         self.base_url = base_url.rstrip("/")             # <<<<<<<<<<<<<<
  *         self.sdk_token: Optional[str] = None
  *         self.project_id: Optional[str] = None
 */
-  __pyx_t_3 = __Pyx_CallUnboundCMethod1(&__pyx_mstate_global->__pyx_umethod_PyUnicode_Type__rstrip, __pyx_v_base_url, __pyx_mstate_global->__pyx_kp_u__4); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 96, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_3);
-  if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_t_3) < (0)) __PYX_ERR(0, 96, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+  __pyx_t_8 = __pyx_v_base_url;
+  __Pyx_INCREF(__pyx_t_8);
+  __pyx_t_9 = 0;
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_8, __pyx_mstate_global->__pyx_kp_u__2};
+    __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_rstrip, __pyx_callargs+__pyx_t_9, (2-__pyx_t_9) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
+    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 105, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_1);
+  }
+  if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url, __pyx_t_1) < (0)) __PYX_ERR(0, 105, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/store.py":97
- *             base_url = os.getenv("AEGIS_BACKEND_URL", "https://aegis-sdk-backend.vercel.app")
+  /* "aegis/packages/observability/store.py":106
+ *             base_url = get_aegis_backend_url()
  *         self.base_url = base_url.rstrip("/")
  *         self.sdk_token: Optional[str] = None             # <<<<<<<<<<<<<<
  *         self.project_id: Optional[str] = None
- * 
+ *         self._client: Optional[Any] = None
 */
-  if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token, Py_None) < (0)) __PYX_ERR(0, 97, __pyx_L1_error)
+  if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token, Py_None) < (0)) __PYX_ERR(0, 106, __pyx_L1_error)
 
-  /* "aegis/packages/observability/store.py":98
+  /* "aegis/packages/observability/store.py":107
  *         self.base_url = base_url.rstrip("/")
  *         self.sdk_token: Optional[str] = None
  *         self.project_id: Optional[str] = None             # <<<<<<<<<<<<<<
+ *         self._client: Optional[Any] = None
  * 
- *     async def initialize(self) -> None:
 */
-  if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_project_id, Py_None) < (0)) __PYX_ERR(0, 98, __pyx_L1_error)
+  if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_project_id, Py_None) < (0)) __PYX_ERR(0, 107, __pyx_L1_error)
+
+  /* "aegis/packages/observability/store.py":108
+ *         self.sdk_token: Optional[str] = None
+ *         self.project_id: Optional[str] = None
+ *         self._client: Optional[Any] = None             # <<<<<<<<<<<<<<
+ * 
+ *     def _get_client(self):
+*/
+  if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_client, Py_None) < (0)) __PYX_ERR(0, 108, __pyx_L1_error)
 
   /* "aegis/packages/observability/store.py":90
  *     An ExecutionStore that streams telemetry securely to an Aegis Cloud backend.
  *     """
- *     def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None):             # <<<<<<<<<<<<<<
- *         if not api_key:
- *             api_key = os.getenv("AEGIS_PROJECT_KEY", "")
+ *     def __init__(             # <<<<<<<<<<<<<<
+ *         self,
+ *         api_key: Optional[str] = None,
 */
 
   /* function exit code */
   __pyx_r = Py_None; __Pyx_INCREF(Py_None);
   goto __pyx_L0;
   __pyx_L1_error:;
-  __Pyx_XDECREF(__pyx_t_3);
+  __Pyx_XDECREF(__pyx_t_1);
   __Pyx_XDECREF(__pyx_t_4);
-  __Pyx_XDECREF(__pyx_t_5);
   __Pyx_XDECREF(__pyx_t_6);
+  __Pyx_XDECREF(__pyx_t_7);
+  __Pyx_XDECREF(__pyx_t_8);
   __Pyx_AddTraceback("aegis.packages.observability.store.AegisCloudExecutionStore.__init__", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = NULL;
   __pyx_L0:;
-  __Pyx_XDECREF(__pyx_v_api_key);
+  __Pyx_XDECREF(__pyx_v_get_aegis_backend_url);
   __Pyx_XDECREF(__pyx_v_base_url);
   __Pyx_XGIVEREF(__pyx_r);
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
-static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_4generator(__pyx_CoroutineObject *__pyx_generator, CYTHON_UNUSED PyThreadState *__pyx_tstate, PyObject *__pyx_sent_value); /* proto */
 
-/* "aegis/packages/observability/store.py":100
- *         self.project_id: Optional[str] = None
+/* "aegis/packages/observability/store.py":110
+ *         self._client: Optional[Any] = None
  * 
- *     async def initialize(self) -> None:             # <<<<<<<<<<<<<<
- *         """Async initialization method called during SDK kernel start."""
- *         await self._authenticate()
+ *     def _get_client(self):             # <<<<<<<<<<<<<<
+ *         import httpx
+ *         if self._client is None or getattr(self._client, "is_closed", True):
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_3initialize(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_3_get_client(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_2initialize, "Async initialization method called during SDK kernel start.");
-static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_3initialize = {"initialize", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_3initialize, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_2initialize};
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_3initialize(PyObject *__pyx_self, 
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_3_get_client = {"_get_client", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_3_get_client, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_3_get_client(PyObject *__pyx_self, 
+#if CYTHON_METH_FASTCALL
+PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
+#else
+PyObject *__pyx_args, PyObject *__pyx_kwds
+#endif
+) {
+  PyObject *__pyx_v_self = 0;
+  #if !CYTHON_METH_FASTCALL
+  CYTHON_UNUSED Py_ssize_t __pyx_nargs;
+  #endif
+  CYTHON_UNUSED PyObject *const *__pyx_kwvalues;
+  PyObject* values[1] = {0};
+  int __pyx_lineno = 0;
+  const char *__pyx_filename = NULL;
+  int __pyx_clineno = 0;
+  PyObject *__pyx_r = 0;
+  __Pyx_RefNannyDeclarations
+  __Pyx_RefNannySetupContext("_get_client (wrapper)", 0);
+  #if !CYTHON_METH_FASTCALL
+  #if CYTHON_ASSUME_SAFE_SIZE
+  __pyx_nargs = PyTuple_GET_SIZE(__pyx_args);
+  #else
+  __pyx_nargs = PyTuple_Size(__pyx_args); if (unlikely(__pyx_nargs < 0)) return NULL;
+  #endif
+  #endif
+  __pyx_kwvalues = __Pyx_KwValues_FASTCALL(__pyx_args, __pyx_nargs);
+  {
+    PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,0};
+    const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 110, __pyx_L3_error)
+    if (__pyx_kwds_len > 0) {
+      switch (__pyx_nargs) {
+        case  1:
+        values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 110, __pyx_L3_error)
+        CYTHON_FALLTHROUGH;
+        case  0: break;
+        default: goto __pyx_L5_argtuple_error;
+      }
+      const Py_ssize_t kwd_pos_args = __pyx_nargs;
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "_get_client", 0) < (0)) __PYX_ERR(0, 110, __pyx_L3_error)
+      for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("_get_client", 1, 1, 1, i); __PYX_ERR(0, 110, __pyx_L3_error) }
+      }
+    } else if (unlikely(__pyx_nargs != 1)) {
+      goto __pyx_L5_argtuple_error;
+    } else {
+      values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 110, __pyx_L3_error)
+    }
+    __pyx_v_self = values[0];
+  }
+  goto __pyx_L6_skip;
+  __pyx_L5_argtuple_error:;
+  __Pyx_RaiseArgtupleInvalid("_get_client", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 110, __pyx_L3_error)
+  __pyx_L6_skip:;
+  goto __pyx_L4_argument_unpacking_done;
+  __pyx_L3_error:;
+  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
+    Py_XDECREF(values[__pyx_temp]);
+  }
+  __Pyx_AddTraceback("aegis.packages.observability.store.AegisCloudExecutionStore._get_client", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __Pyx_RefNannyFinishContext();
+  return NULL;
+  __pyx_L4_argument_unpacking_done:;
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_2_get_client(__pyx_self, __pyx_v_self);
+
+  /* function exit code */
+  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
+    Py_XDECREF(values[__pyx_temp]);
+  }
+  __Pyx_RefNannyFinishContext();
+  return __pyx_r;
+}
+
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_2_get_client(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
+  PyObject *__pyx_v_httpx = NULL;
+  PyObject *__pyx_r = NULL;
+  __Pyx_RefNannyDeclarations
+  PyObject *__pyx_t_1 = NULL;
+  PyObject *__pyx_t_2 = NULL;
+  int __pyx_t_3;
+  int __pyx_t_4;
+  PyObject *__pyx_t_5 = NULL;
+  size_t __pyx_t_6;
+  PyObject *__pyx_t_7 = NULL;
+  int __pyx_lineno = 0;
+  const char *__pyx_filename = NULL;
+  int __pyx_clineno = 0;
+  __Pyx_RefNannySetupContext("_get_client", 0);
+
+  /* "aegis/packages/observability/store.py":111
+ * 
+ *     def _get_client(self):
+ *         import httpx             # <<<<<<<<<<<<<<
+ *         if self._client is None or getattr(self._client, "is_closed", True):
+ *             self._client = httpx.AsyncClient(timeout=15)
+*/
+  __pyx_t_2 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_httpx, 0, 0, NULL, 0); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 111, __pyx_L1_error)
+  __pyx_t_1 = __pyx_t_2;
+  __Pyx_GOTREF(__pyx_t_1);
+  __pyx_v_httpx = __pyx_t_1;
+  __pyx_t_1 = 0;
+
+  /* "aegis/packages/observability/store.py":112
+ *     def _get_client(self):
+ *         import httpx
+ *         if self._client is None or getattr(self._client, "is_closed", True):             # <<<<<<<<<<<<<<
+ *             self._client = httpx.AsyncClient(timeout=15)
+ *         return self._client
+*/
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_client); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 112, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_1);
+  __pyx_t_4 = (__pyx_t_1 == Py_None);
+  __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+  if (!__pyx_t_4) {
+  } else {
+    __pyx_t_3 = __pyx_t_4;
+    goto __pyx_L4_bool_binop_done;
+  }
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_client); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 112, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_1);
+  __pyx_t_5 = __Pyx_GetAttr3(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_is_closed, Py_True); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 112, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
+  __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+  __pyx_t_4 = __Pyx_PyObject_IsTrue(__pyx_t_5); if (unlikely((__pyx_t_4 < 0))) __PYX_ERR(0, 112, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+  __pyx_t_3 = __pyx_t_4;
+  __pyx_L4_bool_binop_done:;
+  if (__pyx_t_3) {
+
+    /* "aegis/packages/observability/store.py":113
+ *         import httpx
+ *         if self._client is None or getattr(self._client, "is_closed", True):
+ *             self._client = httpx.AsyncClient(timeout=15)             # <<<<<<<<<<<<<<
+ *         return self._client
+ * 
+*/
+    __pyx_t_1 = __pyx_v_httpx;
+    __Pyx_INCREF(__pyx_t_1);
+    __pyx_t_6 = 0;
+    {
+      PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_1, NULL};
+      __pyx_t_7 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 113, __pyx_L1_error)
+      __Pyx_GOTREF(__pyx_t_7);
+      if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_timeout, __pyx_mstate_global->__pyx_int_15, __pyx_t_7, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 113, __pyx_L1_error)
+      __pyx_t_5 = __Pyx_Object_VectorcallMethod_CallFromBuilder((PyObject*)__pyx_mstate_global->__pyx_n_u_AsyncClient, __pyx_callargs+__pyx_t_6, (1-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_7);
+      __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
+      __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+      if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 113, __pyx_L1_error)
+      __Pyx_GOTREF(__pyx_t_5);
+    }
+    if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_client, __pyx_t_5) < (0)) __PYX_ERR(0, 113, __pyx_L1_error)
+    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+
+    /* "aegis/packages/observability/store.py":112
+ *     def _get_client(self):
+ *         import httpx
+ *         if self._client is None or getattr(self._client, "is_closed", True):             # <<<<<<<<<<<<<<
+ *             self._client = httpx.AsyncClient(timeout=15)
+ *         return self._client
+*/
+  }
+
+  /* "aegis/packages/observability/store.py":114
+ *         if self._client is None or getattr(self._client, "is_closed", True):
+ *             self._client = httpx.AsyncClient(timeout=15)
+ *         return self._client             # <<<<<<<<<<<<<<
+ * 
+ *     async def initialize(self) -> None:
+*/
+  __Pyx_XDECREF(__pyx_r);
+  __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_client); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 114, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
+  __pyx_r = __pyx_t_5;
+  __pyx_t_5 = 0;
+  goto __pyx_L0;
+
+  /* "aegis/packages/observability/store.py":110
+ *         self._client: Optional[Any] = None
+ * 
+ *     def _get_client(self):             # <<<<<<<<<<<<<<
+ *         import httpx
+ *         if self._client is None or getattr(self._client, "is_closed", True):
+*/
+
+  /* function exit code */
+  __pyx_L1_error:;
+  __Pyx_XDECREF(__pyx_t_1);
+  __Pyx_XDECREF(__pyx_t_5);
+  __Pyx_XDECREF(__pyx_t_7);
+  __Pyx_AddTraceback("aegis.packages.observability.store.AegisCloudExecutionStore._get_client", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __pyx_r = NULL;
+  __pyx_L0:;
+  __Pyx_XDECREF(__pyx_v_httpx);
+  __Pyx_XGIVEREF(__pyx_r);
+  __Pyx_RefNannyFinishContext();
+  return __pyx_r;
+}
+static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_6generator(__pyx_CoroutineObject *__pyx_generator, CYTHON_UNUSED PyThreadState *__pyx_tstate, PyObject *__pyx_sent_value); /* proto */
+
+/* "aegis/packages/observability/store.py":116
+ *         return self._client
+ * 
+ *     async def initialize(self) -> None:             # <<<<<<<<<<<<<<
+ *         """Async initialization method called during SDK kernel start."""
+ *         if not self.sdk_token:
+*/
+
+/* Python wrapper */
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_5initialize(PyObject *__pyx_self, 
+#if CYTHON_METH_FASTCALL
+PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
+#else
+PyObject *__pyx_args, PyObject *__pyx_kwds
+#endif
+); /*proto*/
+PyDoc_STRVAR(__pyx_doc_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_4initialize, "Async initialization method called during SDK kernel start.");
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_5initialize = {"initialize", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_5initialize, __Pyx_METH_FASTCALL|METH_KEYWORDS, __pyx_doc_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_4initialize};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_5initialize(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -6732,32 +7055,32 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 100, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 116, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 100, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 116, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "initialize", 0) < (0)) __PYX_ERR(0, 100, __pyx_L3_error)
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "initialize", 0) < (0)) __PYX_ERR(0, 116, __pyx_L3_error)
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("initialize", 1, 1, 1, i); __PYX_ERR(0, 100, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("initialize", 1, 1, 1, i); __PYX_ERR(0, 116, __pyx_L3_error) }
       }
     } else if (unlikely(__pyx_nargs != 1)) {
       goto __pyx_L5_argtuple_error;
     } else {
       values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 100, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 116, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("initialize", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 100, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("initialize", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 116, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -6768,7 +7091,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_2initialize(__pyx_self, __pyx_v_self);
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_4initialize(__pyx_self, __pyx_v_self);
 
   /* function exit code */
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
@@ -6778,7 +7101,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_2initialize(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_4initialize(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
   struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize *__pyx_cur_scope;
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
@@ -6790,7 +7113,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   if (unlikely(!__pyx_cur_scope)) {
     __pyx_cur_scope = ((struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize *)Py_None);
     __Pyx_INCREF(Py_None);
-    __PYX_ERR(0, 100, __pyx_L1_error)
+    __PYX_ERR(0, 116, __pyx_L1_error)
   } else {
     __Pyx_GOTREF((PyObject *)__pyx_cur_scope);
   }
@@ -6798,7 +7121,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   __Pyx_INCREF(__pyx_cur_scope->__pyx_v_self);
   __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_self);
   {
-    __pyx_CoroutineObject *gen = __Pyx_Coroutine_New((__pyx_coroutine_body_t) __pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_4generator, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0]), (PyObject *) __pyx_cur_scope, __pyx_mstate_global->__pyx_n_u_initialize, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_initial, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto); if (unlikely(!gen)) __PYX_ERR(0, 100, __pyx_L1_error)
+    __pyx_CoroutineObject *gen = __Pyx_Coroutine_New((__pyx_coroutine_body_t) __pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_6generator, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0]), (PyObject *) __pyx_cur_scope, __pyx_mstate_global->__pyx_n_u_initialize, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_initial, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto); if (unlikely(!gen)) __PYX_ERR(0, 116, __pyx_L1_error)
     __Pyx_DECREF(__pyx_cur_scope);
     __Pyx_RefNannyFinishContext();
     return (PyObject *) gen;
@@ -6814,14 +7137,16 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   return __pyx_r;
 }
 
-static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_4generator(__pyx_CoroutineObject *__pyx_generator, CYTHON_UNUSED PyThreadState *__pyx_tstate, PyObject *__pyx_sent_value) /* generator body */
+static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_6generator(__pyx_CoroutineObject *__pyx_generator, CYTHON_UNUSED PyThreadState *__pyx_tstate, PyObject *__pyx_sent_value) /* generator body */
 {
   struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize *__pyx_cur_scope = ((struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize *)__pyx_generator->closure);
   PyObject *__pyx_r = NULL;
   PyObject *__pyx_t_1 = NULL;
-  PyObject *__pyx_t_2 = NULL;
-  size_t __pyx_t_3;
-  __Pyx_PySendResult __pyx_t_4;
+  int __pyx_t_2;
+  int __pyx_t_3;
+  PyObject *__pyx_t_4 = NULL;
+  size_t __pyx_t_5;
+  __Pyx_PySendResult __pyx_t_6;
   int __pyx_lineno = 0;
   const char *__pyx_filename = NULL;
   int __pyx_clineno = 0;
@@ -6829,7 +7154,7 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   __Pyx_RefNannySetupContext("initialize", 0);
   switch (__pyx_generator->resume_label) {
     case 0: goto __pyx_L3_first_run;
-    case 1: goto __pyx_L4_resume_from_await;
+    case 1: goto __pyx_L5_resume_from_await;
     default: /* CPython raises the right error here */
     __Pyx_RefNannyFinishContext();
     return NULL;
@@ -6837,53 +7162,76 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   __pyx_L3_first_run:;
   if (unlikely(__pyx_sent_value != Py_None)) {
     if (unlikely(__pyx_sent_value)) PyErr_SetString(PyExc_TypeError, "can't send non-None value to a just-started coroutine");
-    __PYX_ERR(0, 100, __pyx_L1_error)
+    __PYX_ERR(0, 116, __pyx_L1_error)
   }
 
-  /* "aegis/packages/observability/store.py":102
+  /* "aegis/packages/observability/store.py":118
  *     async def initialize(self) -> None:
  *         """Async initialization method called during SDK kernel start."""
- *         await self._authenticate()             # <<<<<<<<<<<<<<
+ *         if not self.sdk_token:             # <<<<<<<<<<<<<<
+ *             await self._authenticate()
+ * 
+*/
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 118, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_1);
+  __pyx_t_2 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_2 < 0))) __PYX_ERR(0, 118, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+  __pyx_t_3 = (!__pyx_t_2);
+  if (__pyx_t_3) {
+
+    /* "aegis/packages/observability/store.py":119
+ *         """Async initialization method called during SDK kernel start."""
+ *         if not self.sdk_token:
+ *             await self._authenticate()             # <<<<<<<<<<<<<<
  * 
  *     async def _authenticate(self) -> None:
 */
-  __pyx_t_2 = __pyx_cur_scope->__pyx_v_self;
-  __Pyx_INCREF(__pyx_t_2);
-  __pyx_t_3 = 0;
-  {
-    PyObject *__pyx_callargs[2] = {__pyx_t_2, NULL};
-    __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_authenticate, __pyx_callargs+__pyx_t_3, (1-__pyx_t_3) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-    __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
-    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 102, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_1);
-  }
-  __pyx_t_4 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_1, &__pyx_r);
-  __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  if (likely(__pyx_t_4 == PYGEN_NEXT)) {
-    __Pyx_GOTREF(__pyx_r);
-    __Pyx_XGIVEREF(__pyx_r);
-    __Pyx_RefNannyFinishContext();
-    __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
-    /* return from generator, awaiting value */
-    __pyx_generator->resume_label = 1;
-    return __pyx_r;
-    __pyx_L4_resume_from_await:;
-    if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 102, __pyx_L1_error)
-  } else if (likely(__pyx_t_4 == PYGEN_RETURN)) {
-    __Pyx_GOTREF(__pyx_r);
-    __Pyx_DECREF(__pyx_r); __pyx_r = 0;
-  } else {
-    __Pyx_XGOTREF(__pyx_r);
-    __PYX_ERR(0, 102, __pyx_L1_error)
+    __pyx_t_4 = __pyx_cur_scope->__pyx_v_self;
+    __Pyx_INCREF(__pyx_t_4);
+    __pyx_t_5 = 0;
+    {
+      PyObject *__pyx_callargs[2] = {__pyx_t_4, NULL};
+      __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_authenticate, __pyx_callargs+__pyx_t_5, (1-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+      __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 119, __pyx_L1_error)
+      __Pyx_GOTREF(__pyx_t_1);
+    }
+    __pyx_t_6 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_1, &__pyx_r);
+    __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+    if (likely(__pyx_t_6 == PYGEN_NEXT)) {
+      __Pyx_GOTREF(__pyx_r);
+      __Pyx_XGIVEREF(__pyx_r);
+      __Pyx_RefNannyFinishContext();
+      __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
+      /* return from generator, awaiting value */
+      __pyx_generator->resume_label = 1;
+      return __pyx_r;
+      __pyx_L5_resume_from_await:;
+      if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 119, __pyx_L1_error)
+    } else if (likely(__pyx_t_6 == PYGEN_RETURN)) {
+      __Pyx_GOTREF(__pyx_r);
+      __Pyx_DECREF(__pyx_r); __pyx_r = 0;
+    } else {
+      __Pyx_XGOTREF(__pyx_r);
+      __PYX_ERR(0, 119, __pyx_L1_error)
+    }
+
+    /* "aegis/packages/observability/store.py":118
+ *     async def initialize(self) -> None:
+ *         """Async initialization method called during SDK kernel start."""
+ *         if not self.sdk_token:             # <<<<<<<<<<<<<<
+ *             await self._authenticate()
+ * 
+*/
   }
   CYTHON_MAYBE_UNUSED_VAR(__pyx_cur_scope);
 
-  /* "aegis/packages/observability/store.py":100
- *         self.project_id: Optional[str] = None
+  /* "aegis/packages/observability/store.py":116
+ *         return self._client
  * 
  *     async def initialize(self) -> None:             # <<<<<<<<<<<<<<
  *         """Async initialization method called during SDK kernel start."""
- *         await self._authenticate()
+ *         if not self.sdk_token:
 */
 
   /* function exit code */
@@ -6891,7 +7239,7 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   goto __pyx_L0;
   __pyx_L1_error:;
   __Pyx_XDECREF(__pyx_t_1);
-  __Pyx_XDECREF(__pyx_t_2);
+  __Pyx_XDECREF(__pyx_t_4);
   if (__Pyx_PyErr_Occurred()) {
     __Pyx_Generator_Replace_StopIteration(0);
     __Pyx_AddTraceback("initialize", __pyx_clineno, __pyx_lineno, __pyx_filename);
@@ -6906,26 +7254,26 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
-static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_7generator1(__pyx_CoroutineObject *__pyx_generator, CYTHON_UNUSED PyThreadState *__pyx_tstate, PyObject *__pyx_sent_value); /* proto */
+static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_9generator1(__pyx_CoroutineObject *__pyx_generator, CYTHON_UNUSED PyThreadState *__pyx_tstate, PyObject *__pyx_sent_value); /* proto */
 
-/* "aegis/packages/observability/store.py":104
- *         await self._authenticate()
+/* "aegis/packages/observability/store.py":121
+ *             await self._authenticate()
  * 
  *     async def _authenticate(self) -> None:             # <<<<<<<<<<<<<<
  *         if not self.api_key:
- *             logger.warning("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
+ *             logger.debug("AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_6_authenticate(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_8_authenticate(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_6_authenticate = {"_authenticate", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_6_authenticate, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_6_authenticate(PyObject *__pyx_self, 
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_8_authenticate = {"_authenticate", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_8_authenticate, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_8_authenticate(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -6955,32 +7303,32 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 104, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 121, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 104, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 121, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "_authenticate", 0) < (0)) __PYX_ERR(0, 104, __pyx_L3_error)
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "_authenticate", 0) < (0)) __PYX_ERR(0, 121, __pyx_L3_error)
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("_authenticate", 1, 1, 1, i); __PYX_ERR(0, 104, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("_authenticate", 1, 1, 1, i); __PYX_ERR(0, 121, __pyx_L3_error) }
       }
     } else if (unlikely(__pyx_nargs != 1)) {
       goto __pyx_L5_argtuple_error;
     } else {
       values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 104, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 121, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("_authenticate", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 104, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("_authenticate", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 121, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -6991,7 +7339,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_5_authenticate(__pyx_self, __pyx_v_self);
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_7_authenticate(__pyx_self, __pyx_v_self);
 
   /* function exit code */
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
@@ -7001,7 +7349,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_5_authenticate(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_7_authenticate(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self) {
   struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate *__pyx_cur_scope;
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
@@ -7013,7 +7361,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   if (unlikely(!__pyx_cur_scope)) {
     __pyx_cur_scope = ((struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate *)Py_None);
     __Pyx_INCREF(Py_None);
-    __PYX_ERR(0, 104, __pyx_L1_error)
+    __PYX_ERR(0, 121, __pyx_L1_error)
   } else {
     __Pyx_GOTREF((PyObject *)__pyx_cur_scope);
   }
@@ -7021,7 +7369,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   __Pyx_INCREF(__pyx_cur_scope->__pyx_v_self);
   __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_self);
   {
-    __pyx_CoroutineObject *gen = __Pyx_Coroutine_New((__pyx_coroutine_body_t) __pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_7generator1, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[1]), (PyObject *) __pyx_cur_scope, __pyx_mstate_global->__pyx_n_u_authenticate, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore__authen, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto); if (unlikely(!gen)) __PYX_ERR(0, 104, __pyx_L1_error)
+    __pyx_CoroutineObject *gen = __Pyx_Coroutine_New((__pyx_coroutine_body_t) __pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_9generator1, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[1]), (PyObject *) __pyx_cur_scope, __pyx_mstate_global->__pyx_n_u_authenticate, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore__authen, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto); if (unlikely(!gen)) __PYX_ERR(0, 121, __pyx_L1_error)
     __Pyx_DECREF(__pyx_cur_scope);
     __Pyx_RefNannyFinishContext();
     return (PyObject *) gen;
@@ -7037,7 +7385,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   return __pyx_r;
 }
 
-static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_7generator1(__pyx_CoroutineObject *__pyx_generator, CYTHON_UNUSED PyThreadState *__pyx_tstate, PyObject *__pyx_sent_value) /* generator body */
+static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_9generator1(__pyx_CoroutineObject *__pyx_generator, CYTHON_UNUSED PyThreadState *__pyx_tstate, PyObject *__pyx_sent_value) /* generator body */
 {
   struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate *__pyx_cur_scope = ((struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate *)__pyx_generator->closure);
   PyObject *__pyx_r = NULL;
@@ -7052,19 +7400,19 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   PyObject *__pyx_t_9 = NULL;
   PyObject *__pyx_t_10 = NULL;
   PyObject *__pyx_t_11 = NULL;
-  __Pyx_PySendResult __pyx_t_12;
-  PyObject *__pyx_t_13 = NULL;
-  PyObject *__pyx_t_14 = NULL;
-  PyObject *__pyx_t_15 = NULL;
+  PyObject *__pyx_t_12 = NULL;
+  __Pyx_PySendResult __pyx_t_13;
+  PyObject *__pyx_t_14[3];
+  int __pyx_t_15;
   PyObject *__pyx_t_16 = NULL;
   PyObject *__pyx_t_17 = NULL;
-  PyObject *__pyx_t_18[4];
-  PyObject *__pyx_t_19 = NULL;
-  int __pyx_t_20;
+  int __pyx_t_18;
+  char const *__pyx_t_19;
+  PyObject *__pyx_t_20 = NULL;
   PyObject *__pyx_t_21 = NULL;
   PyObject *__pyx_t_22 = NULL;
-  int __pyx_t_23;
-  char const *__pyx_t_24;
+  PyObject *__pyx_t_23 = NULL;
+  PyObject *__pyx_t_24 = NULL;
   PyObject *__pyx_t_25 = NULL;
   int __pyx_lineno = 0;
   const char *__pyx_filename = NULL;
@@ -7073,11 +7421,7 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   __Pyx_RefNannySetupContext("_authenticate", 0);
   switch (__pyx_generator->resume_label) {
     case 0: goto __pyx_L3_first_run;
-    case 1: goto __pyx_L12_resume_from_await;
-    case 2: goto __pyx_L22_resume_from_await;
-    case 3: goto __pyx_L27_resume_from_await;
-    case 4: goto __pyx_L28_resume_from_await;
-    case 5: goto __pyx_L29_resume_from_await;
+    case 1: goto __pyx_L11_resume_from_await;
     default: /* CPython raises the right error here */
     __Pyx_RefNannyFinishContext();
     return NULL;
@@ -7085,34 +7429,34 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   __pyx_L3_first_run:;
   if (unlikely(__pyx_sent_value != Py_None)) {
     if (unlikely(__pyx_sent_value)) PyErr_SetString(PyExc_TypeError, "can't send non-None value to a just-started coroutine");
-    __PYX_ERR(0, 104, __pyx_L1_error)
+    __PYX_ERR(0, 121, __pyx_L1_error)
   }
 
-  /* "aegis/packages/observability/store.py":105
+  /* "aegis/packages/observability/store.py":122
  * 
  *     async def _authenticate(self) -> None:
  *         if not self.api_key:             # <<<<<<<<<<<<<<
- *             logger.warning("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
+ *             logger.debug("AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
  *             return
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 105, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 122, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_2 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_2 < 0))) __PYX_ERR(0, 105, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_2 < 0))) __PYX_ERR(0, 122, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   __pyx_t_3 = (!__pyx_t_2);
   if (__pyx_t_3) {
 
-    /* "aegis/packages/observability/store.py":106
+    /* "aegis/packages/observability/store.py":123
  *     async def _authenticate(self) -> None:
  *         if not self.api_key:
- *             logger.warning("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")             # <<<<<<<<<<<<<<
+ *             logger.debug("AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")             # <<<<<<<<<<<<<<
  *             return
  *         try:
 */
     __pyx_t_4 = NULL;
-    __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 106, __pyx_L1_error)
+    __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 123, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_5);
-    __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_warning); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 106, __pyx_L1_error)
+    __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_debug); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 123, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_6);
     __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
     __pyx_t_7 = 1;
@@ -7128,41 +7472,41 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
     }
     #endif
     {
-      PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_mstate_global->__pyx_kp_u_AEGIS_SDK_Warning_AEGIS_PROJECT};
+      PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_mstate_global->__pyx_kp_u_AEGIS_PROJECT_KEY_is_empty_Telem};
       __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_6, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
       __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
       __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 106, __pyx_L1_error)
+      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 123, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
     }
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-    /* "aegis/packages/observability/store.py":107
+    /* "aegis/packages/observability/store.py":124
  *         if not self.api_key:
- *             logger.warning("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
+ *             logger.debug("AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
  *             return             # <<<<<<<<<<<<<<
  *         try:
- *             import httpx
+ *             client = self._get_client()
 */
     __Pyx_XDECREF(__pyx_r);
     __pyx_r = Py_None; __Pyx_INCREF(Py_None);
     goto __pyx_L0;
 
-    /* "aegis/packages/observability/store.py":105
+    /* "aegis/packages/observability/store.py":122
  * 
  *     async def _authenticate(self) -> None:
  *         if not self.api_key:             # <<<<<<<<<<<<<<
- *             logger.warning("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
+ *             logger.debug("AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
  *             return
 */
   }
 
-  /* "aegis/packages/observability/store.py":108
- *             logger.warning("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
+  /* "aegis/packages/observability/store.py":125
+ *             logger.debug("AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
  *             return
  *         try:             # <<<<<<<<<<<<<<
- *             import httpx
- *             async with httpx.AsyncClient(timeout=10) as client:
+ *             client = self._get_client()
+ *             response = await client.post(
 */
   {
     __Pyx_ExceptionSave(&__pyx_t_8, &__pyx_t_9, &__pyx_t_10);
@@ -7171,722 +7515,317 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
     __Pyx_XGOTREF(__pyx_t_10);
     /*try:*/ {
 
-      /* "aegis/packages/observability/store.py":109
+      /* "aegis/packages/observability/store.py":126
  *             return
  *         try:
- *             import httpx             # <<<<<<<<<<<<<<
- *             async with httpx.AsyncClient(timeout=10) as client:
- *                 response = await client.post(
+ *             client = self._get_client()             # <<<<<<<<<<<<<<
+ *             response = await client.post(
+ *                 f"{self.base_url}/api/sdk/auth",
 */
-      __pyx_t_11 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_httpx, 0, 0, NULL, 0); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 109, __pyx_L5_error)
-      __pyx_t_1 = __pyx_t_11;
-      __Pyx_GOTREF(__pyx_t_1);
+      __pyx_t_6 = __pyx_cur_scope->__pyx_v_self;
+      __Pyx_INCREF(__pyx_t_6);
+      __pyx_t_7 = 0;
+      {
+        PyObject *__pyx_callargs[2] = {__pyx_t_6, NULL};
+        __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get_client, __pyx_callargs+__pyx_t_7, (1-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+        __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 126, __pyx_L5_error)
+        __Pyx_GOTREF(__pyx_t_1);
+      }
       __Pyx_GIVEREF(__pyx_t_1);
-      __pyx_cur_scope->__pyx_v_httpx = __pyx_t_1;
+      __pyx_cur_scope->__pyx_v_client = __pyx_t_1;
       __pyx_t_1 = 0;
 
-      /* "aegis/packages/observability/store.py":110
+      /* "aegis/packages/observability/store.py":127
  *         try:
- *             import httpx
- *             async with httpx.AsyncClient(timeout=10) as client:             # <<<<<<<<<<<<<<
- *                 response = await client.post(
- *                     f"{self.base_url}/api/sdk/auth",
+ *             client = self._get_client()
+ *             response = await client.post(             # <<<<<<<<<<<<<<
+ *                 f"{self.base_url}/api/sdk/auth",
+ *                 headers={"Authorization": f"Bearer {self.api_key}"}
 */
-      /*with:*/ {
-        __pyx_t_6 = __pyx_cur_scope->__pyx_v_httpx;
-        __Pyx_INCREF(__pyx_t_6);
-        __pyx_t_7 = 0;
-        {
-          PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_6, NULL};
-          __pyx_t_4 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 110, __pyx_L5_error)
-          __Pyx_GOTREF(__pyx_t_4);
-          if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_timeout, __pyx_mstate_global->__pyx_int_10, __pyx_t_4, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 110, __pyx_L5_error)
-          __pyx_t_1 = __Pyx_Object_VectorcallMethod_CallFromBuilder((PyObject*)__pyx_mstate_global->__pyx_n_u_AsyncClient, __pyx_callargs+__pyx_t_7, (1-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_4);
-          __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
-          __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-          if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 110, __pyx_L5_error)
-          __Pyx_GOTREF(__pyx_t_1);
-        }
-        __pyx_t_11 = __Pyx_PyObject_LookupSpecial(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_aexit); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 110, __pyx_L5_error)
+      __pyx_t_6 = __pyx_cur_scope->__pyx_v_client;
+      __Pyx_INCREF(__pyx_t_6);
+
+      /* "aegis/packages/observability/store.py":128
+ *             client = self._get_client()
+ *             response = await client.post(
+ *                 f"{self.base_url}/api/sdk/auth",             # <<<<<<<<<<<<<<
+ *                 headers={"Authorization": f"Bearer {self.api_key}"}
+ *             )
+*/
+      __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 128, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_4);
+      __pyx_t_5 = __Pyx_PyObject_FormatSimple(__pyx_t_4, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 128, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_5);
+      __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+      __pyx_t_4 = __Pyx_PyUnicode_Concat__Pyx_ReferenceSharing_OwnStrongReferenceInPlace(__pyx_t_5, __pyx_mstate_global->__pyx_kp_u_api_sdk_auth); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 128, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_4);
+      __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+
+      /* "aegis/packages/observability/store.py":129
+ *             response = await client.post(
+ *                 f"{self.base_url}/api/sdk/auth",
+ *                 headers={"Authorization": f"Bearer {self.api_key}"}             # <<<<<<<<<<<<<<
+ *             )
+ *             if response.status_code != 200:
+*/
+      __pyx_t_5 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 129, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_5);
+      __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 129, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_11);
+      __pyx_t_12 = __Pyx_PyObject_FormatSimple(__pyx_t_11, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 129, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_12);
+      __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+      __pyx_t_11 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_Bearer, __pyx_t_12); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 129, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_11);
+      __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
+      if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_Authorization, __pyx_t_11) < (0)) __PYX_ERR(0, 129, __pyx_L5_error)
+      __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+      __pyx_t_7 = 0;
+      {
+        PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_6, __pyx_t_4};
+        __pyx_t_11 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 127, __pyx_L5_error)
         __Pyx_GOTREF(__pyx_t_11);
-        __pyx_t_6 = NULL;
-        __pyx_t_5 = __Pyx_PyObject_LookupSpecial(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_aenter); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 110, __pyx_L11_error)
+        if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_headers, __pyx_t_5, __pyx_t_11, __pyx_callargs+2, 0) < (0)) __PYX_ERR(0, 127, __pyx_L5_error)
+        __pyx_t_1 = __Pyx_Object_VectorcallMethod_CallFromBuilder((PyObject*)__pyx_mstate_global->__pyx_n_u_post, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_11);
+        __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+        __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+        __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+        __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 127, __pyx_L5_error)
+        __Pyx_GOTREF(__pyx_t_1);
+      }
+      __pyx_t_13 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_1, &__pyx_r);
+      __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+      if (likely(__pyx_t_13 == PYGEN_NEXT)) {
+        __Pyx_GOTREF(__pyx_r);
+        __Pyx_XGIVEREF(__pyx_t_8);
+        __pyx_cur_scope->__pyx_t_0 = __pyx_t_8;
+        __Pyx_XGIVEREF(__pyx_t_9);
+        __pyx_cur_scope->__pyx_t_1 = __pyx_t_9;
+        __Pyx_XGIVEREF(__pyx_t_10);
+        __pyx_cur_scope->__pyx_t_2 = __pyx_t_10;
+        __Pyx_XGIVEREF(__pyx_r);
+        __Pyx_RefNannyFinishContext();
+        __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
+        /* return from generator, awaiting value */
+        __pyx_generator->resume_label = 1;
+        return __pyx_r;
+        __pyx_L11_resume_from_await:;
+        __pyx_t_8 = __pyx_cur_scope->__pyx_t_0;
+        __pyx_cur_scope->__pyx_t_0 = 0;
+        __Pyx_XGOTREF(__pyx_t_8);
+        __pyx_t_9 = __pyx_cur_scope->__pyx_t_1;
+        __pyx_cur_scope->__pyx_t_1 = 0;
+        __Pyx_XGOTREF(__pyx_t_9);
+        __pyx_t_10 = __pyx_cur_scope->__pyx_t_2;
+        __pyx_cur_scope->__pyx_t_2 = 0;
+        __Pyx_XGOTREF(__pyx_t_10);
+        if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 127, __pyx_L5_error)
+        __pyx_t_1 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_1);
+      } else if (likely(__pyx_t_13 == PYGEN_RETURN)) {
+        __Pyx_GOTREF(__pyx_r);
+        __pyx_t_1 = __pyx_r; __pyx_r = NULL;
+      } else {
+        __Pyx_XGOTREF(__pyx_r);
+        __PYX_ERR(0, 127, __pyx_L5_error)
+      }
+      __Pyx_GIVEREF(__pyx_t_1);
+      __pyx_cur_scope->__pyx_v_response = __pyx_t_1;
+      __pyx_t_1 = 0;
+
+      /* "aegis/packages/observability/store.py":131
+ *                 headers={"Authorization": f"Bearer {self.api_key}"}
+ *             )
+ *             if response.status_code != 200:             # <<<<<<<<<<<<<<
+ *                 logger.debug(f"SDK Auth failed (status {response.status_code})")
+ *                 return
+*/
+      __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_response, __pyx_mstate_global->__pyx_n_u_status_code); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 131, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_1);
+      __pyx_t_3 = (__Pyx_PyLong_BoolNeObjC(__pyx_t_1, __pyx_mstate_global->__pyx_int_200, 0xC8, 0)); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 131, __pyx_L5_error)
+      __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+      if (__pyx_t_3) {
+
+        /* "aegis/packages/observability/store.py":132
+ *             )
+ *             if response.status_code != 200:
+ *                 logger.debug(f"SDK Auth failed (status {response.status_code})")             # <<<<<<<<<<<<<<
+ *                 return
+ *             data = response.json()
+*/
+        __pyx_t_11 = NULL;
+        __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 132, __pyx_L5_error)
         __Pyx_GOTREF(__pyx_t_5);
+        __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_debug); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 132, __pyx_L5_error)
+        __Pyx_GOTREF(__pyx_t_4);
+        __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+        __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_response, __pyx_mstate_global->__pyx_n_u_status_code); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 132, __pyx_L5_error)
+        __Pyx_GOTREF(__pyx_t_5);
+        __pyx_t_6 = __Pyx_PyObject_FormatSimple(__pyx_t_5, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 132, __pyx_L5_error)
+        __Pyx_GOTREF(__pyx_t_6);
+        __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+        __pyx_t_14[0] = __pyx_mstate_global->__pyx_kp_u_SDK_Auth_failed_status;
+        __pyx_t_14[1] = __pyx_t_6;
+        __pyx_t_14[2] = __pyx_mstate_global->__pyx_kp_u__3;
+        __pyx_t_5 = __Pyx_PyUnicode_Join(__pyx_t_14, 3, 24 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_6) + 1, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_6));
+        if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 132, __pyx_L5_error)
+        __Pyx_GOTREF(__pyx_t_5);
+        __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
         __pyx_t_7 = 1;
         #if CYTHON_UNPACK_METHODS
-        if (likely(PyMethod_Check(__pyx_t_5))) {
-          __pyx_t_6 = PyMethod_GET_SELF(__pyx_t_5);
-          assert(__pyx_t_6);
-          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_5);
-          __Pyx_INCREF(__pyx_t_6);
+        if (unlikely(PyMethod_Check(__pyx_t_4))) {
+          __pyx_t_11 = PyMethod_GET_SELF(__pyx_t_4);
+          assert(__pyx_t_11);
+          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_4);
+          __Pyx_INCREF(__pyx_t_11);
           __Pyx_INCREF(__pyx__function);
-          __Pyx_DECREF_SET(__pyx_t_5, __pyx__function);
+          __Pyx_DECREF_SET(__pyx_t_4, __pyx__function);
           __pyx_t_7 = 0;
         }
         #endif
         {
-          PyObject *__pyx_callargs[2] = {__pyx_t_6, NULL};
-          __pyx_t_4 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_7, (1-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-          __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+          PyObject *__pyx_callargs[2] = {__pyx_t_11, __pyx_t_5};
+          __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+          __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
           __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-          if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 110, __pyx_L11_error)
-          __Pyx_GOTREF(__pyx_t_4);
+          __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+          if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 132, __pyx_L5_error)
+          __Pyx_GOTREF(__pyx_t_1);
         }
-        __pyx_t_12 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_4, &__pyx_r);
-        __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-        if (likely(__pyx_t_12 == PYGEN_NEXT)) {
-          __Pyx_GOTREF(__pyx_r);
-          __Pyx_XGIVEREF(__pyx_t_1);
-          __pyx_cur_scope->__pyx_t_0 = __pyx_t_1;
-          __Pyx_XGIVEREF(__pyx_t_8);
-          __pyx_cur_scope->__pyx_t_1 = __pyx_t_8;
-          __Pyx_XGIVEREF(__pyx_t_9);
-          __pyx_cur_scope->__pyx_t_2 = __pyx_t_9;
-          __Pyx_XGIVEREF(__pyx_t_10);
-          __pyx_cur_scope->__pyx_t_3 = __pyx_t_10;
-          __Pyx_XGIVEREF(__pyx_t_11);
-          __pyx_cur_scope->__pyx_t_4 = __pyx_t_11;
-          __Pyx_XGIVEREF(__pyx_r);
-          __Pyx_RefNannyFinishContext();
-          __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
-          /* return from generator, awaiting value */
-          __pyx_generator->resume_label = 1;
-          return __pyx_r;
-          __pyx_L12_resume_from_await:;
-          __pyx_t_1 = __pyx_cur_scope->__pyx_t_0;
-          __pyx_cur_scope->__pyx_t_0 = 0;
-          __Pyx_XGOTREF(__pyx_t_1);
-          __pyx_t_8 = __pyx_cur_scope->__pyx_t_1;
-          __pyx_cur_scope->__pyx_t_1 = 0;
-          __Pyx_XGOTREF(__pyx_t_8);
-          __pyx_t_9 = __pyx_cur_scope->__pyx_t_2;
-          __pyx_cur_scope->__pyx_t_2 = 0;
-          __Pyx_XGOTREF(__pyx_t_9);
-          __pyx_t_10 = __pyx_cur_scope->__pyx_t_3;
-          __pyx_cur_scope->__pyx_t_3 = 0;
-          __Pyx_XGOTREF(__pyx_t_10);
-          __pyx_t_11 = __pyx_cur_scope->__pyx_t_4;
-          __pyx_cur_scope->__pyx_t_4 = 0;
-          __Pyx_XGOTREF(__pyx_t_11);
-          if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 110, __pyx_L11_error)
-          __pyx_t_4 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_4);
-        } else if (likely(__pyx_t_12 == PYGEN_RETURN)) {
-          __Pyx_GOTREF(__pyx_r);
-          __pyx_t_4 = __pyx_r; __pyx_r = NULL;
-        } else {
-          __Pyx_XGOTREF(__pyx_r);
-          __PYX_ERR(0, 110, __pyx_L11_error)
-        }
-        __pyx_t_5 = __pyx_t_4;
-        __pyx_t_4 = 0;
         __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-        /*try:*/ {
-          {
-            __Pyx_ExceptionSave(&__pyx_t_13, &__pyx_t_14, &__pyx_t_15);
-            __Pyx_XGOTREF(__pyx_t_13);
-            __Pyx_XGOTREF(__pyx_t_14);
-            __Pyx_XGOTREF(__pyx_t_15);
-            /*try:*/ {
-              __Pyx_GIVEREF(__pyx_t_5);
-              __pyx_cur_scope->__pyx_v_client = __pyx_t_5;
-              __pyx_t_5 = 0;
 
-              /* "aegis/packages/observability/store.py":111
- *             import httpx
- *             async with httpx.AsyncClient(timeout=10) as client:
- *                 response = await client.post(             # <<<<<<<<<<<<<<
- *                     f"{self.base_url}/api/sdk/auth",
- *                     headers={"Authorization": f"Bearer {self.api_key}"}
+        /* "aegis/packages/observability/store.py":133
+ *             if response.status_code != 200:
+ *                 logger.debug(f"SDK Auth failed (status {response.status_code})")
+ *                 return             # <<<<<<<<<<<<<<
+ *             data = response.json()
+ *             self.sdk_token = data.get("sdk_token")
 */
-              __pyx_t_1 = __pyx_cur_scope->__pyx_v_client;
-              __Pyx_INCREF(__pyx_t_1);
+        __Pyx_XDECREF(__pyx_r);
+        __pyx_r = Py_None; __Pyx_INCREF(Py_None);
+        goto __pyx_L9_try_return;
 
-              /* "aegis/packages/observability/store.py":112
- *             async with httpx.AsyncClient(timeout=10) as client:
- *                 response = await client.post(
- *                     f"{self.base_url}/api/sdk/auth",             # <<<<<<<<<<<<<<
- *                     headers={"Authorization": f"Bearer {self.api_key}"}
- *                 )
+        /* "aegis/packages/observability/store.py":131
+ *                 headers={"Authorization": f"Bearer {self.api_key}"}
+ *             )
+ *             if response.status_code != 200:             # <<<<<<<<<<<<<<
+ *                 logger.debug(f"SDK Auth failed (status {response.status_code})")
+ *                 return
 */
-              __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 112, __pyx_L16_error)
-              __Pyx_GOTREF(__pyx_t_4);
-              __pyx_t_6 = __Pyx_PyObject_FormatSimple(__pyx_t_4, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 112, __pyx_L16_error)
-              __Pyx_GOTREF(__pyx_t_6);
-              __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-              __pyx_t_4 = __Pyx_PyUnicode_Concat__Pyx_ReferenceSharing_OwnStrongReferenceInPlace(__pyx_t_6, __pyx_mstate_global->__pyx_kp_u_api_sdk_auth); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 112, __pyx_L16_error)
-              __Pyx_GOTREF(__pyx_t_4);
-              __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-
-              /* "aegis/packages/observability/store.py":113
- *                 response = await client.post(
- *                     f"{self.base_url}/api/sdk/auth",
- *                     headers={"Authorization": f"Bearer {self.api_key}"}             # <<<<<<<<<<<<<<
- *                 )
- *                 if response.status_code != 200:
-*/
-              __pyx_t_6 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 113, __pyx_L16_error)
-              __Pyx_GOTREF(__pyx_t_6);
-              __pyx_t_16 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_api_key); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 113, __pyx_L16_error)
-              __Pyx_GOTREF(__pyx_t_16);
-              __pyx_t_17 = __Pyx_PyObject_FormatSimple(__pyx_t_16, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 113, __pyx_L16_error)
-              __Pyx_GOTREF(__pyx_t_17);
-              __Pyx_DECREF(__pyx_t_16); __pyx_t_16 = 0;
-              __pyx_t_16 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_Bearer, __pyx_t_17); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 113, __pyx_L16_error)
-              __Pyx_GOTREF(__pyx_t_16);
-              __Pyx_DECREF(__pyx_t_17); __pyx_t_17 = 0;
-              if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_Authorization, __pyx_t_16) < (0)) __PYX_ERR(0, 113, __pyx_L16_error)
-              __Pyx_DECREF(__pyx_t_16); __pyx_t_16 = 0;
-              __pyx_t_7 = 0;
-              {
-                PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_1, __pyx_t_4};
-                __pyx_t_16 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 111, __pyx_L16_error)
-                __Pyx_GOTREF(__pyx_t_16);
-                if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_headers, __pyx_t_6, __pyx_t_16, __pyx_callargs+2, 0) < (0)) __PYX_ERR(0, 111, __pyx_L16_error)
-                __pyx_t_5 = __Pyx_Object_VectorcallMethod_CallFromBuilder((PyObject*)__pyx_mstate_global->__pyx_n_u_post, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_16);
-                __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
-                __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-                __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-                __Pyx_DECREF(__pyx_t_16); __pyx_t_16 = 0;
-                if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 111, __pyx_L16_error)
-                __Pyx_GOTREF(__pyx_t_5);
-              }
-              __pyx_t_12 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_5, &__pyx_r);
-              __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-              if (likely(__pyx_t_12 == PYGEN_NEXT)) {
-                __Pyx_GOTREF(__pyx_r);
-                __Pyx_XGIVEREF(__pyx_t_8);
-                __pyx_cur_scope->__pyx_t_0 = __pyx_t_8;
-                __Pyx_XGIVEREF(__pyx_t_9);
-                __pyx_cur_scope->__pyx_t_1 = __pyx_t_9;
-                __Pyx_XGIVEREF(__pyx_t_10);
-                __pyx_cur_scope->__pyx_t_2 = __pyx_t_10;
-                __Pyx_XGIVEREF(__pyx_t_11);
-                __pyx_cur_scope->__pyx_t_3 = __pyx_t_11;
-                __Pyx_XGIVEREF(__pyx_t_13);
-                __pyx_cur_scope->__pyx_t_4 = __pyx_t_13;
-                __Pyx_XGIVEREF(__pyx_t_14);
-                __pyx_cur_scope->__pyx_t_5 = __pyx_t_14;
-                __Pyx_XGIVEREF(__pyx_t_15);
-                __pyx_cur_scope->__pyx_t_6 = __pyx_t_15;
-                __Pyx_XGIVEREF(__pyx_r);
-                __Pyx_RefNannyFinishContext();
-                __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
-                /* return from generator, awaiting value */
-                __pyx_generator->resume_label = 2;
-                return __pyx_r;
-                __pyx_L22_resume_from_await:;
-                __pyx_t_8 = __pyx_cur_scope->__pyx_t_0;
-                __pyx_cur_scope->__pyx_t_0 = 0;
-                __Pyx_XGOTREF(__pyx_t_8);
-                __pyx_t_9 = __pyx_cur_scope->__pyx_t_1;
-                __pyx_cur_scope->__pyx_t_1 = 0;
-                __Pyx_XGOTREF(__pyx_t_9);
-                __pyx_t_10 = __pyx_cur_scope->__pyx_t_2;
-                __pyx_cur_scope->__pyx_t_2 = 0;
-                __Pyx_XGOTREF(__pyx_t_10);
-                __pyx_t_11 = __pyx_cur_scope->__pyx_t_3;
-                __pyx_cur_scope->__pyx_t_3 = 0;
-                __Pyx_XGOTREF(__pyx_t_11);
-                __pyx_t_13 = __pyx_cur_scope->__pyx_t_4;
-                __pyx_cur_scope->__pyx_t_4 = 0;
-                __Pyx_XGOTREF(__pyx_t_13);
-                __pyx_t_14 = __pyx_cur_scope->__pyx_t_5;
-                __pyx_cur_scope->__pyx_t_5 = 0;
-                __Pyx_XGOTREF(__pyx_t_14);
-                __pyx_t_15 = __pyx_cur_scope->__pyx_t_6;
-                __pyx_cur_scope->__pyx_t_6 = 0;
-                __Pyx_XGOTREF(__pyx_t_15);
-                if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 111, __pyx_L16_error)
-                __pyx_t_5 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_5);
-              } else if (likely(__pyx_t_12 == PYGEN_RETURN)) {
-                __Pyx_GOTREF(__pyx_r);
-                __pyx_t_5 = __pyx_r; __pyx_r = NULL;
-              } else {
-                __Pyx_XGOTREF(__pyx_r);
-                __PYX_ERR(0, 111, __pyx_L16_error)
-              }
-              __Pyx_GIVEREF(__pyx_t_5);
-              __pyx_cur_scope->__pyx_v_response = __pyx_t_5;
-              __pyx_t_5 = 0;
-
-              /* "aegis/packages/observability/store.py":115
- *                     headers={"Authorization": f"Bearer {self.api_key}"}
- *                 )
- *                 if response.status_code != 200:             # <<<<<<<<<<<<<<
- *                     logger.error(f"[AEGIS SDK AUTH FAILED] Status {response.status_code}: {response.text}")
- *                     return
-*/
-              __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_response, __pyx_mstate_global->__pyx_n_u_status_code); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 115, __pyx_L16_error)
-              __Pyx_GOTREF(__pyx_t_5);
-              __pyx_t_3 = (__Pyx_PyLong_BoolNeObjC(__pyx_t_5, __pyx_mstate_global->__pyx_int_200, 0xC8, 0)); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 115, __pyx_L16_error)
-              __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-              if (__pyx_t_3) {
-
-                /* "aegis/packages/observability/store.py":116
- *                 )
- *                 if response.status_code != 200:
- *                     logger.error(f"[AEGIS SDK AUTH FAILED] Status {response.status_code}: {response.text}")             # <<<<<<<<<<<<<<
- *                     return
- *                 data = response.json()
-*/
-                __pyx_t_16 = NULL;
-                __Pyx_GetModuleGlobalName(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 116, __pyx_L16_error)
-                __Pyx_GOTREF(__pyx_t_6);
-                __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_error); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 116, __pyx_L16_error)
-                __Pyx_GOTREF(__pyx_t_4);
-                __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-                __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_response, __pyx_mstate_global->__pyx_n_u_status_code); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 116, __pyx_L16_error)
-                __Pyx_GOTREF(__pyx_t_6);
-                __pyx_t_1 = __Pyx_PyObject_FormatSimple(__pyx_t_6, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 116, __pyx_L16_error)
-                __Pyx_GOTREF(__pyx_t_1);
-                __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-                __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_response, __pyx_mstate_global->__pyx_n_u_text); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 116, __pyx_L16_error)
-                __Pyx_GOTREF(__pyx_t_6);
-                __pyx_t_17 = __Pyx_PyObject_FormatSimple(__pyx_t_6, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 116, __pyx_L16_error)
-                __Pyx_GOTREF(__pyx_t_17);
-                __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-                __pyx_t_18[0] = __pyx_mstate_global->__pyx_kp_u_AEGIS_SDK_AUTH_FAILED_Status;
-                __pyx_t_18[1] = __pyx_t_1;
-                __pyx_t_18[2] = __pyx_mstate_global->__pyx_kp_u__5;
-                __pyx_t_18[3] = __pyx_t_17;
-                __pyx_t_6 = __Pyx_PyUnicode_Join(__pyx_t_18, 4, 31 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_1) + 2 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_17), 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_1) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_17));
-                if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 116, __pyx_L16_error)
-                __Pyx_GOTREF(__pyx_t_6);
-                __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-                __Pyx_DECREF(__pyx_t_17); __pyx_t_17 = 0;
-                __pyx_t_7 = 1;
-                #if CYTHON_UNPACK_METHODS
-                if (unlikely(PyMethod_Check(__pyx_t_4))) {
-                  __pyx_t_16 = PyMethod_GET_SELF(__pyx_t_4);
-                  assert(__pyx_t_16);
-                  PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_4);
-                  __Pyx_INCREF(__pyx_t_16);
-                  __Pyx_INCREF(__pyx__function);
-                  __Pyx_DECREF_SET(__pyx_t_4, __pyx__function);
-                  __pyx_t_7 = 0;
-                }
-                #endif
-                {
-                  PyObject *__pyx_callargs[2] = {__pyx_t_16, __pyx_t_6};
-                  __pyx_t_5 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-                  __Pyx_XDECREF(__pyx_t_16); __pyx_t_16 = 0;
-                  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-                  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-                  if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 116, __pyx_L16_error)
-                  __Pyx_GOTREF(__pyx_t_5);
-                }
-                __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-
-                /* "aegis/packages/observability/store.py":117
- *                 if response.status_code != 200:
- *                     logger.error(f"[AEGIS SDK AUTH FAILED] Status {response.status_code}: {response.text}")
- *                     return             # <<<<<<<<<<<<<<
- *                 data = response.json()
- *                 self.sdk_token = data.get("sdk_token")
-*/
-                __Pyx_XDECREF(__pyx_r);
-                __pyx_r = Py_None; __Pyx_INCREF(Py_None);
-                goto __pyx_L20_try_return;
-
-                /* "aegis/packages/observability/store.py":115
- *                     headers={"Authorization": f"Bearer {self.api_key}"}
- *                 )
- *                 if response.status_code != 200:             # <<<<<<<<<<<<<<
- *                     logger.error(f"[AEGIS SDK AUTH FAILED] Status {response.status_code}: {response.text}")
- *                     return
-*/
-              }
-
-              /* "aegis/packages/observability/store.py":118
- *                     logger.error(f"[AEGIS SDK AUTH FAILED] Status {response.status_code}: {response.text}")
- *                     return
- *                 data = response.json()             # <<<<<<<<<<<<<<
- *                 self.sdk_token = data.get("sdk_token")
- *                 self.project_id = data.get("project_id")
-*/
-              __pyx_t_4 = __pyx_cur_scope->__pyx_v_response;
-              __Pyx_INCREF(__pyx_t_4);
-              __pyx_t_7 = 0;
-              {
-                PyObject *__pyx_callargs[2] = {__pyx_t_4, NULL};
-                __pyx_t_5 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_json_2, __pyx_callargs+__pyx_t_7, (1-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-                __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-                if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 118, __pyx_L16_error)
-                __Pyx_GOTREF(__pyx_t_5);
-              }
-              __Pyx_GIVEREF(__pyx_t_5);
-              __pyx_cur_scope->__pyx_v_data = __pyx_t_5;
-              __pyx_t_5 = 0;
-
-              /* "aegis/packages/observability/store.py":119
- *                     return
- *                 data = response.json()
- *                 self.sdk_token = data.get("sdk_token")             # <<<<<<<<<<<<<<
- *                 self.project_id = data.get("project_id")
- *                 logger.info(f"[AEGIS SDK AUTH SUCCESS] Authenticated for project_id: {self.project_id}")
-*/
-              __pyx_t_4 = __pyx_cur_scope->__pyx_v_data;
-              __Pyx_INCREF(__pyx_t_4);
-              __pyx_t_7 = 0;
-              {
-                PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_mstate_global->__pyx_n_u_sdk_token};
-                __pyx_t_5 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-                __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-                if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 119, __pyx_L16_error)
-                __Pyx_GOTREF(__pyx_t_5);
-              }
-              if (__Pyx_PyObject_SetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token, __pyx_t_5) < (0)) __PYX_ERR(0, 119, __pyx_L16_error)
-              __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-
-              /* "aegis/packages/observability/store.py":120
- *                 data = response.json()
- *                 self.sdk_token = data.get("sdk_token")
- *                 self.project_id = data.get("project_id")             # <<<<<<<<<<<<<<
- *                 logger.info(f"[AEGIS SDK AUTH SUCCESS] Authenticated for project_id: {self.project_id}")
- *         except Exception as e:
-*/
-              __pyx_t_4 = __pyx_cur_scope->__pyx_v_data;
-              __Pyx_INCREF(__pyx_t_4);
-              __pyx_t_7 = 0;
-              {
-                PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_mstate_global->__pyx_n_u_project_id};
-                __pyx_t_5 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-                __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-                if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 120, __pyx_L16_error)
-                __Pyx_GOTREF(__pyx_t_5);
-              }
-              if (__Pyx_PyObject_SetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_project_id, __pyx_t_5) < (0)) __PYX_ERR(0, 120, __pyx_L16_error)
-              __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-
-              /* "aegis/packages/observability/store.py":121
- *                 self.sdk_token = data.get("sdk_token")
- *                 self.project_id = data.get("project_id")
- *                 logger.info(f"[AEGIS SDK AUTH SUCCESS] Authenticated for project_id: {self.project_id}")             # <<<<<<<<<<<<<<
- *         except Exception as e:
- *             logger.error(f"[AEGIS SDK AUTH ERROR] {e}")
-*/
-              __pyx_t_4 = NULL;
-              __Pyx_GetModuleGlobalName(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 121, __pyx_L16_error)
-              __Pyx_GOTREF(__pyx_t_6);
-              __pyx_t_16 = __Pyx_PyObject_GetAttrStr(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_info); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 121, __pyx_L16_error)
-              __Pyx_GOTREF(__pyx_t_16);
-              __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-              __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_project_id); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 121, __pyx_L16_error)
-              __Pyx_GOTREF(__pyx_t_6);
-              __pyx_t_17 = __Pyx_PyObject_FormatSimple(__pyx_t_6, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 121, __pyx_L16_error)
-              __Pyx_GOTREF(__pyx_t_17);
-              __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-              __pyx_t_6 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_AEGIS_SDK_AUTH_SUCCESS_Authenti, __pyx_t_17); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 121, __pyx_L16_error)
-              __Pyx_GOTREF(__pyx_t_6);
-              __Pyx_DECREF(__pyx_t_17); __pyx_t_17 = 0;
-              __pyx_t_7 = 1;
-              #if CYTHON_UNPACK_METHODS
-              if (unlikely(PyMethod_Check(__pyx_t_16))) {
-                __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_16);
-                assert(__pyx_t_4);
-                PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_16);
-                __Pyx_INCREF(__pyx_t_4);
-                __Pyx_INCREF(__pyx__function);
-                __Pyx_DECREF_SET(__pyx_t_16, __pyx__function);
-                __pyx_t_7 = 0;
-              }
-              #endif
-              {
-                PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_t_6};
-                __pyx_t_5 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_16, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-                __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-                __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-                __Pyx_DECREF(__pyx_t_16); __pyx_t_16 = 0;
-                if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 121, __pyx_L16_error)
-                __Pyx_GOTREF(__pyx_t_5);
-              }
-              __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-
-              /* "aegis/packages/observability/store.py":110
- *         try:
- *             import httpx
- *             async with httpx.AsyncClient(timeout=10) as client:             # <<<<<<<<<<<<<<
- *                 response = await client.post(
- *                     f"{self.base_url}/api/sdk/auth",
-*/
-            }
-            __Pyx_XDECREF(__pyx_t_13); __pyx_t_13 = 0;
-            __Pyx_XDECREF(__pyx_t_14); __pyx_t_14 = 0;
-            __Pyx_XDECREF(__pyx_t_15); __pyx_t_15 = 0;
-            goto __pyx_L21_try_end;
-            __pyx_L16_error:;
-            __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
-            __Pyx_XDECREF(__pyx_t_16); __pyx_t_16 = 0;
-            __Pyx_XDECREF(__pyx_t_17); __pyx_t_17 = 0;
-            __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-            __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
-            __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
-            /*except:*/ {
-              __Pyx_AddTraceback("aegis.packages.observability.store.AegisCloudExecutionStore._authenticate", __pyx_clineno, __pyx_lineno, __pyx_filename);
-              if (__Pyx_GetException(&__pyx_t_5, &__pyx_t_16, &__pyx_t_6) < 0) __PYX_ERR(0, 110, __pyx_L18_except_error)
-              __Pyx_XGOTREF(__pyx_t_5);
-              __Pyx_XGOTREF(__pyx_t_16);
-              __Pyx_XGOTREF(__pyx_t_6);
-              __pyx_t_4 = PyTuple_Pack(3, __pyx_t_5, __pyx_t_16, __pyx_t_6); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 110, __pyx_L18_except_error)
-              __Pyx_GOTREF(__pyx_t_4);
-              __pyx_t_19 = __Pyx_PyObject_Call(__pyx_t_11, __pyx_t_4, NULL);
-              __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-              __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-              if (unlikely(!__pyx_t_19)) __PYX_ERR(0, 110, __pyx_L18_except_error)
-              __Pyx_GOTREF(__pyx_t_19);
-              __pyx_t_12 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_19, &__pyx_r);
-              __Pyx_DECREF(__pyx_t_19); __pyx_t_19 = 0;
-              if (likely(__pyx_t_12 == PYGEN_NEXT)) {
-                __Pyx_GOTREF(__pyx_r);
-                __Pyx_XGIVEREF(__pyx_t_5);
-                __pyx_cur_scope->__pyx_t_0 = __pyx_t_5;
-                __Pyx_XGIVEREF(__pyx_t_6);
-                __pyx_cur_scope->__pyx_t_1 = __pyx_t_6;
-                __Pyx_XGIVEREF(__pyx_t_8);
-                __pyx_cur_scope->__pyx_t_2 = __pyx_t_8;
-                __Pyx_XGIVEREF(__pyx_t_9);
-                __pyx_cur_scope->__pyx_t_3 = __pyx_t_9;
-                __Pyx_XGIVEREF(__pyx_t_10);
-                __pyx_cur_scope->__pyx_t_4 = __pyx_t_10;
-                __Pyx_XGIVEREF(__pyx_t_11);
-                __pyx_cur_scope->__pyx_t_5 = __pyx_t_11;
-                __Pyx_XGIVEREF(__pyx_t_13);
-                __pyx_cur_scope->__pyx_t_6 = __pyx_t_13;
-                __Pyx_XGIVEREF(__pyx_t_14);
-                __pyx_cur_scope->__pyx_t_7 = __pyx_t_14;
-                __Pyx_XGIVEREF(__pyx_t_15);
-                __pyx_cur_scope->__pyx_t_8 = __pyx_t_15;
-                __Pyx_XGIVEREF(__pyx_t_16);
-                __pyx_cur_scope->__pyx_t_9 = __pyx_t_16;
-                __Pyx_XGIVEREF(__pyx_t_19);
-                __pyx_cur_scope->__pyx_t_10 = __pyx_t_19;
-                __Pyx_XGIVEREF(__pyx_r);
-                __Pyx_RefNannyFinishContext();
-                __Pyx_Coroutine_SwapException(__pyx_generator);
-                /* return from generator, awaiting value */
-                __pyx_generator->resume_label = 3;
-                return __pyx_r;
-                __pyx_L27_resume_from_await:;
-                __pyx_t_5 = __pyx_cur_scope->__pyx_t_0;
-                __pyx_cur_scope->__pyx_t_0 = 0;
-                __Pyx_XGOTREF(__pyx_t_5);
-                __pyx_t_6 = __pyx_cur_scope->__pyx_t_1;
-                __pyx_cur_scope->__pyx_t_1 = 0;
-                __Pyx_XGOTREF(__pyx_t_6);
-                __pyx_t_8 = __pyx_cur_scope->__pyx_t_2;
-                __pyx_cur_scope->__pyx_t_2 = 0;
-                __Pyx_XGOTREF(__pyx_t_8);
-                __pyx_t_9 = __pyx_cur_scope->__pyx_t_3;
-                __pyx_cur_scope->__pyx_t_3 = 0;
-                __Pyx_XGOTREF(__pyx_t_9);
-                __pyx_t_10 = __pyx_cur_scope->__pyx_t_4;
-                __pyx_cur_scope->__pyx_t_4 = 0;
-                __Pyx_XGOTREF(__pyx_t_10);
-                __pyx_t_11 = __pyx_cur_scope->__pyx_t_5;
-                __pyx_cur_scope->__pyx_t_5 = 0;
-                __Pyx_XGOTREF(__pyx_t_11);
-                __pyx_t_13 = __pyx_cur_scope->__pyx_t_6;
-                __pyx_cur_scope->__pyx_t_6 = 0;
-                __Pyx_XGOTREF(__pyx_t_13);
-                __pyx_t_14 = __pyx_cur_scope->__pyx_t_7;
-                __pyx_cur_scope->__pyx_t_7 = 0;
-                __Pyx_XGOTREF(__pyx_t_14);
-                __pyx_t_15 = __pyx_cur_scope->__pyx_t_8;
-                __pyx_cur_scope->__pyx_t_8 = 0;
-                __Pyx_XGOTREF(__pyx_t_15);
-                __pyx_t_16 = __pyx_cur_scope->__pyx_t_9;
-                __pyx_cur_scope->__pyx_t_9 = 0;
-                __Pyx_XGOTREF(__pyx_t_16);
-                __pyx_t_19 = __pyx_cur_scope->__pyx_t_10;
-                __pyx_cur_scope->__pyx_t_10 = 0;
-                __Pyx_XGOTREF(__pyx_t_19);
-                if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 110, __pyx_L18_except_error)
-                __pyx_t_4 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_4);
-              } else if (likely(__pyx_t_12 == PYGEN_RETURN)) {
-                __Pyx_GOTREF(__pyx_r);
-                __pyx_t_4 = __pyx_r; __pyx_r = NULL;
-              } else {
-                __Pyx_XGOTREF(__pyx_r);
-                __PYX_ERR(0, 110, __pyx_L18_except_error)
-              }
-              __pyx_t_19 = __pyx_t_4;
-              __pyx_t_4 = 0;
-              __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_t_19);
-              __Pyx_DECREF(__pyx_t_19); __pyx_t_19 = 0;
-              if (__pyx_t_3 < (0)) __PYX_ERR(0, 110, __pyx_L18_except_error)
-              __pyx_t_2 = (!__pyx_t_3);
-              if (unlikely(__pyx_t_2)) {
-                __Pyx_GIVEREF(__pyx_t_5);
-                __Pyx_GIVEREF(__pyx_t_16);
-                __Pyx_XGIVEREF(__pyx_t_6);
-                __Pyx_ErrRestoreWithState(__pyx_t_5, __pyx_t_16, __pyx_t_6);
-                __pyx_t_5 = 0;  __pyx_t_16 = 0;  __pyx_t_6 = 0; 
-                __PYX_ERR(0, 110, __pyx_L18_except_error)
-              }
-              __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
-              __Pyx_XDECREF(__pyx_t_16); __pyx_t_16 = 0;
-              __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
-              goto __pyx_L17_exception_handled;
-            }
-            __pyx_L18_except_error:;
-            __Pyx_XGIVEREF(__pyx_t_13);
-            __Pyx_XGIVEREF(__pyx_t_14);
-            __Pyx_XGIVEREF(__pyx_t_15);
-            __Pyx_ExceptionReset(__pyx_t_13, __pyx_t_14, __pyx_t_15);
-            goto __pyx_L5_error;
-            __pyx_L20_try_return:;
-            __Pyx_XGIVEREF(__pyx_t_13);
-            __Pyx_XGIVEREF(__pyx_t_14);
-            __Pyx_XGIVEREF(__pyx_t_15);
-            __Pyx_ExceptionReset(__pyx_t_13, __pyx_t_14, __pyx_t_15);
-            goto __pyx_L13_return;
-            __pyx_L17_exception_handled:;
-            __Pyx_XGIVEREF(__pyx_t_13);
-            __Pyx_XGIVEREF(__pyx_t_14);
-            __Pyx_XGIVEREF(__pyx_t_15);
-            __Pyx_ExceptionReset(__pyx_t_13, __pyx_t_14, __pyx_t_15);
-            __pyx_L21_try_end:;
-          }
-        }
-        /*finally:*/ {
-          /*normal exit:*/{
-            if (__pyx_t_11) {
-              __pyx_t_15 = __Pyx_PyObject_Call(__pyx_t_11, __pyx_mstate_global->__pyx_tuple[0], NULL);
-              __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-              if (unlikely(!__pyx_t_15)) __PYX_ERR(0, 110, __pyx_L5_error)
-              __Pyx_GOTREF(__pyx_t_15);
-              __pyx_t_12 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_15, &__pyx_r);
-              __Pyx_DECREF(__pyx_t_15); __pyx_t_15 = 0;
-              if (likely(__pyx_t_12 == PYGEN_NEXT)) {
-                __Pyx_GOTREF(__pyx_r);
-                __Pyx_XGIVEREF(__pyx_t_8);
-                __pyx_cur_scope->__pyx_t_0 = __pyx_t_8;
-                __Pyx_XGIVEREF(__pyx_t_9);
-                __pyx_cur_scope->__pyx_t_1 = __pyx_t_9;
-                __Pyx_XGIVEREF(__pyx_t_10);
-                __pyx_cur_scope->__pyx_t_2 = __pyx_t_10;
-                __Pyx_XGIVEREF(__pyx_t_11);
-                __pyx_cur_scope->__pyx_t_3 = __pyx_t_11;
-                __Pyx_XGIVEREF(__pyx_t_15);
-                __pyx_cur_scope->__pyx_t_4 = __pyx_t_15;
-                __Pyx_XGIVEREF(__pyx_r);
-                __Pyx_RefNannyFinishContext();
-                __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
-                /* return from generator, awaiting value */
-                __pyx_generator->resume_label = 4;
-                return __pyx_r;
-                __pyx_L28_resume_from_await:;
-                __pyx_t_8 = __pyx_cur_scope->__pyx_t_0;
-                __pyx_cur_scope->__pyx_t_0 = 0;
-                __Pyx_XGOTREF(__pyx_t_8);
-                __pyx_t_9 = __pyx_cur_scope->__pyx_t_1;
-                __pyx_cur_scope->__pyx_t_1 = 0;
-                __Pyx_XGOTREF(__pyx_t_9);
-                __pyx_t_10 = __pyx_cur_scope->__pyx_t_2;
-                __pyx_cur_scope->__pyx_t_2 = 0;
-                __Pyx_XGOTREF(__pyx_t_10);
-                __pyx_t_11 = __pyx_cur_scope->__pyx_t_3;
-                __pyx_cur_scope->__pyx_t_3 = 0;
-                __Pyx_XGOTREF(__pyx_t_11);
-                __pyx_t_15 = __pyx_cur_scope->__pyx_t_4;
-                __pyx_cur_scope->__pyx_t_4 = 0;
-                __Pyx_XGOTREF(__pyx_t_15);
-                if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 110, __pyx_L5_error)
-                __pyx_t_6 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_6);
-              } else if (likely(__pyx_t_12 == PYGEN_RETURN)) {
-                __Pyx_GOTREF(__pyx_r);
-                __pyx_t_6 = __pyx_r; __pyx_r = NULL;
-              } else {
-                __Pyx_XGOTREF(__pyx_r);
-                __PYX_ERR(0, 110, __pyx_L5_error)
-              }
-              __pyx_t_15 = __pyx_t_6;
-              __pyx_t_6 = 0;
-              __Pyx_DECREF(__pyx_t_15); __pyx_t_15 = 0;
-            }
-            goto __pyx_L15;
-          }
-          __pyx_L13_return: {
-            __pyx_t_15 = __pyx_r;
-            __pyx_r = 0;
-            if (__pyx_t_11) {
-              __pyx_t_14 = __Pyx_PyObject_Call(__pyx_t_11, __pyx_mstate_global->__pyx_tuple[0], NULL);
-              __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-              if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 110, __pyx_L5_error)
-              __Pyx_GOTREF(__pyx_t_14);
-              __pyx_t_12 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_14, &__pyx_r);
-              __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
-              if (likely(__pyx_t_12 == PYGEN_NEXT)) {
-                __Pyx_GOTREF(__pyx_r);
-                __Pyx_XGIVEREF(__pyx_t_8);
-                __pyx_cur_scope->__pyx_t_0 = __pyx_t_8;
-                __Pyx_XGIVEREF(__pyx_t_9);
-                __pyx_cur_scope->__pyx_t_1 = __pyx_t_9;
-                __Pyx_XGIVEREF(__pyx_t_10);
-                __pyx_cur_scope->__pyx_t_2 = __pyx_t_10;
-                __Pyx_XGIVEREF(__pyx_t_11);
-                __pyx_cur_scope->__pyx_t_3 = __pyx_t_11;
-                __Pyx_XGIVEREF(__pyx_t_14);
-                __pyx_cur_scope->__pyx_t_4 = __pyx_t_14;
-                __Pyx_XGIVEREF(__pyx_t_15);
-                __pyx_cur_scope->__pyx_t_5 = __pyx_t_15;
-                __Pyx_XGIVEREF(__pyx_r);
-                __Pyx_RefNannyFinishContext();
-                __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
-                /* return from generator, awaiting value */
-                __pyx_generator->resume_label = 5;
-                return __pyx_r;
-                __pyx_L29_resume_from_await:;
-                __pyx_t_8 = __pyx_cur_scope->__pyx_t_0;
-                __pyx_cur_scope->__pyx_t_0 = 0;
-                __Pyx_XGOTREF(__pyx_t_8);
-                __pyx_t_9 = __pyx_cur_scope->__pyx_t_1;
-                __pyx_cur_scope->__pyx_t_1 = 0;
-                __Pyx_XGOTREF(__pyx_t_9);
-                __pyx_t_10 = __pyx_cur_scope->__pyx_t_2;
-                __pyx_cur_scope->__pyx_t_2 = 0;
-                __Pyx_XGOTREF(__pyx_t_10);
-                __pyx_t_11 = __pyx_cur_scope->__pyx_t_3;
-                __pyx_cur_scope->__pyx_t_3 = 0;
-                __Pyx_XGOTREF(__pyx_t_11);
-                __pyx_t_14 = __pyx_cur_scope->__pyx_t_4;
-                __pyx_cur_scope->__pyx_t_4 = 0;
-                __Pyx_XGOTREF(__pyx_t_14);
-                __pyx_t_15 = __pyx_cur_scope->__pyx_t_5;
-                __pyx_cur_scope->__pyx_t_5 = 0;
-                __Pyx_XGOTREF(__pyx_t_15);
-                if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 110, __pyx_L5_error)
-                __pyx_t_6 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_6);
-              } else if (likely(__pyx_t_12 == PYGEN_RETURN)) {
-                __Pyx_GOTREF(__pyx_r);
-                __pyx_t_6 = __pyx_r; __pyx_r = NULL;
-              } else {
-                __Pyx_XGOTREF(__pyx_r);
-                __PYX_ERR(0, 110, __pyx_L5_error)
-              }
-              __pyx_t_14 = __pyx_t_6;
-              __pyx_t_6 = 0;
-              __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
-            }
-            __pyx_r = __pyx_t_15;
-            __pyx_t_15 = 0;
-            goto __pyx_L9_try_return;
-          }
-          __pyx_L15:;
-        }
-        goto __pyx_L30;
-        __pyx_L11_error:;
-        __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-        goto __pyx_L5_error;
-        __pyx_L30:;
       }
 
-      /* "aegis/packages/observability/store.py":108
- *             logger.warning("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
+      /* "aegis/packages/observability/store.py":134
+ *                 logger.debug(f"SDK Auth failed (status {response.status_code})")
+ *                 return
+ *             data = response.json()             # <<<<<<<<<<<<<<
+ *             self.sdk_token = data.get("sdk_token")
+ *             self.project_id = data.get("project_id")
+*/
+      __pyx_t_4 = __pyx_cur_scope->__pyx_v_response;
+      __Pyx_INCREF(__pyx_t_4);
+      __pyx_t_7 = 0;
+      {
+        PyObject *__pyx_callargs[2] = {__pyx_t_4, NULL};
+        __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_json_2, __pyx_callargs+__pyx_t_7, (1-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+        __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 134, __pyx_L5_error)
+        __Pyx_GOTREF(__pyx_t_1);
+      }
+      __Pyx_GIVEREF(__pyx_t_1);
+      __pyx_cur_scope->__pyx_v_data = __pyx_t_1;
+      __pyx_t_1 = 0;
+
+      /* "aegis/packages/observability/store.py":135
+ *                 return
+ *             data = response.json()
+ *             self.sdk_token = data.get("sdk_token")             # <<<<<<<<<<<<<<
+ *             self.project_id = data.get("project_id")
+ *             logger.debug(f"SDK Auth success for project_id: {self.project_id}")
+*/
+      __pyx_t_4 = __pyx_cur_scope->__pyx_v_data;
+      __Pyx_INCREF(__pyx_t_4);
+      __pyx_t_7 = 0;
+      {
+        PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_mstate_global->__pyx_n_u_sdk_token};
+        __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+        __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 135, __pyx_L5_error)
+        __Pyx_GOTREF(__pyx_t_1);
+      }
+      if (__Pyx_PyObject_SetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token, __pyx_t_1) < (0)) __PYX_ERR(0, 135, __pyx_L5_error)
+      __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+
+      /* "aegis/packages/observability/store.py":136
+ *             data = response.json()
+ *             self.sdk_token = data.get("sdk_token")
+ *             self.project_id = data.get("project_id")             # <<<<<<<<<<<<<<
+ *             logger.debug(f"SDK Auth success for project_id: {self.project_id}")
+ *         except Exception as e:
+*/
+      __pyx_t_4 = __pyx_cur_scope->__pyx_v_data;
+      __Pyx_INCREF(__pyx_t_4);
+      __pyx_t_7 = 0;
+      {
+        PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_mstate_global->__pyx_n_u_project_id};
+        __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+        __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 136, __pyx_L5_error)
+        __Pyx_GOTREF(__pyx_t_1);
+      }
+      if (__Pyx_PyObject_SetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_project_id, __pyx_t_1) < (0)) __PYX_ERR(0, 136, __pyx_L5_error)
+      __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+
+      /* "aegis/packages/observability/store.py":137
+ *             self.sdk_token = data.get("sdk_token")
+ *             self.project_id = data.get("project_id")
+ *             logger.debug(f"SDK Auth success for project_id: {self.project_id}")             # <<<<<<<<<<<<<<
+ *         except Exception as e:
+ *             logger.debug(f"SDK Auth error: {e}")
+*/
+      __pyx_t_4 = NULL;
+      __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 137, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_5);
+      __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_debug); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 137, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_11);
+      __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+      __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_project_id); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 137, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_5);
+      __pyx_t_6 = __Pyx_PyObject_FormatSimple(__pyx_t_5, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 137, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_6);
+      __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+      __pyx_t_5 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_SDK_Auth_success_for_project_id, __pyx_t_6); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 137, __pyx_L5_error)
+      __Pyx_GOTREF(__pyx_t_5);
+      __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+      __pyx_t_7 = 1;
+      #if CYTHON_UNPACK_METHODS
+      if (unlikely(PyMethod_Check(__pyx_t_11))) {
+        __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_11);
+        assert(__pyx_t_4);
+        PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_11);
+        __Pyx_INCREF(__pyx_t_4);
+        __Pyx_INCREF(__pyx__function);
+        __Pyx_DECREF_SET(__pyx_t_11, __pyx__function);
+        __pyx_t_7 = 0;
+      }
+      #endif
+      {
+        PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_t_5};
+        __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_11, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+        __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+        __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+        __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 137, __pyx_L5_error)
+        __Pyx_GOTREF(__pyx_t_1);
+      }
+      __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+
+      /* "aegis/packages/observability/store.py":125
+ *             logger.debug("AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
  *             return
  *         try:             # <<<<<<<<<<<<<<
- *             import httpx
- *             async with httpx.AsyncClient(timeout=10) as client:
+ *             client = self._get_client()
+ *             response = await client.post(
 */
     }
     __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
@@ -7895,135 +7834,135 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
     goto __pyx_L10_try_end;
     __pyx_L5_error:;
     __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
-    __Pyx_XDECREF(__pyx_t_16); __pyx_t_16 = 0;
-    __Pyx_XDECREF(__pyx_t_17); __pyx_t_17 = 0;
+    __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
+    __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
     __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
 
-    /* "aegis/packages/observability/store.py":122
- *                 self.project_id = data.get("project_id")
- *                 logger.info(f"[AEGIS SDK AUTH SUCCESS] Authenticated for project_id: {self.project_id}")
+    /* "aegis/packages/observability/store.py":138
+ *             self.project_id = data.get("project_id")
+ *             logger.debug(f"SDK Auth success for project_id: {self.project_id}")
  *         except Exception as e:             # <<<<<<<<<<<<<<
- *             logger.error(f"[AEGIS SDK AUTH ERROR] {e}")
+ *             logger.debug(f"SDK Auth error: {e}")
  * 
 */
-    __pyx_t_20 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_Exception))));
-    if (__pyx_t_20) {
+    __pyx_t_15 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_Exception))));
+    if (__pyx_t_15) {
       __Pyx_AddTraceback("aegis.packages.observability.store.AegisCloudExecutionStore._authenticate", __pyx_clineno, __pyx_lineno, __pyx_filename);
-      if (__Pyx_GetException(&__pyx_t_6, &__pyx_t_16, &__pyx_t_5) < 0) __PYX_ERR(0, 122, __pyx_L7_except_error)
-      __Pyx_XGOTREF(__pyx_t_6);
-      __Pyx_XGOTREF(__pyx_t_16);
+      if (__Pyx_GetException(&__pyx_t_1, &__pyx_t_11, &__pyx_t_5) < 0) __PYX_ERR(0, 138, __pyx_L7_except_error)
+      __Pyx_XGOTREF(__pyx_t_1);
+      __Pyx_XGOTREF(__pyx_t_11);
       __Pyx_XGOTREF(__pyx_t_5);
-      __Pyx_INCREF(__pyx_t_16);
-      __Pyx_GIVEREF(__pyx_t_16);
-      __pyx_cur_scope->__pyx_v_e = __pyx_t_16;
+      __Pyx_INCREF(__pyx_t_11);
+      __Pyx_GIVEREF(__pyx_t_11);
+      __pyx_cur_scope->__pyx_v_e = __pyx_t_11;
       /*try:*/ {
 
-        /* "aegis/packages/observability/store.py":123
- *                 logger.info(f"[AEGIS SDK AUTH SUCCESS] Authenticated for project_id: {self.project_id}")
+        /* "aegis/packages/observability/store.py":139
+ *             logger.debug(f"SDK Auth success for project_id: {self.project_id}")
  *         except Exception as e:
- *             logger.error(f"[AEGIS SDK AUTH ERROR] {e}")             # <<<<<<<<<<<<<<
+ *             logger.debug(f"SDK Auth error: {e}")             # <<<<<<<<<<<<<<
  * 
  *     async def save_async(self, report: ExecutionReport) -> None:
 */
-        __pyx_t_17 = NULL;
-        __Pyx_GetModuleGlobalName(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 123, __pyx_L36_error)
-        __Pyx_GOTREF(__pyx_t_1);
-        __pyx_t_21 = __Pyx_PyObject_GetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_error); if (unlikely(!__pyx_t_21)) __PYX_ERR(0, 123, __pyx_L36_error)
-        __Pyx_GOTREF(__pyx_t_21);
-        __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-        __pyx_t_1 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 123, __pyx_L36_error)
-        __Pyx_GOTREF(__pyx_t_1);
-        __pyx_t_22 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_AEGIS_SDK_AUTH_ERROR, __pyx_t_1); if (unlikely(!__pyx_t_22)) __PYX_ERR(0, 123, __pyx_L36_error)
-        __Pyx_GOTREF(__pyx_t_22);
-        __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+        __pyx_t_6 = NULL;
+        __Pyx_GetModuleGlobalName(__pyx_t_12, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 139, __pyx_L18_error)
+        __Pyx_GOTREF(__pyx_t_12);
+        __pyx_t_16 = __Pyx_PyObject_GetAttrStr(__pyx_t_12, __pyx_mstate_global->__pyx_n_u_debug); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 139, __pyx_L18_error)
+        __Pyx_GOTREF(__pyx_t_16);
+        __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
+        __pyx_t_12 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 139, __pyx_L18_error)
+        __Pyx_GOTREF(__pyx_t_12);
+        __pyx_t_17 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_SDK_Auth_error, __pyx_t_12); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 139, __pyx_L18_error)
+        __Pyx_GOTREF(__pyx_t_17);
+        __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
         __pyx_t_7 = 1;
         #if CYTHON_UNPACK_METHODS
-        if (unlikely(PyMethod_Check(__pyx_t_21))) {
-          __pyx_t_17 = PyMethod_GET_SELF(__pyx_t_21);
-          assert(__pyx_t_17);
-          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_21);
-          __Pyx_INCREF(__pyx_t_17);
+        if (unlikely(PyMethod_Check(__pyx_t_16))) {
+          __pyx_t_6 = PyMethod_GET_SELF(__pyx_t_16);
+          assert(__pyx_t_6);
+          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_16);
+          __Pyx_INCREF(__pyx_t_6);
           __Pyx_INCREF(__pyx__function);
-          __Pyx_DECREF_SET(__pyx_t_21, __pyx__function);
+          __Pyx_DECREF_SET(__pyx_t_16, __pyx__function);
           __pyx_t_7 = 0;
         }
         #endif
         {
-          PyObject *__pyx_callargs[2] = {__pyx_t_17, __pyx_t_22};
-          __pyx_t_4 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_21, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-          __Pyx_XDECREF(__pyx_t_17); __pyx_t_17 = 0;
-          __Pyx_DECREF(__pyx_t_22); __pyx_t_22 = 0;
-          __Pyx_DECREF(__pyx_t_21); __pyx_t_21 = 0;
-          if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 123, __pyx_L36_error)
+          PyObject *__pyx_callargs[2] = {__pyx_t_6, __pyx_t_17};
+          __pyx_t_4 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_16, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (__pyx_t_7*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+          __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+          __Pyx_DECREF(__pyx_t_17); __pyx_t_17 = 0;
+          __Pyx_DECREF(__pyx_t_16); __pyx_t_16 = 0;
+          if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 139, __pyx_L18_error)
           __Pyx_GOTREF(__pyx_t_4);
         }
         __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
       }
 
-      /* "aegis/packages/observability/store.py":122
- *                 self.project_id = data.get("project_id")
- *                 logger.info(f"[AEGIS SDK AUTH SUCCESS] Authenticated for project_id: {self.project_id}")
+      /* "aegis/packages/observability/store.py":138
+ *             self.project_id = data.get("project_id")
+ *             logger.debug(f"SDK Auth success for project_id: {self.project_id}")
  *         except Exception as e:             # <<<<<<<<<<<<<<
- *             logger.error(f"[AEGIS SDK AUTH ERROR] {e}")
+ *             logger.debug(f"SDK Auth error: {e}")
  * 
 */
       /*finally:*/ {
         /*normal exit:*/{
           __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_e);
           __Pyx_DECREF(__pyx_cur_scope->__pyx_v_e); __pyx_cur_scope->__pyx_v_e = 0;
-          goto __pyx_L37;
+          goto __pyx_L19;
         }
-        __pyx_L36_error:;
+        __pyx_L18_error:;
         /*exception exit:*/{
           __Pyx_PyThreadState_assign
-          __pyx_t_11 = 0; __pyx_t_15 = 0; __pyx_t_14 = 0; __pyx_t_13 = 0; __pyx_t_19 = 0; __pyx_t_25 = 0;
-          __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
+          __pyx_t_20 = 0; __pyx_t_21 = 0; __pyx_t_22 = 0; __pyx_t_23 = 0; __pyx_t_24 = 0; __pyx_t_25 = 0;
+          __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
+          __Pyx_XDECREF(__pyx_t_16); __pyx_t_16 = 0;
           __Pyx_XDECREF(__pyx_t_17); __pyx_t_17 = 0;
-          __Pyx_XDECREF(__pyx_t_21); __pyx_t_21 = 0;
-          __Pyx_XDECREF(__pyx_t_22); __pyx_t_22 = 0;
           __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-           __Pyx_ExceptionSwap(&__pyx_t_13, &__pyx_t_19, &__pyx_t_25);
-          if ( unlikely(__Pyx_GetException(&__pyx_t_11, &__pyx_t_15, &__pyx_t_14) < 0)) __Pyx_ErrFetch(&__pyx_t_11, &__pyx_t_15, &__pyx_t_14);
-          __Pyx_XGOTREF(__pyx_t_11);
-          __Pyx_XGOTREF(__pyx_t_15);
-          __Pyx_XGOTREF(__pyx_t_14);
-          __Pyx_XGOTREF(__pyx_t_13);
-          __Pyx_XGOTREF(__pyx_t_19);
+          __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+           __Pyx_ExceptionSwap(&__pyx_t_23, &__pyx_t_24, &__pyx_t_25);
+          if ( unlikely(__Pyx_GetException(&__pyx_t_20, &__pyx_t_21, &__pyx_t_22) < 0)) __Pyx_ErrFetch(&__pyx_t_20, &__pyx_t_21, &__pyx_t_22);
+          __Pyx_XGOTREF(__pyx_t_20);
+          __Pyx_XGOTREF(__pyx_t_21);
+          __Pyx_XGOTREF(__pyx_t_22);
+          __Pyx_XGOTREF(__pyx_t_23);
+          __Pyx_XGOTREF(__pyx_t_24);
           __Pyx_XGOTREF(__pyx_t_25);
-          __pyx_t_20 = __pyx_lineno; __pyx_t_23 = __pyx_clineno; __pyx_t_24 = __pyx_filename;
+          __pyx_t_15 = __pyx_lineno; __pyx_t_18 = __pyx_clineno; __pyx_t_19 = __pyx_filename;
           {
             __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_e);
             __Pyx_DECREF(__pyx_cur_scope->__pyx_v_e); __pyx_cur_scope->__pyx_v_e = 0;
           }
-          __Pyx_XGIVEREF(__pyx_t_13);
-          __Pyx_XGIVEREF(__pyx_t_19);
+          __Pyx_XGIVEREF(__pyx_t_23);
+          __Pyx_XGIVEREF(__pyx_t_24);
           __Pyx_XGIVEREF(__pyx_t_25);
-          __Pyx_ExceptionReset(__pyx_t_13, __pyx_t_19, __pyx_t_25);
-          __Pyx_XGIVEREF(__pyx_t_11);
-          __Pyx_XGIVEREF(__pyx_t_15);
-          __Pyx_XGIVEREF(__pyx_t_14);
-          __Pyx_ErrRestore(__pyx_t_11, __pyx_t_15, __pyx_t_14);
-          __pyx_t_11 = 0; __pyx_t_15 = 0; __pyx_t_14 = 0; __pyx_t_13 = 0; __pyx_t_19 = 0; __pyx_t_25 = 0;
-          __pyx_lineno = __pyx_t_20; __pyx_clineno = __pyx_t_23; __pyx_filename = __pyx_t_24;
+          __Pyx_ExceptionReset(__pyx_t_23, __pyx_t_24, __pyx_t_25);
+          __Pyx_XGIVEREF(__pyx_t_20);
+          __Pyx_XGIVEREF(__pyx_t_21);
+          __Pyx_XGIVEREF(__pyx_t_22);
+          __Pyx_ErrRestore(__pyx_t_20, __pyx_t_21, __pyx_t_22);
+          __pyx_t_20 = 0; __pyx_t_21 = 0; __pyx_t_22 = 0; __pyx_t_23 = 0; __pyx_t_24 = 0; __pyx_t_25 = 0;
+          __pyx_lineno = __pyx_t_15; __pyx_clineno = __pyx_t_18; __pyx_filename = __pyx_t_19;
           goto __pyx_L7_except_error;
         }
-        __pyx_L37:;
+        __pyx_L19:;
       }
-      __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
-      __Pyx_XDECREF(__pyx_t_16); __pyx_t_16 = 0;
+      __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
+      __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
       __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
       goto __pyx_L6_exception_handled;
     }
     goto __pyx_L7_except_error;
 
-    /* "aegis/packages/observability/store.py":108
- *             logger.warning("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
+    /* "aegis/packages/observability/store.py":125
+ *             logger.debug("AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
  *             return
  *         try:             # <<<<<<<<<<<<<<
- *             import httpx
- *             async with httpx.AsyncClient(timeout=10) as client:
+ *             client = self._get_client()
+ *             response = await client.post(
 */
     __pyx_L7_except_error:;
     __Pyx_XGIVEREF(__pyx_t_8);
@@ -8046,12 +7985,12 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   }
   CYTHON_MAYBE_UNUSED_VAR(__pyx_cur_scope);
 
-  /* "aegis/packages/observability/store.py":104
- *         await self._authenticate()
+  /* "aegis/packages/observability/store.py":121
+ *             await self._authenticate()
  * 
  *     async def _authenticate(self) -> None:             # <<<<<<<<<<<<<<
  *         if not self.api_key:
- *             logger.warning("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
+ *             logger.debug("AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
 */
 
   /* function exit code */
@@ -8062,10 +8001,10 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   __Pyx_XDECREF(__pyx_t_4);
   __Pyx_XDECREF(__pyx_t_5);
   __Pyx_XDECREF(__pyx_t_6);
+  __Pyx_XDECREF(__pyx_t_11);
+  __Pyx_XDECREF(__pyx_t_12);
   __Pyx_XDECREF(__pyx_t_16);
   __Pyx_XDECREF(__pyx_t_17);
-  __Pyx_XDECREF(__pyx_t_21);
-  __Pyx_XDECREF(__pyx_t_22);
   if (__Pyx_PyErr_Occurred()) {
     __Pyx_Generator_Replace_StopIteration(0);
     __Pyx_AddTraceback("_authenticate", __pyx_clineno, __pyx_lineno, __pyx_filename);
@@ -8080,10 +8019,10 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
-static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_10generator2(__pyx_CoroutineObject *__pyx_generator, CYTHON_UNUSED PyThreadState *__pyx_tstate, PyObject *__pyx_sent_value); /* proto */
+static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_12generator2(__pyx_CoroutineObject *__pyx_generator, CYTHON_UNUSED PyThreadState *__pyx_tstate, PyObject *__pyx_sent_value); /* proto */
 
-/* "aegis/packages/observability/store.py":125
- *             logger.error(f"[AEGIS SDK AUTH ERROR] {e}")
+/* "aegis/packages/observability/store.py":141
+ *             logger.debug(f"SDK Auth error: {e}")
  * 
  *     async def save_async(self, report: ExecutionReport) -> None:             # <<<<<<<<<<<<<<
  *         if not self.sdk_token:
@@ -8091,15 +8030,15 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_9save_async(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_11save_async(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_9save_async = {"save_async", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_9save_async, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_9save_async(PyObject *__pyx_self, 
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_11save_async = {"save_async", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_11save_async, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_11save_async(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -8130,39 +8069,39 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,&__pyx_mstate_global->__pyx_n_u_report,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 125, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 141, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 125, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 141, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 125, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 141, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "save_async", 0) < (0)) __PYX_ERR(0, 125, __pyx_L3_error)
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "save_async", 0) < (0)) __PYX_ERR(0, 141, __pyx_L3_error)
       for (Py_ssize_t i = __pyx_nargs; i < 2; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("save_async", 1, 2, 2, i); __PYX_ERR(0, 125, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("save_async", 1, 2, 2, i); __PYX_ERR(0, 141, __pyx_L3_error) }
       }
     } else if (unlikely(__pyx_nargs != 2)) {
       goto __pyx_L5_argtuple_error;
     } else {
       values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 125, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 141, __pyx_L3_error)
       values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 125, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 141, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
     __pyx_v_report = values[1];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("save_async", 1, 2, 2, __pyx_nargs); __PYX_ERR(0, 125, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("save_async", 1, 2, 2, __pyx_nargs); __PYX_ERR(0, 141, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -8173,7 +8112,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_8save_async(__pyx_self, __pyx_v_self, __pyx_v_report);
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_10save_async(__pyx_self, __pyx_v_self, __pyx_v_report);
 
   /* function exit code */
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
@@ -8183,7 +8122,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_8save_async(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_report) {
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_10save_async(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_report) {
   struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async *__pyx_cur_scope;
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
@@ -8195,7 +8134,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   if (unlikely(!__pyx_cur_scope)) {
     __pyx_cur_scope = ((struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async *)Py_None);
     __Pyx_INCREF(Py_None);
-    __PYX_ERR(0, 125, __pyx_L1_error)
+    __PYX_ERR(0, 141, __pyx_L1_error)
   } else {
     __Pyx_GOTREF((PyObject *)__pyx_cur_scope);
   }
@@ -8206,7 +8145,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   __Pyx_INCREF(__pyx_cur_scope->__pyx_v_report);
   __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_report);
   {
-    __pyx_CoroutineObject *gen = __Pyx_Coroutine_New((__pyx_coroutine_body_t) __pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_10generator2, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[2]), (PyObject *) __pyx_cur_scope, __pyx_mstate_global->__pyx_n_u_save_async, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_save_as, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto); if (unlikely(!gen)) __PYX_ERR(0, 125, __pyx_L1_error)
+    __pyx_CoroutineObject *gen = __Pyx_Coroutine_New((__pyx_coroutine_body_t) __pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_12generator2, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[2]), (PyObject *) __pyx_cur_scope, __pyx_mstate_global->__pyx_n_u_save_async, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_save_as, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto); if (unlikely(!gen)) __PYX_ERR(0, 141, __pyx_L1_error)
     __Pyx_DECREF(__pyx_cur_scope);
     __Pyx_RefNannyFinishContext();
     return (PyObject *) gen;
@@ -8222,7 +8161,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   return __pyx_r;
 }
 
-static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_10generator2(__pyx_CoroutineObject *__pyx_generator, CYTHON_UNUSED PyThreadState *__pyx_tstate, PyObject *__pyx_sent_value) /* generator body */
+static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_12generator2(__pyx_CoroutineObject *__pyx_generator, CYTHON_UNUSED PyThreadState *__pyx_tstate, PyObject *__pyx_sent_value) /* generator body */
 {
   struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async *__pyx_cur_scope = ((struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async *)__pyx_generator->closure);
   PyObject *__pyx_r = NULL;
@@ -8233,26 +8172,24 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   size_t __pyx_t_5;
   __Pyx_PySendResult __pyx_t_6;
   PyObject *__pyx_t_7 = NULL;
-  PyObject *__pyx_t_8 = NULL;
+  Py_ssize_t __pyx_t_8;
   PyObject *__pyx_t_9 = NULL;
-  Py_ssize_t __pyx_t_10;
+  PyObject *__pyx_t_10 = NULL;
   PyObject *__pyx_t_11 = NULL;
   PyObject *__pyx_t_12 = NULL;
   PyObject *__pyx_t_13 = NULL;
   PyObject *__pyx_t_14 = NULL;
-  PyObject *__pyx_t_15 = NULL;
+  int __pyx_t_15;
   PyObject *__pyx_t_16 = NULL;
   PyObject *__pyx_t_17 = NULL;
-  PyObject *__pyx_t_18 = NULL;
-  PyObject *__pyx_t_19[4];
-  PyObject *__pyx_t_20[3];
+  int __pyx_t_18;
+  char const *__pyx_t_19;
+  PyObject *__pyx_t_20 = NULL;
   PyObject *__pyx_t_21 = NULL;
-  int __pyx_t_22;
+  PyObject *__pyx_t_22 = NULL;
   PyObject *__pyx_t_23 = NULL;
   PyObject *__pyx_t_24 = NULL;
-  int __pyx_t_25;
-  char const *__pyx_t_26;
-  PyObject *__pyx_t_27 = NULL;
+  PyObject *__pyx_t_25 = NULL;
   int __pyx_lineno = 0;
   const char *__pyx_filename = NULL;
   int __pyx_clineno = 0;
@@ -8261,12 +8198,9 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   switch (__pyx_generator->resume_label) {
     case 0: goto __pyx_L3_first_run;
     case 1: goto __pyx_L5_resume_from_await;
-    case 2: goto __pyx_L15_resume_from_await;
-    case 3: goto __pyx_L25_resume_from_await;
-    case 4: goto __pyx_L27_resume_from_await;
-    case 5: goto __pyx_L29_resume_from_await;
-    case 6: goto __pyx_L36_resume_from_await;
-    case 7: goto __pyx_L37_resume_from_await;
+    case 2: goto __pyx_L16_resume_from_await;
+    case 3: goto __pyx_L18_resume_from_await;
+    case 4: goto __pyx_L20_resume_from_await;
     default: /* CPython raises the right error here */
     __Pyx_RefNannyFinishContext();
     return NULL;
@@ -8274,29 +8208,29 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   __pyx_L3_first_run:;
   if (unlikely(__pyx_sent_value != Py_None)) {
     if (unlikely(__pyx_sent_value)) PyErr_SetString(PyExc_TypeError, "can't send non-None value to a just-started coroutine");
-    __PYX_ERR(0, 125, __pyx_L1_error)
+    __PYX_ERR(0, 141, __pyx_L1_error)
   }
 
-  /* "aegis/packages/observability/store.py":126
+  /* "aegis/packages/observability/store.py":142
  * 
  *     async def save_async(self, report: ExecutionReport) -> None:
  *         if not self.sdk_token:             # <<<<<<<<<<<<<<
  *             await self._authenticate()
  *         if not self.sdk_token:
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 126, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 142, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_2 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_2 < 0))) __PYX_ERR(0, 126, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_2 < 0))) __PYX_ERR(0, 142, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   __pyx_t_3 = (!__pyx_t_2);
   if (__pyx_t_3) {
 
-    /* "aegis/packages/observability/store.py":127
+    /* "aegis/packages/observability/store.py":143
  *     async def save_async(self, report: ExecutionReport) -> None:
  *         if not self.sdk_token:
  *             await self._authenticate()             # <<<<<<<<<<<<<<
  *         if not self.sdk_token:
- *             logger.warning("[AEGIS SDK] Skipping telemetry upload due to missing auth token or auth failure.")
+ *             return
 */
     __pyx_t_4 = __pyx_cur_scope->__pyx_v_self;
     __Pyx_INCREF(__pyx_t_4);
@@ -8305,7 +8239,7 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
       PyObject *__pyx_callargs[2] = {__pyx_t_4, NULL};
       __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_authenticate, __pyx_callargs+__pyx_t_5, (1-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
       __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 127, __pyx_L1_error)
+      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 143, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
     }
     __pyx_t_6 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_1, &__pyx_r);
@@ -8319,16 +8253,16 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
       __pyx_generator->resume_label = 1;
       return __pyx_r;
       __pyx_L5_resume_from_await:;
-      if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 127, __pyx_L1_error)
+      if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 143, __pyx_L1_error)
     } else if (likely(__pyx_t_6 == PYGEN_RETURN)) {
       __Pyx_GOTREF(__pyx_r);
       __Pyx_DECREF(__pyx_r); __pyx_r = 0;
     } else {
       __Pyx_XGOTREF(__pyx_r);
-      __PYX_ERR(0, 127, __pyx_L1_error)
+      __PYX_ERR(0, 143, __pyx_L1_error)
     }
 
-    /* "aegis/packages/observability/store.py":126
+    /* "aegis/packages/observability/store.py":142
  * 
  *     async def save_async(self, report: ExecutionReport) -> None:
  *         if not self.sdk_token:             # <<<<<<<<<<<<<<
@@ -8337,58 +8271,23 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
 */
   }
 
-  /* "aegis/packages/observability/store.py":128
+  /* "aegis/packages/observability/store.py":144
  *         if not self.sdk_token:
  *             await self._authenticate()
  *         if not self.sdk_token:             # <<<<<<<<<<<<<<
- *             logger.warning("[AEGIS SDK] Skipping telemetry upload due to missing auth token or auth failure.")
  *             return
+ * 
 */
-  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 128, __pyx_L1_error)
+  __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 144, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 128, __pyx_L1_error)
+  __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 144, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
   __pyx_t_2 = (!__pyx_t_3);
   if (__pyx_t_2) {
 
-    /* "aegis/packages/observability/store.py":129
+    /* "aegis/packages/observability/store.py":145
  *             await self._authenticate()
  *         if not self.sdk_token:
- *             logger.warning("[AEGIS SDK] Skipping telemetry upload due to missing auth token or auth failure.")             # <<<<<<<<<<<<<<
- *             return
- * 
-*/
-    __pyx_t_4 = NULL;
-    __Pyx_GetModuleGlobalName(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 129, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_7);
-    __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_warning); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 129, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_8);
-    __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-    __pyx_t_5 = 1;
-    #if CYTHON_UNPACK_METHODS
-    if (unlikely(PyMethod_Check(__pyx_t_8))) {
-      __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_8);
-      assert(__pyx_t_4);
-      PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_8);
-      __Pyx_INCREF(__pyx_t_4);
-      __Pyx_INCREF(__pyx__function);
-      __Pyx_DECREF_SET(__pyx_t_8, __pyx__function);
-      __pyx_t_5 = 0;
-    }
-    #endif
-    {
-      PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_mstate_global->__pyx_kp_u_AEGIS_SDK_Skipping_telemetry_up};
-      __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_8, __pyx_callargs+__pyx_t_5, (2-__pyx_t_5) | (__pyx_t_5*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-      __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-      __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 129, __pyx_L1_error)
-      __Pyx_GOTREF(__pyx_t_1);
-    }
-    __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-
-    /* "aegis/packages/observability/store.py":130
- *         if not self.sdk_token:
- *             logger.warning("[AEGIS SDK] Skipping telemetry upload due to missing auth token or auth failure.")
  *             return             # <<<<<<<<<<<<<<
  * 
  *         from datetime import datetime, timezone
@@ -8397,16 +8296,16 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
     __pyx_r = Py_None; __Pyx_INCREF(Py_None);
     goto __pyx_L0;
 
-    /* "aegis/packages/observability/store.py":128
+    /* "aegis/packages/observability/store.py":144
  *         if not self.sdk_token:
  *             await self._authenticate()
  *         if not self.sdk_token:             # <<<<<<<<<<<<<<
- *             logger.warning("[AEGIS SDK] Skipping telemetry upload due to missing auth token or auth failure.")
  *             return
+ * 
 */
   }
 
-  /* "aegis/packages/observability/store.py":132
+  /* "aegis/packages/observability/store.py":147
  *             return
  * 
  *         from datetime import datetime, timezone             # <<<<<<<<<<<<<<
@@ -8415,99 +8314,99 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
 */
   {
     PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_datetime,__pyx_mstate_global->__pyx_n_u_timezone};
-    __pyx_t_9 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_datetime, __pyx_imported_names, 2, NULL, 0); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 132, __pyx_L1_error)
+    __pyx_t_7 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_datetime, __pyx_imported_names, 2, NULL, 0); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 147, __pyx_L1_error)
   }
-  __pyx_t_1 = __pyx_t_9;
+  __pyx_t_1 = __pyx_t_7;
   __Pyx_GOTREF(__pyx_t_1);
   {
     PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_datetime,__pyx_mstate_global->__pyx_n_u_timezone};
-    for (__pyx_t_10=0; __pyx_t_10 < 2; __pyx_t_10++) {
-      __pyx_t_8 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_10]); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 132, __pyx_L1_error)
-      __Pyx_GOTREF(__pyx_t_8);
-      switch (__pyx_t_10) {
+    for (__pyx_t_8=0; __pyx_t_8 < 2; __pyx_t_8++) {
+      __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_1, __pyx_imported_names[__pyx_t_8]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 147, __pyx_L1_error)
+      __Pyx_GOTREF(__pyx_t_4);
+      switch (__pyx_t_8) {
         case 0:
-        __Pyx_INCREF(__pyx_t_8);
-        __Pyx_GIVEREF(__pyx_t_8);
-        __pyx_cur_scope->__pyx_v_datetime = __pyx_t_8;
+        __Pyx_INCREF(__pyx_t_4);
+        __Pyx_GIVEREF(__pyx_t_4);
+        __pyx_cur_scope->__pyx_v_datetime = __pyx_t_4;
         break;
         case 1:
-        __Pyx_INCREF(__pyx_t_8);
-        __Pyx_GIVEREF(__pyx_t_8);
-        __pyx_cur_scope->__pyx_v_timezone = __pyx_t_8;
+        __Pyx_INCREF(__pyx_t_4);
+        __Pyx_GIVEREF(__pyx_t_4);
+        __pyx_cur_scope->__pyx_v_timezone = __pyx_t_4;
         break;
         default:;
       }
-      __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
+      __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
     }
   }
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/store.py":133
+  /* "aegis/packages/observability/store.py":148
  * 
  *         from datetime import datetime, timezone
  *         report.audit.stored_at = datetime.now(timezone.utc).isoformat()             # <<<<<<<<<<<<<<
  *         if self.project_id:
  *             report.context.project_id = self.project_id
 */
-  __pyx_t_7 = __pyx_cur_scope->__pyx_v_datetime;
-  __Pyx_INCREF(__pyx_t_7);
-  __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_timezone, __pyx_mstate_global->__pyx_n_u_utc); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 133, __pyx_L1_error)
+  __pyx_t_10 = __pyx_cur_scope->__pyx_v_datetime;
+  __Pyx_INCREF(__pyx_t_10);
+  __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_timezone, __pyx_mstate_global->__pyx_n_u_utc); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 148, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_11);
   __pyx_t_5 = 0;
   {
-    PyObject *__pyx_callargs[2] = {__pyx_t_7, __pyx_t_11};
-    __pyx_t_4 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_now, __pyx_callargs+__pyx_t_5, (2-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-    __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
+    PyObject *__pyx_callargs[2] = {__pyx_t_10, __pyx_t_11};
+    __pyx_t_9 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_now, __pyx_callargs+__pyx_t_5, (2-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_10); __pyx_t_10 = 0;
     __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-    if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 133, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_4);
+    if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 148, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_9);
   }
-  __pyx_t_8 = __pyx_t_4;
-  __Pyx_INCREF(__pyx_t_8);
+  __pyx_t_4 = __pyx_t_9;
+  __Pyx_INCREF(__pyx_t_4);
   __pyx_t_5 = 0;
   {
-    PyObject *__pyx_callargs[2] = {__pyx_t_8, NULL};
+    PyObject *__pyx_callargs[2] = {__pyx_t_4, NULL};
     __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_isoformat, __pyx_callargs+__pyx_t_5, (1-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-    __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
-    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 133, __pyx_L1_error)
+    __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+    __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
+    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 148, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
   }
-  __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_report, __pyx_mstate_global->__pyx_n_u_audit); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 133, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_4);
-  if (__Pyx_PyObject_SetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_stored_at, __pyx_t_1) < (0)) __PYX_ERR(0, 133, __pyx_L1_error)
+  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_report, __pyx_mstate_global->__pyx_n_u_audit); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 148, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_9);
+  if (__Pyx_PyObject_SetAttrStr(__pyx_t_9, __pyx_mstate_global->__pyx_n_u_stored_at, __pyx_t_1) < (0)) __PYX_ERR(0, 148, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
 
-  /* "aegis/packages/observability/store.py":134
+  /* "aegis/packages/observability/store.py":149
  *         from datetime import datetime, timezone
  *         report.audit.stored_at = datetime.now(timezone.utc).isoformat()
  *         if self.project_id:             # <<<<<<<<<<<<<<
  *             report.context.project_id = self.project_id
  * 
 */
-  __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_project_id); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 134, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_4);
-  __pyx_t_2 = __Pyx_PyObject_IsTrue(__pyx_t_4); if (unlikely((__pyx_t_2 < 0))) __PYX_ERR(0, 134, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_project_id); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 149, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_9);
+  __pyx_t_2 = __Pyx_PyObject_IsTrue(__pyx_t_9); if (unlikely((__pyx_t_2 < 0))) __PYX_ERR(0, 149, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
   if (__pyx_t_2) {
 
-    /* "aegis/packages/observability/store.py":135
+    /* "aegis/packages/observability/store.py":150
  *         report.audit.stored_at = datetime.now(timezone.utc).isoformat()
  *         if self.project_id:
  *             report.context.project_id = self.project_id             # <<<<<<<<<<<<<<
  * 
  *         try:
 */
-    __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_project_id); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 135, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_4);
-    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_report, __pyx_mstate_global->__pyx_n_u_context); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 135, __pyx_L1_error)
+    __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_project_id); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 150, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_9);
+    __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_report, __pyx_mstate_global->__pyx_n_u_context); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 150, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_1);
-    if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_project_id, __pyx_t_4) < (0)) __PYX_ERR(0, 135, __pyx_L1_error)
-    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    if (__Pyx_PyObject_SetAttrStr(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_project_id, __pyx_t_9) < (0)) __PYX_ERR(0, 150, __pyx_L1_error)
+    __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-    /* "aegis/packages/observability/store.py":134
+    /* "aegis/packages/observability/store.py":149
  *         from datetime import datetime, timezone
  *         report.audit.stored_at = datetime.now(timezone.utc).isoformat()
  *         if self.project_id:             # <<<<<<<<<<<<<<
@@ -8516,1039 +8415,694 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
 */
   }
 
-  /* "aegis/packages/observability/store.py":137
+  /* "aegis/packages/observability/store.py":152
  *             report.context.project_id = self.project_id
  * 
  *         try:             # <<<<<<<<<<<<<<
- *             import httpx
- *             async with httpx.AsyncClient(timeout=15) as client:
+ *             exec_id = getattr(report, "execution_id", "") or (report.context.execution_id if hasattr(report, "context") else "unknown")
+ *             client = self._get_client()
 */
   {
-    __Pyx_ExceptionSave(&__pyx_t_9, &__pyx_t_12, &__pyx_t_13);
-    __Pyx_XGOTREF(__pyx_t_9);
+    __Pyx_ExceptionSave(&__pyx_t_7, &__pyx_t_12, &__pyx_t_13);
+    __Pyx_XGOTREF(__pyx_t_7);
     __Pyx_XGOTREF(__pyx_t_12);
     __Pyx_XGOTREF(__pyx_t_13);
     /*try:*/ {
 
-      /* "aegis/packages/observability/store.py":138
+      /* "aegis/packages/observability/store.py":153
  * 
  *         try:
- *             import httpx             # <<<<<<<<<<<<<<
- *             async with httpx.AsyncClient(timeout=15) as client:
- *                 res = await client.post(
+ *             exec_id = getattr(report, "execution_id", "") or (report.context.execution_id if hasattr(report, "context") else "unknown")             # <<<<<<<<<<<<<<
+ *             client = self._get_client()
+ *             res = await client.post(
 */
-      __pyx_t_14 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_httpx, 0, 0, NULL, 0); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 138, __pyx_L8_error)
-      __pyx_t_1 = __pyx_t_14;
-      __Pyx_GOTREF(__pyx_t_1);
+      __pyx_t_9 = __Pyx_GetAttr3(__pyx_cur_scope->__pyx_v_report, __pyx_mstate_global->__pyx_n_u_execution_id, __pyx_mstate_global->__pyx_kp_u__4); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 153, __pyx_L8_error)
+      __Pyx_GOTREF(__pyx_t_9);
+      __pyx_t_2 = __Pyx_PyObject_IsTrue(__pyx_t_9); if (unlikely((__pyx_t_2 < 0))) __PYX_ERR(0, 153, __pyx_L8_error)
+      if (!__pyx_t_2) {
+        __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
+      } else {
+        __Pyx_INCREF(__pyx_t_9);
+        __pyx_t_1 = __pyx_t_9;
+        __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
+        goto __pyx_L14_bool_binop_done;
+      }
+      __pyx_t_2 = __Pyx_HasAttr(__pyx_cur_scope->__pyx_v_report, __pyx_mstate_global->__pyx_n_u_context); if (unlikely(__pyx_t_2 == ((int)-1))) __PYX_ERR(0, 153, __pyx_L8_error)
+      if (__pyx_t_2) {
+        __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_report, __pyx_mstate_global->__pyx_n_u_context); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 153, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_4);
+        __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_execution_id); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 153, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_11);
+        __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+        __pyx_t_9 = __pyx_t_11;
+        __pyx_t_11 = 0;
+      } else {
+        __Pyx_INCREF(__pyx_mstate_global->__pyx_n_u_unknown);
+        __pyx_t_9 = __pyx_mstate_global->__pyx_n_u_unknown;
+      }
+      __Pyx_INCREF(__pyx_t_9);
+      __pyx_t_1 = __pyx_t_9;
+      __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
+      __pyx_L14_bool_binop_done:;
       __Pyx_GIVEREF(__pyx_t_1);
-      __pyx_cur_scope->__pyx_v_httpx = __pyx_t_1;
+      __pyx_cur_scope->__pyx_v_exec_id = __pyx_t_1;
       __pyx_t_1 = 0;
 
-      /* "aegis/packages/observability/store.py":139
+      /* "aegis/packages/observability/store.py":154
  *         try:
- *             import httpx
- *             async with httpx.AsyncClient(timeout=15) as client:             # <<<<<<<<<<<<<<
- *                 res = await client.post(
- *                     f"{self.base_url}/api/sdk/executions",
+ *             exec_id = getattr(report, "execution_id", "") or (report.context.execution_id if hasattr(report, "context") else "unknown")
+ *             client = self._get_client()             # <<<<<<<<<<<<<<
+ *             res = await client.post(
+ *                 f"{self.base_url}/api/sdk/executions",
 */
-      /*with:*/ {
-        __pyx_t_4 = __pyx_cur_scope->__pyx_v_httpx;
-        __Pyx_INCREF(__pyx_t_4);
+      __pyx_t_9 = __pyx_cur_scope->__pyx_v_self;
+      __Pyx_INCREF(__pyx_t_9);
+      __pyx_t_5 = 0;
+      {
+        PyObject *__pyx_callargs[2] = {__pyx_t_9, NULL};
+        __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get_client, __pyx_callargs+__pyx_t_5, (1-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+        __Pyx_XDECREF(__pyx_t_9); __pyx_t_9 = 0;
+        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 154, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_1);
+      }
+      __Pyx_GIVEREF(__pyx_t_1);
+      __pyx_cur_scope->__pyx_v_client = __pyx_t_1;
+      __pyx_t_1 = 0;
+
+      /* "aegis/packages/observability/store.py":155
+ *             exec_id = getattr(report, "execution_id", "") or (report.context.execution_id if hasattr(report, "context") else "unknown")
+ *             client = self._get_client()
+ *             res = await client.post(             # <<<<<<<<<<<<<<
+ *                 f"{self.base_url}/api/sdk/executions",
+ *                 headers={"Authorization": f"Bearer {self.sdk_token}"},
+*/
+      __pyx_t_9 = __pyx_cur_scope->__pyx_v_client;
+      __Pyx_INCREF(__pyx_t_9);
+
+      /* "aegis/packages/observability/store.py":156
+ *             client = self._get_client()
+ *             res = await client.post(
+ *                 f"{self.base_url}/api/sdk/executions",             # <<<<<<<<<<<<<<
+ *                 headers={"Authorization": f"Bearer {self.sdk_token}"},
+ *                 json=report.to_dict()
+*/
+      __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 156, __pyx_L8_error)
+      __Pyx_GOTREF(__pyx_t_11);
+      __pyx_t_4 = __Pyx_PyObject_FormatSimple(__pyx_t_11, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 156, __pyx_L8_error)
+      __Pyx_GOTREF(__pyx_t_4);
+      __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+      __pyx_t_11 = __Pyx_PyUnicode_Concat__Pyx_ReferenceSharing_OwnStrongReferenceInPlace(__pyx_t_4, __pyx_mstate_global->__pyx_kp_u_api_sdk_executions); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 156, __pyx_L8_error)
+      __Pyx_GOTREF(__pyx_t_11);
+      __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+
+      /* "aegis/packages/observability/store.py":157
+ *             res = await client.post(
+ *                 f"{self.base_url}/api/sdk/executions",
+ *                 headers={"Authorization": f"Bearer {self.sdk_token}"},             # <<<<<<<<<<<<<<
+ *                 json=report.to_dict()
+ *             )
+*/
+      __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 157, __pyx_L8_error)
+      __Pyx_GOTREF(__pyx_t_4);
+      __pyx_t_10 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 157, __pyx_L8_error)
+      __Pyx_GOTREF(__pyx_t_10);
+      __pyx_t_14 = __Pyx_PyObject_FormatSimple(__pyx_t_10, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 157, __pyx_L8_error)
+      __Pyx_GOTREF(__pyx_t_14);
+      __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+      __pyx_t_10 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_Bearer, __pyx_t_14); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 157, __pyx_L8_error)
+      __Pyx_GOTREF(__pyx_t_10);
+      __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
+      if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_Authorization, __pyx_t_10) < (0)) __PYX_ERR(0, 157, __pyx_L8_error)
+      __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+
+      /* "aegis/packages/observability/store.py":158
+ *                 f"{self.base_url}/api/sdk/executions",
+ *                 headers={"Authorization": f"Bearer {self.sdk_token}"},
+ *                 json=report.to_dict()             # <<<<<<<<<<<<<<
+ *             )
+ *             if res.status_code == 401:
+*/
+      __pyx_t_14 = __pyx_cur_scope->__pyx_v_report;
+      __Pyx_INCREF(__pyx_t_14);
+      __pyx_t_5 = 0;
+      {
+        PyObject *__pyx_callargs[2] = {__pyx_t_14, NULL};
+        __pyx_t_10 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_to_dict, __pyx_callargs+__pyx_t_5, (1-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+        __Pyx_XDECREF(__pyx_t_14); __pyx_t_14 = 0;
+        if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 158, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_10);
+      }
+      __pyx_t_5 = 0;
+      {
+        PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 2 : 0)] = {__pyx_t_9, __pyx_t_11};
+        __pyx_t_14 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 155, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_14);
+        if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_headers, __pyx_t_4, __pyx_t_14, __pyx_callargs+2, 0) < (0)) __PYX_ERR(0, 155, __pyx_L8_error)
+        if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_json_2, __pyx_t_10, __pyx_t_14, __pyx_callargs+2, 1) < (0)) __PYX_ERR(0, 155, __pyx_L8_error)
+        __pyx_t_1 = __Pyx_Object_VectorcallMethod_CallFromBuilder((PyObject*)__pyx_mstate_global->__pyx_n_u_post, __pyx_callargs+__pyx_t_5, (2-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_14);
+        __Pyx_XDECREF(__pyx_t_9); __pyx_t_9 = 0;
+        __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+        __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+        __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+        __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
+        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 155, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_1);
+      }
+      __pyx_t_6 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_1, &__pyx_r);
+      __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+      if (likely(__pyx_t_6 == PYGEN_NEXT)) {
+        __Pyx_GOTREF(__pyx_r);
+        __Pyx_XGIVEREF(__pyx_t_7);
+        __pyx_cur_scope->__pyx_t_0 = __pyx_t_7;
+        __Pyx_XGIVEREF(__pyx_t_12);
+        __pyx_cur_scope->__pyx_t_1 = __pyx_t_12;
+        __Pyx_XGIVEREF(__pyx_t_13);
+        __pyx_cur_scope->__pyx_t_2 = __pyx_t_13;
+        __Pyx_XGIVEREF(__pyx_r);
+        __Pyx_RefNannyFinishContext();
+        __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
+        /* return from generator, awaiting value */
+        __pyx_generator->resume_label = 2;
+        return __pyx_r;
+        __pyx_L16_resume_from_await:;
+        __pyx_t_7 = __pyx_cur_scope->__pyx_t_0;
+        __pyx_cur_scope->__pyx_t_0 = 0;
+        __Pyx_XGOTREF(__pyx_t_7);
+        __pyx_t_12 = __pyx_cur_scope->__pyx_t_1;
+        __pyx_cur_scope->__pyx_t_1 = 0;
+        __Pyx_XGOTREF(__pyx_t_12);
+        __pyx_t_13 = __pyx_cur_scope->__pyx_t_2;
+        __pyx_cur_scope->__pyx_t_2 = 0;
+        __Pyx_XGOTREF(__pyx_t_13);
+        if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 155, __pyx_L8_error)
+        __pyx_t_1 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_1);
+      } else if (likely(__pyx_t_6 == PYGEN_RETURN)) {
+        __Pyx_GOTREF(__pyx_r);
+        __pyx_t_1 = __pyx_r; __pyx_r = NULL;
+      } else {
+        __Pyx_XGOTREF(__pyx_r);
+        __PYX_ERR(0, 155, __pyx_L8_error)
+      }
+      __Pyx_GIVEREF(__pyx_t_1);
+      __pyx_cur_scope->__pyx_v_res = __pyx_t_1;
+      __pyx_t_1 = 0;
+
+      /* "aegis/packages/observability/store.py":160
+ *                 json=report.to_dict()
+ *             )
+ *             if res.status_code == 401:             # <<<<<<<<<<<<<<
+ *                 await self._authenticate()
+ *                 if self.sdk_token:
+*/
+      __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_res, __pyx_mstate_global->__pyx_n_u_status_code); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 160, __pyx_L8_error)
+      __Pyx_GOTREF(__pyx_t_1);
+      __pyx_t_2 = (__Pyx_PyLong_BoolEqObjC(__pyx_t_1, __pyx_mstate_global->__pyx_int_401, 0x191, 0)); if (unlikely((__pyx_t_2 < 0))) __PYX_ERR(0, 160, __pyx_L8_error)
+      __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+      if (__pyx_t_2) {
+
+        /* "aegis/packages/observability/store.py":161
+ *             )
+ *             if res.status_code == 401:
+ *                 await self._authenticate()             # <<<<<<<<<<<<<<
+ *                 if self.sdk_token:
+ *                     res = await client.post(
+*/
+        __pyx_t_14 = __pyx_cur_scope->__pyx_v_self;
+        __Pyx_INCREF(__pyx_t_14);
         __pyx_t_5 = 0;
         {
-          PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_4, NULL};
-          __pyx_t_8 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 139, __pyx_L8_error)
-          __Pyx_GOTREF(__pyx_t_8);
-          if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_timeout, __pyx_mstate_global->__pyx_int_15, __pyx_t_8, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 139, __pyx_L8_error)
-          __pyx_t_1 = __Pyx_Object_VectorcallMethod_CallFromBuilder((PyObject*)__pyx_mstate_global->__pyx_n_u_AsyncClient, __pyx_callargs+__pyx_t_5, (1-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_8);
-          __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-          __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-          if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 139, __pyx_L8_error)
+          PyObject *__pyx_callargs[2] = {__pyx_t_14, NULL};
+          __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_authenticate, __pyx_callargs+__pyx_t_5, (1-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+          __Pyx_XDECREF(__pyx_t_14); __pyx_t_14 = 0;
+          if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 161, __pyx_L8_error)
           __Pyx_GOTREF(__pyx_t_1);
         }
-        __pyx_t_14 = __Pyx_PyObject_LookupSpecial(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_aexit); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 139, __pyx_L8_error)
-        __Pyx_GOTREF(__pyx_t_14);
-        __pyx_t_4 = NULL;
-        __pyx_t_11 = __Pyx_PyObject_LookupSpecial(__pyx_t_1, __pyx_mstate_global->__pyx_n_u_aenter); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 139, __pyx_L14_error)
-        __Pyx_GOTREF(__pyx_t_11);
-        __pyx_t_5 = 1;
-        #if CYTHON_UNPACK_METHODS
-        if (likely(PyMethod_Check(__pyx_t_11))) {
-          __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_11);
-          assert(__pyx_t_4);
-          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_11);
-          __Pyx_INCREF(__pyx_t_4);
-          __Pyx_INCREF(__pyx__function);
-          __Pyx_DECREF_SET(__pyx_t_11, __pyx__function);
-          __pyx_t_5 = 0;
-        }
-        #endif
-        {
-          PyObject *__pyx_callargs[2] = {__pyx_t_4, NULL};
-          __pyx_t_8 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_11, __pyx_callargs+__pyx_t_5, (1-__pyx_t_5) | (__pyx_t_5*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-          __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-          __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-          if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 139, __pyx_L14_error)
-          __Pyx_GOTREF(__pyx_t_8);
-        }
-        __pyx_t_6 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_8, &__pyx_r);
-        __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
+        __pyx_t_6 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_1, &__pyx_r);
+        __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
         if (likely(__pyx_t_6 == PYGEN_NEXT)) {
           __Pyx_GOTREF(__pyx_r);
-          __Pyx_XGIVEREF(__pyx_t_1);
-          __pyx_cur_scope->__pyx_t_0 = __pyx_t_1;
-          __Pyx_XGIVEREF(__pyx_t_9);
-          __pyx_cur_scope->__pyx_t_1 = __pyx_t_9;
+          __Pyx_XGIVEREF(__pyx_t_7);
+          __pyx_cur_scope->__pyx_t_0 = __pyx_t_7;
           __Pyx_XGIVEREF(__pyx_t_12);
-          __pyx_cur_scope->__pyx_t_2 = __pyx_t_12;
+          __pyx_cur_scope->__pyx_t_1 = __pyx_t_12;
           __Pyx_XGIVEREF(__pyx_t_13);
-          __pyx_cur_scope->__pyx_t_3 = __pyx_t_13;
-          __Pyx_XGIVEREF(__pyx_t_14);
-          __pyx_cur_scope->__pyx_t_4 = __pyx_t_14;
+          __pyx_cur_scope->__pyx_t_2 = __pyx_t_13;
           __Pyx_XGIVEREF(__pyx_r);
           __Pyx_RefNannyFinishContext();
           __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
           /* return from generator, awaiting value */
-          __pyx_generator->resume_label = 2;
+          __pyx_generator->resume_label = 3;
           return __pyx_r;
-          __pyx_L15_resume_from_await:;
-          __pyx_t_1 = __pyx_cur_scope->__pyx_t_0;
+          __pyx_L18_resume_from_await:;
+          __pyx_t_7 = __pyx_cur_scope->__pyx_t_0;
           __pyx_cur_scope->__pyx_t_0 = 0;
-          __Pyx_XGOTREF(__pyx_t_1);
-          __pyx_t_9 = __pyx_cur_scope->__pyx_t_1;
+          __Pyx_XGOTREF(__pyx_t_7);
+          __pyx_t_12 = __pyx_cur_scope->__pyx_t_1;
           __pyx_cur_scope->__pyx_t_1 = 0;
-          __Pyx_XGOTREF(__pyx_t_9);
-          __pyx_t_12 = __pyx_cur_scope->__pyx_t_2;
-          __pyx_cur_scope->__pyx_t_2 = 0;
           __Pyx_XGOTREF(__pyx_t_12);
-          __pyx_t_13 = __pyx_cur_scope->__pyx_t_3;
-          __pyx_cur_scope->__pyx_t_3 = 0;
+          __pyx_t_13 = __pyx_cur_scope->__pyx_t_2;
+          __pyx_cur_scope->__pyx_t_2 = 0;
           __Pyx_XGOTREF(__pyx_t_13);
-          __pyx_t_14 = __pyx_cur_scope->__pyx_t_4;
-          __pyx_cur_scope->__pyx_t_4 = 0;
-          __Pyx_XGOTREF(__pyx_t_14);
-          if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 139, __pyx_L14_error)
-          __pyx_t_8 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_8);
+          if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 161, __pyx_L8_error)
         } else if (likely(__pyx_t_6 == PYGEN_RETURN)) {
           __Pyx_GOTREF(__pyx_r);
-          __pyx_t_8 = __pyx_r; __pyx_r = NULL;
+          __Pyx_DECREF(__pyx_r); __pyx_r = 0;
         } else {
           __Pyx_XGOTREF(__pyx_r);
-          __PYX_ERR(0, 139, __pyx_L14_error)
+          __PYX_ERR(0, 161, __pyx_L8_error)
         }
-        __pyx_t_11 = __pyx_t_8;
-        __pyx_t_8 = 0;
+
+        /* "aegis/packages/observability/store.py":162
+ *             if res.status_code == 401:
+ *                 await self._authenticate()
+ *                 if self.sdk_token:             # <<<<<<<<<<<<<<
+ *                     res = await client.post(
+ *                         f"{self.base_url}/api/sdk/executions",
+*/
+        __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 162, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_1);
+        __pyx_t_2 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_2 < 0))) __PYX_ERR(0, 162, __pyx_L8_error)
         __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-        /*try:*/ {
+        if (__pyx_t_2) {
+
+          /* "aegis/packages/observability/store.py":163
+ *                 await self._authenticate()
+ *                 if self.sdk_token:
+ *                     res = await client.post(             # <<<<<<<<<<<<<<
+ *                         f"{self.base_url}/api/sdk/executions",
+ *                         headers={"Authorization": f"Bearer {self.sdk_token}"},
+*/
+          __pyx_t_14 = __pyx_cur_scope->__pyx_v_client;
+          __Pyx_INCREF(__pyx_t_14);
+
+          /* "aegis/packages/observability/store.py":164
+ *                 if self.sdk_token:
+ *                     res = await client.post(
+ *                         f"{self.base_url}/api/sdk/executions",             # <<<<<<<<<<<<<<
+ *                         headers={"Authorization": f"Bearer {self.sdk_token}"},
+ *                         json=report.to_dict()
+*/
+          __pyx_t_10 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 164, __pyx_L8_error)
+          __Pyx_GOTREF(__pyx_t_10);
+          __pyx_t_4 = __Pyx_PyObject_FormatSimple(__pyx_t_10, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 164, __pyx_L8_error)
+          __Pyx_GOTREF(__pyx_t_4);
+          __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+          __pyx_t_10 = __Pyx_PyUnicode_Concat__Pyx_ReferenceSharing_OwnStrongReferenceInPlace(__pyx_t_4, __pyx_mstate_global->__pyx_kp_u_api_sdk_executions); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 164, __pyx_L8_error)
+          __Pyx_GOTREF(__pyx_t_10);
+          __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+
+          /* "aegis/packages/observability/store.py":165
+ *                     res = await client.post(
+ *                         f"{self.base_url}/api/sdk/executions",
+ *                         headers={"Authorization": f"Bearer {self.sdk_token}"},             # <<<<<<<<<<<<<<
+ *                         json=report.to_dict()
+ *                     )
+*/
+          __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 165, __pyx_L8_error)
+          __Pyx_GOTREF(__pyx_t_4);
+          __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 165, __pyx_L8_error)
+          __Pyx_GOTREF(__pyx_t_11);
+          __pyx_t_9 = __Pyx_PyObject_FormatSimple(__pyx_t_11, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 165, __pyx_L8_error)
+          __Pyx_GOTREF(__pyx_t_9);
+          __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+          __pyx_t_11 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_Bearer, __pyx_t_9); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 165, __pyx_L8_error)
+          __Pyx_GOTREF(__pyx_t_11);
+          __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
+          if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_Authorization, __pyx_t_11) < (0)) __PYX_ERR(0, 165, __pyx_L8_error)
+          __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+
+          /* "aegis/packages/observability/store.py":166
+ *                         f"{self.base_url}/api/sdk/executions",
+ *                         headers={"Authorization": f"Bearer {self.sdk_token}"},
+ *                         json=report.to_dict()             # <<<<<<<<<<<<<<
+ *                     )
+ *             if res.status_code not in (200, 201):
+*/
+          __pyx_t_9 = __pyx_cur_scope->__pyx_v_report;
+          __Pyx_INCREF(__pyx_t_9);
+          __pyx_t_5 = 0;
           {
-            __Pyx_ExceptionSave(&__pyx_t_15, &__pyx_t_16, &__pyx_t_17);
-            __Pyx_XGOTREF(__pyx_t_15);
-            __Pyx_XGOTREF(__pyx_t_16);
-            __Pyx_XGOTREF(__pyx_t_17);
-            /*try:*/ {
-              __Pyx_GIVEREF(__pyx_t_11);
-              __pyx_cur_scope->__pyx_v_client = __pyx_t_11;
-              __pyx_t_11 = 0;
-
-              /* "aegis/packages/observability/store.py":140
- *             import httpx
- *             async with httpx.AsyncClient(timeout=15) as client:
- *                 res = await client.post(             # <<<<<<<<<<<<<<
- *                     f"{self.base_url}/api/sdk/executions",
- *                     headers={"Authorization": f"Bearer {self.sdk_token}"},
-*/
-              __pyx_t_1 = __pyx_cur_scope->__pyx_v_client;
-              __Pyx_INCREF(__pyx_t_1);
-
-              /* "aegis/packages/observability/store.py":141
- *             async with httpx.AsyncClient(timeout=15) as client:
- *                 res = await client.post(
- *                     f"{self.base_url}/api/sdk/executions",             # <<<<<<<<<<<<<<
- *                     headers={"Authorization": f"Bearer {self.sdk_token}"},
- *                     json=report.to_dict()
-*/
-              __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 141, __pyx_L19_error)
-              __Pyx_GOTREF(__pyx_t_8);
-              __pyx_t_4 = __Pyx_PyObject_FormatSimple(__pyx_t_8, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 141, __pyx_L19_error)
-              __Pyx_GOTREF(__pyx_t_4);
-              __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-              __pyx_t_8 = __Pyx_PyUnicode_Concat__Pyx_ReferenceSharing_OwnStrongReferenceInPlace(__pyx_t_4, __pyx_mstate_global->__pyx_kp_u_api_sdk_executions); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 141, __pyx_L19_error)
-              __Pyx_GOTREF(__pyx_t_8);
-              __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-
-              /* "aegis/packages/observability/store.py":142
- *                 res = await client.post(
- *                     f"{self.base_url}/api/sdk/executions",
- *                     headers={"Authorization": f"Bearer {self.sdk_token}"},             # <<<<<<<<<<<<<<
- *                     json=report.to_dict()
- *                 )
-*/
-              __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 142, __pyx_L19_error)
-              __Pyx_GOTREF(__pyx_t_4);
-              __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 142, __pyx_L19_error)
-              __Pyx_GOTREF(__pyx_t_7);
-              __pyx_t_18 = __Pyx_PyObject_FormatSimple(__pyx_t_7, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 142, __pyx_L19_error)
-              __Pyx_GOTREF(__pyx_t_18);
-              __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-              __pyx_t_7 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_Bearer, __pyx_t_18); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 142, __pyx_L19_error)
-              __Pyx_GOTREF(__pyx_t_7);
-              __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
-              if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_Authorization, __pyx_t_7) < (0)) __PYX_ERR(0, 142, __pyx_L19_error)
-              __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-
-              /* "aegis/packages/observability/store.py":143
- *                     f"{self.base_url}/api/sdk/executions",
- *                     headers={"Authorization": f"Bearer {self.sdk_token}"},
- *                     json=report.to_dict()             # <<<<<<<<<<<<<<
- *                 )
- *                 if res.status_code == 401:
-*/
-              __pyx_t_18 = __pyx_cur_scope->__pyx_v_report;
-              __Pyx_INCREF(__pyx_t_18);
-              __pyx_t_5 = 0;
-              {
-                PyObject *__pyx_callargs[2] = {__pyx_t_18, NULL};
-                __pyx_t_7 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_to_dict, __pyx_callargs+__pyx_t_5, (1-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-                __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
-                if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 143, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_7);
-              }
-              __pyx_t_5 = 0;
-              {
-                PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 2 : 0)] = {__pyx_t_1, __pyx_t_8};
-                __pyx_t_18 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 140, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_18);
-                if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_headers, __pyx_t_4, __pyx_t_18, __pyx_callargs+2, 0) < (0)) __PYX_ERR(0, 140, __pyx_L19_error)
-                if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_json_2, __pyx_t_7, __pyx_t_18, __pyx_callargs+2, 1) < (0)) __PYX_ERR(0, 140, __pyx_L19_error)
-                __pyx_t_11 = __Pyx_Object_VectorcallMethod_CallFromBuilder((PyObject*)__pyx_mstate_global->__pyx_n_u_post, __pyx_callargs+__pyx_t_5, (2-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_18);
-                __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
-                __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-                __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-                __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-                __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
-                if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 140, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_11);
-              }
-              __pyx_t_6 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_11, &__pyx_r);
-              __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-              if (likely(__pyx_t_6 == PYGEN_NEXT)) {
-                __Pyx_GOTREF(__pyx_r);
-                __Pyx_XGIVEREF(__pyx_t_9);
-                __pyx_cur_scope->__pyx_t_0 = __pyx_t_9;
-                __Pyx_XGIVEREF(__pyx_t_12);
-                __pyx_cur_scope->__pyx_t_1 = __pyx_t_12;
-                __Pyx_XGIVEREF(__pyx_t_13);
-                __pyx_cur_scope->__pyx_t_2 = __pyx_t_13;
-                __Pyx_XGIVEREF(__pyx_t_14);
-                __pyx_cur_scope->__pyx_t_3 = __pyx_t_14;
-                __Pyx_XGIVEREF(__pyx_t_15);
-                __pyx_cur_scope->__pyx_t_4 = __pyx_t_15;
-                __Pyx_XGIVEREF(__pyx_t_16);
-                __pyx_cur_scope->__pyx_t_5 = __pyx_t_16;
-                __Pyx_XGIVEREF(__pyx_t_17);
-                __pyx_cur_scope->__pyx_t_6 = __pyx_t_17;
-                __Pyx_XGIVEREF(__pyx_r);
-                __Pyx_RefNannyFinishContext();
-                __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
-                /* return from generator, awaiting value */
-                __pyx_generator->resume_label = 3;
-                return __pyx_r;
-                __pyx_L25_resume_from_await:;
-                __pyx_t_9 = __pyx_cur_scope->__pyx_t_0;
-                __pyx_cur_scope->__pyx_t_0 = 0;
-                __Pyx_XGOTREF(__pyx_t_9);
-                __pyx_t_12 = __pyx_cur_scope->__pyx_t_1;
-                __pyx_cur_scope->__pyx_t_1 = 0;
-                __Pyx_XGOTREF(__pyx_t_12);
-                __pyx_t_13 = __pyx_cur_scope->__pyx_t_2;
-                __pyx_cur_scope->__pyx_t_2 = 0;
-                __Pyx_XGOTREF(__pyx_t_13);
-                __pyx_t_14 = __pyx_cur_scope->__pyx_t_3;
-                __pyx_cur_scope->__pyx_t_3 = 0;
-                __Pyx_XGOTREF(__pyx_t_14);
-                __pyx_t_15 = __pyx_cur_scope->__pyx_t_4;
-                __pyx_cur_scope->__pyx_t_4 = 0;
-                __Pyx_XGOTREF(__pyx_t_15);
-                __pyx_t_16 = __pyx_cur_scope->__pyx_t_5;
-                __pyx_cur_scope->__pyx_t_5 = 0;
-                __Pyx_XGOTREF(__pyx_t_16);
-                __pyx_t_17 = __pyx_cur_scope->__pyx_t_6;
-                __pyx_cur_scope->__pyx_t_6 = 0;
-                __Pyx_XGOTREF(__pyx_t_17);
-                if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 140, __pyx_L19_error)
-                __pyx_t_11 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_11);
-              } else if (likely(__pyx_t_6 == PYGEN_RETURN)) {
-                __Pyx_GOTREF(__pyx_r);
-                __pyx_t_11 = __pyx_r; __pyx_r = NULL;
-              } else {
-                __Pyx_XGOTREF(__pyx_r);
-                __PYX_ERR(0, 140, __pyx_L19_error)
-              }
-              __Pyx_GIVEREF(__pyx_t_11);
-              __pyx_cur_scope->__pyx_v_res = __pyx_t_11;
-              __pyx_t_11 = 0;
-
-              /* "aegis/packages/observability/store.py":145
- *                     json=report.to_dict()
- *                 )
- *                 if res.status_code == 401:             # <<<<<<<<<<<<<<
- *                     await self._authenticate()
- *                     if self.sdk_token:
-*/
-              __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_res, __pyx_mstate_global->__pyx_n_u_status_code); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 145, __pyx_L19_error)
-              __Pyx_GOTREF(__pyx_t_11);
-              __pyx_t_2 = (__Pyx_PyLong_BoolEqObjC(__pyx_t_11, __pyx_mstate_global->__pyx_int_401, 0x191, 0)); if (unlikely((__pyx_t_2 < 0))) __PYX_ERR(0, 145, __pyx_L19_error)
-              __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-              if (__pyx_t_2) {
-
-                /* "aegis/packages/observability/store.py":146
- *                 )
- *                 if res.status_code == 401:
- *                     await self._authenticate()             # <<<<<<<<<<<<<<
- *                     if self.sdk_token:
- *                         res = await client.post(
-*/
-                __pyx_t_18 = __pyx_cur_scope->__pyx_v_self;
-                __Pyx_INCREF(__pyx_t_18);
-                __pyx_t_5 = 0;
-                {
-                  PyObject *__pyx_callargs[2] = {__pyx_t_18, NULL};
-                  __pyx_t_11 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_authenticate, __pyx_callargs+__pyx_t_5, (1-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-                  __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
-                  if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 146, __pyx_L19_error)
-                  __Pyx_GOTREF(__pyx_t_11);
-                }
-                __pyx_t_6 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_11, &__pyx_r);
-                __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-                if (likely(__pyx_t_6 == PYGEN_NEXT)) {
-                  __Pyx_GOTREF(__pyx_r);
-                  __Pyx_XGIVEREF(__pyx_t_9);
-                  __pyx_cur_scope->__pyx_t_0 = __pyx_t_9;
-                  __Pyx_XGIVEREF(__pyx_t_12);
-                  __pyx_cur_scope->__pyx_t_1 = __pyx_t_12;
-                  __Pyx_XGIVEREF(__pyx_t_13);
-                  __pyx_cur_scope->__pyx_t_2 = __pyx_t_13;
-                  __Pyx_XGIVEREF(__pyx_t_14);
-                  __pyx_cur_scope->__pyx_t_3 = __pyx_t_14;
-                  __Pyx_XGIVEREF(__pyx_t_15);
-                  __pyx_cur_scope->__pyx_t_4 = __pyx_t_15;
-                  __Pyx_XGIVEREF(__pyx_t_16);
-                  __pyx_cur_scope->__pyx_t_5 = __pyx_t_16;
-                  __Pyx_XGIVEREF(__pyx_t_17);
-                  __pyx_cur_scope->__pyx_t_6 = __pyx_t_17;
-                  __Pyx_XGIVEREF(__pyx_r);
-                  __Pyx_RefNannyFinishContext();
-                  __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
-                  /* return from generator, awaiting value */
-                  __pyx_generator->resume_label = 4;
-                  return __pyx_r;
-                  __pyx_L27_resume_from_await:;
-                  __pyx_t_9 = __pyx_cur_scope->__pyx_t_0;
-                  __pyx_cur_scope->__pyx_t_0 = 0;
-                  __Pyx_XGOTREF(__pyx_t_9);
-                  __pyx_t_12 = __pyx_cur_scope->__pyx_t_1;
-                  __pyx_cur_scope->__pyx_t_1 = 0;
-                  __Pyx_XGOTREF(__pyx_t_12);
-                  __pyx_t_13 = __pyx_cur_scope->__pyx_t_2;
-                  __pyx_cur_scope->__pyx_t_2 = 0;
-                  __Pyx_XGOTREF(__pyx_t_13);
-                  __pyx_t_14 = __pyx_cur_scope->__pyx_t_3;
-                  __pyx_cur_scope->__pyx_t_3 = 0;
-                  __Pyx_XGOTREF(__pyx_t_14);
-                  __pyx_t_15 = __pyx_cur_scope->__pyx_t_4;
-                  __pyx_cur_scope->__pyx_t_4 = 0;
-                  __Pyx_XGOTREF(__pyx_t_15);
-                  __pyx_t_16 = __pyx_cur_scope->__pyx_t_5;
-                  __pyx_cur_scope->__pyx_t_5 = 0;
-                  __Pyx_XGOTREF(__pyx_t_16);
-                  __pyx_t_17 = __pyx_cur_scope->__pyx_t_6;
-                  __pyx_cur_scope->__pyx_t_6 = 0;
-                  __Pyx_XGOTREF(__pyx_t_17);
-                  if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 146, __pyx_L19_error)
-                } else if (likely(__pyx_t_6 == PYGEN_RETURN)) {
-                  __Pyx_GOTREF(__pyx_r);
-                  __Pyx_DECREF(__pyx_r); __pyx_r = 0;
-                } else {
-                  __Pyx_XGOTREF(__pyx_r);
-                  __PYX_ERR(0, 146, __pyx_L19_error)
-                }
-
-                /* "aegis/packages/observability/store.py":147
- *                 if res.status_code == 401:
- *                     await self._authenticate()
- *                     if self.sdk_token:             # <<<<<<<<<<<<<<
- *                         res = await client.post(
- *                             f"{self.base_url}/api/sdk/executions",
-*/
-                __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 147, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_11);
-                __pyx_t_2 = __Pyx_PyObject_IsTrue(__pyx_t_11); if (unlikely((__pyx_t_2 < 0))) __PYX_ERR(0, 147, __pyx_L19_error)
-                __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-                if (__pyx_t_2) {
-
-                  /* "aegis/packages/observability/store.py":148
- *                     await self._authenticate()
- *                     if self.sdk_token:
- *                         res = await client.post(             # <<<<<<<<<<<<<<
- *                             f"{self.base_url}/api/sdk/executions",
- *                             headers={"Authorization": f"Bearer {self.sdk_token}"},
-*/
-                  __pyx_t_18 = __pyx_cur_scope->__pyx_v_client;
-                  __Pyx_INCREF(__pyx_t_18);
-
-                  /* "aegis/packages/observability/store.py":149
- *                     if self.sdk_token:
- *                         res = await client.post(
- *                             f"{self.base_url}/api/sdk/executions",             # <<<<<<<<<<<<<<
- *                             headers={"Authorization": f"Bearer {self.sdk_token}"},
- *                             json=report.to_dict()
-*/
-                  __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_base_url); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 149, __pyx_L19_error)
-                  __Pyx_GOTREF(__pyx_t_7);
-                  __pyx_t_4 = __Pyx_PyObject_FormatSimple(__pyx_t_7, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 149, __pyx_L19_error)
-                  __Pyx_GOTREF(__pyx_t_4);
-                  __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-                  __pyx_t_7 = __Pyx_PyUnicode_Concat__Pyx_ReferenceSharing_OwnStrongReferenceInPlace(__pyx_t_4, __pyx_mstate_global->__pyx_kp_u_api_sdk_executions); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 149, __pyx_L19_error)
-                  __Pyx_GOTREF(__pyx_t_7);
-                  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-
-                  /* "aegis/packages/observability/store.py":150
- *                         res = await client.post(
- *                             f"{self.base_url}/api/sdk/executions",
- *                             headers={"Authorization": f"Bearer {self.sdk_token}"},             # <<<<<<<<<<<<<<
- *                             json=report.to_dict()
- *                         )
-*/
-                  __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 150, __pyx_L19_error)
-                  __Pyx_GOTREF(__pyx_t_4);
-                  __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_sdk_token); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 150, __pyx_L19_error)
-                  __Pyx_GOTREF(__pyx_t_8);
-                  __pyx_t_1 = __Pyx_PyObject_FormatSimple(__pyx_t_8, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 150, __pyx_L19_error)
-                  __Pyx_GOTREF(__pyx_t_1);
-                  __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-                  __pyx_t_8 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_Bearer, __pyx_t_1); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 150, __pyx_L19_error)
-                  __Pyx_GOTREF(__pyx_t_8);
-                  __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-                  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_Authorization, __pyx_t_8) < (0)) __PYX_ERR(0, 150, __pyx_L19_error)
-                  __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-
-                  /* "aegis/packages/observability/store.py":151
- *                             f"{self.base_url}/api/sdk/executions",
- *                             headers={"Authorization": f"Bearer {self.sdk_token}"},
- *                             json=report.to_dict()             # <<<<<<<<<<<<<<
- *                         )
- *                 if res.status_code not in (200, 201):
-*/
-                  __pyx_t_1 = __pyx_cur_scope->__pyx_v_report;
-                  __Pyx_INCREF(__pyx_t_1);
-                  __pyx_t_5 = 0;
-                  {
-                    PyObject *__pyx_callargs[2] = {__pyx_t_1, NULL};
-                    __pyx_t_8 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_to_dict, __pyx_callargs+__pyx_t_5, (1-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-                    __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
-                    if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 151, __pyx_L19_error)
-                    __Pyx_GOTREF(__pyx_t_8);
-                  }
-                  __pyx_t_5 = 0;
-                  {
-                    PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 2 : 0)] = {__pyx_t_18, __pyx_t_7};
-                    __pyx_t_1 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 148, __pyx_L19_error)
-                    __Pyx_GOTREF(__pyx_t_1);
-                    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_headers, __pyx_t_4, __pyx_t_1, __pyx_callargs+2, 0) < (0)) __PYX_ERR(0, 148, __pyx_L19_error)
-                    if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_json_2, __pyx_t_8, __pyx_t_1, __pyx_callargs+2, 1) < (0)) __PYX_ERR(0, 148, __pyx_L19_error)
-                    __pyx_t_11 = __Pyx_Object_VectorcallMethod_CallFromBuilder((PyObject*)__pyx_mstate_global->__pyx_n_u_post, __pyx_callargs+__pyx_t_5, (2-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_1);
-                    __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
-                    __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-                    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-                    __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-                    __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-                    if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 148, __pyx_L19_error)
-                    __Pyx_GOTREF(__pyx_t_11);
-                  }
-                  __pyx_t_6 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_11, &__pyx_r);
-                  __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-                  if (likely(__pyx_t_6 == PYGEN_NEXT)) {
-                    __Pyx_GOTREF(__pyx_r);
-                    __Pyx_XGIVEREF(__pyx_t_9);
-                    __pyx_cur_scope->__pyx_t_0 = __pyx_t_9;
-                    __Pyx_XGIVEREF(__pyx_t_12);
-                    __pyx_cur_scope->__pyx_t_1 = __pyx_t_12;
-                    __Pyx_XGIVEREF(__pyx_t_13);
-                    __pyx_cur_scope->__pyx_t_2 = __pyx_t_13;
-                    __Pyx_XGIVEREF(__pyx_t_14);
-                    __pyx_cur_scope->__pyx_t_3 = __pyx_t_14;
-                    __Pyx_XGIVEREF(__pyx_t_15);
-                    __pyx_cur_scope->__pyx_t_4 = __pyx_t_15;
-                    __Pyx_XGIVEREF(__pyx_t_16);
-                    __pyx_cur_scope->__pyx_t_5 = __pyx_t_16;
-                    __Pyx_XGIVEREF(__pyx_t_17);
-                    __pyx_cur_scope->__pyx_t_6 = __pyx_t_17;
-                    __Pyx_XGIVEREF(__pyx_r);
-                    __Pyx_RefNannyFinishContext();
-                    __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
-                    /* return from generator, awaiting value */
-                    __pyx_generator->resume_label = 5;
-                    return __pyx_r;
-                    __pyx_L29_resume_from_await:;
-                    __pyx_t_9 = __pyx_cur_scope->__pyx_t_0;
-                    __pyx_cur_scope->__pyx_t_0 = 0;
-                    __Pyx_XGOTREF(__pyx_t_9);
-                    __pyx_t_12 = __pyx_cur_scope->__pyx_t_1;
-                    __pyx_cur_scope->__pyx_t_1 = 0;
-                    __Pyx_XGOTREF(__pyx_t_12);
-                    __pyx_t_13 = __pyx_cur_scope->__pyx_t_2;
-                    __pyx_cur_scope->__pyx_t_2 = 0;
-                    __Pyx_XGOTREF(__pyx_t_13);
-                    __pyx_t_14 = __pyx_cur_scope->__pyx_t_3;
-                    __pyx_cur_scope->__pyx_t_3 = 0;
-                    __Pyx_XGOTREF(__pyx_t_14);
-                    __pyx_t_15 = __pyx_cur_scope->__pyx_t_4;
-                    __pyx_cur_scope->__pyx_t_4 = 0;
-                    __Pyx_XGOTREF(__pyx_t_15);
-                    __pyx_t_16 = __pyx_cur_scope->__pyx_t_5;
-                    __pyx_cur_scope->__pyx_t_5 = 0;
-                    __Pyx_XGOTREF(__pyx_t_16);
-                    __pyx_t_17 = __pyx_cur_scope->__pyx_t_6;
-                    __pyx_cur_scope->__pyx_t_6 = 0;
-                    __Pyx_XGOTREF(__pyx_t_17);
-                    if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 148, __pyx_L19_error)
-                    __pyx_t_11 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_11);
-                  } else if (likely(__pyx_t_6 == PYGEN_RETURN)) {
-                    __Pyx_GOTREF(__pyx_r);
-                    __pyx_t_11 = __pyx_r; __pyx_r = NULL;
-                  } else {
-                    __Pyx_XGOTREF(__pyx_r);
-                    __PYX_ERR(0, 148, __pyx_L19_error)
-                  }
-                  __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_res);
-                  __Pyx_DECREF_SET(__pyx_cur_scope->__pyx_v_res, __pyx_t_11);
-                  __Pyx_GIVEREF(__pyx_t_11);
-                  __pyx_t_11 = 0;
-
-                  /* "aegis/packages/observability/store.py":147
- *                 if res.status_code == 401:
- *                     await self._authenticate()
- *                     if self.sdk_token:             # <<<<<<<<<<<<<<
- *                         res = await client.post(
- *                             f"{self.base_url}/api/sdk/executions",
-*/
-                }
-
-                /* "aegis/packages/observability/store.py":145
- *                     json=report.to_dict()
- *                 )
- *                 if res.status_code == 401:             # <<<<<<<<<<<<<<
- *                     await self._authenticate()
- *                     if self.sdk_token:
-*/
-              }
-
-              /* "aegis/packages/observability/store.py":153
- *                             json=report.to_dict()
- *                         )
- *                 if res.status_code not in (200, 201):             # <<<<<<<<<<<<<<
- *                     logger.error(f"[AEGIS SDK TELEMETRY FAILED] Status {res.status_code}: {res.text}")
- *                 else:
-*/
-              __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_res, __pyx_mstate_global->__pyx_n_u_status_code); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 153, __pyx_L19_error)
-              __Pyx_GOTREF(__pyx_t_11);
-              __pyx_t_3 = (__Pyx_PyLong_BoolNeObjC(__pyx_t_11, __pyx_mstate_global->__pyx_int_200, 0xC8, 0)); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 153, __pyx_L19_error)
-              if (__pyx_t_3) {
-              } else {
-                __pyx_t_2 = __pyx_t_3;
-                goto __pyx_L31_bool_binop_done;
-              }
-              __pyx_t_3 = (__Pyx_PyLong_BoolNeObjC(__pyx_t_11, __pyx_mstate_global->__pyx_int_201, 0xC9, 0)); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 153, __pyx_L19_error)
-              __pyx_t_2 = __pyx_t_3;
-              __pyx_L31_bool_binop_done:;
-              __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-              __pyx_t_3 = __pyx_t_2;
-              if (__pyx_t_3) {
-
-                /* "aegis/packages/observability/store.py":154
- *                         )
- *                 if res.status_code not in (200, 201):
- *                     logger.error(f"[AEGIS SDK TELEMETRY FAILED] Status {res.status_code}: {res.text}")             # <<<<<<<<<<<<<<
- *                 else:
- *                     logger.info(f"[AEGIS SDK TELEMETRY SUCCESS] Uploaded execution {report.execution_id} to Cloud Dashboard.")
-*/
-                __pyx_t_1 = NULL;
-                __Pyx_GetModuleGlobalName(__pyx_t_8, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 154, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_8);
-                __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_8, __pyx_mstate_global->__pyx_n_u_error); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 154, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_4);
-                __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-                __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_res, __pyx_mstate_global->__pyx_n_u_status_code); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 154, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_8);
-                __pyx_t_7 = __Pyx_PyObject_FormatSimple(__pyx_t_8, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 154, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_7);
-                __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-                __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_res, __pyx_mstate_global->__pyx_n_u_text); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 154, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_8);
-                __pyx_t_18 = __Pyx_PyObject_FormatSimple(__pyx_t_8, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 154, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_18);
-                __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-                __pyx_t_19[0] = __pyx_mstate_global->__pyx_kp_u_AEGIS_SDK_TELEMETRY_FAILED_Stat;
-                __pyx_t_19[1] = __pyx_t_7;
-                __pyx_t_19[2] = __pyx_mstate_global->__pyx_kp_u__5;
-                __pyx_t_19[3] = __pyx_t_18;
-                __pyx_t_8 = __Pyx_PyUnicode_Join(__pyx_t_19, 4, 36 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_7) + 2 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_18), 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_7) | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_18));
-                if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 154, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_8);
-                __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-                __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
-                __pyx_t_5 = 1;
-                #if CYTHON_UNPACK_METHODS
-                if (unlikely(PyMethod_Check(__pyx_t_4))) {
-                  __pyx_t_1 = PyMethod_GET_SELF(__pyx_t_4);
-                  assert(__pyx_t_1);
-                  PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_4);
-                  __Pyx_INCREF(__pyx_t_1);
-                  __Pyx_INCREF(__pyx__function);
-                  __Pyx_DECREF_SET(__pyx_t_4, __pyx__function);
-                  __pyx_t_5 = 0;
-                }
-                #endif
-                {
-                  PyObject *__pyx_callargs[2] = {__pyx_t_1, __pyx_t_8};
-                  __pyx_t_11 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_5, (2-__pyx_t_5) | (__pyx_t_5*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-                  __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
-                  __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-                  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-                  if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 154, __pyx_L19_error)
-                  __Pyx_GOTREF(__pyx_t_11);
-                }
-                __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-
-                /* "aegis/packages/observability/store.py":153
- *                             json=report.to_dict()
- *                         )
- *                 if res.status_code not in (200, 201):             # <<<<<<<<<<<<<<
- *                     logger.error(f"[AEGIS SDK TELEMETRY FAILED] Status {res.status_code}: {res.text}")
- *                 else:
-*/
-                goto __pyx_L30;
-              }
-
-              /* "aegis/packages/observability/store.py":156
- *                     logger.error(f"[AEGIS SDK TELEMETRY FAILED] Status {res.status_code}: {res.text}")
- *                 else:
- *                     logger.info(f"[AEGIS SDK TELEMETRY SUCCESS] Uploaded execution {report.execution_id} to Cloud Dashboard.")             # <<<<<<<<<<<<<<
- *         except Exception as e:
- *             logger.error(f"[AEGIS SDK TELEMETRY ERROR] {e}")
-*/
-              /*else*/ {
-                __pyx_t_4 = NULL;
-                __Pyx_GetModuleGlobalName(__pyx_t_8, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 156, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_8);
-                __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_t_8, __pyx_mstate_global->__pyx_n_u_info); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 156, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_1);
-                __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-                __pyx_t_8 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_report, __pyx_mstate_global->__pyx_n_u_execution_id); if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 156, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_8);
-                __pyx_t_18 = __Pyx_PyObject_FormatSimple(__pyx_t_8, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 156, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_18);
-                __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-                __pyx_t_20[0] = __pyx_mstate_global->__pyx_kp_u_AEGIS_SDK_TELEMETRY_SUCCESS_Upl;
-                __pyx_t_20[1] = __pyx_t_18;
-                __pyx_t_20[2] = __pyx_mstate_global->__pyx_kp_u_to_Cloud_Dashboard;
-                __pyx_t_8 = __Pyx_PyUnicode_Join(__pyx_t_20, 3, 49 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_18) + 20, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_18));
-                if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 156, __pyx_L19_error)
-                __Pyx_GOTREF(__pyx_t_8);
-                __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
-                __pyx_t_5 = 1;
-                #if CYTHON_UNPACK_METHODS
-                if (unlikely(PyMethod_Check(__pyx_t_1))) {
-                  __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_1);
-                  assert(__pyx_t_4);
-                  PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_1);
-                  __Pyx_INCREF(__pyx_t_4);
-                  __Pyx_INCREF(__pyx__function);
-                  __Pyx_DECREF_SET(__pyx_t_1, __pyx__function);
-                  __pyx_t_5 = 0;
-                }
-                #endif
-                {
-                  PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_t_8};
-                  __pyx_t_11 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_1, __pyx_callargs+__pyx_t_5, (2-__pyx_t_5) | (__pyx_t_5*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-                  __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-                  __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-                  __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-                  if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 156, __pyx_L19_error)
-                  __Pyx_GOTREF(__pyx_t_11);
-                }
-                __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-              }
-              __pyx_L30:;
-
-              /* "aegis/packages/observability/store.py":139
- *         try:
- *             import httpx
- *             async with httpx.AsyncClient(timeout=15) as client:             # <<<<<<<<<<<<<<
- *                 res = await client.post(
- *                     f"{self.base_url}/api/sdk/executions",
-*/
-            }
-            __Pyx_XDECREF(__pyx_t_15); __pyx_t_15 = 0;
-            __Pyx_XDECREF(__pyx_t_16); __pyx_t_16 = 0;
-            __Pyx_XDECREF(__pyx_t_17); __pyx_t_17 = 0;
-            goto __pyx_L24_try_end;
-            __pyx_L19_error:;
-            __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
-            __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
-            __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
-            __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-            __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
-            __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
-            /*except:*/ {
-              __Pyx_AddTraceback("aegis.packages.observability.store.AegisCloudExecutionStore.save_async", __pyx_clineno, __pyx_lineno, __pyx_filename);
-              if (__Pyx_GetException(&__pyx_t_11, &__pyx_t_1, &__pyx_t_8) < 0) __PYX_ERR(0, 139, __pyx_L21_except_error)
-              __Pyx_XGOTREF(__pyx_t_11);
-              __Pyx_XGOTREF(__pyx_t_1);
-              __Pyx_XGOTREF(__pyx_t_8);
-              __pyx_t_4 = PyTuple_Pack(3, __pyx_t_11, __pyx_t_1, __pyx_t_8); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 139, __pyx_L21_except_error)
-              __Pyx_GOTREF(__pyx_t_4);
-              __pyx_t_21 = __Pyx_PyObject_Call(__pyx_t_14, __pyx_t_4, NULL);
-              __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
-              __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-              if (unlikely(!__pyx_t_21)) __PYX_ERR(0, 139, __pyx_L21_except_error)
-              __Pyx_GOTREF(__pyx_t_21);
-              __pyx_t_6 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_21, &__pyx_r);
-              __Pyx_DECREF(__pyx_t_21); __pyx_t_21 = 0;
-              if (likely(__pyx_t_6 == PYGEN_NEXT)) {
-                __Pyx_GOTREF(__pyx_r);
-                __Pyx_XGIVEREF(__pyx_t_1);
-                __pyx_cur_scope->__pyx_t_0 = __pyx_t_1;
-                __Pyx_XGIVEREF(__pyx_t_8);
-                __pyx_cur_scope->__pyx_t_1 = __pyx_t_8;
-                __Pyx_XGIVEREF(__pyx_t_9);
-                __pyx_cur_scope->__pyx_t_2 = __pyx_t_9;
-                __Pyx_XGIVEREF(__pyx_t_11);
-                __pyx_cur_scope->__pyx_t_3 = __pyx_t_11;
-                __Pyx_XGIVEREF(__pyx_t_12);
-                __pyx_cur_scope->__pyx_t_4 = __pyx_t_12;
-                __Pyx_XGIVEREF(__pyx_t_13);
-                __pyx_cur_scope->__pyx_t_5 = __pyx_t_13;
-                __Pyx_XGIVEREF(__pyx_t_14);
-                __pyx_cur_scope->__pyx_t_6 = __pyx_t_14;
-                __Pyx_XGIVEREF(__pyx_t_15);
-                __pyx_cur_scope->__pyx_t_7 = __pyx_t_15;
-                __Pyx_XGIVEREF(__pyx_t_16);
-                __pyx_cur_scope->__pyx_t_8 = __pyx_t_16;
-                __Pyx_XGIVEREF(__pyx_t_17);
-                __pyx_cur_scope->__pyx_t_9 = __pyx_t_17;
-                __Pyx_XGIVEREF(__pyx_t_21);
-                __pyx_cur_scope->__pyx_t_10 = __pyx_t_21;
-                __Pyx_XGIVEREF(__pyx_r);
-                __Pyx_RefNannyFinishContext();
-                __Pyx_Coroutine_SwapException(__pyx_generator);
-                /* return from generator, awaiting value */
-                __pyx_generator->resume_label = 6;
-                return __pyx_r;
-                __pyx_L36_resume_from_await:;
-                __pyx_t_1 = __pyx_cur_scope->__pyx_t_0;
-                __pyx_cur_scope->__pyx_t_0 = 0;
-                __Pyx_XGOTREF(__pyx_t_1);
-                __pyx_t_8 = __pyx_cur_scope->__pyx_t_1;
-                __pyx_cur_scope->__pyx_t_1 = 0;
-                __Pyx_XGOTREF(__pyx_t_8);
-                __pyx_t_9 = __pyx_cur_scope->__pyx_t_2;
-                __pyx_cur_scope->__pyx_t_2 = 0;
-                __Pyx_XGOTREF(__pyx_t_9);
-                __pyx_t_11 = __pyx_cur_scope->__pyx_t_3;
-                __pyx_cur_scope->__pyx_t_3 = 0;
-                __Pyx_XGOTREF(__pyx_t_11);
-                __pyx_t_12 = __pyx_cur_scope->__pyx_t_4;
-                __pyx_cur_scope->__pyx_t_4 = 0;
-                __Pyx_XGOTREF(__pyx_t_12);
-                __pyx_t_13 = __pyx_cur_scope->__pyx_t_5;
-                __pyx_cur_scope->__pyx_t_5 = 0;
-                __Pyx_XGOTREF(__pyx_t_13);
-                __pyx_t_14 = __pyx_cur_scope->__pyx_t_6;
-                __pyx_cur_scope->__pyx_t_6 = 0;
-                __Pyx_XGOTREF(__pyx_t_14);
-                __pyx_t_15 = __pyx_cur_scope->__pyx_t_7;
-                __pyx_cur_scope->__pyx_t_7 = 0;
-                __Pyx_XGOTREF(__pyx_t_15);
-                __pyx_t_16 = __pyx_cur_scope->__pyx_t_8;
-                __pyx_cur_scope->__pyx_t_8 = 0;
-                __Pyx_XGOTREF(__pyx_t_16);
-                __pyx_t_17 = __pyx_cur_scope->__pyx_t_9;
-                __pyx_cur_scope->__pyx_t_9 = 0;
-                __Pyx_XGOTREF(__pyx_t_17);
-                __pyx_t_21 = __pyx_cur_scope->__pyx_t_10;
-                __pyx_cur_scope->__pyx_t_10 = 0;
-                __Pyx_XGOTREF(__pyx_t_21);
-                if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 139, __pyx_L21_except_error)
-                __pyx_t_4 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_4);
-              } else if (likely(__pyx_t_6 == PYGEN_RETURN)) {
-                __Pyx_GOTREF(__pyx_r);
-                __pyx_t_4 = __pyx_r; __pyx_r = NULL;
-              } else {
-                __Pyx_XGOTREF(__pyx_r);
-                __PYX_ERR(0, 139, __pyx_L21_except_error)
-              }
-              __pyx_t_21 = __pyx_t_4;
-              __pyx_t_4 = 0;
-              __pyx_t_3 = __Pyx_PyObject_IsTrue(__pyx_t_21);
-              __Pyx_DECREF(__pyx_t_21); __pyx_t_21 = 0;
-              if (__pyx_t_3 < (0)) __PYX_ERR(0, 139, __pyx_L21_except_error)
-              __pyx_t_2 = (!__pyx_t_3);
-              if (unlikely(__pyx_t_2)) {
-                __Pyx_GIVEREF(__pyx_t_11);
-                __Pyx_GIVEREF(__pyx_t_1);
-                __Pyx_XGIVEREF(__pyx_t_8);
-                __Pyx_ErrRestoreWithState(__pyx_t_11, __pyx_t_1, __pyx_t_8);
-                __pyx_t_11 = 0;  __pyx_t_1 = 0;  __pyx_t_8 = 0; 
-                __PYX_ERR(0, 139, __pyx_L21_except_error)
-              }
-              __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
-              __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
-              __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
-              goto __pyx_L20_exception_handled;
-            }
-            __pyx_L21_except_error:;
-            __Pyx_XGIVEREF(__pyx_t_15);
-            __Pyx_XGIVEREF(__pyx_t_16);
-            __Pyx_XGIVEREF(__pyx_t_17);
-            __Pyx_ExceptionReset(__pyx_t_15, __pyx_t_16, __pyx_t_17);
-            goto __pyx_L8_error;
-            __pyx_L20_exception_handled:;
-            __Pyx_XGIVEREF(__pyx_t_15);
-            __Pyx_XGIVEREF(__pyx_t_16);
-            __Pyx_XGIVEREF(__pyx_t_17);
-            __Pyx_ExceptionReset(__pyx_t_15, __pyx_t_16, __pyx_t_17);
-            __pyx_L24_try_end:;
+            PyObject *__pyx_callargs[2] = {__pyx_t_9, NULL};
+            __pyx_t_11 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_to_dict, __pyx_callargs+__pyx_t_5, (1-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+            __Pyx_XDECREF(__pyx_t_9); __pyx_t_9 = 0;
+            if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 166, __pyx_L8_error)
+            __Pyx_GOTREF(__pyx_t_11);
           }
-        }
-        /*finally:*/ {
-          /*normal exit:*/{
-            if (__pyx_t_14) {
-              __pyx_t_17 = __Pyx_PyObject_Call(__pyx_t_14, __pyx_mstate_global->__pyx_tuple[0], NULL);
-              __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
-              if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 139, __pyx_L8_error)
-              __Pyx_GOTREF(__pyx_t_17);
-              __pyx_t_6 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_17, &__pyx_r);
-              __Pyx_DECREF(__pyx_t_17); __pyx_t_17 = 0;
-              if (likely(__pyx_t_6 == PYGEN_NEXT)) {
-                __Pyx_GOTREF(__pyx_r);
-                __Pyx_XGIVEREF(__pyx_t_9);
-                __pyx_cur_scope->__pyx_t_0 = __pyx_t_9;
-                __Pyx_XGIVEREF(__pyx_t_12);
-                __pyx_cur_scope->__pyx_t_1 = __pyx_t_12;
-                __Pyx_XGIVEREF(__pyx_t_13);
-                __pyx_cur_scope->__pyx_t_2 = __pyx_t_13;
-                __Pyx_XGIVEREF(__pyx_t_14);
-                __pyx_cur_scope->__pyx_t_3 = __pyx_t_14;
-                __Pyx_XGIVEREF(__pyx_t_17);
-                __pyx_cur_scope->__pyx_t_4 = __pyx_t_17;
-                __Pyx_XGIVEREF(__pyx_r);
-                __Pyx_RefNannyFinishContext();
-                __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
-                /* return from generator, awaiting value */
-                __pyx_generator->resume_label = 7;
-                return __pyx_r;
-                __pyx_L37_resume_from_await:;
-                __pyx_t_9 = __pyx_cur_scope->__pyx_t_0;
-                __pyx_cur_scope->__pyx_t_0 = 0;
-                __Pyx_XGOTREF(__pyx_t_9);
-                __pyx_t_12 = __pyx_cur_scope->__pyx_t_1;
-                __pyx_cur_scope->__pyx_t_1 = 0;
-                __Pyx_XGOTREF(__pyx_t_12);
-                __pyx_t_13 = __pyx_cur_scope->__pyx_t_2;
-                __pyx_cur_scope->__pyx_t_2 = 0;
-                __Pyx_XGOTREF(__pyx_t_13);
-                __pyx_t_14 = __pyx_cur_scope->__pyx_t_3;
-                __pyx_cur_scope->__pyx_t_3 = 0;
-                __Pyx_XGOTREF(__pyx_t_14);
-                __pyx_t_17 = __pyx_cur_scope->__pyx_t_4;
-                __pyx_cur_scope->__pyx_t_4 = 0;
-                __Pyx_XGOTREF(__pyx_t_17);
-                if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 139, __pyx_L8_error)
-                __pyx_t_8 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_8);
-              } else if (likely(__pyx_t_6 == PYGEN_RETURN)) {
-                __Pyx_GOTREF(__pyx_r);
-                __pyx_t_8 = __pyx_r; __pyx_r = NULL;
-              } else {
-                __Pyx_XGOTREF(__pyx_r);
-                __PYX_ERR(0, 139, __pyx_L8_error)
-              }
-              __pyx_t_17 = __pyx_t_8;
-              __pyx_t_8 = 0;
-              __Pyx_DECREF(__pyx_t_17); __pyx_t_17 = 0;
-            }
-            goto __pyx_L18;
+          __pyx_t_5 = 0;
+          {
+            PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 2 : 0)] = {__pyx_t_14, __pyx_t_10};
+            __pyx_t_9 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 163, __pyx_L8_error)
+            __Pyx_GOTREF(__pyx_t_9);
+            if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_headers, __pyx_t_4, __pyx_t_9, __pyx_callargs+2, 0) < (0)) __PYX_ERR(0, 163, __pyx_L8_error)
+            if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_json_2, __pyx_t_11, __pyx_t_9, __pyx_callargs+2, 1) < (0)) __PYX_ERR(0, 163, __pyx_L8_error)
+            __pyx_t_1 = __Pyx_Object_VectorcallMethod_CallFromBuilder((PyObject*)__pyx_mstate_global->__pyx_n_u_post, __pyx_callargs+__pyx_t_5, (2-__pyx_t_5) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_9);
+            __Pyx_XDECREF(__pyx_t_14); __pyx_t_14 = 0;
+            __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+            __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+            __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+            __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
+            if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 163, __pyx_L8_error)
+            __Pyx_GOTREF(__pyx_t_1);
           }
-          __pyx_L18:;
+          __pyx_t_6 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_1, &__pyx_r);
+          __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+          if (likely(__pyx_t_6 == PYGEN_NEXT)) {
+            __Pyx_GOTREF(__pyx_r);
+            __Pyx_XGIVEREF(__pyx_t_7);
+            __pyx_cur_scope->__pyx_t_0 = __pyx_t_7;
+            __Pyx_XGIVEREF(__pyx_t_12);
+            __pyx_cur_scope->__pyx_t_1 = __pyx_t_12;
+            __Pyx_XGIVEREF(__pyx_t_13);
+            __pyx_cur_scope->__pyx_t_2 = __pyx_t_13;
+            __Pyx_XGIVEREF(__pyx_r);
+            __Pyx_RefNannyFinishContext();
+            __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
+            /* return from generator, awaiting value */
+            __pyx_generator->resume_label = 4;
+            return __pyx_r;
+            __pyx_L20_resume_from_await:;
+            __pyx_t_7 = __pyx_cur_scope->__pyx_t_0;
+            __pyx_cur_scope->__pyx_t_0 = 0;
+            __Pyx_XGOTREF(__pyx_t_7);
+            __pyx_t_12 = __pyx_cur_scope->__pyx_t_1;
+            __pyx_cur_scope->__pyx_t_1 = 0;
+            __Pyx_XGOTREF(__pyx_t_12);
+            __pyx_t_13 = __pyx_cur_scope->__pyx_t_2;
+            __pyx_cur_scope->__pyx_t_2 = 0;
+            __Pyx_XGOTREF(__pyx_t_13);
+            if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 163, __pyx_L8_error)
+            __pyx_t_1 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_1);
+          } else if (likely(__pyx_t_6 == PYGEN_RETURN)) {
+            __Pyx_GOTREF(__pyx_r);
+            __pyx_t_1 = __pyx_r; __pyx_r = NULL;
+          } else {
+            __Pyx_XGOTREF(__pyx_r);
+            __PYX_ERR(0, 163, __pyx_L8_error)
+          }
+          __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_res);
+          __Pyx_DECREF_SET(__pyx_cur_scope->__pyx_v_res, __pyx_t_1);
+          __Pyx_GIVEREF(__pyx_t_1);
+          __pyx_t_1 = 0;
+
+          /* "aegis/packages/observability/store.py":162
+ *             if res.status_code == 401:
+ *                 await self._authenticate()
+ *                 if self.sdk_token:             # <<<<<<<<<<<<<<
+ *                     res = await client.post(
+ *                         f"{self.base_url}/api/sdk/executions",
+*/
         }
-        goto __pyx_L38;
-        __pyx_L14_error:;
-        __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
-        goto __pyx_L8_error;
-        __pyx_L38:;
+
+        /* "aegis/packages/observability/store.py":160
+ *                 json=report.to_dict()
+ *             )
+ *             if res.status_code == 401:             # <<<<<<<<<<<<<<
+ *                 await self._authenticate()
+ *                 if self.sdk_token:
+*/
       }
 
-      /* "aegis/packages/observability/store.py":137
+      /* "aegis/packages/observability/store.py":168
+ *                         json=report.to_dict()
+ *                     )
+ *             if res.status_code not in (200, 201):             # <<<<<<<<<<<<<<
+ *                 logger.debug(f"Telemetry upload returned status {res.status_code}")
+ *             else:
+*/
+      __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_res, __pyx_mstate_global->__pyx_n_u_status_code); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 168, __pyx_L8_error)
+      __Pyx_GOTREF(__pyx_t_1);
+      __pyx_t_3 = (__Pyx_PyLong_BoolNeObjC(__pyx_t_1, __pyx_mstate_global->__pyx_int_200, 0xC8, 0)); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 168, __pyx_L8_error)
+      if (__pyx_t_3) {
+      } else {
+        __pyx_t_2 = __pyx_t_3;
+        goto __pyx_L22_bool_binop_done;
+      }
+      __pyx_t_3 = (__Pyx_PyLong_BoolNeObjC(__pyx_t_1, __pyx_mstate_global->__pyx_int_201, 0xC9, 0)); if (unlikely((__pyx_t_3 < 0))) __PYX_ERR(0, 168, __pyx_L8_error)
+      __pyx_t_2 = __pyx_t_3;
+      __pyx_L22_bool_binop_done:;
+      __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+      __pyx_t_3 = __pyx_t_2;
+      if (__pyx_t_3) {
+
+        /* "aegis/packages/observability/store.py":169
+ *                     )
+ *             if res.status_code not in (200, 201):
+ *                 logger.debug(f"Telemetry upload returned status {res.status_code}")             # <<<<<<<<<<<<<<
+ *             else:
+ *                 logger.debug(f"Telemetry recorded for execution {exec_id}")
+*/
+        __pyx_t_9 = NULL;
+        __Pyx_GetModuleGlobalName(__pyx_t_11, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 169, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_11);
+        __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_11, __pyx_mstate_global->__pyx_n_u_debug); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 169, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_4);
+        __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+        __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_res, __pyx_mstate_global->__pyx_n_u_status_code); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 169, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_11);
+        __pyx_t_10 = __Pyx_PyObject_FormatSimple(__pyx_t_11, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 169, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_10);
+        __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+        __pyx_t_11 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_Telemetry_upload_returned_status, __pyx_t_10); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 169, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_11);
+        __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+        __pyx_t_5 = 1;
+        #if CYTHON_UNPACK_METHODS
+        if (unlikely(PyMethod_Check(__pyx_t_4))) {
+          __pyx_t_9 = PyMethod_GET_SELF(__pyx_t_4);
+          assert(__pyx_t_9);
+          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_4);
+          __Pyx_INCREF(__pyx_t_9);
+          __Pyx_INCREF(__pyx__function);
+          __Pyx_DECREF_SET(__pyx_t_4, __pyx__function);
+          __pyx_t_5 = 0;
+        }
+        #endif
+        {
+          PyObject *__pyx_callargs[2] = {__pyx_t_9, __pyx_t_11};
+          __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_4, __pyx_callargs+__pyx_t_5, (2-__pyx_t_5) | (__pyx_t_5*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+          __Pyx_XDECREF(__pyx_t_9); __pyx_t_9 = 0;
+          __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+          __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+          if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 169, __pyx_L8_error)
+          __Pyx_GOTREF(__pyx_t_1);
+        }
+        __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+
+        /* "aegis/packages/observability/store.py":168
+ *                         json=report.to_dict()
+ *                     )
+ *             if res.status_code not in (200, 201):             # <<<<<<<<<<<<<<
+ *                 logger.debug(f"Telemetry upload returned status {res.status_code}")
+ *             else:
+*/
+        goto __pyx_L21;
+      }
+
+      /* "aegis/packages/observability/store.py":171
+ *                 logger.debug(f"Telemetry upload returned status {res.status_code}")
+ *             else:
+ *                 logger.debug(f"Telemetry recorded for execution {exec_id}")             # <<<<<<<<<<<<<<
+ *         except Exception as e:
+ *             logger.debug(f"Telemetry network error: {e}")
+*/
+      /*else*/ {
+        __pyx_t_4 = NULL;
+        __Pyx_GetModuleGlobalName(__pyx_t_11, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 171, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_11);
+        __pyx_t_9 = __Pyx_PyObject_GetAttrStr(__pyx_t_11, __pyx_mstate_global->__pyx_n_u_debug); if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 171, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_9);
+        __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+        __pyx_t_11 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_exec_id, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 171, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_11);
+        __pyx_t_10 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_Telemetry_recorded_for_execution, __pyx_t_11); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 171, __pyx_L8_error)
+        __Pyx_GOTREF(__pyx_t_10);
+        __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+        __pyx_t_5 = 1;
+        #if CYTHON_UNPACK_METHODS
+        if (unlikely(PyMethod_Check(__pyx_t_9))) {
+          __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_9);
+          assert(__pyx_t_4);
+          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_9);
+          __Pyx_INCREF(__pyx_t_4);
+          __Pyx_INCREF(__pyx__function);
+          __Pyx_DECREF_SET(__pyx_t_9, __pyx__function);
+          __pyx_t_5 = 0;
+        }
+        #endif
+        {
+          PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_t_10};
+          __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_9, __pyx_callargs+__pyx_t_5, (2-__pyx_t_5) | (__pyx_t_5*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+          __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+          __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+          __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
+          if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 171, __pyx_L8_error)
+          __Pyx_GOTREF(__pyx_t_1);
+        }
+        __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+      }
+      __pyx_L21:;
+
+      /* "aegis/packages/observability/store.py":152
  *             report.context.project_id = self.project_id
  * 
  *         try:             # <<<<<<<<<<<<<<
- *             import httpx
- *             async with httpx.AsyncClient(timeout=15) as client:
+ *             exec_id = getattr(report, "execution_id", "") or (report.context.execution_id if hasattr(report, "context") else "unknown")
+ *             client = self._get_client()
 */
     }
-    __Pyx_XDECREF(__pyx_t_9); __pyx_t_9 = 0;
+    __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
     __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
     __Pyx_XDECREF(__pyx_t_13); __pyx_t_13 = 0;
     goto __pyx_L13_try_end;
     __pyx_L8_error:;
     __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
+    __Pyx_XDECREF(__pyx_t_10); __pyx_t_10 = 0;
     __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
-    __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
+    __Pyx_XDECREF(__pyx_t_14); __pyx_t_14 = 0;
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-    __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
-    __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
+    __Pyx_XDECREF(__pyx_t_9); __pyx_t_9 = 0;
 
-    /* "aegis/packages/observability/store.py":157
- *                 else:
- *                     logger.info(f"[AEGIS SDK TELEMETRY SUCCESS] Uploaded execution {report.execution_id} to Cloud Dashboard.")
+    /* "aegis/packages/observability/store.py":172
+ *             else:
+ *                 logger.debug(f"Telemetry recorded for execution {exec_id}")
  *         except Exception as e:             # <<<<<<<<<<<<<<
- *             logger.error(f"[AEGIS SDK TELEMETRY ERROR] {e}")
+ *             logger.debug(f"Telemetry network error: {e}")
  * 
 */
-    __pyx_t_22 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_Exception))));
-    if (__pyx_t_22) {
+    __pyx_t_15 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_Exception))));
+    if (__pyx_t_15) {
       __Pyx_AddTraceback("aegis.packages.observability.store.AegisCloudExecutionStore.save_async", __pyx_clineno, __pyx_lineno, __pyx_filename);
-      if (__Pyx_GetException(&__pyx_t_8, &__pyx_t_1, &__pyx_t_11) < 0) __PYX_ERR(0, 157, __pyx_L10_except_error)
-      __Pyx_XGOTREF(__pyx_t_8);
+      if (__Pyx_GetException(&__pyx_t_1, &__pyx_t_9, &__pyx_t_10) < 0) __PYX_ERR(0, 172, __pyx_L10_except_error)
       __Pyx_XGOTREF(__pyx_t_1);
-      __Pyx_XGOTREF(__pyx_t_11);
-      __Pyx_INCREF(__pyx_t_1);
-      __Pyx_GIVEREF(__pyx_t_1);
-      __pyx_cur_scope->__pyx_v_e = __pyx_t_1;
+      __Pyx_XGOTREF(__pyx_t_9);
+      __Pyx_XGOTREF(__pyx_t_10);
+      __Pyx_INCREF(__pyx_t_9);
+      __Pyx_GIVEREF(__pyx_t_9);
+      __pyx_cur_scope->__pyx_v_e = __pyx_t_9;
       /*try:*/ {
 
-        /* "aegis/packages/observability/store.py":158
- *                     logger.info(f"[AEGIS SDK TELEMETRY SUCCESS] Uploaded execution {report.execution_id} to Cloud Dashboard.")
+        /* "aegis/packages/observability/store.py":173
+ *                 logger.debug(f"Telemetry recorded for execution {exec_id}")
  *         except Exception as e:
- *             logger.error(f"[AEGIS SDK TELEMETRY ERROR] {e}")             # <<<<<<<<<<<<<<
+ *             logger.debug(f"Telemetry network error: {e}")             # <<<<<<<<<<<<<<
  * 
  *     def save(self, report: ExecutionReport) -> None:
 */
-        __pyx_t_18 = NULL;
-        __Pyx_GetModuleGlobalName(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 158, __pyx_L44_error)
-        __Pyx_GOTREF(__pyx_t_7);
-        __pyx_t_23 = __Pyx_PyObject_GetAttrStr(__pyx_t_7, __pyx_mstate_global->__pyx_n_u_error); if (unlikely(!__pyx_t_23)) __PYX_ERR(0, 158, __pyx_L44_error)
-        __Pyx_GOTREF(__pyx_t_23);
-        __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-        __pyx_t_7 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 158, __pyx_L44_error)
-        __Pyx_GOTREF(__pyx_t_7);
-        __pyx_t_24 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_AEGIS_SDK_TELEMETRY_ERROR, __pyx_t_7); if (unlikely(!__pyx_t_24)) __PYX_ERR(0, 158, __pyx_L44_error)
-        __Pyx_GOTREF(__pyx_t_24);
-        __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+        __pyx_t_11 = NULL;
+        __Pyx_GetModuleGlobalName(__pyx_t_14, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 173, __pyx_L29_error)
+        __Pyx_GOTREF(__pyx_t_14);
+        __pyx_t_16 = __Pyx_PyObject_GetAttrStr(__pyx_t_14, __pyx_mstate_global->__pyx_n_u_debug); if (unlikely(!__pyx_t_16)) __PYX_ERR(0, 173, __pyx_L29_error)
+        __Pyx_GOTREF(__pyx_t_16);
+        __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
+        __pyx_t_14 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 173, __pyx_L29_error)
+        __Pyx_GOTREF(__pyx_t_14);
+        __pyx_t_17 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_Telemetry_network_error, __pyx_t_14); if (unlikely(!__pyx_t_17)) __PYX_ERR(0, 173, __pyx_L29_error)
+        __Pyx_GOTREF(__pyx_t_17);
+        __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
         __pyx_t_5 = 1;
         #if CYTHON_UNPACK_METHODS
-        if (unlikely(PyMethod_Check(__pyx_t_23))) {
-          __pyx_t_18 = PyMethod_GET_SELF(__pyx_t_23);
-          assert(__pyx_t_18);
-          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_23);
-          __Pyx_INCREF(__pyx_t_18);
+        if (unlikely(PyMethod_Check(__pyx_t_16))) {
+          __pyx_t_11 = PyMethod_GET_SELF(__pyx_t_16);
+          assert(__pyx_t_11);
+          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_16);
+          __Pyx_INCREF(__pyx_t_11);
           __Pyx_INCREF(__pyx__function);
-          __Pyx_DECREF_SET(__pyx_t_23, __pyx__function);
+          __Pyx_DECREF_SET(__pyx_t_16, __pyx__function);
           __pyx_t_5 = 0;
         }
         #endif
         {
-          PyObject *__pyx_callargs[2] = {__pyx_t_18, __pyx_t_24};
-          __pyx_t_4 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_23, __pyx_callargs+__pyx_t_5, (2-__pyx_t_5) | (__pyx_t_5*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-          __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
-          __Pyx_DECREF(__pyx_t_24); __pyx_t_24 = 0;
-          __Pyx_DECREF(__pyx_t_23); __pyx_t_23 = 0;
-          if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 158, __pyx_L44_error)
+          PyObject *__pyx_callargs[2] = {__pyx_t_11, __pyx_t_17};
+          __pyx_t_4 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_16, __pyx_callargs+__pyx_t_5, (2-__pyx_t_5) | (__pyx_t_5*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+          __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
+          __Pyx_DECREF(__pyx_t_17); __pyx_t_17 = 0;
+          __Pyx_DECREF(__pyx_t_16); __pyx_t_16 = 0;
+          if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 173, __pyx_L29_error)
           __Pyx_GOTREF(__pyx_t_4);
         }
         __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
       }
 
-      /* "aegis/packages/observability/store.py":157
- *                 else:
- *                     logger.info(f"[AEGIS SDK TELEMETRY SUCCESS] Uploaded execution {report.execution_id} to Cloud Dashboard.")
+      /* "aegis/packages/observability/store.py":172
+ *             else:
+ *                 logger.debug(f"Telemetry recorded for execution {exec_id}")
  *         except Exception as e:             # <<<<<<<<<<<<<<
- *             logger.error(f"[AEGIS SDK TELEMETRY ERROR] {e}")
+ *             logger.debug(f"Telemetry network error: {e}")
  * 
 */
       /*finally:*/ {
         /*normal exit:*/{
           __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_e);
           __Pyx_DECREF(__pyx_cur_scope->__pyx_v_e); __pyx_cur_scope->__pyx_v_e = 0;
-          goto __pyx_L45;
+          goto __pyx_L30;
         }
-        __pyx_L44_error:;
+        __pyx_L29_error:;
         /*exception exit:*/{
           __Pyx_PyThreadState_assign
-          __pyx_t_14 = 0; __pyx_t_17 = 0; __pyx_t_16 = 0; __pyx_t_15 = 0; __pyx_t_21 = 0; __pyx_t_27 = 0;
-          __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
-          __Pyx_XDECREF(__pyx_t_23); __pyx_t_23 = 0;
-          __Pyx_XDECREF(__pyx_t_24); __pyx_t_24 = 0;
+          __pyx_t_20 = 0; __pyx_t_21 = 0; __pyx_t_22 = 0; __pyx_t_23 = 0; __pyx_t_24 = 0; __pyx_t_25 = 0;
+          __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
+          __Pyx_XDECREF(__pyx_t_14); __pyx_t_14 = 0;
+          __Pyx_XDECREF(__pyx_t_16); __pyx_t_16 = 0;
+          __Pyx_XDECREF(__pyx_t_17); __pyx_t_17 = 0;
           __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-          __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
-           __Pyx_ExceptionSwap(&__pyx_t_15, &__pyx_t_21, &__pyx_t_27);
-          if ( unlikely(__Pyx_GetException(&__pyx_t_14, &__pyx_t_17, &__pyx_t_16) < 0)) __Pyx_ErrFetch(&__pyx_t_14, &__pyx_t_17, &__pyx_t_16);
-          __Pyx_XGOTREF(__pyx_t_14);
-          __Pyx_XGOTREF(__pyx_t_17);
-          __Pyx_XGOTREF(__pyx_t_16);
-          __Pyx_XGOTREF(__pyx_t_15);
+           __Pyx_ExceptionSwap(&__pyx_t_23, &__pyx_t_24, &__pyx_t_25);
+          if ( unlikely(__Pyx_GetException(&__pyx_t_20, &__pyx_t_21, &__pyx_t_22) < 0)) __Pyx_ErrFetch(&__pyx_t_20, &__pyx_t_21, &__pyx_t_22);
+          __Pyx_XGOTREF(__pyx_t_20);
           __Pyx_XGOTREF(__pyx_t_21);
-          __Pyx_XGOTREF(__pyx_t_27);
-          __pyx_t_22 = __pyx_lineno; __pyx_t_25 = __pyx_clineno; __pyx_t_26 = __pyx_filename;
+          __Pyx_XGOTREF(__pyx_t_22);
+          __Pyx_XGOTREF(__pyx_t_23);
+          __Pyx_XGOTREF(__pyx_t_24);
+          __Pyx_XGOTREF(__pyx_t_25);
+          __pyx_t_15 = __pyx_lineno; __pyx_t_18 = __pyx_clineno; __pyx_t_19 = __pyx_filename;
           {
             __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_e);
             __Pyx_DECREF(__pyx_cur_scope->__pyx_v_e); __pyx_cur_scope->__pyx_v_e = 0;
           }
-          __Pyx_XGIVEREF(__pyx_t_15);
+          __Pyx_XGIVEREF(__pyx_t_23);
+          __Pyx_XGIVEREF(__pyx_t_24);
+          __Pyx_XGIVEREF(__pyx_t_25);
+          __Pyx_ExceptionReset(__pyx_t_23, __pyx_t_24, __pyx_t_25);
+          __Pyx_XGIVEREF(__pyx_t_20);
           __Pyx_XGIVEREF(__pyx_t_21);
-          __Pyx_XGIVEREF(__pyx_t_27);
-          __Pyx_ExceptionReset(__pyx_t_15, __pyx_t_21, __pyx_t_27);
-          __Pyx_XGIVEREF(__pyx_t_14);
-          __Pyx_XGIVEREF(__pyx_t_17);
-          __Pyx_XGIVEREF(__pyx_t_16);
-          __Pyx_ErrRestore(__pyx_t_14, __pyx_t_17, __pyx_t_16);
-          __pyx_t_14 = 0; __pyx_t_17 = 0; __pyx_t_16 = 0; __pyx_t_15 = 0; __pyx_t_21 = 0; __pyx_t_27 = 0;
-          __pyx_lineno = __pyx_t_22; __pyx_clineno = __pyx_t_25; __pyx_filename = __pyx_t_26;
+          __Pyx_XGIVEREF(__pyx_t_22);
+          __Pyx_ErrRestore(__pyx_t_20, __pyx_t_21, __pyx_t_22);
+          __pyx_t_20 = 0; __pyx_t_21 = 0; __pyx_t_22 = 0; __pyx_t_23 = 0; __pyx_t_24 = 0; __pyx_t_25 = 0;
+          __pyx_lineno = __pyx_t_15; __pyx_clineno = __pyx_t_18; __pyx_filename = __pyx_t_19;
           goto __pyx_L10_except_error;
         }
-        __pyx_L45:;
+        __pyx_L30:;
       }
-      __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
       __Pyx_XDECREF(__pyx_t_1); __pyx_t_1 = 0;
-      __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
+      __Pyx_XDECREF(__pyx_t_9); __pyx_t_9 = 0;
+      __Pyx_XDECREF(__pyx_t_10); __pyx_t_10 = 0;
       goto __pyx_L9_exception_handled;
     }
     goto __pyx_L10_except_error;
 
-    /* "aegis/packages/observability/store.py":137
+    /* "aegis/packages/observability/store.py":152
  *             report.context.project_id = self.project_id
  * 
  *         try:             # <<<<<<<<<<<<<<
- *             import httpx
- *             async with httpx.AsyncClient(timeout=15) as client:
+ *             exec_id = getattr(report, "execution_id", "") or (report.context.execution_id if hasattr(report, "context") else "unknown")
+ *             client = self._get_client()
 */
     __pyx_L10_except_error:;
-    __Pyx_XGIVEREF(__pyx_t_9);
+    __Pyx_XGIVEREF(__pyx_t_7);
     __Pyx_XGIVEREF(__pyx_t_12);
     __Pyx_XGIVEREF(__pyx_t_13);
-    __Pyx_ExceptionReset(__pyx_t_9, __pyx_t_12, __pyx_t_13);
+    __Pyx_ExceptionReset(__pyx_t_7, __pyx_t_12, __pyx_t_13);
     goto __pyx_L1_error;
     __pyx_L9_exception_handled:;
-    __Pyx_XGIVEREF(__pyx_t_9);
+    __Pyx_XGIVEREF(__pyx_t_7);
     __Pyx_XGIVEREF(__pyx_t_12);
     __Pyx_XGIVEREF(__pyx_t_13);
-    __Pyx_ExceptionReset(__pyx_t_9, __pyx_t_12, __pyx_t_13);
+    __Pyx_ExceptionReset(__pyx_t_7, __pyx_t_12, __pyx_t_13);
     __pyx_L13_try_end:;
   }
   CYTHON_MAYBE_UNUSED_VAR(__pyx_cur_scope);
 
-  /* "aegis/packages/observability/store.py":125
- *             logger.error(f"[AEGIS SDK AUTH ERROR] {e}")
+  /* "aegis/packages/observability/store.py":141
+ *             logger.debug(f"SDK Auth error: {e}")
  * 
  *     async def save_async(self, report: ExecutionReport) -> None:             # <<<<<<<<<<<<<<
  *         if not self.sdk_token:
@@ -9561,12 +9115,12 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   __pyx_L1_error:;
   __Pyx_XDECREF(__pyx_t_1);
   __Pyx_XDECREF(__pyx_t_4);
-  __Pyx_XDECREF(__pyx_t_7);
-  __Pyx_XDECREF(__pyx_t_8);
+  __Pyx_XDECREF(__pyx_t_9);
+  __Pyx_XDECREF(__pyx_t_10);
   __Pyx_XDECREF(__pyx_t_11);
-  __Pyx_XDECREF(__pyx_t_18);
-  __Pyx_XDECREF(__pyx_t_23);
-  __Pyx_XDECREF(__pyx_t_24);
+  __Pyx_XDECREF(__pyx_t_14);
+  __Pyx_XDECREF(__pyx_t_16);
+  __Pyx_XDECREF(__pyx_t_17);
   if (__Pyx_PyErr_Occurred()) {
     __Pyx_Generator_Replace_StopIteration(0);
     __Pyx_AddTraceback("save_async", __pyx_clineno, __pyx_lineno, __pyx_filename);
@@ -9582,8 +9136,8 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
   return __pyx_r;
 }
 
-/* "aegis/packages/observability/store.py":160
- *             logger.error(f"[AEGIS SDK TELEMETRY ERROR] {e}")
+/* "aegis/packages/observability/store.py":175
+ *             logger.debug(f"Telemetry network error: {e}")
  * 
  *     def save(self, report: ExecutionReport) -> None:             # <<<<<<<<<<<<<<
  *         import asyncio
@@ -9591,15 +9145,15 @@ static PyObject *__pyx_gb_5aegis_8packages_13observability_5store_24AegisCloudEx
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_12save(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_14save(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_12save = {"save", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_12save, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_12save(PyObject *__pyx_self, 
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_14save = {"save", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_14save, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_14save(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -9630,39 +9184,39 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,&__pyx_mstate_global->__pyx_n_u_report,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 160, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 175, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 160, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 175, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 160, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 175, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "save", 0) < (0)) __PYX_ERR(0, 160, __pyx_L3_error)
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "save", 0) < (0)) __PYX_ERR(0, 175, __pyx_L3_error)
       for (Py_ssize_t i = __pyx_nargs; i < 2; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("save", 1, 2, 2, i); __PYX_ERR(0, 160, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("save", 1, 2, 2, i); __PYX_ERR(0, 175, __pyx_L3_error) }
       }
     } else if (unlikely(__pyx_nargs != 2)) {
       goto __pyx_L5_argtuple_error;
     } else {
       values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 160, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 175, __pyx_L3_error)
       values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 160, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 175, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
     __pyx_v_report = values[1];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("save", 1, 2, 2, __pyx_nargs); __PYX_ERR(0, 160, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("save", 1, 2, 2, __pyx_nargs); __PYX_ERR(0, 175, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -9673,7 +9227,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_11save(__pyx_self, __pyx_v_self, __pyx_v_report);
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_13save(__pyx_self, __pyx_v_self, __pyx_v_report);
 
   /* function exit code */
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
@@ -9683,7 +9237,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_11save(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_report) {
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_13save(CYTHON_UNUSED PyObject *__pyx_self, PyObject *__pyx_v_self, PyObject *__pyx_v_report) {
   PyObject *__pyx_v_asyncio = NULL;
   PyObject *__pyx_v_loop = NULL;
   PyObject *__pyx_r = NULL;
@@ -9706,20 +9260,20 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("save", 0);
 
-  /* "aegis/packages/observability/store.py":161
+  /* "aegis/packages/observability/store.py":176
  * 
  *     def save(self, report: ExecutionReport) -> None:
  *         import asyncio             # <<<<<<<<<<<<<<
  *         try:
  *             loop = asyncio.get_event_loop()
 */
-  __pyx_t_2 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_asyncio, 0, 0, NULL, 0); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 161, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_asyncio, 0, 0, NULL, 0); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 176, __pyx_L1_error)
   __pyx_t_1 = __pyx_t_2;
   __Pyx_GOTREF(__pyx_t_1);
   __pyx_v_asyncio = __pyx_t_1;
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/observability/store.py":162
+  /* "aegis/packages/observability/store.py":177
  *     def save(self, report: ExecutionReport) -> None:
  *         import asyncio
  *         try:             # <<<<<<<<<<<<<<
@@ -9735,7 +9289,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
     __Pyx_XGOTREF(__pyx_t_4);
     /*try:*/ {
 
-      /* "aegis/packages/observability/store.py":163
+      /* "aegis/packages/observability/store.py":178
  *         import asyncio
  *         try:
  *             loop = asyncio.get_event_loop()             # <<<<<<<<<<<<<<
@@ -9749,13 +9303,13 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
         PyObject *__pyx_callargs[2] = {__pyx_t_5, NULL};
         __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get_event_loop, __pyx_callargs+__pyx_t_6, (1-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
         __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
-        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 163, __pyx_L3_error)
+        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 178, __pyx_L3_error)
         __Pyx_GOTREF(__pyx_t_1);
       }
       __pyx_v_loop = __pyx_t_1;
       __pyx_t_1 = 0;
 
-      /* "aegis/packages/observability/store.py":164
+      /* "aegis/packages/observability/store.py":179
  *         try:
  *             loop = asyncio.get_event_loop()
  *             if loop.is_running():             # <<<<<<<<<<<<<<
@@ -9769,14 +9323,14 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
         PyObject *__pyx_callargs[2] = {__pyx_t_5, NULL};
         __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_is_running, __pyx_callargs+__pyx_t_6, (1-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
         __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
-        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 164, __pyx_L3_error)
+        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 179, __pyx_L3_error)
         __Pyx_GOTREF(__pyx_t_1);
       }
-      __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 164, __pyx_L3_error)
+      __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 179, __pyx_L3_error)
       __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
       if (__pyx_t_7) {
 
-        /* "aegis/packages/observability/store.py":165
+        /* "aegis/packages/observability/store.py":180
  *             loop = asyncio.get_event_loop()
  *             if loop.is_running():
  *                 loop.create_task(self.save_async(report))             # <<<<<<<<<<<<<<
@@ -9792,7 +9346,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
           PyObject *__pyx_callargs[2] = {__pyx_t_9, __pyx_v_report};
           __pyx_t_8 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_save_async, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
           __Pyx_XDECREF(__pyx_t_9); __pyx_t_9 = 0;
-          if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 165, __pyx_L3_error)
+          if (unlikely(!__pyx_t_8)) __PYX_ERR(0, 180, __pyx_L3_error)
           __Pyx_GOTREF(__pyx_t_8);
         }
         __pyx_t_6 = 0;
@@ -9801,12 +9355,12 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
           __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_create_task, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
           __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
           __Pyx_DECREF(__pyx_t_8); __pyx_t_8 = 0;
-          if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 165, __pyx_L3_error)
+          if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 180, __pyx_L3_error)
           __Pyx_GOTREF(__pyx_t_1);
         }
         __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-        /* "aegis/packages/observability/store.py":164
+        /* "aegis/packages/observability/store.py":179
  *         try:
  *             loop = asyncio.get_event_loop()
  *             if loop.is_running():             # <<<<<<<<<<<<<<
@@ -9816,7 +9370,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
         goto __pyx_L9;
       }
 
-      /* "aegis/packages/observability/store.py":167
+      /* "aegis/packages/observability/store.py":182
  *                 loop.create_task(self.save_async(report))
  *             else:
  *                 asyncio.run(self.save_async(report))             # <<<<<<<<<<<<<<
@@ -9833,7 +9387,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
           PyObject *__pyx_callargs[2] = {__pyx_t_9, __pyx_v_report};
           __pyx_t_5 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_save_async, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
           __Pyx_XDECREF(__pyx_t_9); __pyx_t_9 = 0;
-          if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 167, __pyx_L3_error)
+          if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 182, __pyx_L3_error)
           __Pyx_GOTREF(__pyx_t_5);
         }
         __pyx_t_6 = 0;
@@ -9842,14 +9396,14 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
           __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_run, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
           __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
           __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-          if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 167, __pyx_L3_error)
+          if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 182, __pyx_L3_error)
           __Pyx_GOTREF(__pyx_t_1);
         }
         __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
       }
       __pyx_L9:;
 
-      /* "aegis/packages/observability/store.py":162
+      /* "aegis/packages/observability/store.py":177
  *     def save(self, report: ExecutionReport) -> None:
  *         import asyncio
  *         try:             # <<<<<<<<<<<<<<
@@ -9867,7 +9421,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
     __Pyx_XDECREF(__pyx_t_8); __pyx_t_8 = 0;
     __Pyx_XDECREF(__pyx_t_9); __pyx_t_9 = 0;
 
-    /* "aegis/packages/observability/store.py":168
+    /* "aegis/packages/observability/store.py":183
  *             else:
  *                 asyncio.run(self.save_async(report))
  *         except Exception:             # <<<<<<<<<<<<<<
@@ -9877,12 +9431,12 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
     __pyx_t_10 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_Exception))));
     if (__pyx_t_10) {
       __Pyx_AddTraceback("aegis.packages.observability.store.AegisCloudExecutionStore.save", __pyx_clineno, __pyx_lineno, __pyx_filename);
-      if (__Pyx_GetException(&__pyx_t_1, &__pyx_t_5, &__pyx_t_8) < 0) __PYX_ERR(0, 168, __pyx_L5_except_error)
+      if (__Pyx_GetException(&__pyx_t_1, &__pyx_t_5, &__pyx_t_8) < 0) __PYX_ERR(0, 183, __pyx_L5_except_error)
       __Pyx_XGOTREF(__pyx_t_1);
       __Pyx_XGOTREF(__pyx_t_5);
       __Pyx_XGOTREF(__pyx_t_8);
 
-      /* "aegis/packages/observability/store.py":169
+      /* "aegis/packages/observability/store.py":184
  *                 asyncio.run(self.save_async(report))
  *         except Exception:
  *             asyncio.run(self.save_async(report))             # <<<<<<<<<<<<<<
@@ -9898,7 +9452,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
         PyObject *__pyx_callargs[2] = {__pyx_t_13, __pyx_v_report};
         __pyx_t_12 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_save_async, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
         __Pyx_XDECREF(__pyx_t_13); __pyx_t_13 = 0;
-        if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 169, __pyx_L5_except_error)
+        if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 184, __pyx_L5_except_error)
         __Pyx_GOTREF(__pyx_t_12);
       }
       __pyx_t_6 = 0;
@@ -9907,7 +9461,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
         __pyx_t_9 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_run, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
         __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
         __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
-        if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 169, __pyx_L5_except_error)
+        if (unlikely(!__pyx_t_9)) __PYX_ERR(0, 184, __pyx_L5_except_error)
         __Pyx_GOTREF(__pyx_t_9);
       }
       __Pyx_DECREF(__pyx_t_9); __pyx_t_9 = 0;
@@ -9918,7 +9472,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
     }
     goto __pyx_L5_except_error;
 
-    /* "aegis/packages/observability/store.py":162
+    /* "aegis/packages/observability/store.py":177
  *     def save(self, report: ExecutionReport) -> None:
  *         import asyncio
  *         try:             # <<<<<<<<<<<<<<
@@ -9939,8 +9493,8 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
     __pyx_L8_try_end:;
   }
 
-  /* "aegis/packages/observability/store.py":160
- *             logger.error(f"[AEGIS SDK TELEMETRY ERROR] {e}")
+  /* "aegis/packages/observability/store.py":175
+ *             logger.debug(f"Telemetry network error: {e}")
  * 
  *     def save(self, report: ExecutionReport) -> None:             # <<<<<<<<<<<<<<
  *         import asyncio
@@ -9968,7 +9522,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   return __pyx_r;
 }
 
-/* "aegis/packages/observability/store.py":172
+/* "aegis/packages/observability/store.py":187
  * 
  * 
  *     def load(self, execution_id: str) -> Optional[ExecutionReport]:             # <<<<<<<<<<<<<<
@@ -9977,15 +9531,15 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_14load(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_16load(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_14load = {"load", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_14load, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_14load(PyObject *__pyx_self, 
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_16load = {"load", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_16load, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_16load(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -10016,39 +9570,39 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,&__pyx_mstate_global->__pyx_n_u_execution_id,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 172, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 187, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 172, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 187, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 172, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 187, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "load", 0) < (0)) __PYX_ERR(0, 172, __pyx_L3_error)
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "load", 0) < (0)) __PYX_ERR(0, 187, __pyx_L3_error)
       for (Py_ssize_t i = __pyx_nargs; i < 2; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("load", 1, 2, 2, i); __PYX_ERR(0, 172, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("load", 1, 2, 2, i); __PYX_ERR(0, 187, __pyx_L3_error) }
       }
     } else if (unlikely(__pyx_nargs != 2)) {
       goto __pyx_L5_argtuple_error;
     } else {
       values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 172, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 187, __pyx_L3_error)
       values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 172, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 187, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
-    __pyx_v_execution_id = ((PyObject*)values[1]);
+    __pyx_v_execution_id = values[1];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("load", 1, 2, 2, __pyx_nargs); __PYX_ERR(0, 172, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("load", 1, 2, 2, __pyx_nargs); __PYX_ERR(0, 187, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -10059,32 +9613,22 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_execution_id), (&PyUnicode_Type), 0, "execution_id", 2))) __PYX_ERR(0, 172, __pyx_L1_error)
-  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_13load(__pyx_self, __pyx_v_self, __pyx_v_execution_id);
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_15load(__pyx_self, __pyx_v_self, __pyx_v_execution_id);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_13load(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self, CYTHON_UNUSED PyObject *__pyx_v_execution_id) {
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_15load(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self, CYTHON_UNUSED PyObject *__pyx_v_execution_id) {
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
   __Pyx_RefNannySetupContext("load", 0);
 
-  /* "aegis/packages/observability/store.py":173
+  /* "aegis/packages/observability/store.py":188
  * 
  *     def load(self, execution_id: str) -> Optional[ExecutionReport]:
  *         return None             # <<<<<<<<<<<<<<
@@ -10095,7 +9639,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   __pyx_r = Py_None; __Pyx_INCREF(Py_None);
   goto __pyx_L0;
 
-  /* "aegis/packages/observability/store.py":172
+  /* "aegis/packages/observability/store.py":187
  * 
  * 
  *     def load(self, execution_id: str) -> Optional[ExecutionReport]:             # <<<<<<<<<<<<<<
@@ -10110,7 +9654,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   return __pyx_r;
 }
 
-/* "aegis/packages/observability/store.py":175
+/* "aegis/packages/observability/store.py":190
  *         return None
  * 
  *     def list(self) -> List[str]:             # <<<<<<<<<<<<<<
@@ -10119,15 +9663,15 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_16list(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_18list(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_16list = {"list", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_16list, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_16list(PyObject *__pyx_self, 
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_18list = {"list", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_18list, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_18list(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -10157,32 +9701,32 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 175, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 190, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 175, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 190, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "list", 0) < (0)) __PYX_ERR(0, 175, __pyx_L3_error)
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "list", 0) < (0)) __PYX_ERR(0, 190, __pyx_L3_error)
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("list", 1, 1, 1, i); __PYX_ERR(0, 175, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("list", 1, 1, 1, i); __PYX_ERR(0, 190, __pyx_L3_error) }
       }
     } else if (unlikely(__pyx_nargs != 1)) {
       goto __pyx_L5_argtuple_error;
     } else {
       values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 175, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 190, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("list", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 175, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("list", 1, 1, 1, __pyx_nargs); __PYX_ERR(0, 190, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -10193,7 +9737,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_15list(__pyx_self, __pyx_v_self);
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_17list(__pyx_self, __pyx_v_self);
 
   /* function exit code */
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
@@ -10203,7 +9747,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_15list(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self) {
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_17list(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self) {
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
   PyObject *__pyx_t_1 = NULL;
@@ -10212,7 +9756,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("list", 0);
 
-  /* "aegis/packages/observability/store.py":176
+  /* "aegis/packages/observability/store.py":191
  * 
  *     def list(self) -> List[str]:
  *         return []             # <<<<<<<<<<<<<<
@@ -10220,13 +9764,13 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
  *     def delete(self, execution_id: str) -> bool:
 */
   __Pyx_XDECREF(__pyx_r);
-  __pyx_t_1 = PyList_New(0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 176, __pyx_L1_error)
+  __pyx_t_1 = PyList_New(0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 191, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
-  __pyx_r = ((PyObject*)__pyx_t_1);
+  __pyx_r = __pyx_t_1;
   __pyx_t_1 = 0;
   goto __pyx_L0;
 
-  /* "aegis/packages/observability/store.py":175
+  /* "aegis/packages/observability/store.py":190
  *         return None
  * 
  *     def list(self) -> List[str]:             # <<<<<<<<<<<<<<
@@ -10245,7 +9789,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   return __pyx_r;
 }
 
-/* "aegis/packages/observability/store.py":178
+/* "aegis/packages/observability/store.py":193
  *         return []
  * 
  *     def delete(self, execution_id: str) -> bool:             # <<<<<<<<<<<<<<
@@ -10254,15 +9798,15 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
 */
 
 /* Python wrapper */
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_18delete(PyObject *__pyx_self, 
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_20delete(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
 PyObject *__pyx_args, PyObject *__pyx_kwds
 #endif
 ); /*proto*/
-static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_18delete = {"delete", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_18delete, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
-static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_18delete(PyObject *__pyx_self, 
+static PyMethodDef __pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_20delete = {"delete", (PyCFunction)(void(*)(void))(__Pyx_PyCFunction_FastCallWithKeywords)__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_20delete, __Pyx_METH_FASTCALL|METH_KEYWORDS, 0};
+static PyObject *__pyx_pw_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_20delete(PyObject *__pyx_self, 
 #if CYTHON_METH_FASTCALL
 PyObject *const *__pyx_args, Py_ssize_t __pyx_nargs, PyObject *__pyx_kwds
 #else
@@ -10293,39 +9837,39 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   {
     PyObject ** const __pyx_pyargnames[] = {&__pyx_mstate_global->__pyx_n_u_self,&__pyx_mstate_global->__pyx_n_u_execution_id,0};
     const Py_ssize_t __pyx_kwds_len = (__pyx_kwds) ? __Pyx_NumKwargs_FASTCALL(__pyx_kwds) : 0;
-    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 178, __pyx_L3_error)
+    if (unlikely(__pyx_kwds_len < 0)) __PYX_ERR(0, 193, __pyx_L3_error)
     if (__pyx_kwds_len > 0) {
       switch (__pyx_nargs) {
         case  2:
         values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 178, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 193, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  1:
         values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 178, __pyx_L3_error)
+        if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 193, __pyx_L3_error)
         CYTHON_FALLTHROUGH;
         case  0: break;
         default: goto __pyx_L5_argtuple_error;
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
-      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "delete", 0) < (0)) __PYX_ERR(0, 178, __pyx_L3_error)
+      if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "delete", 0) < (0)) __PYX_ERR(0, 193, __pyx_L3_error)
       for (Py_ssize_t i = __pyx_nargs; i < 2; i++) {
-        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("delete", 1, 2, 2, i); __PYX_ERR(0, 178, __pyx_L3_error) }
+        if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("delete", 1, 2, 2, i); __PYX_ERR(0, 193, __pyx_L3_error) }
       }
     } else if (unlikely(__pyx_nargs != 2)) {
       goto __pyx_L5_argtuple_error;
     } else {
       values[0] = __Pyx_ArgRef_FASTCALL(__pyx_args, 0);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 178, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[0])) __PYX_ERR(0, 193, __pyx_L3_error)
       values[1] = __Pyx_ArgRef_FASTCALL(__pyx_args, 1);
-      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 178, __pyx_L3_error)
+      if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 193, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
-    __pyx_v_execution_id = ((PyObject*)values[1]);
+    __pyx_v_execution_id = values[1];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
-  __Pyx_RaiseArgtupleInvalid("delete", 1, 2, 2, __pyx_nargs); __PYX_ERR(0, 178, __pyx_L3_error)
+  __Pyx_RaiseArgtupleInvalid("delete", 1, 2, 2, __pyx_nargs); __PYX_ERR(0, 193, __pyx_L3_error)
   __pyx_L6_skip:;
   goto __pyx_L4_argument_unpacking_done;
   __pyx_L3_error:;
@@ -10336,32 +9880,22 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_execution_id), (&PyUnicode_Type), 0, "execution_id", 2))) __PYX_ERR(0, 178, __pyx_L1_error)
-  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_17delete(__pyx_self, __pyx_v_self, __pyx_v_execution_id);
+  __pyx_r = __pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_19delete(__pyx_self, __pyx_v_self, __pyx_v_execution_id);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_17delete(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self, CYTHON_UNUSED PyObject *__pyx_v_execution_id) {
+static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_19delete(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self, CYTHON_UNUSED PyObject *__pyx_v_execution_id) {
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
   __Pyx_RefNannySetupContext("delete", 0);
 
-  /* "aegis/packages/observability/store.py":179
+  /* "aegis/packages/observability/store.py":194
  * 
  *     def delete(self, execution_id: str) -> bool:
  *         return False             # <<<<<<<<<<<<<<
@@ -10372,7 +9906,7 @@ static PyObject *__pyx_pf_5aegis_8packages_13observability_5store_24AegisCloudEx
   __pyx_r = Py_False;
   goto __pyx_L0;
 
-  /* "aegis/packages/observability/store.py":178
+  /* "aegis/packages/observability/store.py":193
  *         return []
  * 
  *     def delete(self, execution_id: str) -> bool:             # <<<<<<<<<<<<<<
@@ -10585,20 +10119,11 @@ static void __pyx_tp_dealloc_5aegis_8packages_13observability_5store___pyx_scope
   Py_CLEAR(p->__pyx_v_client);
   Py_CLEAR(p->__pyx_v_data);
   Py_CLEAR(p->__pyx_v_e);
-  Py_CLEAR(p->__pyx_v_httpx);
   Py_CLEAR(p->__pyx_v_response);
   Py_CLEAR(p->__pyx_v_self);
   Py_CLEAR(p->__pyx_t_0);
   Py_CLEAR(p->__pyx_t_1);
   Py_CLEAR(p->__pyx_t_2);
-  Py_CLEAR(p->__pyx_t_3);
-  Py_CLEAR(p->__pyx_t_4);
-  Py_CLEAR(p->__pyx_t_5);
-  Py_CLEAR(p->__pyx_t_6);
-  Py_CLEAR(p->__pyx_t_7);
-  Py_CLEAR(p->__pyx_t_8);
-  Py_CLEAR(p->__pyx_t_9);
-  Py_CLEAR(p->__pyx_t_10);
   #if CYTHON_USE_FREELISTS
   if (likely((int)(__pyx_mstate_global->__pyx_freecount_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate < 8) & __PYX_CHECK_FINAL_TYPE_FOR_FREELISTS(Py_TYPE(o), __pyx_mstate_global->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate, sizeof(struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate))))
   {
@@ -10637,9 +10162,6 @@ static int __pyx_tp_traverse_5aegis_8packages_13observability_5store___pyx_scope
   if (p->__pyx_v_e) {
     e = (*v)(p->__pyx_v_e, a); if (e) return e;
   }
-  if (p->__pyx_v_httpx) {
-    e = (*v)(p->__pyx_v_httpx, a); if (e) return e;
-  }
   if (p->__pyx_v_response) {
     e = (*v)(p->__pyx_v_response, a); if (e) return e;
   }
@@ -10654,30 +10176,6 @@ static int __pyx_tp_traverse_5aegis_8packages_13observability_5store___pyx_scope
   }
   if (p->__pyx_t_2) {
     e = (*v)(p->__pyx_t_2, a); if (e) return e;
-  }
-  if (p->__pyx_t_3) {
-    e = (*v)(p->__pyx_t_3, a); if (e) return e;
-  }
-  if (p->__pyx_t_4) {
-    e = (*v)(p->__pyx_t_4, a); if (e) return e;
-  }
-  if (p->__pyx_t_5) {
-    e = (*v)(p->__pyx_t_5, a); if (e) return e;
-  }
-  if (p->__pyx_t_6) {
-    e = (*v)(p->__pyx_t_6, a); if (e) return e;
-  }
-  if (p->__pyx_t_7) {
-    e = (*v)(p->__pyx_t_7, a); if (e) return e;
-  }
-  if (p->__pyx_t_8) {
-    e = (*v)(p->__pyx_t_8, a); if (e) return e;
-  }
-  if (p->__pyx_t_9) {
-    e = (*v)(p->__pyx_t_9, a); if (e) return e;
-  }
-  if (p->__pyx_t_10) {
-    e = (*v)(p->__pyx_t_10, a); if (e) return e;
   }
   return 0;
 }
@@ -10808,7 +10306,7 @@ static void __pyx_tp_dealloc_5aegis_8packages_13observability_5store___pyx_scope
   Py_CLEAR(p->__pyx_v_client);
   Py_CLEAR(p->__pyx_v_datetime);
   Py_CLEAR(p->__pyx_v_e);
-  Py_CLEAR(p->__pyx_v_httpx);
+  Py_CLEAR(p->__pyx_v_exec_id);
   Py_CLEAR(p->__pyx_v_report);
   Py_CLEAR(p->__pyx_v_res);
   Py_CLEAR(p->__pyx_v_self);
@@ -10816,14 +10314,6 @@ static void __pyx_tp_dealloc_5aegis_8packages_13observability_5store___pyx_scope
   Py_CLEAR(p->__pyx_t_0);
   Py_CLEAR(p->__pyx_t_1);
   Py_CLEAR(p->__pyx_t_2);
-  Py_CLEAR(p->__pyx_t_3);
-  Py_CLEAR(p->__pyx_t_4);
-  Py_CLEAR(p->__pyx_t_5);
-  Py_CLEAR(p->__pyx_t_6);
-  Py_CLEAR(p->__pyx_t_7);
-  Py_CLEAR(p->__pyx_t_8);
-  Py_CLEAR(p->__pyx_t_9);
-  Py_CLEAR(p->__pyx_t_10);
   #if CYTHON_USE_FREELISTS
   if (likely((int)(__pyx_mstate_global->__pyx_freecount_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async < 8) & __PYX_CHECK_FINAL_TYPE_FOR_FREELISTS(Py_TYPE(o), __pyx_mstate_global->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async, sizeof(struct __pyx_obj_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async))))
   {
@@ -10862,8 +10352,8 @@ static int __pyx_tp_traverse_5aegis_8packages_13observability_5store___pyx_scope
   if (p->__pyx_v_e) {
     e = (*v)(p->__pyx_v_e, a); if (e) return e;
   }
-  if (p->__pyx_v_httpx) {
-    e = (*v)(p->__pyx_v_httpx, a); if (e) return e;
+  if (p->__pyx_v_exec_id) {
+    e = (*v)(p->__pyx_v_exec_id, a); if (e) return e;
   }
   if (p->__pyx_v_report) {
     e = (*v)(p->__pyx_v_report, a); if (e) return e;
@@ -10885,30 +10375,6 @@ static int __pyx_tp_traverse_5aegis_8packages_13observability_5store___pyx_scope
   }
   if (p->__pyx_t_2) {
     e = (*v)(p->__pyx_t_2, a); if (e) return e;
-  }
-  if (p->__pyx_t_3) {
-    e = (*v)(p->__pyx_t_3, a); if (e) return e;
-  }
-  if (p->__pyx_t_4) {
-    e = (*v)(p->__pyx_t_4, a); if (e) return e;
-  }
-  if (p->__pyx_t_5) {
-    e = (*v)(p->__pyx_t_5, a); if (e) return e;
-  }
-  if (p->__pyx_t_6) {
-    e = (*v)(p->__pyx_t_6, a); if (e) return e;
-  }
-  if (p->__pyx_t_7) {
-    e = (*v)(p->__pyx_t_7, a); if (e) return e;
-  }
-  if (p->__pyx_t_8) {
-    e = (*v)(p->__pyx_t_8, a); if (e) return e;
-  }
-  if (p->__pyx_t_9) {
-    e = (*v)(p->__pyx_t_9, a); if (e) return e;
-  }
-  if (p->__pyx_t_10) {
-    e = (*v)(p->__pyx_t_10, a); if (e) return e;
   }
   return 0;
 }
@@ -11055,15 +10521,15 @@ static int __Pyx_modinit_type_init_code(__pyx_mstatetype *__pyx_mstate) {
   __Pyx_RefNannySetupContext("__Pyx_modinit_type_init_code", 0);
   /*--- Type init code ---*/
   #if CYTHON_USE_TYPE_SPECS
-  __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize = (PyTypeObject *) __Pyx_PyType_FromModuleAndSpec(__pyx_m, &__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize_spec, NULL); if (unlikely(!__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize)) __PYX_ERR(0, 100, __pyx_L1_error)
-  if (__Pyx_fix_up_extension_type_from_spec(&__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize_spec, __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize) < (0)) __PYX_ERR(0, 100, __pyx_L1_error)
+  __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize = (PyTypeObject *) __Pyx_PyType_FromModuleAndSpec(__pyx_m, &__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize_spec, NULL); if (unlikely(!__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize)) __PYX_ERR(0, 116, __pyx_L1_error)
+  if (__Pyx_fix_up_extension_type_from_spec(&__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize_spec, __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize) < (0)) __PYX_ERR(0, 116, __pyx_L1_error)
   #else
   __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize = &__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize;
   #endif
   #if !CYTHON_COMPILING_IN_LIMITED_API
   #endif
   #if !CYTHON_USE_TYPE_SPECS
-  if (__Pyx_PyType_Ready(__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize) < (0)) __PYX_ERR(0, 100, __pyx_L1_error)
+  if (__Pyx_PyType_Ready(__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize) < (0)) __PYX_ERR(0, 116, __pyx_L1_error)
   #endif
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount((PyObject*)__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct__initialize);
@@ -11074,15 +10540,15 @@ static int __Pyx_modinit_type_init_code(__pyx_mstatetype *__pyx_mstate) {
   }
   #endif
   #if CYTHON_USE_TYPE_SPECS
-  __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate = (PyTypeObject *) __Pyx_PyType_FromModuleAndSpec(__pyx_m, &__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate_spec, NULL); if (unlikely(!__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate)) __PYX_ERR(0, 104, __pyx_L1_error)
-  if (__Pyx_fix_up_extension_type_from_spec(&__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate_spec, __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate) < (0)) __PYX_ERR(0, 104, __pyx_L1_error)
+  __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate = (PyTypeObject *) __Pyx_PyType_FromModuleAndSpec(__pyx_m, &__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate_spec, NULL); if (unlikely(!__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate)) __PYX_ERR(0, 121, __pyx_L1_error)
+  if (__Pyx_fix_up_extension_type_from_spec(&__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate_spec, __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate) < (0)) __PYX_ERR(0, 121, __pyx_L1_error)
   #else
   __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate = &__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate;
   #endif
   #if !CYTHON_COMPILING_IN_LIMITED_API
   #endif
   #if !CYTHON_USE_TYPE_SPECS
-  if (__Pyx_PyType_Ready(__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate) < (0)) __PYX_ERR(0, 104, __pyx_L1_error)
+  if (__Pyx_PyType_Ready(__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate) < (0)) __PYX_ERR(0, 121, __pyx_L1_error)
   #endif
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount((PyObject*)__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_1__authenticate);
@@ -11093,15 +10559,15 @@ static int __Pyx_modinit_type_init_code(__pyx_mstatetype *__pyx_mstate) {
   }
   #endif
   #if CYTHON_USE_TYPE_SPECS
-  __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async = (PyTypeObject *) __Pyx_PyType_FromModuleAndSpec(__pyx_m, &__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async_spec, NULL); if (unlikely(!__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async)) __PYX_ERR(0, 125, __pyx_L1_error)
-  if (__Pyx_fix_up_extension_type_from_spec(&__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async_spec, __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async) < (0)) __PYX_ERR(0, 125, __pyx_L1_error)
+  __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async = (PyTypeObject *) __Pyx_PyType_FromModuleAndSpec(__pyx_m, &__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async_spec, NULL); if (unlikely(!__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async)) __PYX_ERR(0, 141, __pyx_L1_error)
+  if (__Pyx_fix_up_extension_type_from_spec(&__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async_spec, __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async) < (0)) __PYX_ERR(0, 141, __pyx_L1_error)
   #else
   __pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async = &__pyx_type_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async;
   #endif
   #if !CYTHON_COMPILING_IN_LIMITED_API
   #endif
   #if !CYTHON_USE_TYPE_SPECS
-  if (__Pyx_PyType_Ready(__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async) < (0)) __PYX_ERR(0, 125, __pyx_L1_error)
+  if (__Pyx_PyType_Ready(__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async) < (0)) __PYX_ERR(0, 141, __pyx_L1_error)
   #endif
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount((PyObject*)__pyx_mstate->__pyx_ptype_5aegis_8packages_13observability_5store___pyx_scope_struct_2_save_async);
@@ -11432,7 +10898,7 @@ __Pyx_RefNannySetupContext("PyInit_store", 0);
  * import json
  * import os             # <<<<<<<<<<<<<<
  * import logging
- * from typing import Protocol, List, Optional
+ * from typing import Any,Protocol, List, Optional
 */
   __pyx_t_1 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_os, 0, 0, NULL, 0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 2, __pyx_L1_error)
   __pyx_t_2 = __pyx_t_1;
@@ -11444,7 +10910,7 @@ __Pyx_RefNannySetupContext("PyInit_store", 0);
  * import json
  * import os
  * import logging             # <<<<<<<<<<<<<<
- * from typing import Protocol, List, Optional
+ * from typing import Any,Protocol, List, Optional
  * from .models import ExecutionReport
 */
   __pyx_t_1 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_logging, 0, 0, NULL, 0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 3, __pyx_L1_error)
@@ -11456,19 +10922,19 @@ __Pyx_RefNannySetupContext("PyInit_store", 0);
   /* "aegis/packages/observability/store.py":4
  * import os
  * import logging
- * from typing import Protocol, List, Optional             # <<<<<<<<<<<<<<
+ * from typing import Any,Protocol, List, Optional             # <<<<<<<<<<<<<<
  * from .models import ExecutionReport
  * 
 */
   {
-    PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_Protocol,__pyx_mstate_global->__pyx_n_u_List,__pyx_mstate_global->__pyx_n_u_Optional};
-    __pyx_t_1 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_typing, __pyx_imported_names, 3, NULL, 0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 4, __pyx_L1_error)
+    PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_Any,__pyx_mstate_global->__pyx_n_u_Protocol,__pyx_mstate_global->__pyx_n_u_List,__pyx_mstate_global->__pyx_n_u_Optional};
+    __pyx_t_1 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_typing, __pyx_imported_names, 4, NULL, 0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 4, __pyx_L1_error)
   }
   __pyx_t_2 = __pyx_t_1;
   __Pyx_GOTREF(__pyx_t_2);
   {
-    PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_Protocol,__pyx_mstate_global->__pyx_n_u_List,__pyx_mstate_global->__pyx_n_u_Optional};
-    for (__pyx_t_3=0; __pyx_t_3 < 3; __pyx_t_3++) {
+    PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_Any,__pyx_mstate_global->__pyx_n_u_Protocol,__pyx_mstate_global->__pyx_n_u_List,__pyx_mstate_global->__pyx_n_u_Optional};
+    for (__pyx_t_3=0; __pyx_t_3 < 4; __pyx_t_3++) {
       __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_2, __pyx_imported_names[__pyx_t_3]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 4, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_4);
       if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_imported_names[__pyx_t_3], __pyx_t_4) < (0)) __PYX_ERR(0, 4, __pyx_L1_error)
@@ -11479,7 +10945,7 @@ __Pyx_RefNannySetupContext("PyInit_store", 0);
 
   /* "aegis/packages/observability/store.py":5
  * import logging
- * from typing import Protocol, List, Optional
+ * from typing import Any,Protocol, List, Optional
  * from .models import ExecutionReport             # <<<<<<<<<<<<<<
  * 
  * logger = logging.getLogger(__name__)
@@ -11678,7 +11144,7 @@ __Pyx_RefNannySetupContext("PyInit_store", 0);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
   #endif
-  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_4, __pyx_mstate_global->__pyx_tuple[3]);
+  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_4, __pyx_mstate_global->__pyx_tuple[1]);
   __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_5);
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
   if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_init, __pyx_t_4) < (0)) __PYX_ERR(0, 32, __pyx_L1_error)
@@ -11817,9 +11283,9 @@ __Pyx_RefNannySetupContext("PyInit_store", 0);
   /* "aegis/packages/observability/store.py":90
  *     An ExecutionStore that streams telemetry securely to an Aegis Cloud backend.
  *     """
- *     def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None):             # <<<<<<<<<<<<<<
- *         if not api_key:
- *             api_key = os.getenv("AEGIS_PROJECT_KEY", "")
+ *     def __init__(             # <<<<<<<<<<<<<<
+ *         self,
+ *         api_key: Optional[str] = None,
 */
   __pyx_t_5 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 90, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
@@ -11830,154 +11296,169 @@ __Pyx_RefNannySetupContext("PyInit_store", 0);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
   #endif
-  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_4, __pyx_mstate_global->__pyx_tuple[4]);
+  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_4, __pyx_mstate_global->__pyx_tuple[2]);
   __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_5);
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
   if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_init, __pyx_t_4) < (0)) __PYX_ERR(0, 90, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "aegis/packages/observability/store.py":100
- *         self.project_id: Optional[str] = None
+  /* "aegis/packages/observability/store.py":110
+ *         self._client: Optional[Any] = None
+ * 
+ *     def _get_client(self):             # <<<<<<<<<<<<<<
+ *         import httpx
+ *         if self._client is None or getattr(self._client, "is_closed", True):
+*/
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_3_get_client, 0, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore__get_cl, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[14])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 110, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
+  #endif
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_get_client, __pyx_t_4) < (0)) __PYX_ERR(0, 110, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+
+  /* "aegis/packages/observability/store.py":116
+ *         return self._client
  * 
  *     async def initialize(self) -> None:             # <<<<<<<<<<<<<<
  *         """Async initialization method called during SDK kernel start."""
- *         await self._authenticate()
+ *         if not self.sdk_token:
 */
-  __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 100, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 116, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 100, __pyx_L1_error)
-  __pyx_t_5 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_3initialize, __Pyx_CYFUNCTION_COROUTINE, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_initial, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0])); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 100, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 116, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_5initialize, __Pyx_CYFUNCTION_COROUTINE, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_initial, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0])); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 116, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_5);
   #endif
   __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_5, __pyx_t_4);
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_initialize, __pyx_t_5) < (0)) __PYX_ERR(0, 100, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_initialize, __pyx_t_5) < (0)) __PYX_ERR(0, 116, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
 
-  /* "aegis/packages/observability/store.py":104
- *         await self._authenticate()
+  /* "aegis/packages/observability/store.py":121
+ *             await self._authenticate()
  * 
  *     async def _authenticate(self) -> None:             # <<<<<<<<<<<<<<
  *         if not self.api_key:
- *             logger.warning("[AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
+ *             logger.debug("AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.")
 */
-  __pyx_t_5 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 104, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 121, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
-  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 104, __pyx_L1_error)
-  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_6_authenticate, __Pyx_CYFUNCTION_COROUTINE, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore__authen, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[1])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 104, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 121, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_8_authenticate, __Pyx_CYFUNCTION_COROUTINE, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore__authen, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[1])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 121, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
   #endif
   __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_5);
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_authenticate, __pyx_t_4) < (0)) __PYX_ERR(0, 104, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_authenticate, __pyx_t_4) < (0)) __PYX_ERR(0, 121, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "aegis/packages/observability/store.py":125
- *             logger.error(f"[AEGIS SDK AUTH ERROR] {e}")
+  /* "aegis/packages/observability/store.py":141
+ *             logger.debug(f"SDK Auth error: {e}")
  * 
  *     async def save_async(self, report: ExecutionReport) -> None:             # <<<<<<<<<<<<<<
  *         if not self.sdk_token:
  *             await self._authenticate()
 */
-  __pyx_t_4 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 125, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 141, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_report, __pyx_mstate_global->__pyx_n_u_ExecutionReport) < (0)) __PYX_ERR(0, 125, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 125, __pyx_L1_error)
-  __pyx_t_5 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_9save_async, __Pyx_CYFUNCTION_COROUTINE, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_save_as, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[2])); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 125, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_report, __pyx_mstate_global->__pyx_n_u_ExecutionReport) < (0)) __PYX_ERR(0, 141, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 141, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_11save_async, __Pyx_CYFUNCTION_COROUTINE, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_save_as, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[2])); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 141, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_5);
   #endif
   __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_5, __pyx_t_4);
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_save_async, __pyx_t_5) < (0)) __PYX_ERR(0, 125, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_save_async, __pyx_t_5) < (0)) __PYX_ERR(0, 141, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
 
-  /* "aegis/packages/observability/store.py":160
- *             logger.error(f"[AEGIS SDK TELEMETRY ERROR] {e}")
+  /* "aegis/packages/observability/store.py":175
+ *             logger.debug(f"Telemetry network error: {e}")
  * 
  *     def save(self, report: ExecutionReport) -> None:             # <<<<<<<<<<<<<<
  *         import asyncio
  *         try:
 */
-  __pyx_t_5 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 160, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 175, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
-  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_report, __pyx_mstate_global->__pyx_n_u_ExecutionReport) < (0)) __PYX_ERR(0, 160, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 160, __pyx_L1_error)
-  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_12save, 0, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_save, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[14])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 160, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_report, __pyx_mstate_global->__pyx_n_u_ExecutionReport) < (0)) __PYX_ERR(0, 175, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_None) < (0)) __PYX_ERR(0, 175, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_14save, 0, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_save, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[15])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 175, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
   #endif
   __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_5);
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_save, __pyx_t_4) < (0)) __PYX_ERR(0, 160, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_save, __pyx_t_4) < (0)) __PYX_ERR(0, 175, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "aegis/packages/observability/store.py":172
+  /* "aegis/packages/observability/store.py":187
  * 
  * 
  *     def load(self, execution_id: str) -> Optional[ExecutionReport]:             # <<<<<<<<<<<<<<
  *         return None
  * 
 */
-  __pyx_t_4 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 172, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 187, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_execution_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 172, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_kp_u_Optional_ExecutionReport) < (0)) __PYX_ERR(0, 172, __pyx_L1_error)
-  __pyx_t_5 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_14load, 0, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_load, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[15])); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 172, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_execution_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 187, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_kp_u_Optional_ExecutionReport) < (0)) __PYX_ERR(0, 187, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_16load, 0, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_load, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[16])); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 187, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_5);
   #endif
   __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_5, __pyx_t_4);
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_load, __pyx_t_5) < (0)) __PYX_ERR(0, 172, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_load, __pyx_t_5) < (0)) __PYX_ERR(0, 187, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
 
-  /* "aegis/packages/observability/store.py":175
+  /* "aegis/packages/observability/store.py":190
  *         return None
  * 
  *     def list(self) -> List[str]:             # <<<<<<<<<<<<<<
  *         return []
  * 
 */
-  __pyx_t_5 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 175, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 190, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
-  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_kp_u_List_str) < (0)) __PYX_ERR(0, 175, __pyx_L1_error)
-  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_16list, 0, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_list, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[16])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 175, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_kp_u_List_str) < (0)) __PYX_ERR(0, 190, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_18list, 0, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_list, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[17])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 190, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
   #endif
   __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_5);
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_list, __pyx_t_4) < (0)) __PYX_ERR(0, 175, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_list, __pyx_t_4) < (0)) __PYX_ERR(0, 190, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
-  /* "aegis/packages/observability/store.py":178
+  /* "aegis/packages/observability/store.py":193
  *         return []
  * 
  *     def delete(self, execution_id: str) -> bool:             # <<<<<<<<<<<<<<
  *         return False
  * 
 */
-  __pyx_t_4 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 178, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 193, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_4);
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_execution_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 178, __pyx_L1_error)
-  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_bool) < (0)) __PYX_ERR(0, 178, __pyx_L1_error)
-  __pyx_t_5 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_18delete, 0, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_delete, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[17])); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 178, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_execution_id, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 193, __pyx_L1_error)
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_bool) < (0)) __PYX_ERR(0, 193, __pyx_L1_error)
+  __pyx_t_5 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_13observability_5store_24AegisCloudExecutionStore_20delete, 0, __pyx_mstate_global->__pyx_n_u_AegisCloudExecutionStore_delete, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_observability_sto, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[18])); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 193, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_5);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
   PyUnstable_Object_EnableDeferredRefcount(__pyx_t_5);
   #endif
   __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_5, __pyx_t_4);
   __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_delete, __pyx_t_5) < (0)) __PYX_ERR(0, 178, __pyx_L1_error)
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_delete, __pyx_t_5) < (0)) __PYX_ERR(0, 193, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
 
   /* "aegis/packages/observability/store.py":86
@@ -12055,10 +11536,6 @@ static int __Pyx_InitCachedBuiltins(__pyx_mstatetype *__pyx_mstate) {
   __pyx_mstate->__pyx_umethod_PyDict_Type_pop.method_name = &__pyx_mstate->__pyx_n_u_pop;
   __pyx_mstate->__pyx_umethod_PyDict_Type_values.type = (PyObject*)&PyDict_Type;
   __pyx_mstate->__pyx_umethod_PyDict_Type_values.method_name = &__pyx_mstate->__pyx_n_u_values;
-  __pyx_mstate->__pyx_umethod_PyUnicode_Type__rstrip.type = (PyObject*)(&PyUnicode_Type);
-  __pyx_mstate->__pyx_umethod_PyUnicode_Type__rstrip.method_name = &__pyx_mstate->__pyx_n_u_rstrip;
-  __pyx_mstate->__pyx_umethod_PyUnicode_Type__strip.type = (PyObject*)(&PyUnicode_Type);
-  __pyx_mstate->__pyx_umethod_PyUnicode_Type__strip.method_name = &__pyx_mstate->__pyx_n_u_strip;
   return 0;
   __pyx_L1_error:;
   return -1;
@@ -12092,28 +11569,6 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_slice[0]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_slice[0]);
 
-  /* "aegis/packages/observability/store.py":92
- *     def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None):
- *         if not api_key:
- *             api_key = os.getenv("AEGIS_PROJECT_KEY", "")             # <<<<<<<<<<<<<<
- *         self.api_key = api_key.strip().strip('"\'') if api_key else ""
- *         if not base_url:
-*/
-  __pyx_mstate_global->__pyx_tuple[1] = PyTuple_Pack(2, __pyx_mstate_global->__pyx_n_u_AEGIS_PROJECT_KEY, __pyx_mstate_global->__pyx_kp_u__2); if (unlikely(!__pyx_mstate_global->__pyx_tuple[1])) __PYX_ERR(0, 92, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[1]);
-  __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[1]);
-
-  /* "aegis/packages/observability/store.py":95
- *         self.api_key = api_key.strip().strip('"\'') if api_key else ""
- *         if not base_url:
- *             base_url = os.getenv("AEGIS_BACKEND_URL", "https://aegis-sdk-backend.vercel.app")             # <<<<<<<<<<<<<<
- *         self.base_url = base_url.rstrip("/")
- *         self.sdk_token: Optional[str] = None
-*/
-  __pyx_mstate_global->__pyx_tuple[2] = PyTuple_Pack(2, __pyx_mstate_global->__pyx_n_u_AEGIS_BACKEND_URL, __pyx_mstate_global->__pyx_kp_u_https_aegis_sdk_backend_vercel_a); if (unlikely(!__pyx_mstate_global->__pyx_tuple[2])) __PYX_ERR(0, 95, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[2]);
-  __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[2]);
-
   /* "aegis/packages/observability/store.py":32
  *     swapped out for a MongoExecutionStore.
  *     """
@@ -12121,24 +11576,24 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
  *         if directory is None:
  *             import tempfile, pathlib
 */
-  __pyx_mstate_global->__pyx_tuple[3] = PyTuple_Pack(1, Py_None); if (unlikely(!__pyx_mstate_global->__pyx_tuple[3])) __PYX_ERR(0, 32, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[3]);
-  __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[3]);
+  __pyx_mstate_global->__pyx_tuple[1] = PyTuple_Pack(1, Py_None); if (unlikely(!__pyx_mstate_global->__pyx_tuple[1])) __PYX_ERR(0, 32, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[1]);
+  __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[1]);
 
   /* "aegis/packages/observability/store.py":90
  *     An ExecutionStore that streams telemetry securely to an Aegis Cloud backend.
  *     """
- *     def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None):             # <<<<<<<<<<<<<<
- *         if not api_key:
- *             api_key = os.getenv("AEGIS_PROJECT_KEY", "")
+ *     def __init__(             # <<<<<<<<<<<<<<
+ *         self,
+ *         api_key: Optional[str] = None,
 */
-  __pyx_mstate_global->__pyx_tuple[4] = PyTuple_Pack(2, Py_None, Py_None); if (unlikely(!__pyx_mstate_global->__pyx_tuple[4])) __PYX_ERR(0, 90, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[4]);
-  __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[4]);
+  __pyx_mstate_global->__pyx_tuple[2] = PyTuple_Pack(2, Py_None, Py_None); if (unlikely(!__pyx_mstate_global->__pyx_tuple[2])) __PYX_ERR(0, 90, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[2]);
+  __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[2]);
   #if CYTHON_IMMORTAL_CONSTANTS
   {
     PyObject **table = __pyx_mstate->__pyx_tuple;
-    for (Py_ssize_t i=0; i<5; ++i) {
+    for (Py_ssize_t i=0; i<3; ++i) {
       #if PY_VERSION_HEX >= 0x030F0000
       PyUnstable_SetImmortal(table[i]);
       #elif CYTHON_COMPILING_IN_CPYTHON_FREETHREADING
@@ -12192,34 +11647,34 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 8; } index[] = {{1},{23},{31},{55},{80},{28},{36},{49},{75},{3},{198},{86},{7},{34},{33},{32},{32},{9},{179},{25},{13},{25},{0},{2},{1},{2},{1},{8},{35},{37},{13},{19},{7},{6},{2},{36},{9},{5},{20},{5},{17},{17},{24},{33},{38},{31},{35},{29},{29},{29},{35},{11},{13},{15},{14},{21},{19},{19},{19},{18},{27},{28},{25},{23},{23},{23},{4},{4},{8},{4},{8},{20},{34},{13},{10},{9},{12},{7},{7},{18},{5},{13},{9},{8},{4},{6},{18},{5},{7},{11},{4},{8},{6},{9},{7},{4},{1},{8},{8},{12},{9},{5},{12},{8},{6},{8},{1},{5},{8},{3},{9},{14},{9},{6},{10},{7},{5},{6},{4},{8},{10},{13},{10},{9},{5},{4},{4},{4},{7},{4},{6},{7},{4},{8},{8},{13},{6},{10},{15},{8},{4},{3},{4},{2},{4},{7},{3},{4},{11},{10},{12},{1},{6},{6},{3},{8},{6},{6},{3},{4},{10},{9},{4},{4},{12},{10},{10},{11},{9},{3},{5},{8},{8},{4},{5},{7},{8},{7},{6},{3},{5},{6},{1},{7},{8},{7},{12},{79},{5},{66},{5},{7},{5},{88},{10},{26},{8},{12},{80},{130},{98},{104}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1909 bytes) */
-const char* const cstring = "BZh91AY&SYv+&(\000\000\332\177\377~\377\377\352\177\347\277\336\277\377\377\272\277\377\377\372\000@@@@@@@@\000@@@\000`\006\335\273\247b\341\333;\267@\022+L\216\016\r\020\211\246\202\237\243SL\2304\215&\324l\247\352\236\247\251\3451\037\251\244\006 \366\250\006\206Fe<I\247\351O!4g\2502M\t\210\000)\351\250\332\247\245\036\223hh\206\324d2i\246\200\000\000\000\000h\000\310\r4\214\204\206AF\3224\365=OP\320\365\r\000\000\000\000\000\001\240\000\000\001\240\323$\t4\322O\324ji\243F\232\003M\250\321\352h\001\220h\000\000\000\000\000\003A\241\300\000\000\r\000\000\0004\000\320\000\r\000\0004\000\000\000\034\000\000\000\320\000\000\003@\r\000\000\320\000\003@\000\000\006K\016\310\007\362?ZgM\237\370\341;\237\3533\030A\037\363j\020\003;\332\006\0346!vE\300\276\004\000\241L\032\300\251\274\216\010\000b\026\023$\320 \242\006\2261\014k\240\031\322TG0\014\372\241\376\031\210\356\001!D\253\214\300\234\021AJ\235\027\036-)`\257\230\005L\024\t\210.\213\305\007\n\371\271q{\270\221\030\315_\350\253\257\315\034\231\321\312\234lq\000\"\322\304\272\224T\272M'l\333\367\364#\360\300\261\276\364\3458S\361\362\274#j\351\230\037\207h\273ZX\341\216\031H\205d\257\273I\200\354\014\241*#AE\306af\243\032b\326d\031s\311\311\222I\014\307-\030_\322\256\222\023\314\324;\201\344\365[\367\310\310\310C\035>qa\203)\001\002\0322\0010BF\235W\325N0`f\n\237\266Y\341\004\3357\002\201\244\234L\344\3727\265\324KE\211K\322jf\273\013\223zZ\215\230\234\211\014\223'\272'\032$xx?\200\006\325\206\326\000\220*m\031J\224\213Q\363D^M\031o\235\024\331q$\245I\214\305\010\006\001s\010i\241H\2008\317\000\026\033\n\255\035\242k\030\240$3\017\223&\321\337\\\026\217{@8\034m\232l\374\270\022r\322\t-\212@\220\225\266\211\223\225\230\222\033i\321\243\252H\231\177\020\312u\345eU\263\360\007\027\206\016\215]\317\310ZaD\363^\342\325Z\233;\373r\033\220K\240\331\247\354\304y\027\260-&\3003\3055\343\347\367\357\343p\270V6\234\206Z\223\334\320\001\210\003\233\000\301\240i\315L\300\003\203\rFc\264/B#>\022\335v2\363\021\216\315\256\010\200m""\305!G\026\340\306N;s%d94\rQ\335l\020\006\2110\tC[\264\004.\317k\303wc\033\303,\1778\235*\211\312I\013l*Bq\210a5B\\\264(\234R\216\001\256\016\300\232\223&\250\222\"F\214\303\343\376\332P%\357V\337\311\222\324\013?fI:\354\363'e\\5\236\260\017\376\373\251\225\307\023\351\315\210i\243\036T\202S\331\264YV\313\363\237\372v\366p\331\265\260\332]-\254\270\r\267\301*J\"\351xh{\320\337\235\207]\271\214\234\032\013D\321Z\265\267BE\304)JQ\236s>V*\204\351\276E\24154\tKI\252\024f\225\211i\376k\362\021D\306*\303\261\261\355\336\206\271\332\227\034\022\204\242\000#f\013\361u!RE\001\"\306A\256%\020#\025\332\322\343+\250/eB\017djc\237\266,[\251@#\t:+\213~\346\335+Y\353U\226\014 2\242\356J\025\352\334eD\207Q\021\224\247R\220\322;'wB\204gD\020\004\263\2064\234P\306\267gc\246\351Ez\231\200\204\004|\254\227M E\210X\341\022\214;\022\234&\260(f\266+\255\337\275-\321\306\266Q5X\002\201\020\250\032HUR$\"\240lK\254y\255q\215\002\211i(\204A[\"B\207\305\305a58/\024\370`\376\325\024#\250\335\273\230:\317\322\264\237%\347aJ\210\253\037\342Py\243\226\000N\233\302\363VR\032\246\225\231\242I\210\024$A\032 \222\003\314@w5\365q\3425I\204q\014<\213\266\342\340\264g\210\0108JnY\000\220\342\213M\264\213\351LU\220<\344\336\254D\222\006\353D\205hg\3327\330A\222h\341R\356\264\016\320\275\201.\t\2022\026t\302\207\225\261\206\361N8\315\337H\014\200u0P\202\356F\311\013\\q\245r\337#@ X\020\205A\237V\"6\233\356\211\244\242;`yJ\226\346l\272z\t\030\326'\242\306\006(\230E\245\255F\261\225oa\200\231l\371\243\200\337$\270U\026f\000\222P-\032\351\204TD\215\023P\321VB\232\000\".\342\224\031\352\240\244\204\361\251)\310\226bCA\230R\335Vj@\031>\321\317\305\323j2\tp\323W\216JD\005\361\272\255\3711\t@\010\035\016\217i\255\326\030T$8]\225\310\312\300&\312\333 \340C\243\242\240\261!\300\342D\224i\223\326\241\260l|\331\0130\225I\032Y\300Z\2418\007\2156SP\010|7\222TR\215\301;\006+lnf\346\214\354\005\2379\340\355\000\361\260\022j\004\020\220\274\200\306!\230$\241\223\210\026\307.wE\325\244\260\235\322H\242\200\262kU\341\267HO""\312\361\2351\222iC\301\024>N\220dk\302\375+\005$\036\3133\243\026P\010%m*\001\010\003vO7@\255{ \031ei\324\340\030\301\327Fij\305\3375\006b!coX\367\335rR\213C\200q*\254\3036\n.\301\375\241c\205b0Qo\0379\321\253\236\200^\233 \314\321\364\000\367#\021S\244\213+\00381q%\002\323Z\313\343t\036W+\244\014\250\230\262+T\025\355{\331\030\331X\261\322\256%\240&\000\233\263\215\262W \324i\346Ca1\0232\000\000\335d\256\336\304\244\221=l\255\326\020\002!(&\24405\005\251J\030\227\264\255T+\250\247`\203^k\264\327M[\200\3348\257\357\\\030H\237;\306\217^\0271\230\212\204\321\272\272\300\243\223Z\010\340\r\023\002\000I\316*\354\020\025\231\353\261(\337@\320\230\363v\307\260I(4@\005A\260bY(\365\022\263$&,N\257\037Y\260\030L\232Ef\367\t\007\313-\377\250\036\300fdM\214\000[?\246C!0\003\313\210\314V\354\343\033\334`^J\020\021\270\324\034\200\2371\220\265\376\326\356m\356\276\035\334\360R\340.z:\277\244P\204\234p$\035\372a\343\337\036J\205\320\3622]\376\317\251\377\243\006\222\006A\210\251\2708\341\241\207\230\250\rj\374\266\273\255;:\031\335\301\3216\345\222\371\036\204\003f\002\206f[\026'g\342{\246\306\254\242\365\327\337o;\222/b\177WP\263%4\336\355\332'v!\2169\346\337\357\243\247kj\353\320\354\322\\\343\212\215Ru\007!`\241\217\033<~\3414\300\223\207\212<\305\247\362\344\253YAkuX\212\007\255\240V\017&\373M\244\311),)\245BC\026\255\305\252\2520\230\215M\377\027rE8P\220v+&(";
-    PyObject *data = __Pyx_DecompressString(cstring, 1909, 2);
+    const struct { const unsigned int length: 8; } index[] = {{1},{54},{3},{198},{86},{7},{34},{33},{32},{32},{9},{25},{13},{16},{24},{33},{25},{25},{33},{33},{1},{1},{0},{1},{33},{35},{37},{13},{19},{7},{6},{2},{9},{5},{5},{13},{17},{9},{17},{24},{33},{38},{36},{31},{35},{29},{29},{29},{35},{3},{11},{13},{15},{14},{21},{19},{19},{19},{18},{27},{28},{25},{23},{23},{23},{4},{4},{8},{4},{8},{20},{34},{13},{12},{7},{7},{18},{5},{13},{9},{8},{4},{7},{6},{18},{5},{7},{11},{4},{8},{5},{6},{9},{7},{4},{1},{8},{8},{12},{9},{5},{7},{12},{8},{6},{8},{1},{5},{8},{3},{9},{21},{11},{14},{9},{6},{10},{7},{5},{6},{4},{8},{10},{9},{13},{10},{9},{5},{4},{4},{18},{4},{7},{4},{6},{7},{4},{8},{8},{13},{6},{10},{15},{8},{4},{3},{4},{2},{4},{7},{3},{4},{11},{10},{12},{1},{6},{6},{3},{8},{6},{6},{3},{4},{10},{9},{4},{4},{12},{10},{10},{11},{9},{3},{8},{8},{5},{7},{8},{7},{6},{7},{3},{5},{6},{1},{8},{7},{12},{79},{52},{124},{5},{66},{5},{7},{5},{88},{10},{28},{8},{12},{80},{130},{98}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1787 bytes) */
+const char* const cstring = "BZh91AY&SYs\317\323\273\000\000\317\177\377~\377\377\352\177\347\276\336\277\377\377z\277\377\377\372@@@@@@@@@\000@@@\000`\006]\364\367wj\326z\364\261\347[7n\333[9\341\270h\204\324\322jzx\251\352y\246\322S\365=SM6\223\364\324&\217MF\322h\007\250\320\r\032dm#'\246\232\232<\243\t\246=Ph!F\323 jS\365<\2424\304i\352\032\032\000\014\200\320\032\000\000\000\000\000h\006\232\232d \232\210~\250\362\206\231\000\000\014\206\200\000\000\000\000\014\215\006\203@\006\"\t\222S\361M\031S\333HMM1\352e\003M\030A\240\030 \323L\203!\246\201\240\320\300\023C\200\000\000\032\000\000\000h\001\240\000\032\000\000h\000\000\000\022HA\2504\247\214\201F\365!\246\322\000\320\000h\000\006\200\032\000\000\r\000\003I\035@\273\340x\007\207\304\234\240\355\344A\274\240\226\203\217\370\371\220H\222\020P}`h\350\333qj\302\220_\331\242$AAF\003\223\333\020\322'\271\017\006\006`y6\247\322XBf\373\357t\005\254Z\326\214\250\006\325\030\230\247\022\236\330\240\316cr!\234\t\301L\t\271`\215\262-\301\333\363\014\240\366\220\007p\036\327\373\375t\313<\222\356\370\237\355\316O\231\367\032\035\023\225)\030\374,\215qY\374~\217\017,\235\306uTK\235\350\262\306\213\305\324\214e\353N$)k$\232\004\005Y\370k\014\254\2238\341l\224\224\231*6\243Pj&\256M]=\347\rJ\360SU]\027\301\031\030\034\362D\361H\3449\016\241\262f\222\032\2440q\325U\214\234\341\247hA9\332\1779\371\254]\346b\352\\v<\033\220\267aV\303b\367G=7G\327\372\272\234a!\235\250k \3350n\241s\3611\262\235E\367\274\307U!\224\322J\231\243v\214\371v\203\230\354\004)\373\036>Z\\n\374FB9 \332\007#\270\307{\030 \226,\301\231\2643\004\2036L\201\326\300\241H\202\262l\020\276\213\342u\030,#\035\304n\026\342\310t\224\334\350\236J\021A\306\327\200C?\020\277\301\230\343^p\373J\340`\245\252\316\342W,\013\271\022\366\3530\231\276\264:D\n\214\203\303?Z\363\314 \345G\r\254\364\235@\3033\340v%%h\034\313$\211\350\035Z\340\302\262\3634h\255\243Vh\325\017\00625\202\324\222\0142\006/d!\024\334\004\346\220):1\212\243\300V\265\200\025\311'!$Q\265$\"\207.s\206>38\244\367\344\003\274m|\001j7""\3616\221\320\332\000g\274\017\316\261\312\242\221kH)>A\320\324\006\374N\262M\304\271\013\256\2717Etf\253d-\337G\313\232\264:6r\3008;i\255\003\205\303\364\367\270\212\001B\001\375D\262\343@\272H\225d\342E|\200\246\020v\031/\213\032c\365\020\005b\362v\020\r]\201vN\322\261\320\220\010\020\327\301\304nL\022\"hM\340\000H&\204\002\266\017\273L-7\\)cT\\\325\323V\256\027#K+F\335\247\013w\002\001q\271\007t\230Y\235\306\344Pv\210f\262l9\007\016\277h\361\375\203\005D\000W[\337dBJV\333\211\245\231E\314\274\002\020\021d6\341\3460\020\201\210\211\210\033J\343m\342\204<\252R\332\362\204\214^l\024,\356\216 F\014\311q\203\23213\244L\340\366\224\253\300\005\t'\300]\027\353\346!9\212\221\344\0249\355 \263\005\301B\322\374\363\223x\263\314\302\237771\327\300\337z\343\262\nXU\035\2439l\337~4\225\205\025X\034\306cc\270\246\260\200\210Z\234DX+dc\206\206\205FcJOS\215\306\272\350A\022W\216\2441\2254S\346\331O\005\033\324\333\231h6\013d\351 \242\232\021\246\326,I\321Vh\212=\300w\306\014\026\003Y\232wzA\304\215\350\3401\206X\316\255\242K.&.LO @\236[\262\251a{\010\260\005\3648d=\251\216\361\201\357+)\230\250#6\332\034QZ\322\333'\020\"\022\244U\000\216\030T\242\303b\020D\202q$y\022e\275\231\202\000\021bP\014c[8\302\210I#56\265\006\302n\003\254\350\033\035[dx\231\253)\311 \002Dl\263_\"k\257\245\351\2011\3125g\204\271L#S\2172Skh\237\014oPE&\004\033=\247\336\020\256g\353\355\2211KR\240t\370\020\".S\273\007\010\036cZ\246j\2104\360\032\273\330-\203\na{\305\330\364\260\314\344\035\315\261-\210\324\021d\354\255\3537\262l\327\3025\337\325\2506\244\035\235\213\2742$\020B\300\206\020\201\024kE\272\232X\324\266\271\235A\276S\253^s\033\002\207\2061TV\3619o\230jm\232\n\034,\022\262\006\007\251\321Y\003c\204\266\204\334e\203\024\326\340Q\220\227@\206`\236Q\210\232#e\345\255\234\006\302\345\240l>\023Q\256-\014N\300\303-/\247\000\2130B\222sA*\246({\256`[%\203HV\332\237\205l\332\347\266jq\231d\236N\024\274\340\003\305&S[\351\345\300!\304Y\027\022h#6\321\231\214E+8)\242\212\276\333!dZ\225\302\024\214 \002\207""\001\324(%\325\030>\306\222\0212(\000\032\344)<'\"\2320n\370\020\006dF)\202\006\030\246(0\220RL\270+#s\3244\216\232\312\033\022\031\303G\371E\204A\364\213\333vsQ4$2\003\354\264TB6\214\222\201\032\207\022\001\242\252|\211:\016\225\242\236N\331\357\316\230\341\000\014baY\nX\212\203Y\313\tm\005\204J\362L[\374\201\n24\213\027KO\310\2155\361\363v\003U\231\2203.\366\2450W\210r\236\325C\3260\020\001\271|\314e\365\367\305\334\005\354J\020\021\253\323\303\266\010b+;v\"\271\253tg\\\336\003\267\021qC&\004\035xf,\214\200\220w\242\032G\365\036\010\313\220\355rA\312\206pF\204\234\003\370P\326\03432\364<e\005\254\316\034\367\206\377\024\335N\310\327~[ \306\271\301&\021&\022\350\212\237G4\262\251\377\316\237<\266)\025\373y\267d~\255\252\017MH]sz\336u\222e\271\250\017\355]\023\347{*\334\332a\215\0366]\027\350!\301\241\003]nqkj\352`\234\244S\362\371\220\325\213j@\265+\021&\017$\253\000\302\213\t6\214Vw(\023\021\002sZ\277\325\023\022\342n+\252\242\263\021\251\232P\377\213\271\"\234(H9\347\351\335\200";
+    PyObject *data = __Pyx_DecompressString(cstring, 1787, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1787 bytes) */
-const char* const cstring = "x\332}VAS\033G\026.v\331\nK\344\r\304\216q\312\345\252&\2731\233\252E*\022;q\221\335\332\032\203\354\330`\214\020l*qQ]\255\231\026j3\232\036\246{\0009\225;\3079\316q\216s\324\221\243~\202\216:\346\247\354\327=B\010\020\246POO\367\353\367\276\367\336\367^O\371\235S}\371\252N\352\353\033\304\331\333\375\211Twv\336\356\354\223\353\313/\234W\233\325\365}R\327L\307\352\306v}om\255Z\257\357\023'\326-\036h\3412\315=\322\224\021\t#\371\236\273\232\nou\354\0304\035\2120\024\301\001\321\334\347m\256\243\016\211C_2\217x1'Z\222\266P\312\3543\250\304\373!\017\010\324\331\267&\023~\034\361\362\030\214\335\352f\365Muw\347\227\t\036\\\356\335\356\306\245\314\310\227=\013\007n\360S\356\306Z\310\340\212\003?\263(\000\276Ub\327\350\366\316\333\327\325\265]\272Q\375\205\010Ex;\324\2352\331\275\341\234P\254\341s\257\354\274\\\236%\370s\020\200v(#\006\231\352\205\241\272\226\021\202\320b\232(\036\t\346\213\017\\\221\210CN+\023\034_\272\314'\257\353o\267HS\370\\\225\255\256\335\026,7c\037K>\304Z\034G\216b\021\001B\240\211l\022\026\020\326P:b.\024_\332p\261\356#c\021ipb5\251\023\026\206p]\306\332f\221\221728\220W\001\026F\013/\202\311\340u\304Y[\215\345XA(\342~\3078\001\253\016?\000\3445_\306\036i0\027I\366\n\255\3179\213\200\347\0052\r\030\020\366\240B\363K+;6\030\253c\022\276P\372\372\276\272\"`\022\360\021\005\212\035O0\260\t\265\357\340\310\376\226\324C\267\326:\272\0056\0009P\211\006\217\020;\270\004!\341\232(B( \333\325\355\345'\317\236\300K\017i05\240\210\212\033\256\317\224B2\221\215F,|-\002\242;!2H^5IG\306$\340\005\232\020r\343\007La!|\332\346u\211\005\201\004\211\201\223\3428x\270\004jE0\"\216m\365\274`\276\342\345\267\241\221`\376\273k^\355\2176\214cu\370}#0F\311WK\225U\362_\346y\024\30683\271*\207\310\022;\000^\331\0005\217YC\370\002LoK\204BY\221\312\205H\345\212H\305\022\256\034v*,\024\025\345\035VL-\217^FE\246\206%\302\0033\036\270-\255C\265Z\251X\335\313\020]\276 \3121\217\\\356\227\301T\241\ni\257\374^!1\200^Pj\235\251VC\262\310+\307\272\271\374\254\250\324\347\316\332Fuk""\235\356\355l\336(]\313G{\366*\235o[/S*\002\241)\275]\200\215\265\304[\245\nv\337\272ml\024]\340V\021\303\376\3337\301\374[7\r\355?\272I\231\352\004\256c\2065_\300\027\323\345e$>X\376]\343\315\325\363\023\335\234\200|\002\336\t@^\2531sv\371\346\312(#\223\266\016\270\246!\323\255\t{\005\264\t\033\006\336\244e@\234\260l`\232\216\261%\003~Qd\333\260\270\035I-]\351S\272\3359\305o\035\235\202n\361S\275\303\233\037-,[5V\202\016\373?\245\0149\340\021\245fvj|\305\244\350\007\034\263P\320C\336\2619\023r\370(\2732B/\027\001W,\366pd\234\2258s\302\214\232\006S\234\306\221\337\220\322wm\2461\006\034\001\245\346\316\340\246\360\\_\242\207K\0008\325.\220\341\270f\352\320c\232\341\307\265h\363\"\224E;\222Q\207RO\272\030\342v\210\242v\245\207n\205\362U'\302@P\270\016@0W\010J\207n\361(\202\317\027q\305\227\003\234T\232\342\023\300<\341\177\341t\323\336|x\306\001\324#\265\370\337\224\007\007<2i\346\307\320F})\303Q\326\361\344\3011Fs\343\002^\213\343z\217\224i0\247\"\360L8\202\246\274\340\317e\315Q\304~\024?\223\207807\277P\022Wc\033E\000}\352\275\024\201i>\206.\346\007\375\206\"\276\005dF\234\260hh\233!\236\030\017M\210\200\037\027#\263M\036S\333E\3553\366\271\311k;\222&,\2210\236R\032\2606\226\003\304>\220'2\344\201T\3063\363\303E\024\3120\224\210\024\rA\025\334\237fr\361\365E\351Q\314\374\342|\204/\002\211\356i\371\024q\205\377\020\215\027\013:\216\202\310\334c!\2344\\\276\254\177t^j?\303\024\367\233\350\267\320\210\333h\210\0103\017D\216}\2554\003GMn\225\375\310B\344<nI\354Q\206\335B\273\311\200I\037\245\232\033\300\206M\272\025\311\023\303\037\004\332<>\240\204\264\244\036*\245\270\342b\355\0363?\346vP''\305\007X\177v\251\277\364\343\371J\177\372\357\331\263\374\3421\230\371\354\354hl\256\223\325\264\226\262\301\314\247g\337\236\355%K\351|\2728(\335\031\314}>\234\317-$G\203\322\335\344?\331\324`\356~\322L\235\376#\2477\337\033\356Xu\263_g\265\376\364B\362[\266h\024\255&\365tjp\367QZ\033\224\036\244\177NW\322\227\331\323|*\177\320}x\276\336\373\023\216\316\224\316\336\244\363\203""\231\331\263o\222\225d=-e\257\362Z\177\366\253l\261?\275\230=\310\347\373\323\367\023f\207\301\314_\007\245{\311\363\244\225\262Tg+\006\313J\342$\265\304M\357\246\353\331_\262\377\345\337\345,\377\355|\361\374\207\336?z\254\327\351o\327\372\265\035\003\355\367\324\031\224>O\036\247S\375/\377}\356\234\327\354\351\241^\033\210\307Y+\267\363(\371\"\341\200\272\236\225\362\027]\340x\330\177X\311\217\206x\206\322\305\332\340\2639\213\352n\362CZ\301^\311\204\361G\004q\356^\262\231Me\367\262w\335\251\356\374\037\010\220\266\032?\315Wr\307\234\302\221'\311Q:\235ndG\371\324H\337\314\235\376\235G\351\257\031f\177;k&o`\361^^\313[]~\276\332\253]\246\251\231\375\004=0=\377\005\374o\246\325\354\313\374_]k\267\212d=\316f\362\351|-?\351\272\347\217z\314x\376ur\324\177\360]w\245\353\\\017\007\230q\356\214y7F\204'6\030\007\366\325\304\353\217\t\026\215kO\341\353\374\210\0067\224\017c\275\220t\372\344\373\356\373\336T\241\033l\272\2374\322O\322\243>y\332\255\031.l$'\360\355y\326\314\235\374\327\356\357=g$\271\220D\351B6\325_\374\036F!\271\231\316d\237\230\330\341\245_\372\347\360\371M>\377\177\023\251?\201";
-    PyObject *data = __Pyx_DecompressString(cstring, 1787, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1655 bytes) */
+const char* const cstring = "x\332\205V\317o\033\307\025\206\022\005\245e\272\022m'r`\030X\265\215\035\003\t\t66\034(-\212\265\244\272\376-Zn\321\304(\006\303\335!9\326rg53+\231\016\n\344\250\343\036\367\270\307=\362\310\243\376\204=\362\250?\245\337\314R\244~P\256\300\235\231\235y\373\336\367\336\373\336\033\325\335\255'Ow\310\366\233\327\317\2666\336\222\347[?;\\9\254\037\351A\335y\313\002\326gZ\016\2348\n\004\365\035\237+\332\016\230_w\237|\277\344\340\317u4d\205\244\220\331\372\300\274Xs\021\356h!\231\243{T;\212IN\003\376\221)G2\310i\345h\341\004\302\243\201\363l\347\365+\247\303\003\246\352V\327\333\036,w\342\000[\001\304z\014\237\354\305\\\002B\250\035\321qh\350\320\266\322\222zP<\263\341a?\240\232I\247\315\034\253I\035\320(b\276#b\355t\204t\250\363R\204]q\026`i\264\364\"\234\017^KF\373\2002\r\203\202\220d\301\3008\001\253.\353\002\362F b\337iSo\227\205~\251\3651\243\022x\376N\341\235o\204}\250\320lf\345\215\r\306\372)\211\200+}\376\\\235\0210\t\370\204\002E\367\347\030x\001\265\357\340\310\177^Gf\233\006\357\316\211\314\016\214\324\316\346s\307\215u\317aR\n\271\356L\337;\245\235o\225\246:V\263}\025{\036S\312\2069\222\342=\3634\341>>\004\232\013p\r\314\031\247B\246\017\204\334=15;\220\314\023\322\307\347F);Qq\221\215\222\351X\206\220\233\200j\334\377\0335\031\251G\310\005\355\202W\001\03509\231\232\365]6P\347\004D\033\014\335\247m\036p\020\276/\220\247R\244q\"\3228#\322\260\274\253G\203\006\215xC\371\273\r\212(L_\246`\325\244RXh\306\256\307U\271\362\353\357\225\010c\335\371\376\307\262\360\334\355\247\246\350\312\227\307\356\306\363\255W\233\263\215\351\342T}Z\322Y\316\235\345\354e\373uBx\3105!\227\013\030\037Pc\334C\025].\325e\232x\001\207\340\2452%\315/=68\312vp\251\210)\203\313\017\221\365K\017\r\377?yH\250\032\204\236\033\016\\3o\224\236\300s!\371GjD\317\261\365\254\212\271\236\316\001?\007\362\034,\317\324)sv\373\342\3164q\363\216L2\"\252{s\316Jhs\016\014\274y\333\2008g\333\3004\335\343\225\010\331I\217\330\206\305m)\264\360D@\310\366\340\003\236M\216\222\177\305>\3507\254\363\311""\352\262\245c%\310\344. \204\206\241@\3612\254\"NP\2406G\\L\246:\032\001\2328\017\231\242\261\217X\234f*\2769\240&>m\252\030\211e\320\026@U2t:\206\014A$\346\316`\246C{\201@\017\027\241\006^\017h\240ES\265\353SM\3610\315\373\314g\355\270[\306\320\307\345\343\001\365\200\020_x\030\342~\204\222\366\204\317\303.\232\275:\340\006\216\302\235\000ry\234\023\002\253Lb2=\315t\0034\303iS\260kD\224\210];\303\177\314p\240coA\314q\010+H-~/D\267\313\244Is\031\262\311\375b\374<U\211f\305\366\261 \201\020\321\224\025\230Y\270\217\321\334\316\360\242\307\250\217F\330\323:\372\300C\337D0\354\210\023~\315\312\022vl\204|bV'\2617\t\213\303\020>s%\320\223\373\250\026(V\357\005\017M;\273\330e\r\323\314\003\323\206]\201\365\305\214\320a\201\222>EZ0\356\232 \303u4v\352\005T\231\245\355\302v\216\003d\031+)L`%7A\"$\244}l\207Ha(\016D\304B\241\214\323\346\tx;\022Q$\020d\022\201e\270\206\315\342\344^\"d/\246A\371\275\304?\026b\237\225T\224L\341\027\241q\263\362V\221\270\ry\004\267M\031\314\272\007\232<\321H\037\344\202\2162\371 \n1/5b\345\243\006\342@\343B\002\275\r;\312\253\t\261\364\231\345\277O(N\245\311\213I:!\232\031\254\272'\305\201a\037\"n\246\217(:-\210\217\332\322\203\010Q\213\303]8\213\233\303\333\247A\314\354\240\016\212\245{\305\275\237F\315b\361\217\331\217\371\3114\256,\037\356\235Z\353d=m\245t\\\271z\370\347\303\177&\367\322Z\2726\256^\033\257\\\237\254WV\223\275q\365F\362\327la\274\362U\322I\335\342\216{T;\232\234\030u\277\271\343\345\025\243\341\301\341 \375<}\230}\236=\312\327\362\007\371\307\321\235#:\256\256$W\261Y\315\335\374\337\303Vi\264\371\233{\\\251%\265q\345z\262v\\Y.\226\357\347x\251\036\272\306xu\371P&\253\351BZ\373\277\313ck\026\010W\213\325\357r\327\250x\221V\262\337e{\371\002^\212\352\267\223\271\324_T\357f\264X\372&k\025\213\253\311\257\331\232\201\275\236\354\244\013\343\033w\322\326\270z\013\0164\323'\331\303|!\2775\274=\332<\372\014\256B\353K\230\255,\035\336O\232\311fZ\315\236\346\255b\351\017\331Z\261\270\226\335\312k\305\342W\t\265\303\270re\\\275\231<Nz)Mu""\3264\261k&n\322J\274\364F\272\231}\221\375+\377!\247\371\257\243\265\321\243\243?\035\321\243A\261\335*ZoL`\376\233\302\377\353\311\335t\241\370\372/#w\324\262_O\364\332\304\335\315z\271]\313\344\313\204\001\352&\002\2735\254\r\201\344vq\273\221\357M\020M\344\313=\233\237+F\331\243\264\221\333\370\351\344'\244}\345f\362\"[\310nf\357\206\013\303\3321R\252\255\316\253y3\267Y\305'\017\222\275t1}n\":\325W\271V\\\273\223\376\222a\365\373\303N\362\022\026o\346\255\2747d\243\365\243\326\214X\235\354\037&)W\306\265/\021\201N\272\225}\235\1777\264v\267@\257\273Y%_\3147\362\203\241WR\345z\362M\262W\334\372a\330\034\272\347\003\002.\217\334S\336\235\242\356\003\033\216\256}5\021;\236c\321\270\366\020\276\326\246\304\275\240\334~\373?\n\211\t\365";
+    PyObject *data = __Pyx_DecompressString(cstring, 1655, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (3505 bytes) */
-const char* const bytes = ".[AEGIS SDK AUTH ERROR] [AEGIS SDK AUTH FAILED] Status [AEGIS SDK AUTH SUCCESS] Authenticated for project_id: [AEGIS SDK] Skipping telemetry upload due to missing auth token or auth failure.[AEGIS SDK TELEMETRY ERROR] [AEGIS SDK TELEMETRY FAILED] Status [AEGIS SDK TELEMETRY SUCCESS] Uploaded execution [AEGIS SDK] Warning: AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.AG-\n    A temporary ExecutionStore that serializes reports to local JSON files.\n    This fulfills the requirement of an abstract store that can later be \n    swapped out for a MongoExecutionStore.\n    \n    An ExecutionStore that streams telemetry securely to an Aegis Cloud backend.\n    Bearer Failed to delete ExecutionReport: Failed to list ExecutionReports: Failed to load ExecutionReport: Failed to save ExecutionReport: List[str]Note that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.Optional[ExecutionReport]Optional[str]Saved ExecutionReport to \"'/: ?add_noteaegis.packages.observability.modelsaegis/packages/observability/store.py/api/sdk/auth/api/sdk/executionsdisableenablegchttps://aegis-sdk-backend.vercel.appisenabled.json to Cloud Dashboard.utf-8AEGIS_BACKEND_URLAEGIS_PROJECT_KEYAegisCloudExecutionStoreAegisCloudExecutionStore.__init__AegisCloudExecutionStore._authenticateAegisCloudExecutionStore.deleteAegisCloudExecutionStore.initializeAegisCloudExecutionStore.listAegisCloudExecutionStore.loadAegisCloudExecutionStore.saveAegisCloudExecutionStore.save_asyncAsyncClientAuthorizationExecutionReportExecutionStoreExecutionStore.deleteExecutionStore.listExecutionStore.loadExecutionStore.saveJsonExecutionStoreJsonExecutionStore.__init__JsonExecutionStore._get_pathJsonExecutionStore.deleteJsonExecutionStore.listJsonExecutionStore.loadJsonExecutionStore.saveListNoneOptionalPathProtocol__Pyx_PyDict_NextRefaegis.packages.observability.storeaegis_reports__aenter____aexit____""annotate__api_keyasyncioasyncio.coroutinesaudit_authenticate__await__base_urlboolclientcline_in_tracebackclosecontextcreate_taskdatadatetimedeletedirectory__doc__dumpeencodingendswithensure_ascii__enter__errorexecution_idexist_okexists__exit__ffiles__func__getgetLoggerget_event_loop_get_pathgetenvgettempdirheadershttpxindentinfo__init__initialize_is_coroutineis_runningisoformatitemsjoinjsonlistlistdirloadloggerloggingloop__main__makedirs__metaclass__models__module____mro_entries____name__nextnowopenospathpathlibpoppost__prepare__project_id__qualname__rremovereportresresponsereturnrstriprunsavesave_asyncsdk_tokenselfsend__set_name__setdefaultstartswithstatus_codestored_atstrstriptempfile__test__textthrowtimeouttimezoneto_dicttypingutcvaluevalueswwarning\320\n'\320';\2701\320\004#\2408\2501\320\004#\2408\2501\330\010\017\210q\320\004#\2408\2501\330\010\017\210t\220:\230Q\230a\330\010\013\2102\210U\220'\230\021\230!\330\014\r\330\020\022\220'\230\021\230!\330\020\027\220q\330\014\023\220=\240\001\330\020\026\220f\230A\320\035A\300\021\300!\330\020\027\220q\330\010\017\210q\320\n%\240Q\320\004\027\220{\240!\330\010\013\210:\220S\230\001\330\023\035\230Q\330\014\030\230\003\2301\230G\2405\250\001\250\030\260\033\270D\300\002\300!\330\010\014\210M\230\021\330\010\n\210)\2201\220D\230\014\240I\250Q\320\n\"\240!\320\004!\240\030\250\021\320\004\026\220a\320\004\026\220a\330\010\t\330\014\024\220B\220h\230a\230t\2401\330\014\023\2201\220A\220Q\220c\230\023\230D\240\005\240V\2503\250a\250{\270!\2707\300$\300a\300y\320PQ\320QR\330\010\017\210}\230A\330\014\022\220&\230\001\320\031<\270A\270Q\330\014\023\2201\320\004\026\220a\330\010\017\210q\320\004&\240h\250a\330\010\017\210r\220\025\220e\2301\230D\240\014\250F\260!\320\004\033\320\033/\250q\320\004!\240\030\250\021\330\010\017\210q\320\004\033\320\033/\250q\330\017\020\330\010\t\330\014\023\2207\230/\250\021\330\014\017\210t\220;\230a\330\020\024\220L\240\001\240\024\240[\260\001\260\021\340\020\027\220t\2301\230D\240\013""\2501\250A\330\017\020\330\014\023\2204\220q\230\004\230K\240q\250\001\320\004\033\320\033/\250q\330\010\r\320\r\035\230Z\240q\330\010\016\210f\220M\240\030\250\024\250Q\250h\260e\270:\300Q\330\010\017\210t\220:\230Q\230f\240H\250A\330\010\t\330\021\025\220Q\220f\230E\240\031\250,\260a\330\020\024\220E\230\021\230&\240\010\250\004\250C\250w\260c\270\035\300a\330\014\022\220%\220q\320\0303\2601\260A\330\010\017\210}\230A\330\014\022\220&\230\001\320\031;\2701\270A\320\004!\240\030\250\021\330\010\017\210t\220:\230Q\230a\330\010\013\2104\210r\220\025\220g\230Q\230a\330\014\023\2201\340\010\t\330\021\025\220Q\220f\230E\240\031\250,\260a\330\020\027\220t\2305\240\001\240\021\330\020\027\220q\330\010\017\210}\230A\330\014\022\220&\230\001\320\031;\2701\270A\330\014\023\2201\320\004\027\220y\320 6\260j\300\001\330\010\013\2104\210q\330\014\026\220b\230\007\230q\320 5\260Q\330\010\014\210K\220w\230f\240B\240f\250A\250Z\260}\300A\330\010\013\2104\210q\330\014\027\220r\230\027\240\001\320!6\260a\330\010\014\210L\230\010\240\007\240q\250\001\330\010\014\320\014(\250\001\330\010\014\320\014)\250\021";
+    #else /* compression: none (3318 bytes) */
+const char* const bytes = ".AEGIS_PROJECT_KEY is empty. Telemetry upload disabled.AG-\n    A temporary ExecutionStore that serializes reports to local JSON files.\n    This fulfills the requirement of an abstract store that can later be \n    swapped out for a MongoExecutionStore.\n    \n    An ExecutionStore that streams telemetry securely to an Aegis Cloud backend.\n    Bearer Failed to delete ExecutionReport: Failed to list ExecutionReports: Failed to load ExecutionReport: Failed to save ExecutionReport: List[str]Optional[ExecutionReport]Optional[str]SDK Auth error: SDK Auth failed (status SDK Auth success for project_id: Saved ExecutionReport to Telemetry network error: Telemetry recorded for execution Telemetry upload returned status /)?aegis.packages.layers.layer1.keysaegis.packages.observability.modelsaegis/packages/observability/store.py/api/sdk/auth/api/sdk/executionsdisableenablegcisenabled.jsonutf-8AEGIS_API_KEYAEGIS_BACKEND_KEYAEGIS_KEYAEGIS_PROJECT_KEYAegisCloudExecutionStoreAegisCloudExecutionStore.__init__AegisCloudExecutionStore._authenticateAegisCloudExecutionStore._get_clientAegisCloudExecutionStore.deleteAegisCloudExecutionStore.initializeAegisCloudExecutionStore.listAegisCloudExecutionStore.loadAegisCloudExecutionStore.saveAegisCloudExecutionStore.save_asyncAnyAsyncClientAuthorizationExecutionReportExecutionStoreExecutionStore.deleteExecutionStore.listExecutionStore.loadExecutionStore.saveJsonExecutionStoreJsonExecutionStore.__init__JsonExecutionStore._get_pathJsonExecutionStore.deleteJsonExecutionStore.listJsonExecutionStore.loadJsonExecutionStore.saveListNoneOptionalPathProtocol__Pyx_PyDict_NextRefaegis.packages.observability.storeaegis_reports__annotate__api_keyasyncioasyncio.coroutinesaudit_authenticate__await__base_urlbool_clientclientcline_in_tracebackclosecontextcreate_taskdatadatetimedebugdeletedirectory__doc__dumpeencodingendswithensure_ascii__enter__errorexec_idexecution_idexist_okexists__exit__ffiles__func__getgetLoggerget_aegis_backend_url_get_clientget_event_l""oop_get_pathgetenvgettempdirheadershttpxindentinfo__init__initializeis_closed_is_coroutineis_runningisoformatitemsjoinjsonlayers.layer1.keyslistlistdirloadloggerloggingloop__main__makedirs__metaclass__models__module____mro_entries____name__nextnowopenospathpathlibpoppost__prepare__project_id__qualname__rremovereportresresponsereturnrstriprunsavesave_asyncsdk_tokenselfsend__set_name__setdefaultstartswithstatus_codestored_atstrtempfile__test__throwtimeouttimezoneto_dicttypingunknownutcvaluevaluesw\320\n'\320';\2701\320\004#\2408\2501\320\004#\2408\2501\330\010\017\210q\320\004#\2408\2501\330\010\017\210t\220:\230Q\230a\330\010\013\2102\210U\220'\230\021\230!\330\014\r\330\020\022\220'\230\021\230!\330\020\027\220q\330\014\023\220=\240\001\330\020\026\220f\230A\320\035A\300\021\300!\330\020\027\220q\330\010\017\210q\200A\330\017\020\330\010\013\2104\210y\230\003\2305\240\003\2407\250!\2504\250z\270\035\300a\330\014\020\220\013\2305\240\014\250A\250X\260Q\330\010\017\210t\2201\200A\340\010\021\220\021\330\010\022\220!\340\010\017\320\017)\250\021\330\010\014\210A\330\014\r\330\014\017\210r\220\027\230\001\230\021\330\014\017\210r\220\027\230\001\230\021\330\014\017\210r\220\027\230\001\230\021\330\014\017\210r\220\027\230\001\230\021\340\010\013\2104\210q\330\014\027\320\027,\250A\330\010\014\210L\230\010\240\007\240q\250\001\330\010\014\320\014(\250\001\330\010\014\320\014)\250\021\330\010\014\320\014&\240a\320\n%\240Q\320\004\027\220{\240!\330\010\013\210:\220S\230\001\330\023\035\230Q\330\014\030\230\003\2301\230G\2405\250\001\250\030\260\033\270D\300\002\300!\330\010\014\210M\230\021\330\010\n\210)\2201\220D\230\014\240I\250Q\320\n\"\240!\320\004!\240\030\250\021\320\004\026\220a\320\004\026\220a\330\010\t\330\014\024\220B\220h\230a\230t\2401\330\014\023\2201\220A\220Q\220c\230\023\230D\240\005\240V\2503\250a\250{\270!\2707\300$\300a\300y\320PQ\320QR\330\010\017\210}\230A\330\014\022\220&\230\001\320\031<\270A\270Q\330\014\023\2201\320\004\026\220a\330\010\017\210q""\320\004&\240h\250a\330\010\017\210r\220\025\220e\2301\230D\240\014\250E\260\021\260!\320\004\033\320\033/\250q\320\004!\240\030\250\021\330\010\017\210q\320\004\033\320\033/\250q\330\017\020\330\010\t\330\014\023\2207\230/\250\021\330\014\017\210t\220;\230a\330\020\024\220L\240\001\240\024\240[\260\001\260\021\340\020\027\220t\2301\230D\240\013\2501\250A\330\017\020\330\014\023\2204\220q\230\004\230K\240q\250\001\320\004\033\320\033/\250q\330\010\r\320\r\035\230Z\240q\330\010\016\210f\220M\240\030\250\024\250Q\250h\260e\270:\300Q\330\010\017\210t\220:\230Q\230f\240H\250A\330\010\t\330\021\025\220Q\220f\230E\240\031\250,\260a\330\020\024\220E\230\021\230&\240\010\250\004\250C\250w\260c\270\035\300a\330\014\022\220%\220q\320\0303\2601\260A\330\010\017\210}\230A\330\014\022\220&\230\001\320\031;\2701\270A\320\004!\240\030\250\021\330\010\017\210t\220:\230Q\230a\330\010\013\2104\210r\220\025\220g\230Q\230a\330\014\023\2201\340\010\t\330\021\025\220Q\220f\230E\240\031\250,\260a\330\020\027\220t\2305\240\001\240\021\330\020\027\220q\330\010\017\210}\230A\330\014\022\220&\230\001\320\031;\2701\270A\330\014\023\2201";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
     PyObject **stringtab = __pyx_mstate->__pyx_string_tab;
     Py_ssize_t pos = 0;
-    for (int i = 0; i < 184; i++) {
+    for (int i = 0; i < 186; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyUnicode_DecodeUTF8(bytes + pos, bytes_length, NULL);
-      if (likely(string) && i >= 40) PyUnicode_InternInPlace(&string);
+      if (likely(string) && i >= 35) PyUnicode_InternInPlace(&string);
       if (unlikely(!string)) {
         Py_XDECREF(data);
         __PYX_ERR(0, 1, __pyx_L1_error)
@@ -12227,7 +11682,7 @@ const char* const bytes = ".[AEGIS SDK AUTH ERROR] [AEGIS SDK AUTH FAILED] Statu
       stringtab[i] = string;
       pos += bytes_length;
     }
-    for (int i = 184; i < 202; i++) {
+    for (int i = 186; i < 205; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyBytes_FromStringAndSize(bytes + pos, bytes_length);
       stringtab[i] = string;
@@ -12238,15 +11693,15 @@ const char* const bytes = ".[AEGIS SDK AUTH ERROR] [AEGIS SDK AUTH FAILED] Statu
       }
     }
     Py_XDECREF(data);
-    for (Py_ssize_t i = 0; i < 202; i++) {
+    for (Py_ssize_t i = 0; i < 205; i++) {
       if (unlikely(PyObject_Hash(stringtab[i]) == -1)) {
         __PYX_ERR(0, 1, __pyx_L1_error)
       }
     }
     #if CYTHON_IMMORTAL_CONSTANTS
     {
-      PyObject **table = stringtab + 184;
-      for (Py_ssize_t i=0; i<18; ++i) {
+      PyObject **table = stringtab + 186;
+      for (Py_ssize_t i=0; i<19; ++i) {
         #if PY_VERSION_HEX >= 0x030F0000
         PyUnstable_SetImmortal(table[i]);
         #elif CYTHON_COMPILING_IN_CPYTHON_FREETHREADING
@@ -12269,17 +11724,17 @@ const char* const bytes = ".[AEGIS SDK AUTH ERROR] [AEGIS SDK AUTH FAILED] Statu
   }
   {
     PyObject **numbertab = __pyx_mstate->__pyx_number_tab + 0;
-    int8_t const cint_constants_1[] = {2,3,-5,10,15};
+    int8_t const cint_constants_1[] = {2,3,-5,15};
     int16_t const cint_constants_2[] = {200,201,401};
-    for (int i = 0; i < 8; i++) {
-      numbertab[i] = PyLong_FromLong((i < 5 ? cint_constants_1[i - 0] : cint_constants_2[i - 5]));
+    for (int i = 0; i < 7; i++) {
+      numbertab[i] = PyLong_FromLong((i < 4 ? cint_constants_1[i - 0] : cint_constants_2[i - 4]));
       if (unlikely(!numbertab[i])) __PYX_ERR(0, 1, __pyx_L1_error)
     }
   }
   #if CYTHON_IMMORTAL_CONSTANTS
   {
     PyObject **table = __pyx_mstate->__pyx_number_tab;
-    for (Py_ssize_t i=0; i<8; ++i) {
+    for (Py_ssize_t i=0; i<7; ++i) {
       #if PY_VERSION_HEX >= 0x030F0000
       PyUnstable_SetImmortal(table[i]);
       #elif CYTHON_COMPILING_IN_CPYTHON_FREETHREADING
@@ -12327,18 +11782,18 @@ static int __Pyx_CreateCodeObjects(__pyx_mstatetype *__pyx_mstate) {
   PyObject* tuple_dedup_map = PyDict_New();
   if (unlikely(!tuple_dedup_map)) return -1;
   {
-    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 1, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS|CO_COROUTINE), 100};
+    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 1, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS|CO_COROUTINE), 116};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self};
-    __pyx_mstate_global->__pyx_codeobj_tab[0] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_initialize, __pyx_mstate->__pyx_kp_b_iso88591__7, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[0])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[0] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_initialize, __pyx_mstate->__pyx_kp_b_iso88591__6, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[0])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 6, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS|CO_COROUTINE), 104};
-    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_httpx, __pyx_mstate->__pyx_n_u_client, __pyx_mstate->__pyx_n_u_response, __pyx_mstate->__pyx_n_u_data, __pyx_mstate->__pyx_n_u_e};
+    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 5, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS|CO_COROUTINE), 121};
+    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_client_2, __pyx_mstate->__pyx_n_u_response, __pyx_mstate->__pyx_n_u_data, __pyx_mstate->__pyx_n_u_e};
     __pyx_mstate_global->__pyx_codeobj_tab[1] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_authenticate, __pyx_mstate->__pyx_kp_b_iso88591_Q, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[1])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 8, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS|CO_COROUTINE), 125};
-    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_report, __pyx_mstate->__pyx_n_u_datetime, __pyx_mstate->__pyx_n_u_timezone, __pyx_mstate->__pyx_n_u_httpx, __pyx_mstate->__pyx_n_u_client, __pyx_mstate->__pyx_n_u_res, __pyx_mstate->__pyx_n_u_e};
+    const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 8, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS|CO_COROUTINE), 141};
+    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_report, __pyx_mstate->__pyx_n_u_datetime, __pyx_mstate->__pyx_n_u_timezone, __pyx_mstate->__pyx_n_u_exec_id, __pyx_mstate->__pyx_n_u_client_2, __pyx_mstate->__pyx_n_u_res, __pyx_mstate->__pyx_n_u_e};
     __pyx_mstate_global->__pyx_codeobj_tab[2] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_save_async, __pyx_mstate->__pyx_kp_b_iso88591_1, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[2])) goto bad;
   }
   {
@@ -12349,7 +11804,7 @@ static int __Pyx_CreateCodeObjects(__pyx_mstatetype *__pyx_mstate) {
   {
     const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 2, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 14};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_execution_id};
-    __pyx_mstate_global->__pyx_codeobj_tab[4] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_load, __pyx_mstate->__pyx_kp_b_iso88591__8, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[4])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[4] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_load, __pyx_mstate->__pyx_kp_b_iso88591__7, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[4])) goto bad;
   }
   {
     const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 1, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 18};
@@ -12369,7 +11824,7 @@ static int __Pyx_CreateCodeObjects(__pyx_mstatetype *__pyx_mstate) {
   {
     const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 2, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 39};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_execution_id};
-    __pyx_mstate_global->__pyx_codeobj_tab[8] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_get_path, __pyx_mstate->__pyx_kp_b_iso88591_ha_r_e1D_F, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[8])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[8] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_get_path, __pyx_mstate->__pyx_kp_b_iso88591_ha_r_e1D_E, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[8])) goto bad;
   }
   {
     const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 7, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 42};
@@ -12392,29 +11847,34 @@ static int __Pyx_CreateCodeObjects(__pyx_mstatetype *__pyx_mstate) {
     __pyx_mstate_global->__pyx_codeobj_tab[12] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_delete, __pyx_mstate->__pyx_kp_b_iso88591_81_t_Qa_2U_q_fA_A_q_q, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[12])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 3, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 90};
-    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_api_key, __pyx_mstate->__pyx_n_u_base_url};
-    __pyx_mstate_global->__pyx_codeobj_tab[13] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_init, __pyx_mstate->__pyx_kp_b_iso88591_y_6j_4q_b_q_5Q_KwfBfAZ_A_4q_r_6, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[13])) goto bad;
+    const __Pyx_PyCode_New_function_description descr = {3, 0, 0, 4, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 90};
+    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_api_key, __pyx_mstate->__pyx_n_u_base_url, __pyx_mstate->__pyx_n_u_get_aegis_backend_url};
+    __pyx_mstate_global->__pyx_codeobj_tab[13] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_init, __pyx_mstate->__pyx_kp_b_iso88591_A_A_r_r_r_r_4q_A_L_q_a, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[13])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 4, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 160};
+    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 2, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 110};
+    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_httpx};
+    __pyx_mstate_global->__pyx_codeobj_tab[14] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_get_client, __pyx_mstate->__pyx_kp_b_iso88591_A_4y_5_7_4z_a_5_AXQ_t1, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[14])) goto bad;
+  }
+  {
+    const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 4, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 175};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_report, __pyx_mstate->__pyx_n_u_asyncio, __pyx_mstate->__pyx_n_u_loop};
-    __pyx_mstate_global->__pyx_codeobj_tab[14] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_save, __pyx_mstate->__pyx_kp_b_iso88591_q_7_t_a_L_t1D_1A_4q_Kq, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[14])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[15] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_save, __pyx_mstate->__pyx_kp_b_iso88591_q_7_t_a_L_t1D_1A_4q_Kq, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[15])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 2, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 172};
+    const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 2, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 187};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_execution_id};
-    __pyx_mstate_global->__pyx_codeobj_tab[15] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_load, __pyx_mstate->__pyx_kp_b_iso88591_q_2, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[15])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[16] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_load, __pyx_mstate->__pyx_kp_b_iso88591_q_2, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[16])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 1, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 175};
+    const __Pyx_PyCode_New_function_description descr = {1, 0, 0, 1, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 190};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self};
-    __pyx_mstate_global->__pyx_codeobj_tab[16] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_list, __pyx_mstate->__pyx_kp_b_iso88591_a_q, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[16])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[17] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_list, __pyx_mstate->__pyx_kp_b_iso88591_a_q, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[17])) goto bad;
   }
   {
-    const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 2, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 178};
+    const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 2, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 193};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_execution_id};
-    __pyx_mstate_global->__pyx_codeobj_tab[17] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_delete, __pyx_mstate->__pyx_kp_b_iso88591_81_q, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[17])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[18] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_observability_sto_2, __pyx_mstate->__pyx_n_u_delete, __pyx_mstate->__pyx_kp_b_iso88591_81_q, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[18])) goto bad;
   }
   Py_DECREF(tuple_dedup_map);
   return 0;
@@ -13690,54 +13150,6 @@ static void __Pyx_RaiseArgtupleInvalid(
                  (num_expected == 1) ? "" : "s", num_found);
 }
 
-/* ArgTypeTestFunc (used by ArgTypeTest) */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact)
-{
-    __Pyx_TypeName type_name;
-    __Pyx_TypeName obj_type_name;
-    PyObject *extra_info = __pyx_mstate_global->__pyx_empty_unicode;
-    int from_annotation_subclass = 0;
-    if (unlikely(!type)) {
-        PyErr_SetString(PyExc_SystemError, "Missing type object");
-        return 0;
-    }
-    else if (!exact) {
-        if (likely(__Pyx_TypeCheck(obj, type))) return 1;
-    } else if (exact == 2) {
-        if (__Pyx_TypeCheck(obj, type)) {
-            from_annotation_subclass = 1;
-            extra_info = __pyx_mstate_global->__pyx_kp_u_Note_that_Cython_is_deliberately;
-        }
-    }
-    type_name = __Pyx_PyType_GetFullyQualifiedName(type);
-    obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError,
-        "Argument '%.200s' has incorrect type (expected " __Pyx_FMT_TYPENAME
-        ", got " __Pyx_FMT_TYPENAME ")"
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        "%s%U"
-#endif
-        , name, type_name, obj_type_name
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        , (from_annotation_subclass ? ". " : ""), extra_info
-#endif
-        );
-#if __PYX_LIMITED_VERSION_HEX >= 0x030C0000
-    if (exact == 2 && from_annotation_subclass) {
-        PyObject *res;
-        PyObject *vargs[2];
-        vargs[0] = PyErr_GetRaisedException();
-        vargs[1] = extra_info;
-        res = PyObject_VectorcallMethod(__pyx_mstate_global->__pyx_kp_u_add_note, vargs, 2, NULL);
-        Py_XDECREF(res);
-        PyErr_SetRaisedException(vargs[0]);
-    }
-#endif
-    __Pyx_DECREF_TypeName(type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
-}
-
 /* HasAttr (used by ImportImpl) */
 #if __PYX_LIMITED_VERSION_HEX < 0x030d0000
 static CYTHON_INLINE int __Pyx_HasAttr(PyObject *o, PyObject *n) {
@@ -14069,17 +13481,6 @@ bad:
     Py_DECREF(value_tuple);
     return result;
 #endif
-}
-
-/* RaiseUnexpectedTypeError */
-static int
-__Pyx_RaiseUnexpectedTypeError(const char *expected, PyObject *obj)
-{
-    __Pyx_TypeName obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError, "Expected %s, got " __Pyx_FMT_TYPENAME,
-                 expected, obj_type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
 }
 
 /* ImportFrom */
@@ -14442,64 +13843,50 @@ bad:
     return NULL;
 }
 
-/* PyObjectCall2Args (used by CallUnboundCMethod1) */
-static CYTHON_INLINE PyObject* __Pyx_PyObject_Call2Args(PyObject* function, PyObject* arg1, PyObject* arg2) {
-    PyObject *args[3] = {NULL, arg1, arg2};
-    return __Pyx_PyObject_FastCall(function, args+1, 2 | __Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET);
+/* GetAttr3 */
+#if __PYX_LIMITED_VERSION_HEX < 0x030d0000
+static PyObject *__Pyx_GetAttr3Default(PyObject *d) {
+    __Pyx_PyThreadState_declare
+    __Pyx_PyThreadState_assign
+    if (unlikely(!__Pyx_PyErr_ExceptionMatches(PyExc_AttributeError)))
+        return NULL;
+    __Pyx_PyErr_Clear();
+    Py_INCREF(d);
+    return d;
+}
+#endif
+static CYTHON_INLINE PyObject *__Pyx_GetAttr3(PyObject *o, PyObject *n, PyObject *d) {
+    PyObject *r;
+#if __PYX_LIMITED_VERSION_HEX >= 0x030d0000
+    int res = PyObject_GetOptionalAttr(o, n, &r);
+    return (res != 0) ? r : __Pyx_NewRef(d);
+#else
+  #if CYTHON_USE_TYPE_SLOTS
+    if (likely(PyUnicode_Check(n))) {
+        r = __Pyx_PyObject_GetAttrStrNoError(o, n);
+        if (unlikely(!r) && likely(!PyErr_Occurred())) {
+            r = __Pyx_NewRef(d);
+        }
+        return r;
+    }
+  #endif
+    r = PyObject_GetAttr(o, n);
+    return (likely(r)) ? r : __Pyx_GetAttr3Default(d);
+#endif
 }
 
-/* CallUnboundCMethod1 */
-#if CYTHON_COMPILING_IN_CPYTHON
-static CYTHON_INLINE PyObject* __Pyx_CallUnboundCMethod1(__Pyx_CachedCFunction* cfunc, PyObject* self, PyObject* arg) {
-    int was_initialized =  __Pyx_CachedCFunction_GetAndSetInitializing(cfunc);
-    if (likely(was_initialized == 2 && cfunc->func)) {
-        int flag = cfunc->flag;
-        if (flag == METH_O) {
-            return __Pyx_CallCFunction(cfunc, self, arg);
-        } else if (flag == METH_FASTCALL) {
-            return __Pyx_CallCFunctionFast(cfunc, self, &arg, 1);
-        } else if (flag == (METH_FASTCALL | METH_KEYWORDS)) {
-            return __Pyx_CallCFunctionFastWithKeywords(cfunc, self, &arg, 1, NULL);
-        }
-    }
-#if CYTHON_COMPILING_IN_CPYTHON_FREETHREADING
-    else if (unlikely(was_initialized == 1)) {
-        __Pyx_CachedCFunction tmp_cfunc = {
-#ifndef __cplusplus
-            0
-#endif
-        };
-        tmp_cfunc.type = cfunc->type;
-        tmp_cfunc.method_name = cfunc->method_name;
-        return __Pyx__CallUnboundCMethod1(&tmp_cfunc, self, arg);
-    }
-#endif
-    PyObject* result = __Pyx__CallUnboundCMethod1(cfunc, self, arg);
-    __Pyx_CachedCFunction_SetFinishedInitializing(cfunc);
+/* PyObjectVectorCallMethodKwBuilder */
+#if !CYTHON_VECTORCALL || PY_VERSION_HEX < 0x03090000
+static PyObject *__Pyx_Object_VectorcallMethod_CallFromBuilder(PyObject *name, PyObject *const *args, size_t nargsf, PyObject *kwnames) {
+    PyObject *result;
+    PyObject *obj = PyObject_GetAttr(args[0], name);
+    if (unlikely(!obj))
+        return NULL;
+    result = __Pyx_Object_Vectorcall_CallFromBuilder(obj, args+1, nargsf-1, kwnames);
+    Py_DECREF(obj);
     return result;
 }
 #endif
-static PyObject* __Pyx__CallUnboundCMethod1(__Pyx_CachedCFunction* cfunc, PyObject* self, PyObject* arg){
-    PyObject *result = NULL;
-    if (unlikely(!cfunc->func && !cfunc->method) && unlikely(__Pyx_TryUnpackUnboundCMethod(cfunc) < 0)) return NULL;
-#if CYTHON_COMPILING_IN_CPYTHON
-    if (cfunc->func && (cfunc->flag & METH_VARARGS)) {
-        PyObject *args = PyTuple_New(1);
-        if (unlikely(!args)) return NULL;
-        Py_INCREF(arg);
-        PyTuple_SET_ITEM(args, 0, arg);
-        if (cfunc->flag & METH_KEYWORDS)
-            result = __Pyx_CallCFunctionWithKeywords(cfunc, self, args, NULL);
-        else
-            result = __Pyx_CallCFunction(cfunc, self, args);
-        Py_DECREF(args);
-    } else
-#endif
-    {
-        result = __Pyx_PyObject_Call2Args(cfunc->method, self, arg);
-    }
-    return result;
-}
 
 /* dict_setdefault (used by FetchCommonType) */
 static CYTHON_INLINE PyObject *__Pyx_PyDict_SetDefault(PyObject *d, PyObject *key, PyObject *default_value) {
@@ -15031,6 +14418,12 @@ static CYTHON_INLINE PyObject *__Pyx_PyIter_Next_Plain(PyObject *iterator) {
     assert(iternext);
     return iternext(iterator);
 #endif
+}
+
+/* PyObjectCall2Args (used by PyObjectCallMethod1) */
+static CYTHON_INLINE PyObject* __Pyx_PyObject_Call2Args(PyObject* function, PyObject* arg1, PyObject* arg2) {
+    PyObject *args[3] = {NULL, arg1, arg2};
+    return __Pyx_PyObject_FastCall(function, args+1, 2 | __Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET);
 }
 
 /* PyObjectGetMethod (used by PyObjectCallMethod1) */
@@ -16595,19 +15988,6 @@ bad:
       PyErr_SetObject(PyExc_RuntimeError, new_exc);
       Py_DECREF(new_exc);
   }
-  
-/* PyObjectVectorCallMethodKwBuilder */
-  #if !CYTHON_VECTORCALL || PY_VERSION_HEX < 0x03090000
-  static PyObject *__Pyx_Object_VectorcallMethod_CallFromBuilder(PyObject *name, PyObject *const *args, size_t nargsf, PyObject *kwnames) {
-      PyObject *result;
-      PyObject *obj = PyObject_GetAttr(args[0], name);
-      if (unlikely(!obj))
-          return NULL;
-      result = __Pyx_Object_Vectorcall_CallFromBuilder(obj, args+1, nargsf-1, kwnames);
-      Py_DECREF(obj);
-      return result;
-  }
-  #endif
   
 /* UnicodeConcatInPlace */
   # if CYTHON_COMPILING_IN_CPYTHON
@@ -18799,7 +18179,7 @@ bad:
           result = name;
           name = NULL;
       } else {
-          result = __Pyx_NewRef(__pyx_mstate_global->__pyx_kp_u__6);
+          result = __Pyx_NewRef(__pyx_mstate_global->__pyx_kp_u__5);
       }
       goto done;
   }

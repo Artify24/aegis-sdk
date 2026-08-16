@@ -19,6 +19,34 @@ class Layer1Context:
     risk_factors: list[str] = field(default_factory=list)
     execution_recommendation: str | None = None
 
+    def get(self, key: str, default: Any = None) -> Any:
+        return getattr(self, key, default)
+
+    def __getitem__(self, key: str) -> Any:
+        if hasattr(self, key):
+            return getattr(self, key)
+        raise KeyError(key)
+
+    def __contains__(self, key: str) -> bool:
+        return hasattr(self, key)
+
+    def keys(self) -> list[str]:
+        import dataclasses
+        return [f.name for f in dataclasses.fields(self)]
+
+    def items(self) -> list[tuple[str, Any]]:
+        import dataclasses
+        return [(f.name, getattr(self, f.name)) for f in dataclasses.fields(self)]
+
+    def values(self) -> list[Any]:
+        import dataclasses
+        return [getattr(self, f.name) for f in dataclasses.fields(self)]
+
+    def to_dict(self) -> dict[str, Any]:
+        import dataclasses
+        return dataclasses.asdict(self)
+
+
 
 @dataclass(slots=True)
 class ExecutionContext:

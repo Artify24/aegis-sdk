@@ -1545,7 +1545,7 @@ struct __pyx_obj_5aegis_8packages_7runtime_8managers_5retry___pyx_scope_struct__
 struct __pyx_obj_5aegis_8packages_7runtime_8managers_5retry___pyx_scope_struct__execute_with_retry {
   PyObject_HEAD
   PyObject *__pyx_v_attempt;
-  double __pyx_v_base_delay;
+  PyObject *__pyx_v_base_delay;
   PyObject *__pyx_v_delay;
   PyObject *__pyx_v_final_delay;
   PyObject *__pyx_v_func;
@@ -1833,17 +1833,6 @@ static CYTHON_INLINE int __Pyx_ParseKeywords(
 /* RaiseArgTupleInvalid.proto */
 static void __Pyx_RaiseArgtupleInvalid(const char* func_name, int exact,
     Py_ssize_t num_min, Py_ssize_t num_max, Py_ssize_t num_found);
-
-/* pyint_simplify.proto */
-static CYTHON_INLINE int __Pyx_PyInt_FromNumber(PyObject **number_var, const char *argname, int accept_none);
-
-/* ArgTypeTestFunc.export */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact);
-
-/* ArgTypeTest.proto */
-#define __Pyx_ArgTypeTest(obj, type, none_allowed, name, exact)\
-    ((likely(__Pyx_IS_TYPE(obj, type) | (none_allowed && (obj == Py_None)))) ? 1 :\
-        __Pyx__ArgTypeTest(obj, type, name, exact))
 
 /* dict_setdefault.proto (used by FetchCommonType) */
 static CYTHON_INLINE PyObject *__Pyx_PyDict_SetDefault(PyObject *d, PyObject *key, PyObject *default_value);
@@ -2585,7 +2574,7 @@ int __pyx_module_is_main_aegis__packages__runtime__managers__retry = 0;
 /* #### Code section: global_var ### */
 /* #### Code section: string_decls ### */
 /* #### Code section: decls ### */
-static PyObject *__pyx_pf_5aegis_8packages_7runtime_8managers_5retry_12RetryManager_execute_with_retry(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self, PyObject *__pyx_v_func, PyObject *__pyx_v_retry_policy, PyObject *__pyx_v_max_retries, double __pyx_v_base_delay, PyObject *__pyx_v_kwargs); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_7runtime_8managers_5retry_12RetryManager_execute_with_retry(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self, PyObject *__pyx_v_func, PyObject *__pyx_v_retry_policy, PyObject *__pyx_v_max_retries, PyObject *__pyx_v_base_delay, PyObject *__pyx_v_kwargs); /* proto */
 static PyObject *__pyx_tp_new_5aegis_8packages_7runtime_8managers_5retry___pyx_scope_struct__execute_with_retry(PyTypeObject *t, PyObject *a, PyObject *k); /*proto*/
 /* #### Code section: late_includes ### */
 /* #### Code section: module_state ### */
@@ -2612,10 +2601,10 @@ typedef struct {
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_items;
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_pop;
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_values;
-  PyObject *__pyx_tuple[1];
+  PyObject *__pyx_tuple[2];
   PyObject *__pyx_codeobj_tab[1];
-  PyObject *__pyx_string_tab[86];
-  PyObject *__pyx_number_tab[6];
+  PyObject *__pyx_string_tab[84];
+  PyObject *__pyx_number_tab[7];
 /* #### Code section: module_state_contents ### */
 /* CommonTypesMetaclass.module_state_decls */
 PyTypeObject *__pyx_CommonTypesMetaclassType;
@@ -2679,94 +2668,93 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_kp_u_2f __pyx_string_tab[1]
 #define __pyx_kp_u_Callable_Any __pyx_string_tab[2]
 #define __pyx_kp_u_Execution_failed_for __pyx_string_tab[3]
-#define __pyx_kp_u_Note_that_Cython_is_deliberately __pyx_string_tab[4]
-#define __pyx_kp_u_Retrying_attempt __pyx_string_tab[5]
-#define __pyx_kp_u_Tuple_Any_ExecutionMetadata __pyx_string_tab[6]
-#define __pyx_kp_u_Wraps_execution_managers_ToolEx __pyx_string_tab[7]
-#define __pyx_kp_u__2 __pyx_string_tab[8]
-#define __pyx_kp_u__3 __pyx_string_tab[9]
-#define __pyx_kp_u_add_note __pyx_string_tab[10]
-#define __pyx_kp_u_aegis_packages_models __pyx_string_tab[11]
-#define __pyx_kp_u_aegis_packages_runtime_managers_2 __pyx_string_tab[12]
-#define __pyx_kp_u_disable __pyx_string_tab[13]
-#define __pyx_kp_u_enable __pyx_string_tab[14]
-#define __pyx_kp_u_gc __pyx_string_tab[15]
-#define __pyx_kp_u_in __pyx_string_tab[16]
-#define __pyx_kp_u_isenabled __pyx_string_tab[17]
-#define __pyx_kp_u_s __pyx_string_tab[18]
-#define __pyx_n_u_Any __pyx_string_tab[19]
-#define __pyx_n_u_Callable __pyx_string_tab[20]
-#define __pyx_n_u_ExecutionMetadata __pyx_string_tab[21]
-#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[22]
-#define __pyx_n_u_RetryManager __pyx_string_tab[23]
-#define __pyx_n_u_RetryManager_execute_with_retry __pyx_string_tab[24]
-#define __pyx_n_u_Tuple __pyx_string_tab[25]
-#define __pyx_n_u_aegis_packages_runtime_managers __pyx_string_tab[26]
-#define __pyx_n_u_annotate __pyx_string_tab[27]
-#define __pyx_n_u_asyncio __pyx_string_tab[28]
-#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[29]
-#define __pyx_n_u_attempt __pyx_string_tab[30]
-#define __pyx_n_u_await __pyx_string_tab[31]
-#define __pyx_n_u_base_delay __pyx_string_tab[32]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[33]
-#define __pyx_n_u_close __pyx_string_tab[34]
-#define __pyx_n_u_delay __pyx_string_tab[35]
-#define __pyx_n_u_doc __pyx_string_tab[36]
-#define __pyx_n_u_execute_with_retry __pyx_string_tab[37]
-#define __pyx_n_u_exponential __pyx_string_tab[38]
-#define __pyx_n_u_final_delay __pyx_string_tab[39]
-#define __pyx_n_u_fixed __pyx_string_tab[40]
-#define __pyx_n_u_float __pyx_string_tab[41]
-#define __pyx_n_u_func __pyx_string_tab[42]
-#define __pyx_n_u_func_2 __pyx_string_tab[43]
-#define __pyx_n_u_getLogger __pyx_string_tab[44]
-#define __pyx_n_u_int __pyx_string_tab[45]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[46]
-#define __pyx_n_u_items __pyx_string_tab[47]
-#define __pyx_n_u_jitter __pyx_string_tab[48]
-#define __pyx_n_u_kwargs __pyx_string_tab[49]
-#define __pyx_n_u_linear __pyx_string_tab[50]
-#define __pyx_n_u_logger __pyx_string_tab[51]
-#define __pyx_n_u_logging __pyx_string_tab[52]
-#define __pyx_n_u_main __pyx_string_tab[53]
-#define __pyx_n_u_max_retries __pyx_string_tab[54]
-#define __pyx_n_u_metaclass __pyx_string_tab[55]
-#define __pyx_n_u_metadata __pyx_string_tab[56]
-#define __pyx_n_u_models __pyx_string_tab[57]
-#define __pyx_n_u_module __pyx_string_tab[58]
-#define __pyx_n_u_name __pyx_string_tab[59]
-#define __pyx_n_u_next __pyx_string_tab[60]
-#define __pyx_n_u_none __pyx_string_tab[61]
-#define __pyx_n_u_pop __pyx_string_tab[62]
-#define __pyx_n_u_prepare __pyx_string_tab[63]
-#define __pyx_n_u_qualname __pyx_string_tab[64]
-#define __pyx_n_u_random __pyx_string_tab[65]
-#define __pyx_n_u_result __pyx_string_tab[66]
-#define __pyx_n_u_retries_attempted __pyx_string_tab[67]
-#define __pyx_n_u_retry_policy __pyx_string_tab[68]
-#define __pyx_n_u_return __pyx_string_tab[69]
-#define __pyx_n_u_self __pyx_string_tab[70]
-#define __pyx_n_u_send __pyx_string_tab[71]
-#define __pyx_n_u_set_name __pyx_string_tab[72]
-#define __pyx_n_u_setdefault __pyx_string_tab[73]
-#define __pyx_n_u_sleep __pyx_string_tab[74]
-#define __pyx_n_u_str __pyx_string_tab[75]
-#define __pyx_n_u_success __pyx_string_tab[76]
-#define __pyx_n_u_test __pyx_string_tab[77]
-#define __pyx_n_u_throw __pyx_string_tab[78]
-#define __pyx_n_u_tool_name __pyx_string_tab[79]
-#define __pyx_n_u_typing __pyx_string_tab[80]
-#define __pyx_n_u_uniform __pyx_string_tab[81]
-#define __pyx_n_u_value __pyx_string_tab[82]
-#define __pyx_n_u_values __pyx_string_tab[83]
-#define __pyx_n_u_warning __pyx_string_tab[84]
-#define __pyx_kp_b_iso88591_A_jjss_Z_Z __pyx_string_tab[85]
+#define __pyx_kp_u_Retrying_attempt __pyx_string_tab[4]
+#define __pyx_kp_u_Tuple_Any_ExecutionMetadata __pyx_string_tab[5]
+#define __pyx_kp_u_Wraps_execution_managers_ToolEx __pyx_string_tab[6]
+#define __pyx_kp_u__2 __pyx_string_tab[7]
+#define __pyx_kp_u__3 __pyx_string_tab[8]
+#define __pyx_kp_u_aegis_packages_models __pyx_string_tab[9]
+#define __pyx_kp_u_aegis_packages_runtime_managers_2 __pyx_string_tab[10]
+#define __pyx_kp_u_disable __pyx_string_tab[11]
+#define __pyx_kp_u_enable __pyx_string_tab[12]
+#define __pyx_kp_u_gc __pyx_string_tab[13]
+#define __pyx_kp_u_in __pyx_string_tab[14]
+#define __pyx_kp_u_isenabled __pyx_string_tab[15]
+#define __pyx_kp_u_s __pyx_string_tab[16]
+#define __pyx_n_u_Any __pyx_string_tab[17]
+#define __pyx_n_u_Callable __pyx_string_tab[18]
+#define __pyx_n_u_ExecutionMetadata __pyx_string_tab[19]
+#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[20]
+#define __pyx_n_u_RetryManager __pyx_string_tab[21]
+#define __pyx_n_u_RetryManager_execute_with_retry __pyx_string_tab[22]
+#define __pyx_n_u_Tuple __pyx_string_tab[23]
+#define __pyx_n_u_aegis_packages_runtime_managers __pyx_string_tab[24]
+#define __pyx_n_u_annotate __pyx_string_tab[25]
+#define __pyx_n_u_asyncio __pyx_string_tab[26]
+#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[27]
+#define __pyx_n_u_attempt __pyx_string_tab[28]
+#define __pyx_n_u_await __pyx_string_tab[29]
+#define __pyx_n_u_base_delay __pyx_string_tab[30]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[31]
+#define __pyx_n_u_close __pyx_string_tab[32]
+#define __pyx_n_u_delay __pyx_string_tab[33]
+#define __pyx_n_u_doc __pyx_string_tab[34]
+#define __pyx_n_u_execute_with_retry __pyx_string_tab[35]
+#define __pyx_n_u_exponential __pyx_string_tab[36]
+#define __pyx_n_u_final_delay __pyx_string_tab[37]
+#define __pyx_n_u_fixed __pyx_string_tab[38]
+#define __pyx_n_u_float __pyx_string_tab[39]
+#define __pyx_n_u_func __pyx_string_tab[40]
+#define __pyx_n_u_func_2 __pyx_string_tab[41]
+#define __pyx_n_u_getLogger __pyx_string_tab[42]
+#define __pyx_n_u_int __pyx_string_tab[43]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[44]
+#define __pyx_n_u_items __pyx_string_tab[45]
+#define __pyx_n_u_jitter __pyx_string_tab[46]
+#define __pyx_n_u_kwargs __pyx_string_tab[47]
+#define __pyx_n_u_linear __pyx_string_tab[48]
+#define __pyx_n_u_logger __pyx_string_tab[49]
+#define __pyx_n_u_logging __pyx_string_tab[50]
+#define __pyx_n_u_main __pyx_string_tab[51]
+#define __pyx_n_u_max_retries __pyx_string_tab[52]
+#define __pyx_n_u_metaclass __pyx_string_tab[53]
+#define __pyx_n_u_metadata __pyx_string_tab[54]
+#define __pyx_n_u_models __pyx_string_tab[55]
+#define __pyx_n_u_module __pyx_string_tab[56]
+#define __pyx_n_u_name __pyx_string_tab[57]
+#define __pyx_n_u_next __pyx_string_tab[58]
+#define __pyx_n_u_none __pyx_string_tab[59]
+#define __pyx_n_u_pop __pyx_string_tab[60]
+#define __pyx_n_u_prepare __pyx_string_tab[61]
+#define __pyx_n_u_qualname __pyx_string_tab[62]
+#define __pyx_n_u_random __pyx_string_tab[63]
+#define __pyx_n_u_result __pyx_string_tab[64]
+#define __pyx_n_u_retries_attempted __pyx_string_tab[65]
+#define __pyx_n_u_retry_policy __pyx_string_tab[66]
+#define __pyx_n_u_return __pyx_string_tab[67]
+#define __pyx_n_u_self __pyx_string_tab[68]
+#define __pyx_n_u_send __pyx_string_tab[69]
+#define __pyx_n_u_set_name __pyx_string_tab[70]
+#define __pyx_n_u_setdefault __pyx_string_tab[71]
+#define __pyx_n_u_sleep __pyx_string_tab[72]
+#define __pyx_n_u_str __pyx_string_tab[73]
+#define __pyx_n_u_success __pyx_string_tab[74]
+#define __pyx_n_u_test __pyx_string_tab[75]
+#define __pyx_n_u_throw __pyx_string_tab[76]
+#define __pyx_n_u_tool_name __pyx_string_tab[77]
+#define __pyx_n_u_typing __pyx_string_tab[78]
+#define __pyx_n_u_uniform __pyx_string_tab[79]
+#define __pyx_n_u_value __pyx_string_tab[80]
+#define __pyx_n_u_values __pyx_string_tab[81]
+#define __pyx_n_u_warning __pyx_string_tab[82]
+#define __pyx_kp_b_iso88591_A_jjss_Z_Z __pyx_string_tab[83]
 #define __pyx_float_0_2 __pyx_number_tab[0]
-#define __pyx_int_0 __pyx_number_tab[1]
-#define __pyx_int_neg_1 __pyx_number_tab[2]
-#define __pyx_int_1 __pyx_number_tab[3]
-#define __pyx_int_2 __pyx_number_tab[4]
-#define __pyx_int_3 __pyx_number_tab[5]
+#define __pyx_float_1_0 __pyx_number_tab[1]
+#define __pyx_int_0 __pyx_number_tab[2]
+#define __pyx_int_neg_1 __pyx_number_tab[3]
+#define __pyx_int_1 __pyx_number_tab[4]
+#define __pyx_int_2 __pyx_number_tab[5]
+#define __pyx_int_3 __pyx_number_tab[6]
 /* #### Code section: module_state_clear ### */
 #if CYTHON_USE_MODULE_STATE
 static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
@@ -2783,10 +2771,10 @@ static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
   #endif
   Py_CLEAR(clear_module_state->__pyx_ptype_5aegis_8packages_7runtime_8managers_5retry___pyx_scope_struct__execute_with_retry);
   Py_CLEAR(clear_module_state->__pyx_type_5aegis_8packages_7runtime_8managers_5retry___pyx_scope_struct__execute_with_retry);
-  for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_tuple[i]); }
+  for (int i=0; i<2; ++i) { Py_CLEAR(clear_module_state->__pyx_tuple[i]); }
   for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<86; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
-  for (int i=0; i<6; ++i) { Py_CLEAR(clear_module_state->__pyx_number_tab[i]); }
+  for (int i=0; i<84; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<7; ++i) { Py_CLEAR(clear_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_clear_contents ### */
 /* CommonTypesMetaclass.module_state_clear */
 Py_CLEAR(clear_module_state->__pyx_CommonTypesMetaclassType);
@@ -2815,10 +2803,10 @@ static CYTHON_SMALL_CODE int __pyx_m_traverse(PyObject *m, visitproc visit, void
   __Pyx_VISIT_CONST(traverse_module_state->__pyx_empty_unicode);
   Py_VISIT(traverse_module_state->__pyx_ptype_5aegis_8packages_7runtime_8managers_5retry___pyx_scope_struct__execute_with_retry);
   Py_VISIT(traverse_module_state->__pyx_type_5aegis_8packages_7runtime_8managers_5retry___pyx_scope_struct__execute_with_retry);
-  for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_tuple[i]); }
+  for (int i=0; i<2; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_tuple[i]); }
   for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<86; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
-  for (int i=0; i<6; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_number_tab[i]); }
+  for (int i=0; i<84; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<7; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_traverse_contents ### */
 /* CommonTypesMetaclass.module_state_traverse */
 Py_VISIT(traverse_module_state->__pyx_CommonTypesMetaclassType);
@@ -2866,7 +2854,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   PyObject *__pyx_v_func = 0;
   PyObject *__pyx_v_retry_policy = 0;
   PyObject *__pyx_v_max_retries = 0;
-  double __pyx_v_base_delay;
+  PyObject *__pyx_v_base_delay = 0;
   PyObject *__pyx_v_kwargs = 0;
   #if !CYTHON_METH_FASTCALL
   CYTHON_UNUSED Py_ssize_t __pyx_nargs;
@@ -2920,8 +2908,9 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
       if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, __pyx_v_kwargs, values, kwd_pos_args, __pyx_kwds_len, "execute_with_retry", 1) < (0)) __PYX_ERR(0, 15, __pyx_L3_error)
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_n_u_none)));
-      if (!values[3]) values[3] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_int_3)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_n_u_none)));
+      if (!values[3]) values[3] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_int_3)));
+      if (!values[4]) values[4] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_1_0)));
       for (Py_ssize_t i = __pyx_nargs; i < 2; i++) {
         if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("execute_with_retry", 0, 2, 5, i); __PYX_ERR(0, 15, __pyx_L3_error) }
       }
@@ -2947,19 +2936,15 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_n_u_none)));
-      if (!values[3]) values[3] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_int_3)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_n_u_none)));
+      if (!values[3]) values[3] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_int_3)));
+      if (!values[4]) values[4] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_float_1_0)));
     }
     __pyx_v_self = values[0];
     __pyx_v_func = values[1];
-    __pyx_v_retry_policy = ((PyObject*)values[2]);
-    if (__Pyx_PyInt_FromNumber(&values[3], "max_retries", 0) < (0)) __PYX_ERR(0, 15, __pyx_L3_error)
-    __pyx_v_max_retries = ((PyObject*)values[3]);
-    if (values[4]) {
-      __pyx_v_base_delay = __Pyx_PyFloat_AsDouble(values[4]); if (unlikely((__pyx_v_base_delay == (double)-1) && PyErr_Occurred())) __PYX_ERR(0, 15, __pyx_L3_error)
-    } else {
-      __pyx_v_base_delay = ((double)((double)1.0));
-    }
+    __pyx_v_retry_policy = values[2];
+    __pyx_v_max_retries = values[3];
+    __pyx_v_base_delay = values[4];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -2975,29 +2960,18 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_retry_policy), (&PyUnicode_Type), 0, "retry_policy", 2))) __PYX_ERR(0, 15, __pyx_L1_error)
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_max_retries), (&PyLong_Type), 0, "max_retries", 2))) __PYX_ERR(0, 15, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_7runtime_8managers_5retry_12RetryManager_execute_with_retry(__pyx_self, __pyx_v_self, __pyx_v_func, __pyx_v_retry_policy, __pyx_v_max_retries, __pyx_v_base_delay, __pyx_v_kwargs);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_DECREF(__pyx_v_kwargs);
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
 
-static PyObject *__pyx_pf_5aegis_8packages_7runtime_8managers_5retry_12RetryManager_execute_with_retry(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self, PyObject *__pyx_v_func, PyObject *__pyx_v_retry_policy, PyObject *__pyx_v_max_retries, double __pyx_v_base_delay, PyObject *__pyx_v_kwargs) {
+static PyObject *__pyx_pf_5aegis_8packages_7runtime_8managers_5retry_12RetryManager_execute_with_retry(CYTHON_UNUSED PyObject *__pyx_self, CYTHON_UNUSED PyObject *__pyx_v_self, PyObject *__pyx_v_func, PyObject *__pyx_v_retry_policy, PyObject *__pyx_v_max_retries, PyObject *__pyx_v_base_delay, PyObject *__pyx_v_kwargs) {
   struct __pyx_obj_5aegis_8packages_7runtime_8managers_5retry___pyx_scope_struct__execute_with_retry *__pyx_cur_scope;
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
@@ -3026,6 +3000,8 @@ static PyObject *__pyx_pf_5aegis_8packages_7runtime_8managers_5retry_12RetryMana
   __Pyx_INCREF(__pyx_cur_scope->__pyx_v_max_retries);
   __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_max_retries);
   __pyx_cur_scope->__pyx_v_base_delay = __pyx_v_base_delay;
+  __Pyx_INCREF(__pyx_cur_scope->__pyx_v_base_delay);
+  __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_base_delay);
   __pyx_cur_scope->__pyx_v_kwargs = __pyx_v_kwargs;
   __Pyx_INCREF(__pyx_cur_scope->__pyx_v_kwargs);
   __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_kwargs);
@@ -3249,7 +3225,7 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_5retry_12RetryMana
       __Pyx_INCREF(__pyx_cur_scope->__pyx_v_metadata);
       __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_metadata);
       if (__Pyx_PyTuple_SET_ITEM(__pyx_t_2, 1, __pyx_cur_scope->__pyx_v_metadata) != (0)) __PYX_ERR(0, 29, __pyx_L1_error);
-      __pyx_r = ((PyObject*)__pyx_t_2);
+      __pyx_r = __pyx_t_2;
       __pyx_t_2 = 0;
       goto __pyx_L0;
 
@@ -3279,12 +3255,10 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_5retry_12RetryMana
  *             elif retry_policy == "linear":
  *                 delay = base_delay * (attempt + 1)
 */
-      __pyx_t_2 = PyFloat_FromDouble(__pyx_cur_scope->__pyx_v_base_delay); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 33, __pyx_L1_error)
-      __Pyx_GOTREF(__pyx_t_2);
+      __Pyx_INCREF(__pyx_cur_scope->__pyx_v_base_delay);
       __Pyx_XGOTREF(__pyx_cur_scope->__pyx_v_delay);
-      __Pyx_XDECREF_SET(__pyx_cur_scope->__pyx_v_delay, __pyx_t_2);
-      __Pyx_GIVEREF(__pyx_t_2);
-      __pyx_t_2 = 0;
+      __Pyx_XDECREF_SET(__pyx_cur_scope->__pyx_v_delay, __pyx_cur_scope->__pyx_v_base_delay);
+      __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_base_delay);
 
       /* "aegis/packages/runtime/managers/retry.py":32
  * 
@@ -3313,18 +3287,15 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_5retry_12RetryMana
  *             elif retry_policy == "exponential":
  *                 delay = base_delay * (2 ** attempt)
 */
-      __pyx_t_2 = PyFloat_FromDouble(__pyx_cur_scope->__pyx_v_base_delay); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 35, __pyx_L1_error)
+      __pyx_t_2 = __Pyx_PyLong_AddObjC(__pyx_cur_scope->__pyx_v_attempt, __pyx_mstate_global->__pyx_int_1, 1, 0, 0); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 35, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_2);
-      __pyx_t_4 = __Pyx_PyLong_AddObjC(__pyx_cur_scope->__pyx_v_attempt, __pyx_mstate_global->__pyx_int_1, 1, 0, 0); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 35, __pyx_L1_error)
+      __pyx_t_4 = PyNumber_Multiply(__pyx_cur_scope->__pyx_v_base_delay, __pyx_t_2); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 35, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_4);
-      __pyx_t_1 = PyNumber_Multiply(__pyx_t_2, __pyx_t_4); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 35, __pyx_L1_error)
-      __Pyx_GOTREF(__pyx_t_1);
       __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-      __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
       __Pyx_XGOTREF(__pyx_cur_scope->__pyx_v_delay);
-      __Pyx_XDECREF_SET(__pyx_cur_scope->__pyx_v_delay, __pyx_t_1);
-      __Pyx_GIVEREF(__pyx_t_1);
-      __pyx_t_1 = 0;
+      __Pyx_XDECREF_SET(__pyx_cur_scope->__pyx_v_delay, __pyx_t_4);
+      __Pyx_GIVEREF(__pyx_t_4);
+      __pyx_t_4 = 0;
 
       /* "aegis/packages/runtime/managers/retry.py":34
  *             if retry_policy == "fixed":
@@ -3353,13 +3324,10 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_5retry_12RetryMana
  *             else:
  *                 delay = base_delay # default fallback
 */
-      __pyx_t_1 = PyFloat_FromDouble(__pyx_cur_scope->__pyx_v_base_delay); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 37, __pyx_L1_error)
-      __Pyx_GOTREF(__pyx_t_1);
       __pyx_t_4 = __Pyx_PyNumber_PowerOf2(__pyx_mstate_global->__pyx_int_2, __pyx_cur_scope->__pyx_v_attempt, Py_None); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 37, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_4);
-      __pyx_t_2 = PyNumber_Multiply(__pyx_t_1, __pyx_t_4); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 37, __pyx_L1_error)
+      __pyx_t_2 = PyNumber_Multiply(__pyx_cur_scope->__pyx_v_base_delay, __pyx_t_4); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 37, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_2);
-      __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
       __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
       __Pyx_XGOTREF(__pyx_cur_scope->__pyx_v_delay);
       __Pyx_XDECREF_SET(__pyx_cur_scope->__pyx_v_delay, __pyx_t_2);
@@ -3384,12 +3352,10 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_5retry_12RetryMana
  *             # Add small jitter (e.g., +/- 20%) to prevent thundering herd
 */
     /*else*/ {
-      __pyx_t_2 = PyFloat_FromDouble(__pyx_cur_scope->__pyx_v_base_delay); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 39, __pyx_L1_error)
-      __Pyx_GOTREF(__pyx_t_2);
+      __Pyx_INCREF(__pyx_cur_scope->__pyx_v_base_delay);
       __Pyx_XGOTREF(__pyx_cur_scope->__pyx_v_delay);
-      __Pyx_XDECREF_SET(__pyx_cur_scope->__pyx_v_delay, __pyx_t_2);
-      __Pyx_GIVEREF(__pyx_t_2);
-      __pyx_t_2 = 0;
+      __Pyx_XDECREF_SET(__pyx_cur_scope->__pyx_v_delay, __pyx_cur_scope->__pyx_v_base_delay);
+      __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_base_delay);
     }
     __pyx_L13:;
 
@@ -3657,6 +3623,7 @@ static void __pyx_tp_dealloc_5aegis_8packages_7runtime_8managers_5retry___pyx_sc
   #endif
   PyObject_GC_UnTrack(o);
   Py_CLEAR(p->__pyx_v_attempt);
+  Py_CLEAR(p->__pyx_v_base_delay);
   Py_CLEAR(p->__pyx_v_delay);
   Py_CLEAR(p->__pyx_v_final_delay);
   Py_CLEAR(p->__pyx_v_func);
@@ -3699,6 +3666,9 @@ static int __pyx_tp_traverse_5aegis_8packages_7runtime_8managers_5retry___pyx_sc
   if (p->__pyx_v_attempt) {
     e = (*v)(p->__pyx_v_attempt, a); if (e) return e;
   }
+  if (p->__pyx_v_base_delay) {
+    e = (*v)(p->__pyx_v_base_delay, a); if (e) return e;
+  }
   if (p->__pyx_v_delay) {
     e = (*v)(p->__pyx_v_delay, a); if (e) return e;
   }
@@ -3714,11 +3684,17 @@ static int __pyx_tp_traverse_5aegis_8packages_7runtime_8managers_5retry___pyx_sc
   if (p->__pyx_v_kwargs) {
     e = (*v)(p->__pyx_v_kwargs, a); if (e) return e;
   }
+  if (p->__pyx_v_max_retries) {
+    e = (*v)(p->__pyx_v_max_retries, a); if (e) return e;
+  }
   if (p->__pyx_v_metadata) {
     e = (*v)(p->__pyx_v_metadata, a); if (e) return e;
   }
   if (p->__pyx_v_result) {
     e = (*v)(p->__pyx_v_result, a); if (e) return e;
+  }
+  if (p->__pyx_v_retry_policy) {
+    e = (*v)(p->__pyx_v_retry_policy, a); if (e) return e;
   }
   if (p->__pyx_v_self) {
     e = (*v)(p->__pyx_v_self, a); if (e) return e;
@@ -4320,11 +4296,6 @@ __Pyx_RefNannySetupContext("PyInit_retry", 0);
  *         """
  *         Executes a callable (usually from an Executor) that returns a tuple of (result, ExecutionMetadata).
 */
-  __pyx_t_6 = PyFloat_FromDouble(((double)1.0)); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 15, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_6);
-  __pyx_t_5 = PyTuple_Pack(3, ((PyObject*)__pyx_mstate_global->__pyx_n_u_none), ((PyObject*)__pyx_mstate_global->__pyx_int_3), __pyx_t_6); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 15, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_5);
-  __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
   __pyx_t_6 = __Pyx_PyDict_NewPresized(5); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 15, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_6);
   if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_func, __pyx_mstate_global->__pyx_kp_u_Callable_Any) < (0)) __PYX_ERR(0, 15, __pyx_L1_error)
@@ -4332,17 +4303,16 @@ __Pyx_RefNannySetupContext("PyInit_retry", 0);
   if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_max_retries, __pyx_mstate_global->__pyx_n_u_int) < (0)) __PYX_ERR(0, 15, __pyx_L1_error)
   if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_base_delay, __pyx_mstate_global->__pyx_n_u_float) < (0)) __PYX_ERR(0, 15, __pyx_L1_error)
   if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_kp_u_Tuple_Any_ExecutionMetadata) < (0)) __PYX_ERR(0, 15, __pyx_L1_error)
-  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_7runtime_8managers_5retry_12RetryManager_1execute_with_retry, __Pyx_CYFUNCTION_COROUTINE, __pyx_mstate_global->__pyx_n_u_RetryManager_execute_with_retry, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_runtime_managers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 15, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_4);
+  __pyx_t_5 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_7runtime_8managers_5retry_12RetryManager_1execute_with_retry, __Pyx_CYFUNCTION_COROUTINE, __pyx_mstate_global->__pyx_n_u_RetryManager_execute_with_retry, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_runtime_managers, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0])); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 15, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_5);
   #endif
-  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_4, __pyx_t_5);
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_6);
-  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+  __Pyx_CyFunction_SetDefaultsTuple(__pyx_t_5, __pyx_mstate_global->__pyx_tuple[1]);
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_5, __pyx_t_6);
   __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_execute_with_retry, __pyx_t_4) < (0)) __PYX_ERR(0, 15, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  if (__Pyx_SetNameInClass(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_execute_with_retry, __pyx_t_5) < (0)) __PYX_ERR(0, 15, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
 
   /* "aegis/packages/runtime/managers/retry.py":9
  * logger = logging.getLogger(__name__)
@@ -4351,13 +4321,13 @@ __Pyx_RefNannySetupContext("PyInit_retry", 0);
  *     """
  *     Wraps execution managers (ToolExecutor, ProviderExecutor) with policy-driven retry logic.
 */
-  __pyx_t_4 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_RetryManager, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 9, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_4);
+  __pyx_t_5 = __Pyx_Py3ClassCreate(((PyObject*)&PyType_Type), __pyx_mstate_global->__pyx_n_u_RetryManager, __pyx_mstate_global->__pyx_empty_tuple, __pyx_t_2, NULL, 0, 0); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 9, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
   #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_5);
   #endif
-  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_RetryManager, __pyx_t_4) < (0)) __PYX_ERR(0, 9, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_RetryManager, __pyx_t_5) < (0)) __PYX_ERR(0, 9, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
 
   /* "aegis/packages/runtime/managers/retry.py":1
@@ -4436,10 +4406,21 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
   __pyx_mstate_global->__pyx_tuple[0] = PyTuple_Pack(2, __pyx_mstate_global->__pyx_int_neg_1, __pyx_mstate_global->__pyx_int_1); if (unlikely(!__pyx_mstate_global->__pyx_tuple[0])) __PYX_ERR(0, 42, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[0]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[0]);
+
+  /* "aegis/packages/runtime/managers/retry.py":15
+ *     """
+ * 
+ *     async def execute_with_retry(self, func: Callable[..., Any], retry_policy: str = "none", max_retries: int = 3, base_delay: float = 1.0, **kwargs) -> Tuple[Any, ExecutionMetadata]:             # <<<<<<<<<<<<<<
+ *         """
+ *         Executes a callable (usually from an Executor) that returns a tuple of (result, ExecutionMetadata).
+*/
+  __pyx_mstate_global->__pyx_tuple[1] = PyTuple_Pack(3, ((PyObject*)__pyx_mstate_global->__pyx_n_u_none), ((PyObject*)__pyx_mstate_global->__pyx_int_3), ((PyObject*)__pyx_mstate_global->__pyx_float_1_0)); if (unlikely(!__pyx_mstate_global->__pyx_tuple[1])) __PYX_ERR(0, 15, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[1]);
+  __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[1]);
   #if CYTHON_IMMORTAL_CONSTANTS
   {
     PyObject **table = __pyx_mstate->__pyx_tuple;
-    for (Py_ssize_t i=0; i<1; ++i) {
+    for (Py_ssize_t i=0; i<2; ++i) {
       #if PY_VERSION_HEX >= 0x030F0000
       PyUnstable_SetImmortal(table[i]);
       #elif CYTHON_COMPILING_IN_CPYTHON_FREETHREADING
@@ -4470,34 +4451,34 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 8; } index[] = {{1},{3},{18},{21},{179},{19},{29},{161},{1},{1},{8},{21},{40},{7},{6},{2},{4},{9},{4},{3},{8},{17},{20},{12},{31},{5},{37},{12},{7},{18},{7},{9},{10},{18},{5},{5},{7},{18},{11},{11},{5},{5},{4},{8},{9},{3},{13},{5},{6},{6},{6},{6},{7},{8},{11},{13},{8},{6},{10},{8},{4},{4},{3},{11},{12},{6},{6},{17},{12},{6},{4},{4},{12},{10},{5},{3},{7},{8},{5},{9},{6},{7},{5},{6},{7},{33}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (765 bytes) */
-const char* const cstring = "BZh91AY&SYjJ\307 \000\000;\177\206\320\020\000\001@\347\224P\357'\\\232\277\377\377\341\300@@\000@\000@\002\253s\255i\244\235\303S\322S\321\251\246\247\222x\321M\352&\203\322\r\000\323\365Fjz\2324\332\203Rd\310\332\223\322z\232z\214\200\000\000\000\000\320\rL\t\006\202\217L\215G\250\320\032\000\000\001\240\tD\322m#A\014\203D\324\362!\352\000\000\033S@`\030\204\035B\332\255\023\215Xq\306\240%W\217\324*\274\356\311}\330\226\315\020\204\231\214m0\202\307\027\347G\234P\266\005\250@\220\331\032\203\251W\250\266\241\226)\304p\265\355\2312\304\350\310-\353(>\035'\232\270\274)!\276\207\007\325\307\222\255\022;\236\213\320\356\322\222\257u\0061\030\216\005\350 a\236\221\303\244+c\"\323\351\036\024)\373\202T\244\211-D7\247\213F\324\227\345y+N\262\n+d\301\010\301\005hUd\013y\220\013\t\223&5k\225\023\357 \365\314wC\252\254\337\303{\017\270\327\361\3000\016Jn\022+M.\364J\035\225\013\227Z\265\266W\252i\030\222\331\035g\013\022\366\310\331\305\n\373\032\335d\245\305\210!\211\307\205:X\\ \242\315E\312\260\3061\026V&T\245\247]E\034'\333|/\027\201\235\322\n\311\0061\231\365\357\000\032G1L\263S\256P\311#dRj\216\205\327\306\212\343\253H\316k\271YA\316\020M\244\364\312\307\2663N\220Q\200P\010\004\256'\363<?\356g\337uq\227\243lGb\252\\\212k\303\202\211\033\201\242\232\2448$\352\357\251\216\020%f3.V\267\235i\023F\373\226\312o$\206\253](\315n\216\320\344N\314\n\237\207OU\340\364\330\253\211\024\2559\030\353]\314Z\265\310N&\251\332\025\310+D4\364\203\ts\345\332\221\017\003\004\024\336\022*\031\003\222\203\200\242\300d\033\323\241\312\031\222u\234\322\325\202+\252\017d\211e\230\365=d\316\364r%\271\363Ju\212^m$\376E\014\"/\205\033l\005\3325\222<k\257\020\273i\272\375\227\205\340\360\324\032\246]\013\236\024c%\"&8]\035h\270U*c2\330\222\320v\321\030R\304\205Q\330c\273\026\204V\212R\000]m\261\\\214TL\034\314\315\211\263\221\260C*\351\262\254\334\307\023*wXZ\242\313\005/b'>\330J&\376\306\302\375\022qAt\220Xn \355\202N\270\032c\020\3003\215\003*\010\365\3373\272\242o\206\002\252\004\365D\214\300""\222\204\355\234\215\010\2772\na+\005\321=ZA\201\340h\353\310\037\213K7\271\301U\240!\002@\220 \031\\\371\326\235H\244-'B!\234MB\233\263\036\021w\377f\331\306\330\260\335\376.\344\212p\241 \324\225\216@";
-    PyObject *data = __Pyx_DecompressString(cstring, 765, 2);
+    const struct { const unsigned int length: 8; } index[] = {{1},{3},{18},{21},{19},{29},{161},{1},{1},{21},{40},{7},{6},{2},{4},{9},{4},{3},{8},{17},{20},{12},{31},{5},{37},{12},{7},{18},{7},{9},{10},{18},{5},{5},{7},{18},{11},{11},{5},{5},{4},{8},{9},{3},{13},{5},{6},{6},{6},{6},{7},{8},{11},{13},{8},{6},{10},{8},{4},{4},{3},{11},{12},{6},{6},{17},{12},{6},{4},{4},{12},{10},{5},{3},{7},{8},{5},{9},{6},{7},{5},{6},{7},{33}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (643 bytes) */
+const char* const cstring = "BZh91AY&SY\313{G\343\000\000+\377\206\320\020\000\001@g\220\020\356\007\\\232\277\377\377\341\300@@\000@\000@\002I\333mYM\203B\0052z\023\r\021=G\224\323@2di\350\215\251\265\006\2022\232h\322\233S56\232\232d\320\000\000\000\030\000\000\000\000\000\000\000\000J\010\023E\036Sji\352\036\240\000\0004\000\031\006!\203\274]=\302Q~]b \036Xo\302\222\213\226\346\257\211\355\332\255\353\305W--\230H-t\035\363\276\031\252\266R\030\\\234X\247\255(\305a\216\025Bc7\222W\262\257\023\325\tO\034Xh\032\334\304\032P\267jT\243xLxC\202b\177hQ0\301\216!0-wh&\367<\325\351`\312+\342\340\320d\025\332\252]\2740Vd\311\217E\331\2655H:39\3049\025\234\361\346\303\334:b\026\003\370\214\305\242\203\226w\241\317F\307XY\325uL\244\344\314S\\\210j\321]\343<rP\2042\323-\322\230\000\301\207r\314\254&\031e\007]\306\313yxeWM\021r,_\276\003\254V.\236\333M\202Q\322jH3}e\211r\251\220q\2042*\003$[\240\330\246\264\0320\t\201\200f\246\302\255\"\274%\371\241\207\004n-\2144V\302\232LE\022\031\003\3016$M\022\032\2542\221*\314\271\255\316\211\022\373n\212=A\2400\242\235\357\232\340:\010\346\r\354\331\351(\r\216\006t\205\274\265\212m=*\01794\205V\264J\226\010E\304\303\013\343\227R\332\"H\014A\034\254:\321\215L @\304\023\243y\304\306!\336\252\200260\032Q\263N0i\007\036\204\242\314v\027\262\225\005\201\215\003:\201\376\310\252\320\035aQ6`#\200\256xP)\207\210c\330\272\327\002\216\307\205\234P\257\177\250W(F\312,\360K\244\342q5;\022\210>{\"O\n\346\244\005\367M\364\210\"\"D\362\300\322!R\223\302:o\031\353\343\252B\226\240Q\263la\253%\2675\315 `.\014\331\023\327J)\204\\\032\201!-\343b\030\324\271P0z\245H\037r\211\245\033\001TB\341\214\365\n\201\202\222\311\227\237l\234/\2446\367F13\0020\200h\325*'z\022\033\214\355D9D\356vK\362\376\263\207]m\313\017\361w$S\205\t\014\267\264~0";
+    PyObject *data = __Pyx_DecompressString(cstring, 643, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (673 bytes) */
-const char* const cstring = "x\332eT\315j\0331\020\016>\346!\312\334\222\200-C\311\241\364\322\2064\205B\023L\032($\0041^\315\256\345h%U\243M\274\227\366\325z\354\321\217\322G\350\254\326\016\2411X\032i\376\276\371f\264s\365\266>G\347p\351\350N)5\2053\337\337_l\250\352\262\r\036j\264\216\014\324!\301U\310\004y\205\031\316\373\274\022\235e0\344\354\222\022fr=pN\266\312\224\006#\017\213\213\305\354\364\335)\2407\220hMUf\340nY9d&\206P\303\262\263.[\017\271\217\304\n\276\324\320\207\016<I\276\034 \212\335K\207\274\"\017Ly\020\340\010\275\017\031\007\210Z\334\255o\216\300\330$I\354#\r\336\237\3211)\005\327\224S/j\300\234\251\215\031n\272(\225J\221Sx\256\362\2222\032\314x\177\010\362\373\23602\3203\005-zl(1\034\337\204\340F\247\220\246\260H\341\321\032J\373\233\023x\262y\00518[\3653\223\004\211\227\312%?\270\320\330J\225\350\337\272\030C\312\374\036|\3604\205\332n\310L\301YO(Ai\023\345\332g\213\016\216K\274\265\025\344\351d\364V\037\320\030-\245\023RcYE\254\036\004\034\2536H+\270\\\316\367\227\363\324I\240\226\346\373\n\346\005\215\212\275\261<4\234\374\2606\025\330\241\231\343\311\260L\201\320\263\037\212W$i\275\3507\362\377$\275\326W\264\311\327T\027\226/\307,/e5\262Hz\250D\227\354\205\377\377\300\357p\252=NU,\265\3365\231D\342\336W6\3546U\205\024\004\224'\336\265U,\236\320\312\266D&-T`_\r\224j+\363\221\260\242\245\344\252\\`*:\255M\250\264~\215\356\005\375\265\365\350\306P\245G\265\013\230\353\316\213\337\2706\224\277\206F\360Z\237\265e\375\014\312\n$\036\333\366\360\204\251\341\261\271\256\030\017\253\314\243\326-\n6Y7%\263%\226\203P\\\306}\024\007\266\307\276\3129\230\316\t\021Z{le\367B\3740@1D\255c\242\210\251h\177t\350F\213$\017/\264\211\270sy\237a\307\026\231\221\340qTE\356\222gr\265\214\200\321Z\336\330.\211H\206j\224\000,\303\022\345}sWU4\340\313\304\302v^\245\360\224\345U\024\207\361!v\336\312\327\242}D\327QYX8\360\242\330\036\316\266\263\263\337o\376\374\334\336\257\267k\336\362\257\277\007\007\037'\267\023\331n'w\223\177\256C\302W";
-    PyObject *data = __Pyx_DecompressString(cstring, 673, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (560 bytes) */
+const char* const cstring = "x\332e\223\315n\0241\014\307\253=\366!P\216\255\264\315J\034\271@\005\334(\252J%\244VU\344M<S\267\231$\304\231\356\316\005^\215#\307}\024\036\001O\262[Ut\244q>m\377\347g\317J\277\355>\202\367\260\366x\253\265^\252\3630\335}\336\242\035\013\305\240: \217Nu1+\255\256\260\344\211B\257\240\024\034RQ\327c\0227\361X\252g\227\013,\340\240\300\335\261\222\347{\206\304\n\237\343\r\020\240\307\314\352\344:F\337\234b^\252\313\034\237\310a>\354\234\252\r\225{\225\242';\235\271LO\030T\236\363+\037{\262\272F\3776\246\024s\341w*\304\200K\325\321\026\335Ry\n\010\022\024\267I\266C!\360\352\244\306{ Q\236O\233\267~\017\330\023\353\004\366QD\261\036\242C\317usu\330\\\345Q\002\014\270:(_U\025:M\216x\246\206a\266\275U\024\024q[9\026\224\202\345@\366\025\034c.\247\255\274\237\310\026\363\025\267\345\n\273J\367\242ey9\327\215\036\232\371\013L\315^\271\377'~\257S\037t\352z\323\030\010!\026\020w\003<\005Kq?h\033s\024Q\001y_N\271\261\001\222a\r\214FP\300dg\224\206\202)\031,\256%\227\365\221\261\236\031\343\2425\346\265\272\027\330;\n\340[\250Z\233\316G(\335\030\304\257\331\036\313\227\330\213^\n\305\020\233gQ$\222\270\225\353q\003\271\347VT_/\317V\372\320\230\001D\233\330m\315L\310\262\020\304\326\003\357\2473\355VWYG7z\001aL\200A\306 \340\347\306I1\031\2232&\310\365\364\307\010\276\335\310\020\\\0342\362\350\313!\303\236\026\272\006\270\265\250\314\307\034\030}'-\340\214a,\373$2s\330\201\004`i\226\304%\363h-\316\372\n\262\320.\3679n\212\374\r\325\241LI\276l\014$\277\334\360\004~\304jX\030\0049\330\035\237\355\316\316\177\277\371\363sw\367\260{\340\035\377\372{t\364aq\263\220\341fq\273\370\007(\353~\000";
+    PyObject *data = __Pyx_DecompressString(cstring, 560, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (1164 bytes) */
-const char* const bytes = "/.2fCallable[..., Any]Execution failed for Note that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.. Retrying attempt Tuple[Any, ExecutionMetadata]\n    Wraps execution managers (ToolExecutor, ProviderExecutor) with policy-driven retry logic.\n    Supports: none, fixed, linear, exponential (with jitter).\n    .?add_noteaegis.packages.modelsaegis/packages/runtime/managers/retry.pydisableenablegc in isenableds...AnyCallableExecutionMetadata__Pyx_PyDict_NextRefRetryManagerRetryManager.execute_with_retryTupleaegis.packages.runtime.managers.retry__annotate__asyncioasyncio.coroutinesattempt__await__base_delaycline_in_tracebackclosedelay__doc__execute_with_retryexponentialfinal_delayfixedfloatfunc__func__getLoggerint_is_coroutineitemsjitterkwargslinearloggerlogging__main__max_retries__metaclass__metadatamodels__module____name__nextnonepop__prepare____qualname__randomresultretries_attemptedretry_policyreturnselfsend__set_name__setdefaultsleepstrsuccess__test__throwtool_nametypinguniformvaluevalueswarning\320\n-\320-A\300\036\310~\320]j\320js\320s\177\360\000\000@\002Z\002\360\000\000Z\002[\002";
+    #else /* compression: none (977 bytes) */
+const char* const bytes = "/.2fCallable[..., Any]Execution failed for . Retrying attempt Tuple[Any, ExecutionMetadata]\n    Wraps execution managers (ToolExecutor, ProviderExecutor) with policy-driven retry logic.\n    Supports: none, fixed, linear, exponential (with jitter).\n    .?aegis.packages.modelsaegis/packages/runtime/managers/retry.pydisableenablegc in isenableds...AnyCallableExecutionMetadata__Pyx_PyDict_NextRefRetryManagerRetryManager.execute_with_retryTupleaegis.packages.runtime.managers.retry__annotate__asyncioasyncio.coroutinesattempt__await__base_delaycline_in_tracebackclosedelay__doc__execute_with_retryexponentialfinal_delayfixedfloatfunc__func__getLoggerint_is_coroutineitemsjitterkwargslinearloggerlogging__main__max_retries__metaclass__metadatamodels__module____name__nextnonepop__prepare____qualname__randomresultretries_attemptedretry_policyreturnselfsend__set_name__setdefaultsleepstrsuccess__test__throwtool_nametypinguniformvaluevalueswarning\320\n-\320-A\300\036\310~\320]j\320js\320s\177\360\000\000@\002Z\002\360\000\000Z\002[\002";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
     PyObject **stringtab = __pyx_mstate->__pyx_string_tab;
     Py_ssize_t pos = 0;
-    for (int i = 0; i < 85; i++) {
+    for (int i = 0; i < 83; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyUnicode_DecodeUTF8(bytes + pos, bytes_length, NULL);
-      if (likely(string) && i >= 19) PyUnicode_InternInPlace(&string);
+      if (likely(string) && i >= 17) PyUnicode_InternInPlace(&string);
       if (unlikely(!string)) {
         Py_XDECREF(data);
         __PYX_ERR(0, 1, __pyx_L1_error)
@@ -4505,7 +4486,7 @@ const char* const bytes = "/.2fCallable[..., Any]Execution failed for Note that 
       stringtab[i] = string;
       pos += bytes_length;
     }
-    for (int i = 85; i < 86; i++) {
+    for (int i = 83; i < 84; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyBytes_FromStringAndSize(bytes + pos, bytes_length);
       stringtab[i] = string;
@@ -4516,14 +4497,14 @@ const char* const bytes = "/.2fCallable[..., Any]Execution failed for Note that 
       }
     }
     Py_XDECREF(data);
-    for (Py_ssize_t i = 0; i < 86; i++) {
+    for (Py_ssize_t i = 0; i < 84; i++) {
       if (unlikely(PyObject_Hash(stringtab[i]) == -1)) {
         __PYX_ERR(0, 1, __pyx_L1_error)
       }
     }
     #if CYTHON_IMMORTAL_CONSTANTS
     {
-      PyObject **table = stringtab + 85;
+      PyObject **table = stringtab + 83;
       for (Py_ssize_t i=0; i<1; ++i) {
         #if PY_VERSION_HEX >= 0x030F0000
         PyUnstable_SetImmortal(table[i]);
@@ -4547,14 +4528,14 @@ const char* const bytes = "/.2fCallable[..., Any]Execution failed for Note that 
   }
   {
     PyObject **numbertab = __pyx_mstate->__pyx_number_tab;
-    double const c_constants[] = {0.2};
-    for (int i = 0; i < 1; i++) {
+    double const c_constants[] = {0.2,1.0};
+    for (int i = 0; i < 2; i++) {
       numbertab[i] = PyFloat_FromDouble(c_constants[i]);
       if (unlikely(!numbertab[i])) __PYX_ERR(0, 1, __pyx_L1_error)
     }
   }
   {
-    PyObject **numbertab = __pyx_mstate->__pyx_number_tab + 1;
+    PyObject **numbertab = __pyx_mstate->__pyx_number_tab + 2;
     int8_t const cint_constants_1[] = {0,-1,1,2,3};
     for (int i = 0; i < 5; i++) {
       numbertab[i] = PyLong_FromLong(cint_constants_1[i - 0]);
@@ -4564,7 +4545,7 @@ const char* const bytes = "/.2fCallable[..., Any]Execution failed for Note that 
   #if CYTHON_IMMORTAL_CONSTANTS
   {
     PyObject **table = __pyx_mstate->__pyx_number_tab;
-    for (Py_ssize_t i=0; i<6; ++i) {
+    for (Py_ssize_t i=0; i<7; ++i) {
       #if PY_VERSION_HEX >= 0x030F0000
       PyUnstable_SetImmortal(table[i]);
       #elif CYTHON_COMPILING_IN_CPYTHON_FREETHREADING
@@ -5749,94 +5730,6 @@ static void __Pyx_RaiseArgtupleInvalid(
                  "%.200s() takes %.8s %" CYTHON_FORMAT_SSIZE_T "d positional argument%.1s (%" CYTHON_FORMAT_SSIZE_T "d given)",
                  func_name, more_or_less, num_expected,
                  (num_expected == 1) ? "" : "s", num_found);
-}
-
-/* pybuiltin_invalid (used by pyint_simplify) */
-static void __Pyx_PyBuiltin_Invalid(PyObject *obj, const char *type_name, const char *argname) {
-    __Pyx_TypeName obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    if (argname) {
-        PyErr_Format(PyExc_TypeError,
-            "Argument '%.200s' has incorrect type (expected %.200s, got " __Pyx_FMT_TYPENAME ")",
-            argname, type_name, obj_type_name
-        );
-    } else {
-        PyErr_Format(PyExc_TypeError,
-            "Expected %.200s, got " __Pyx_FMT_TYPENAME,
-            type_name, obj_type_name
-        );
-    }
-    __Pyx_DECREF_TypeName(obj_type_name);
-}
-
-/* pyint_simplify */
-static CYTHON_INLINE int __Pyx_PyInt_FromNumber(PyObject **number_var, const char *argname, int accept_none) {
-    PyObject *number = *number_var;
-    if (likely((accept_none && number == Py_None) || PyLong_CheckExact(number))) {
-        return 0;
-    }
-    PyObject *int_object;
-    if (likely(PyNumber_Check(number))) {
-        int_object = PyNumber_Long(number);
-        if (unlikely(!int_object)) goto bad;
-    } else {
-        __Pyx_PyBuiltin_Invalid(number, "int", argname);
-        goto bad;
-    }
-    *number_var = int_object;
-    Py_DECREF(number);
-    return 0;
-bad:
-    *number_var = NULL;
-    Py_DECREF(number);
-    return -1;
-}
-
-/* ArgTypeTestFunc (used by ArgTypeTest) */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact)
-{
-    __Pyx_TypeName type_name;
-    __Pyx_TypeName obj_type_name;
-    PyObject *extra_info = __pyx_mstate_global->__pyx_empty_unicode;
-    int from_annotation_subclass = 0;
-    if (unlikely(!type)) {
-        PyErr_SetString(PyExc_SystemError, "Missing type object");
-        return 0;
-    }
-    else if (!exact) {
-        if (likely(__Pyx_TypeCheck(obj, type))) return 1;
-    } else if (exact == 2) {
-        if (__Pyx_TypeCheck(obj, type)) {
-            from_annotation_subclass = 1;
-            extra_info = __pyx_mstate_global->__pyx_kp_u_Note_that_Cython_is_deliberately;
-        }
-    }
-    type_name = __Pyx_PyType_GetFullyQualifiedName(type);
-    obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError,
-        "Argument '%.200s' has incorrect type (expected " __Pyx_FMT_TYPENAME
-        ", got " __Pyx_FMT_TYPENAME ")"
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        "%s%U"
-#endif
-        , name, type_name, obj_type_name
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        , (from_annotation_subclass ? ". " : ""), extra_info
-#endif
-        );
-#if __PYX_LIMITED_VERSION_HEX >= 0x030C0000
-    if (exact == 2 && from_annotation_subclass) {
-        PyObject *res;
-        PyObject *vargs[2];
-        vargs[0] = PyErr_GetRaisedException();
-        vargs[1] = extra_info;
-        res = PyObject_VectorcallMethod(__pyx_mstate_global->__pyx_kp_u_add_note, vargs, 2, NULL);
-        Py_XDECREF(res);
-        PyErr_SetRaisedException(vargs[0]);
-    }
-#endif
-    __Pyx_DECREF_TypeName(type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
 }
 
 /* dict_setdefault (used by FetchCommonType) */

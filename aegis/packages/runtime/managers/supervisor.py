@@ -15,7 +15,7 @@ class ExecutionSupervisor:
     Explains WHY the runtime performed each step by recording Planner Reasoning and Decisions.
     Subscribes to Planner events.
     """
-    def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "openai/gpt-oss-20b"):
+    def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.3-70b-versatile"):
         self.event_bus = event_bus
         self.context = context
         self.model_id = model_id
@@ -54,9 +54,9 @@ class ExecutionSupervisor:
             clean_content = re.sub(r'<think>.*?</think>', '', response.content, flags=re.DOTALL).strip()
             
             event.metadata["supervisor_explanation"] = clean_content
-            logger.info(f"[Supervisor] Explained Decision: {clean_content}")
+            logger.debug(f"[Supervisor] Explained Decision: {clean_content}")
         except Exception as e:
-            logger.warning(f"[Supervisor] Failed to supervise step: {e}")
+            logger.debug(f"[Supervisor] Failed to supervise step: {e}")
 
     def cleanup(self) -> None:
         """Unsubscribe from the event bus to prevent memory leaks."""

@@ -1831,14 +1831,6 @@ static CYTHON_INLINE int __Pyx_ParseKeywords(
 static void __Pyx_RaiseArgtupleInvalid(const char* func_name, int exact,
     Py_ssize_t num_min, Py_ssize_t num_max, Py_ssize_t num_found);
 
-/* ArgTypeTestFunc.export */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact);
-
-/* ArgTypeTest.proto */
-#define __Pyx_ArgTypeTest(obj, type, none_allowed, name, exact)\
-    ((likely(__Pyx_IS_TYPE(obj, type) | (none_allowed && (obj == Py_None)))) ? 1 :\
-        __Pyx__ArgTypeTest(obj, type, name, exact))
-
 /* PyErrExceptionMatches.proto (used by PyObjectGetAttrStrNoError) */
 #if CYTHON_FAST_THREAD_STATE
 #define __Pyx_PyErr_ExceptionMatches(err) __Pyx_PyErr_ExceptionMatchesInState(__pyx_tstate, err)
@@ -2590,7 +2582,7 @@ typedef struct {
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_values;
   PyObject *__pyx_tuple[1];
   PyObject *__pyx_codeobj_tab[2];
-  PyObject *__pyx_string_tab[120];
+  PyObject *__pyx_string_tab[118];
   PyObject *__pyx_number_tab[2];
 /* #### Code section: module_state_contents ### */
 /* CommonTypesMetaclass.module_state_decls */
@@ -2661,116 +2653,114 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_kp_u_GROQ_API_key_is_not_provided __pyx_string_tab[7]
 #define __pyx_kp_u_Layer_1_Intent_Analysis_Complete __pyx_string_tab[8]
 #define __pyx_kp_u_Layer_1_Running_Intent_Analysis __pyx_string_tab[9]
-#define __pyx_kp_u_Note_that_Cython_is_deliberately __pyx_string_tab[10]
-#define __pyx_kp_u_The_broad_category_of_the_task_e __pyx_string_tab[11]
-#define __pyx_kp_u_The_primary_intent_of_the_user_e __pyx_string_tab[12]
-#define __pyx_kp_u_USER_PROMPT __pyx_string_tab[13]
-#define __pyx_kp_u_Uses_the_internal_Aegis_LLM_to __pyx_string_tab[14]
-#define __pyx_kp_u_You_are_the_Aegis_Intent_Analysi __pyx_string_tab[15]
-#define __pyx_kp_u__2 __pyx_string_tab[16]
-#define __pyx_kp_u__3 __pyx_string_tab[17]
-#define __pyx_kp_u_add_note __pyx_string_tab[18]
-#define __pyx_kp_u_aegis_packages_context __pyx_string_tab[19]
-#define __pyx_kp_u_aegis_packages_layers_layer1_bas __pyx_string_tab[20]
-#define __pyx_kp_u_aegis_packages_layers_layer1_exc __pyx_string_tab[21]
-#define __pyx_kp_u_aegis_packages_layers_layer1_sta_2 __pyx_string_tab[22]
-#define __pyx_kp_u_disable __pyx_string_tab[23]
-#define __pyx_kp_u_enable __pyx_string_tab[24]
-#define __pyx_kp_u_gc __pyx_string_tab[25]
-#define __pyx_kp_u_isenabled __pyx_string_tab[26]
-#define __pyx_kp_u_list_str __pyx_string_tab[27]
-#define __pyx_kp_u_llama_3_3_70b_versatile __pyx_string_tab[28]
-#define __pyx_n_u_BaseModel __pyx_string_tab[29]
-#define __pyx_n_u_ChatGroq __pyx_string_tab[30]
-#define __pyx_n_u_ExecutionContext __pyx_string_tab[31]
-#define __pyx_n_u_Field __pyx_string_tab[32]
-#define __pyx_n_u_GROQ_API_KEY __pyx_string_tab[33]
-#define __pyx_n_u_GROQ_API_KEY_AEGIS __pyx_string_tab[34]
-#define __pyx_n_u_HumanMessage __pyx_string_tab[35]
-#define __pyx_n_u_IntentAnalysisStage __pyx_string_tab[36]
-#define __pyx_n_u_IntentAnalysisStage___init __pyx_string_tab[37]
-#define __pyx_n_u_IntentAnalysisStage_process __pyx_string_tab[38]
-#define __pyx_n_u_IntentResult __pyx_string_tab[39]
-#define __pyx_n_u_Layer1ProcessingError __pyx_string_tab[40]
-#define __pyx_n_u_Layer1Stage __pyx_string_tab[41]
-#define __pyx_n_u_None __pyx_string_tab[42]
-#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[43]
-#define __pyx_n_u_SystemMessage __pyx_string_tab[44]
-#define __pyx_n_u_aegis_key __pyx_string_tab[45]
-#define __pyx_n_u_aegis_packages_layers_layer1_sta __pyx_string_tab[46]
-#define __pyx_n_u_ainvoke __pyx_string_tab[47]
-#define __pyx_n_u_annotate __pyx_string_tab[48]
-#define __pyx_n_u_annotations __pyx_string_tab[49]
-#define __pyx_n_u_api_key __pyx_string_tab[50]
-#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[51]
-#define __pyx_n_u_await __pyx_string_tab[52]
-#define __pyx_n_u_base __pyx_string_tab[53]
-#define __pyx_n_u_capabilities __pyx_string_tab[54]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[55]
-#define __pyx_n_u_close __pyx_string_tab[56]
-#define __pyx_n_u_confidence_score __pyx_string_tab[57]
-#define __pyx_n_u_content __pyx_string_tab[58]
-#define __pyx_n_u_context __pyx_string_tab[59]
-#define __pyx_n_u_debug __pyx_string_tab[60]
-#define __pyx_n_u_description __pyx_string_tab[61]
-#define __pyx_n_u_doc __pyx_string_tab[62]
-#define __pyx_n_u_e __pyx_string_tab[63]
-#define __pyx_n_u_environ __pyx_string_tab[64]
-#define __pyx_n_u_error __pyx_string_tab[65]
-#define __pyx_n_u_exceptions __pyx_string_tab[66]
-#define __pyx_n_u_float __pyx_string_tab[67]
-#define __pyx_n_u_func __pyx_string_tab[68]
-#define __pyx_n_u_get __pyx_string_tab[69]
-#define __pyx_n_u_getLogger __pyx_string_tab[70]
-#define __pyx_n_u_init __pyx_string_tab[71]
-#define __pyx_n_u_intent __pyx_string_tab[72]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[73]
-#define __pyx_n_u_items __pyx_string_tab[74]
-#define __pyx_n_u_langchain_core_messages __pyx_string_tab[75]
-#define __pyx_n_u_langchain_groq __pyx_string_tab[76]
-#define __pyx_n_u_layer1 __pyx_string_tab[77]
-#define __pyx_n_u_llm __pyx_string_tab[78]
-#define __pyx_n_u_logger __pyx_string_tab[79]
-#define __pyx_n_u_logging __pyx_string_tab[80]
-#define __pyx_n_u_main __pyx_string_tab[81]
-#define __pyx_n_u_max_tokens __pyx_string_tab[82]
-#define __pyx_n_u_messages __pyx_string_tab[83]
-#define __pyx_n_u_metaclass __pyx_string_tab[84]
-#define __pyx_n_u_model __pyx_string_tab[85]
-#define __pyx_n_u_model_id __pyx_string_tab[86]
-#define __pyx_n_u_module __pyx_string_tab[87]
-#define __pyx_n_u_mro_entries __pyx_string_tab[88]
-#define __pyx_n_u_name __pyx_string_tab[89]
-#define __pyx_n_u_next __pyx_string_tab[90]
-#define __pyx_n_u_os __pyx_string_tab[91]
-#define __pyx_n_u_pop __pyx_string_tab[92]
-#define __pyx_n_u_prepare __pyx_string_tab[93]
-#define __pyx_n_u_primary_intent __pyx_string_tab[94]
-#define __pyx_n_u_process __pyx_string_tab[95]
-#define __pyx_n_u_prompt __pyx_string_tab[96]
-#define __pyx_n_u_pydantic __pyx_string_tab[97]
-#define __pyx_n_u_qualname __pyx_string_tab[98]
-#define __pyx_n_u_request __pyx_string_tab[99]
-#define __pyx_n_u_required_capabilities __pyx_string_tab[100]
-#define __pyx_n_u_result __pyx_string_tab[101]
-#define __pyx_n_u_return __pyx_string_tab[102]
-#define __pyx_n_u_self __pyx_string_tab[103]
-#define __pyx_n_u_send __pyx_string_tab[104]
-#define __pyx_n_u_set_name __pyx_string_tab[105]
-#define __pyx_n_u_setdefault __pyx_string_tab[106]
-#define __pyx_n_u_str __pyx_string_tab[107]
-#define __pyx_n_u_system_prompt __pyx_string_tab[108]
-#define __pyx_n_u_task_category __pyx_string_tab[109]
-#define __pyx_n_u_temperature __pyx_string_tab[110]
-#define __pyx_n_u_test __pyx_string_tab[111]
-#define __pyx_n_u_throw __pyx_string_tab[112]
-#define __pyx_n_u_user_goal __pyx_string_tab[113]
-#define __pyx_n_u_user_prompt __pyx_string_tab[114]
-#define __pyx_n_u_value __pyx_string_tab[115]
-#define __pyx_n_u_values __pyx_string_tab[116]
-#define __pyx_n_u_with_structured_output __pyx_string_tab[117]
-#define __pyx_kp_b_iso88591__4 __pyx_string_tab[118]
-#define __pyx_kp_b_iso88591_z_Bhd_9_Bhd_1_4q_AQ_G81_A_q_A __pyx_string_tab[119]
+#define __pyx_kp_u_The_broad_category_of_the_task_e __pyx_string_tab[10]
+#define __pyx_kp_u_The_primary_intent_of_the_user_e __pyx_string_tab[11]
+#define __pyx_kp_u_USER_PROMPT __pyx_string_tab[12]
+#define __pyx_kp_u_Uses_the_internal_Aegis_LLM_to __pyx_string_tab[13]
+#define __pyx_kp_u_You_are_the_Aegis_Intent_Analysi __pyx_string_tab[14]
+#define __pyx_kp_u__2 __pyx_string_tab[15]
+#define __pyx_kp_u__3 __pyx_string_tab[16]
+#define __pyx_kp_u_aegis_packages_context __pyx_string_tab[17]
+#define __pyx_kp_u_aegis_packages_layers_layer1_bas __pyx_string_tab[18]
+#define __pyx_kp_u_aegis_packages_layers_layer1_exc __pyx_string_tab[19]
+#define __pyx_kp_u_aegis_packages_layers_layer1_sta_2 __pyx_string_tab[20]
+#define __pyx_kp_u_disable __pyx_string_tab[21]
+#define __pyx_kp_u_enable __pyx_string_tab[22]
+#define __pyx_kp_u_gc __pyx_string_tab[23]
+#define __pyx_kp_u_isenabled __pyx_string_tab[24]
+#define __pyx_kp_u_list_str __pyx_string_tab[25]
+#define __pyx_kp_u_openai_gpt_oss_20b __pyx_string_tab[26]
+#define __pyx_n_u_BaseModel __pyx_string_tab[27]
+#define __pyx_n_u_ChatGroq __pyx_string_tab[28]
+#define __pyx_n_u_ExecutionContext __pyx_string_tab[29]
+#define __pyx_n_u_Field __pyx_string_tab[30]
+#define __pyx_n_u_GROQ_API_KEY __pyx_string_tab[31]
+#define __pyx_n_u_GROQ_API_KEY_AEGIS __pyx_string_tab[32]
+#define __pyx_n_u_HumanMessage __pyx_string_tab[33]
+#define __pyx_n_u_IntentAnalysisStage __pyx_string_tab[34]
+#define __pyx_n_u_IntentAnalysisStage___init __pyx_string_tab[35]
+#define __pyx_n_u_IntentAnalysisStage_process __pyx_string_tab[36]
+#define __pyx_n_u_IntentResult __pyx_string_tab[37]
+#define __pyx_n_u_Layer1ProcessingError __pyx_string_tab[38]
+#define __pyx_n_u_Layer1Stage __pyx_string_tab[39]
+#define __pyx_n_u_None __pyx_string_tab[40]
+#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[41]
+#define __pyx_n_u_SystemMessage __pyx_string_tab[42]
+#define __pyx_n_u_aegis_key __pyx_string_tab[43]
+#define __pyx_n_u_aegis_packages_layers_layer1_sta __pyx_string_tab[44]
+#define __pyx_n_u_ainvoke __pyx_string_tab[45]
+#define __pyx_n_u_annotate __pyx_string_tab[46]
+#define __pyx_n_u_annotations __pyx_string_tab[47]
+#define __pyx_n_u_api_key __pyx_string_tab[48]
+#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[49]
+#define __pyx_n_u_await __pyx_string_tab[50]
+#define __pyx_n_u_base __pyx_string_tab[51]
+#define __pyx_n_u_capabilities __pyx_string_tab[52]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[53]
+#define __pyx_n_u_close __pyx_string_tab[54]
+#define __pyx_n_u_confidence_score __pyx_string_tab[55]
+#define __pyx_n_u_content __pyx_string_tab[56]
+#define __pyx_n_u_context __pyx_string_tab[57]
+#define __pyx_n_u_debug __pyx_string_tab[58]
+#define __pyx_n_u_description __pyx_string_tab[59]
+#define __pyx_n_u_doc __pyx_string_tab[60]
+#define __pyx_n_u_e __pyx_string_tab[61]
+#define __pyx_n_u_environ __pyx_string_tab[62]
+#define __pyx_n_u_error __pyx_string_tab[63]
+#define __pyx_n_u_exceptions __pyx_string_tab[64]
+#define __pyx_n_u_float __pyx_string_tab[65]
+#define __pyx_n_u_func __pyx_string_tab[66]
+#define __pyx_n_u_get __pyx_string_tab[67]
+#define __pyx_n_u_getLogger __pyx_string_tab[68]
+#define __pyx_n_u_init __pyx_string_tab[69]
+#define __pyx_n_u_intent __pyx_string_tab[70]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[71]
+#define __pyx_n_u_items __pyx_string_tab[72]
+#define __pyx_n_u_langchain_core_messages __pyx_string_tab[73]
+#define __pyx_n_u_langchain_groq __pyx_string_tab[74]
+#define __pyx_n_u_layer1 __pyx_string_tab[75]
+#define __pyx_n_u_llm __pyx_string_tab[76]
+#define __pyx_n_u_logger __pyx_string_tab[77]
+#define __pyx_n_u_logging __pyx_string_tab[78]
+#define __pyx_n_u_main __pyx_string_tab[79]
+#define __pyx_n_u_max_tokens __pyx_string_tab[80]
+#define __pyx_n_u_messages __pyx_string_tab[81]
+#define __pyx_n_u_metaclass __pyx_string_tab[82]
+#define __pyx_n_u_model __pyx_string_tab[83]
+#define __pyx_n_u_model_id __pyx_string_tab[84]
+#define __pyx_n_u_module __pyx_string_tab[85]
+#define __pyx_n_u_mro_entries __pyx_string_tab[86]
+#define __pyx_n_u_name __pyx_string_tab[87]
+#define __pyx_n_u_next __pyx_string_tab[88]
+#define __pyx_n_u_os __pyx_string_tab[89]
+#define __pyx_n_u_pop __pyx_string_tab[90]
+#define __pyx_n_u_prepare __pyx_string_tab[91]
+#define __pyx_n_u_primary_intent __pyx_string_tab[92]
+#define __pyx_n_u_process __pyx_string_tab[93]
+#define __pyx_n_u_prompt __pyx_string_tab[94]
+#define __pyx_n_u_pydantic __pyx_string_tab[95]
+#define __pyx_n_u_qualname __pyx_string_tab[96]
+#define __pyx_n_u_request __pyx_string_tab[97]
+#define __pyx_n_u_required_capabilities __pyx_string_tab[98]
+#define __pyx_n_u_result __pyx_string_tab[99]
+#define __pyx_n_u_return __pyx_string_tab[100]
+#define __pyx_n_u_self __pyx_string_tab[101]
+#define __pyx_n_u_send __pyx_string_tab[102]
+#define __pyx_n_u_set_name __pyx_string_tab[103]
+#define __pyx_n_u_setdefault __pyx_string_tab[104]
+#define __pyx_n_u_str __pyx_string_tab[105]
+#define __pyx_n_u_system_prompt __pyx_string_tab[106]
+#define __pyx_n_u_task_category __pyx_string_tab[107]
+#define __pyx_n_u_temperature __pyx_string_tab[108]
+#define __pyx_n_u_test __pyx_string_tab[109]
+#define __pyx_n_u_throw __pyx_string_tab[110]
+#define __pyx_n_u_user_goal __pyx_string_tab[111]
+#define __pyx_n_u_user_prompt __pyx_string_tab[112]
+#define __pyx_n_u_value __pyx_string_tab[113]
+#define __pyx_n_u_values __pyx_string_tab[114]
+#define __pyx_n_u_with_structured_output __pyx_string_tab[115]
+#define __pyx_kp_b_iso88591__4 __pyx_string_tab[116]
+#define __pyx_kp_b_iso88591_z_Bhd_9_Bhd_1_4q_AQ_G81_A_q_A __pyx_string_tab[117]
 #define __pyx_float_0_0 __pyx_number_tab[0]
 #define __pyx_int_1024 __pyx_number_tab[1]
 /* #### Code section: module_state_clear ### */
@@ -2791,7 +2781,7 @@ static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
   Py_CLEAR(clear_module_state->__pyx_type_5aegis_8packages_6layers_6layer1_6stages_15intent_analysis___pyx_scope_struct__process);
   for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_tuple[i]); }
   for (int i=0; i<2; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<120; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<118; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
   for (int i=0; i<2; ++i) { Py_CLEAR(clear_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_clear_contents ### */
 /* CommonTypesMetaclass.module_state_clear */
@@ -2823,7 +2813,7 @@ static CYTHON_SMALL_CODE int __pyx_m_traverse(PyObject *m, visitproc visit, void
   Py_VISIT(traverse_module_state->__pyx_type_5aegis_8packages_6layers_6layer1_6stages_15intent_analysis___pyx_scope_struct__process);
   for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_tuple[i]); }
   for (int i=0; i<2; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<120; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<118; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
   for (int i=0; i<2; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_traverse_contents ### */
 /* CommonTypesMetaclass.module_state_traverse */
@@ -2845,7 +2835,7 @@ return 0;
 /* "aegis/packages/layers/layer1/stages/intent_analysis.py":25
  *     Extracts Primary Intent, User Goal, Task Category, Required Capabilities, and Confidence Score.
  *     """
- *     def __init__(self, model_id: str = "llama-3.3-70b-versatile"):             # <<<<<<<<<<<<<<
+ *     def __init__(self, model_id: str = "openai/gpt-oss-20b"):             # <<<<<<<<<<<<<<
  *         aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
  *         if not aegis_key:
 */
@@ -2906,7 +2896,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
       if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "__init__", 0) < (0)) __PYX_ERR(0, 25, __pyx_L3_error)
-      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_kp_u_llama_3_3_70b_versatile)));
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_kp_u_openai_gpt_oss_20b)));
       for (Py_ssize_t i = __pyx_nargs; i < 1; i++) {
         if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("__init__", 0, 1, 2, i); __PYX_ERR(0, 25, __pyx_L3_error) }
       }
@@ -2922,10 +2912,10 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_kp_u_llama_3_3_70b_versatile)));
+      if (!values[1]) values[1] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_kp_u_openai_gpt_oss_20b)));
     }
     __pyx_v_self = values[0];
-    __pyx_v_model_id = ((PyObject*)values[1]);
+    __pyx_v_model_id = values[1];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -2940,22 +2930,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_model_id), (&PyUnicode_Type), 0, "model_id", 2))) __PYX_ERR(0, 25, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_6layers_6layer1_6stages_15intent_analysis_19IntentAnalysisStage___init__(__pyx_self, __pyx_v_self, __pyx_v_model_id);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
@@ -2980,7 +2960,7 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_6stages_15intent_anal
 
   /* "aegis/packages/layers/layer1/stages/intent_analysis.py":26
  *     """
- *     def __init__(self, model_id: str = "llama-3.3-70b-versatile"):
+ *     def __init__(self, model_id: str = "openai/gpt-oss-20b"):
  *         aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")             # <<<<<<<<<<<<<<
  *         if not aegis_key:
  *             raise ValueError("GROQ API key is not provided.")
@@ -3034,7 +3014,7 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_6stages_15intent_anal
   __pyx_t_1 = 0;
 
   /* "aegis/packages/layers/layer1/stages/intent_analysis.py":27
- *     def __init__(self, model_id: str = "llama-3.3-70b-versatile"):
+ *     def __init__(self, model_id: str = "openai/gpt-oss-20b"):
  *         aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
  *         if not aegis_key:             # <<<<<<<<<<<<<<
  *             raise ValueError("GROQ API key is not provided.")
@@ -3065,7 +3045,7 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_6stages_15intent_anal
     __PYX_ERR(0, 28, __pyx_L1_error)
 
     /* "aegis/packages/layers/layer1/stages/intent_analysis.py":27
- *     def __init__(self, model_id: str = "llama-3.3-70b-versatile"):
+ *     def __init__(self, model_id: str = "openai/gpt-oss-20b"):
  *         aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
  *         if not aegis_key:             # <<<<<<<<<<<<<<
  *             raise ValueError("GROQ API key is not provided.")
@@ -3163,7 +3143,7 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_6stages_15intent_anal
   /* "aegis/packages/layers/layer1/stages/intent_analysis.py":25
  *     Extracts Primary Intent, User Goal, Task Category, Required Capabilities, and Confidence Score.
  *     """
- *     def __init__(self, model_id: str = "llama-3.3-70b-versatile"):             # <<<<<<<<<<<<<<
+ *     def __init__(self, model_id: str = "openai/gpt-oss-20b"):             # <<<<<<<<<<<<<<
  *         aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
  *         if not aegis_key:
 */
@@ -4900,7 +4880,7 @@ __Pyx_RefNannySetupContext("PyInit_intent_analysis", 0);
   /* "aegis/packages/layers/layer1/stages/intent_analysis.py":25
  *     Extracts Primary Intent, User Goal, Task Category, Required Capabilities, and Confidence Score.
  *     """
- *     def __init__(self, model_id: str = "llama-3.3-70b-versatile"):             # <<<<<<<<<<<<<<
+ *     def __init__(self, model_id: str = "openai/gpt-oss-20b"):             # <<<<<<<<<<<<<<
  *         aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
  *         if not aegis_key:
 */
@@ -5029,11 +5009,11 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
   /* "aegis/packages/layers/layer1/stages/intent_analysis.py":25
  *     Extracts Primary Intent, User Goal, Task Category, Required Capabilities, and Confidence Score.
  *     """
- *     def __init__(self, model_id: str = "llama-3.3-70b-versatile"):             # <<<<<<<<<<<<<<
+ *     def __init__(self, model_id: str = "openai/gpt-oss-20b"):             # <<<<<<<<<<<<<<
  *         aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
  *         if not aegis_key:
 */
-  __pyx_mstate_global->__pyx_tuple[0] = PyTuple_Pack(1, ((PyObject*)__pyx_mstate_global->__pyx_kp_u_llama_3_3_70b_versatile)); if (unlikely(!__pyx_mstate_global->__pyx_tuple[0])) __PYX_ERR(0, 25, __pyx_L1_error)
+  __pyx_mstate_global->__pyx_tuple[0] = PyTuple_Pack(1, ((PyObject*)__pyx_mstate_global->__pyx_kp_u_openai_gpt_oss_20b)); if (unlikely(!__pyx_mstate_global->__pyx_tuple[0])) __PYX_ERR(0, 25, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[0]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[0]);
   #if CYTHON_IMMORTAL_CONSTANTS
@@ -5070,34 +5050,34 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 9; } index[] = {{1},{76},{54},{14},{33},{30},{26},{29},{43},{35},{179},{94},{86},{13},{171},{266},{1},{1},{8},{22},{33},{39},{54},{7},{6},{2},{9},{9},{23},{9},{8},{16},{5},{12},{18},{12},{19},{28},{27},{12},{21},{11},{4},{20},{13},{9},{51},{7},{12},{15},{7},{18},{9},{4},{12},{18},{5},{16},{7},{7},{5},{11},{7},{1},{7},{5},{10},{5},{8},{3},{9},{8},{6},{13},{5},{23},{14},{6},{3},{6},{7},{8},{10},{8},{13},{5},{8},{10},{15},{8},{4},{2},{3},{11},{14},{7},{6},{8},{12},{7},{21},{6},{6},{4},{4},{12},{10},{3},{13},{13},{11},{8},{5},{9},{11},{5},{6},{22},{8},{93}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1402 bytes) */
-const char* const cstring = "BZh91AY&SY\342\036\341\376\000\000w\377\377d~<\300j\367\354\360\277\357\376*\277\377\377\360\000@@@@\000\000@@@@@@\000P\005>\267jw\275c\311\320\273\n\252\036\rL\205\031\2422M6\246\206A\352d\320\006\200\001\243\020\320\017M\032&\231\031\006\204&!O\rI\246M\000\000\000\003@\000\000\017P\000\003SLB\211\232OMF'\251\243\324\323F\200\000\000\000\000\000\000mA\246\211\023\3112\217I\352z\200\r\000\000\r\000\000\000\000\000h\t$\002\001516\2024\321\002h\362\215\014\217S\322\032\000\000\000\365\017D\301v.\336\336\357O\250c\305\315{E\225\321\023\031\252\030\356g\266\rr\n\2271\364\265c\005\177\347\322(\324<\032\273\200\tm`:\nI\266M\270j\210cRU%\304\276\251\246%0\033\234\253O\262\n\252\212\201L\251\241\007:\262\225\000b\tR\307.\364\354\224\246C8FJ\231\212\0229\254`s\216\213L\243SX\203Z\021\006\313\253\250\351VR\246\034\301DeO\213n\355\301j*RX\211\257\242\020/\020\200\020E\372C\206i\2404\315\027R\224\311v\316\ru\35178\347\202I\031\246\256\245\246\037\002)\301\0019\3634\330la\020\004U+!\200O\254\\\215P\010\0230\364\327\217\224\256\226\366\235\231\037{A\362+n\347\227Vq\002\010\224\207\336\230\345C\255,@H\361\3318w\341\2220\271\320\343\260\241>#\330\3735Pq\333\304\026\204AD\251\030L\217\233*\022\260\301a\215\223}\300S\236\355\024\027As\324Z\271\247\305\235cFo\353\261\332U\235t\206)\266\3306/\263\334\313\025\267\343\035\201.\347\203\262T\"\261!\2577\324\317U\260\242\214W\177\331\201b*$\2007\003\336\341\250\312*\256L\034\231\021\273\345d\024r\003\030\221\243\221\352\215h-\230\202\303_@%Jq\330Y\013qYe\"\341=\014F\332\252\262)4)BTL>\r`\326g\263(\345{\006r \244\243\341=#@\257&>\033\365k;YF\231V\216\335j\337y\210\334\262\3001\276W^\306\315fXH\207\177\212\035E\340\303\"\337\212\277G=7\034 \203\"L\372ms\324&\341\240\022\340Ms\217\204\336\364\266\031\370D\273D<\226\271\240\353\312\246\315\200\301k=\311\2318re\212\241\330)f}4{c\022\021\201@UAA\365\036\231\323\341\0135Z,\3119\332&8\243u\263\0023#J\021\3541\315\205v\205(=%\232\004\t_\003c\316\027\002\312\216\"\023\314\020\313r\034\366\034\373""\023e\345\223\374\247 \260\r\024\257E\016L\034Mr\214R\027\304\035\237L\222\014\322\2638\306,S\224blX\364\253x\376\036\014c1\323\014p7\034V&'\274\211\034\211\022$\332\302\320@\371N\212\022W\233N\304\213\210H\323f\032\356d\3761=\325s:\021\323\221\020\314\335\353\254x\\\230%\206\321O\021\310/\245\253\032\245P\024\223\201\237=#\033\317Y\307\215\206`P\243\2637gf\354\371G\322\353\371zC\331\220E\206\332j\036\334\342\327\020\204\025[\370\356\211\321\256\235\030\350\245f\220\356\345x\373\362\271\005\233\271\370\226\253\213\212\301\303\201\231\202\307I\365\234F75\234\220\025\357\262\201Ao\037i\\\231o@opqRP\334BF\266\007d\253\3610>j\315\005\321\265;h\277\275\265\"\347\214\302\023L\220R\241H\245\321#\313\335\032Sn\316\225\345\204$\002\302\301\226E\014T\022IaO\031\026f\006%JU0\344\222NyY[gM\007\272n\007%#\257s\312AR\ns.j\222\017\010T3\014\206Oa\225 \237\271&\222\363\3570\352\331\025\323\251fG\232gE\263\365\331x/\027K\340\271 \231\314s\300\034\r\275\304\361\013+\310,n\275\315Y\261\215z\305\274;\373x\365W&w\010V\303R\370<\207\035D\324\224\354&\242\2037y@s\326\271D\014\365\000\202\026b\013\241\003u\023\322\"eq\214\302fZ\225\271y\346\251\224d\303\360\361\022\233lew\r\234j\302;z\013\200\302,\264'3\307\016e\220\005.'1\250ds\210T$H\205\025\001R\241\305\026\364\206de\001\320\206\235.\207%\201eP\307O\302\310\265\315e\204\334\375\242+\rWJ\331>,\314\014\021)&\356\372q \351\212Z\r\241\014\t\222\244\300)2\254\316\212x\342\021\224\026\032\210\332\021\335\2116|\024\240\322\370\002!i}\312\222\233\332\216dL\315\\\322\013&\354\031:\026$\2504\345(\2127^\032\353\202p\352\222\245\325L\225\261\213\252iZ\345B\2424\255\344\237\032\253\270\352\254\3058,9G/\014K\275N\331i\346\263J\243@<\226\346\221\304z\034\374\3458\334{q\3431\336\\c\035q\242\346d6\244\341\214\314\035\346y\201$$\266\307\203A\002\222\227\266\305\273[\014b\346!\271\214X\310?~2\365\327\202\336J\271\261e\230\322\363\ne\035\254\325\336I\256b\227\027\370\273\222)\302\204\207\020\367\017\360";
-    PyObject *data = __Pyx_DecompressString(cstring, 1402, 2);
+    const struct { const unsigned int length: 9; } index[] = {{1},{76},{54},{14},{33},{30},{26},{29},{43},{35},{94},{86},{13},{171},{266},{1},{1},{22},{33},{39},{54},{7},{6},{2},{9},{9},{18},{9},{8},{16},{5},{12},{18},{12},{19},{28},{27},{12},{21},{11},{4},{20},{13},{9},{51},{7},{12},{15},{7},{18},{9},{4},{12},{18},{5},{16},{7},{7},{5},{11},{7},{1},{7},{5},{10},{5},{8},{3},{9},{8},{6},{13},{5},{23},{14},{6},{3},{6},{7},{8},{10},{8},{13},{5},{8},{10},{15},{8},{4},{2},{3},{11},{14},{7},{6},{8},{12},{7},{21},{6},{6},{4},{4},{12},{10},{3},{13},{13},{11},{8},{5},{9},{11},{5},{6},{22},{8},{93}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1300 bytes) */
+const char* const cstring = "BZh91AY&SYw#=l\000\000i\377\377d~<\300j\367\364p\277\357\376*\277\377\377\360\000@@@@\000\000@@@@@@\000P\004\276\272\321\263Kj\024\024\211\206\204A1\242d\236S\310\232=M\250\206&\320\021\35220\004\003jz\236\214\247\241\345\016\006\203L\206\23240\201\220\320\301\032\032d\321\240\031\006 \0004\032\t\246\223*{B\022yOL\243\322\000\000=C&\324\000\0004\000\000\340h4\310i\243C\010\031\r\014\021\241\246M\032\001\220b\000\003A)\242C \247\240)\231\014\232)\247\224m\021\352\032\r\250\320\000\000\320\323\324?SS\026\3637wv\377Wx\216\236n\005Rl*\031\031(#z\205\212\301\202\215\314\324\020\275\037\276\356\377\352\3077\343\037\200\016;\340\222\241\207M;\306\206)}\251\022\240@\324! ZfA\215l\025:\267\r\352\267\003\007\302\243\311\262\030\n!\233\222*\010N\n\207V\204(\021\004!\333\310\276\345\224\202\321\013^\3135\251\256\241\252\364\223fH\212\222\310bp`\277\330\206\026!\007^\242\005)Q\374\271\2460~!\n#v\277;\366\304\242\013*\257\215\341\241\231 J\354\322\376\244\017;\207\320\215\200`\312\366\367=s}r\304\311a3\347\212\341\374-\2300M\224,f\325)S\202c.\214\032\273Yq\206\355\323\243\221r\177\023\006d^\223\3769\0144\n\375\007}\002\262\333G\2525\370\315\312\365\243\344\002\374\344\377\031\324\340x\265\364\344\270V\3353\315\211%'\376.\256b;\317\203\215O\357\317\031^\372\004\210G\370\240&d#\030\031\205\317\300\207}\027u\2425K\364v\032\230r\230\013\262R\200\354\252\027?U$\3356\317\335\223\020\256GE\2577\244['<\250\315*d\031\357T\341\223\036:\370\252\312^\336\212\2375\317\014\351gt\3119~S\322\262\222\337V\373\317\235\307\201\232\314t\031\3100J\025\255\247@\316d\267'x\206z\t\374F \236R\216\026\231\t\211\304\013\273\263\032\360\206\001\t\213\276:\177\334\363v\r$\267Y\251\344\322\255\305 \257qcs\221+\"\031\266\356\221viv\\\352O\204\316bar\207\022gvM\222\251A\253m\361S\342\316\025\230\306\353\220\270\275\3335.\306\202\354\226*\223&\315\243\002$:\244\217\0214\216\030|\334nZ/\272`\331\344\244\222\345\210n\301\214\364\205A<\250\246\021l\007\227\\WX\322\n\3601\313\033\215\025z\316Q\021\207\257PF}5\263""\006K2\347\021\231\023\330 \310\354\326\301\027\344\225\302D\013Fq}\206NDqDdM\255c0A)\235j\222\243\237\022\220\210\243\233j\206k\275H\307Ftn\r$\203\025\272\373a\257d\025\360j\032\314\203\260a;\233%+\240\023\255\303\271\345=')\323\035HI\230\2252\307onN^*\267\360sx\203\311PV\205\306Q\274c@;On\216I\235\032\247\321\236\312\032\003V\310#\016\033\300\267\217ci\274\274\2438\340\222\013_tZe2`\256\345\220\326\330\026\r\264\213\212M6\327\025\205\230\026.\004$\216\017\224\264xZ\313q8-\354#v\235\314\323\2510\"\310\340d\205\nG(9d\317\022\276j\nZ\035\216\345\025\242ICO\250\251$\010\256s\245\201\311X\317\005\013VaJ\036\307\007\032\263\340\327\004\344NEf\n\214\301\357\004\304\204\302hBk$\321\261\205[y\266\030\367\352\251\272\370[\020\362\330s\337g\262\233\006:\336\033\222L\235\034\337]A\000\266\271\323\230/\273\237S|E\016Tk\3266\340\360\362K\212\245\321\252\210S\302PK\037\005\244\332\306\235\244\332\246:\374\356\022\233\356C\0217\004'\301\nVXy\232A\214\326\330\235\225Ty\240\330\345,\255\023\013w8E\317\212eo#\036\331P6\177X\301\233\032\223hgP8\360\366\203\311\374N;\241\363\247E\254\231\330N\234\204\317\255\021\r\016\017\032t\274Z\026\331\0314|\211\2052\252[\3221hx/\256\370\252\033\030-\2433\315\271p\230\363\266+j\241\016oi\004\265-\205\355\001\267\024!\256\032\254X6\214A\315`Q\201\307\272\003\001h\272\242Qq\"\0160\234H\200c\274\311\026dA\301\263@\025\300]W\010\034\203\322N\032\214\311th\245!6\224\324Ego\223+ \231\261\333\330\274\273\275\365\360\036\375\332ZjA\331~5\231O\231\34314Fs\035\205\3065qUcmL-,\342\033\2419yS\r\023\304c\215\342\311S\303\374~\206\377I\325\377\034\332\007\225u\362\341\243\257\313\005\231\353c\255X*<\235vn\304\244i\213k\037\250\273\222)\302\204\203\271\031\353`";
+    PyObject *data = __Pyx_DecompressString(cstring, 1300, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1272 bytes) */
-const char* const cstring = "x\332}UMo\333F\020E\201\036R\327=\244\r\220\036\327(\002\305\205\315XH\200\246\276\024\262\253\270F\355D\221\223C\020\004\213\0259\2426^\356\322\273K\331\314/\310QG\037\3753|\3541G\037u\354O\351\333%e+F\032C&\227\303\371|\363f\270\336cJ:\317\314\230\345\244\311\312\224\245\242\024#\251\244\227\344\230&\312(c\017)\311\023\366\266C\205\220*\261$\262\316\006\353\234\222\360\023\262\315\363\273\365\244\307\334\304X\317\\U\024\302\326\301\351\351Dx\006%V9\262L:\346m-u\316\274a\"\235H\232R\302\036\356\032=\226\031\351\224\266\331\315\231\271\324Xbck\n\266\225l\005\223n\262\225\364\2555\226e\225\rn\366\265'\355YO\013U;\351\266\3313\344\207|\203\373 \373@LF\225m\2667|\361\222\365\006\373\354\230\352\220\2106\236\225\326L\021,K\016D\215\364\272\333\267\035\"\235\242T\344\221\345~\353\347ZuXi\375\205\034\222$yn<\241hT\276[\373\211\321!\\FJ\216\310\nO\252f\316\003h\0177P\322l\320\037l>y\372\004\031g\314\322{J\275\003\204\243T\t\347\320\002\2408\252\244\362R3_\227\344\220\312\230\325\246\212\275\t\225\226\320[6\000\334\2329jp\357\010\215J\205\227Fs\230#\341\016\313\244E\0209\245`\375L(G\311+\250\216\254\021\031\332\357)7M\367\202\003/\334q\333\377\216\324cc\213\306\231%\024AS\241\002\023D\032etFi\025NQ\326\002\322Y\217\336K+#)\232~,\274GZ\264\336#\271\370-r\361\223\212l\035\004\231\360b$\034\265\222\365\344\365Q\177\310\006\303\027\207\203W\333++\014\177\257\333\362c\020\213\370\254G9\300?88\014\245V:#\353|\300y\021\273\343\0009\034:\237D\017\3753oEh\300\240M\267\351\356Fpm\331\236\021j\203\275\n\210\354\2660m\260!\354\001h\006\321\315\340l\304n.\221\371(\220\271\211\361\006\275\023\226b\016M~\267Y\327\327\271\324\320\206\246e\357\315(\016\316\377\345\357m\265`y\014\232\201\256\266\200}3|\237\2153\314\352\310\233d\345E\345\313\252\341\310\347\255\331\0102i\331D\346\223M\205\tU,\217u\373k\216DN\244\327\010,\022\262\013$\226c&+;!\002\245\322Q\324\004\371\253\324W\320K\222?D\226q\360\223D\300!)Ez,r\330\244\006\251\234\371[R\025F\257\275u\223\300\205\257*\320YJe`\243\213j\217\026j""\217\032\265\346\326}\004@\203\260)\236/X\233\224u&\235\030)\"\035\256y\310?\236\262\2600\337\242\212wJ\211Bl>N\036o\376\2665\332\234\302'FC\321\016\022;4\030\370]\340\277g\315I\1771\026\273MY\317$\251,\354#\216}\304\377\356\277Y>\363^\177o\377\350\257\252\020\372\220\234Cn\r;\026\3448\362_\026%\234K-=\347_z\207E\227\302Y\363jH\256R>\356\261\356\240y\201\265\020\367j#\2146\317\215&\316\007\365\031\376\377\304\266\342\317\221\371\220\306G\265\363T\264\251E`96\352W\033\321 \234\334BXH=5\307\210\321n(\234\256\317\241ix(e\364\355j\235J\003RX\003\0305\205W\247\"\324\0328\260L\266T\3415p\340a\212i\204tRe\240r=\207<~T\"\275\264oY\226\321\250\3123\030[\031\351\302yfR\316\321\370\251\264@!\000s\303\245\2612\002\221\307\225\206NN\036\277\003\223\347\330T-\376m\231\300\345:a\t\304\234\022:O'\250\232\307UP4\010.\211sP\245AL\251BE\237\341\212\336p^\004\005\\\317\270\007f\332-\254!#/\342\346\3071\220.^\270\314\342c\245\"\252\2055\0349a_\273\360\250E\001\261F\351\306\225\246\344\034\343Yb#\205C\334\004m\r-kp+J\217y\020\332K\024}R\t\325\270hW\347b\356\371r+ld\031\276\022\225\325\216\324\030\323\203\234\360Yj\303\343\224\321X@\007\016\\$\025o\"\205\355\302\027\333\005\3422|6\253\220\236G0\\'\326\234\206\345\307\303^\212\207\306\020\037\243\212\342\305\235J?\3417\233\206\233\270\355\256V\036\\=\330\276\\\273\372\366\376\354\303\305\335\371\235{\263\235\331\344<\273X\273\372\345\367\313\237.w.'\377d\237\326>u\347w\276\377\370\344\343\311|\365\307\331\257\347\275\363\227\377\336Y\375\2707{z\336\r\222\265\371\352\275Yo\276\372\363\3717\363\325\373\263\223\371w\354\342\233\213\273A\007\322\037\376\003\006m\202\266";
-    PyObject *data = __Pyx_DecompressString(cstring, 1272, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1164 bytes) */
+const char* const cstring = "x\332}U\301n\0337\020E\200\036\\\327=\244\r\220\036i\024\201\342B\246\255\242\207V\227Bv\025\327\250\035+\262s\010\202\200\240vG+\326\\rMrm)_\340\243\216>\3723|\3541G\037u\354\247t\206\273\222\025\301\215!S\334\331\341\314\343\2337\243\255\016\323\312\007f\207,\003\003N%,\221\205\034(\255\202\002\317\014@\n){\t<\343\354}\003r\2514w \323F\2235\256@\206\021\270\352\371\303\026\3570?\262.0_\346\271t\023\nz5\222\201\241\023+=8\246<\013n\242L\306\202e2\031)\270\004\316^\356[3T)\230\004\332\354a\317|b\035\260\241\2639\333\345\273t\244\305wy\3279\353XZ:\nsh\002\230\300:F\352\211W\276\315^!>\304K\341\311\366\021\230\212.mv\320?y\303:\275Cv\016\023\002bl`\205\263\227\230,\345Gr\202\360Z\355\325\200\010'/4\004DyX\307Y\270\366Kc\036\301\3009?\303\373\016\234\225)r\031 \263\025\025\304B\220\376\274&\263\241\314\320\272\\\006e\215p\020\034\222!5\321*\223h\2031$%\355\242\255\216\336\330\212\321\013\247\"\303\325\345\346\321#\307u\364X)\261R)qQ\202\233\220!\225A\016\244\207\332\262\305\337\236v\373\254\327?9\356\235\265\327\327\031\376\275\365X\177\nKI\034\346g\035\310\220\222\243\243c\342\2674)8\037\244I\027\271\033\2369\300\200>\360\030\241;\016\016/\343Y\257\206[Q\325\244\320\216\035X\251\233\354\214\030\331\257ij\262>\236W\016+\270\277\244\302&\243,K\3128%eT9\336\331\222I\224\ta\250\360\255\226\260k2e\320\033=\035\373\333\016\242\n\377\017\177p\345\\21i\212\265w9\236\257\224\374Yo\340\261Il\020\276~R\206\242\254\204\376yi\232dS\216\215T6\332\326(w\315\262x\357\260\320H\324D\262``\016\310\315\231X\316\311\327\367(\003$\312C\364\364\0108\t%\372q\376\273\244\373\363B&\3472C\337\304\"\204qX\261j\322o\375\325\342\244\201/:\3008\201\202T\350\243\333\316\334m\247r\253\276Z;H$\031\253K\213\271Zy1I\225\227\003\r`h\315\010w\334\2454u\336#\372\017\266@\213\332\311\212\260m\275\337\376yw\260\207\230\216m\nz\037)?p\366\242;\357\204\375\352F\257\024\350\224\372Y`?\213\277\272\357\226\367\242\323=8<\375\263\314\2459\006\357\021V%\210\271\036N\303\343&.\2042*\010\361\330;\034\024\t\006\253^""\365\301\227:\3049\320\352U/p\016\304\271T\031\343\231\327\326\200\020\275\311\030\377\377PI\020\257\021y\037\206\247\023\037 \257\241EN\005N\244/\326\240\"\227\257\220+\225\271\264\347\230C\032\234e\250\037!\026{\252\027>\024*\306\366\023\223(\213zp\026i4@\257\256$\335\225\312\277\254\257D\343k\344AP\343\302\000\341$\332\242\313\242\365D\034\312QY&\324\002KaPf)\036v**E\210\324&B`\315/\225C\026\210\230\007\031\r\265\225\230yX\032\364\311 \340\347\310f\031\016\247\232\377\372\232\310\313\002\260B\306\274\226&KFxk\021\273?\257\030\\2g(\225\2121\255s\035c\322\212\265\021\"'\007\\\307\" g\306\317O\243\r\202L\264\364\264%\321\305E\2504>\226:\262\232;+\020\023\216hO\217F\346h6xu\353\013[\010\201\035Y\340\020\242Ml\376\372\016\265j\360+/\002\266\2024A\341\245/J\251\253\020\365\264\234\267\272X.\205\213*\303\037\206\322\031\017z\210\215\203\230<\204:=\356R\030J\364\301\000>\212JT\231h\240\210\371@As\001N\322\210\020\"`2\\G\316^\321\274\0234\212\342\246:\210\277?%\304\305_\2510\022\017\303E\3308\340\356\327_\334\277h\337m\336\177\365|\372\361\366\351l\355\331to:\272Io7\357\177\374\355\356\373\273\275\273\321?\351\247\315O\255\331\3327\327\277\\_\3146\276\233\376t\323\271y\363\357\332\306\365\301\364\327\233\026Y6g\033\317\246\235\331\306\0177Of\033\317\247\027\263\257\331\355\223\333\247\344\203\326o\377\003x\020=\016";
+    PyObject *data = __Pyx_DecompressString(cstring, 1164, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (2387 bytes) */
-const char* const bytes = ")A list of generic capabilities needed (e.g. ['email.read', 'weather.read']).A short summary of what the user is trying to achieve. (Confidence: Confidence score from 0.0 to 1.0.Error during Intent Analysis: Failed to analyze intent: GROQ API key is not provided.Layer 1: Intent Analysis Complete. Intent: Layer 1: Running Intent Analysis...Note that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.The broad category of the task (e.g. 'information_retrieval', 'action_execution', 'analysis').The primary intent of the user (e.g. 'email_read', 'weather_query', 'database_query').USER PROMPT:\n\n    Uses the internal Aegis LLM to understand the user's request.\n    Extracts Primary Intent, User Goal, Task Category, Required Capabilities, and Confidence Score.\n    You are the Aegis Intent Analysis Engine.\nYour job is to understand the user's true intent and determine what capabilities they need.\nOutput the primary intent, their high-level goal, the broad task category, and the required capabilities.\nBe precise and structured..?add_noteaegis.packages.contextaegis.packages.layers.layer1.baseaegis.packages.layers.layer1.exceptionsaegis/packages/layers/layer1/stages/intent_analysis.pydisableenablegcisenabledlist[str]llama-3.3-70b-versatileBaseModelChatGroqExecutionContextFieldGROQ_API_KEYGROQ_API_KEY_AEGISHumanMessageIntentAnalysisStageIntentAnalysisStage.__init__IntentAnalysisStage.processIntentResultLayer1ProcessingErrorLayer1StageNone__Pyx_PyDict_NextRefSystemMessageaegis_keyaegis.packages.layers.layer1.stages.intent_analysisainvoke__annotate____annotations__api_keyasyncio.coroutines__await__basecapabilitiescline_in_tracebackcloseconfidence_scorecontentcontextdebugdescription__doc__eenvironerrorexceptionsfloat__func__getgetLogger__init__intent_is_coroutineitemslangchain_core.messageslangchain_groqlayer1llmloggerlogging__main__max_tokensmessages__metacla""ss__modelmodel_id__module____mro_entries____name__nextospop__prepare__primary_intentprocesspromptpydantic__qualname__requestrequired_capabilitiesresultreturnselfsend__set_name__setdefaultstrsystem_prompttask_categorytemperature__test__throwuser_goaluser_promptvaluevalueswith_structured_output\320\n%\320%:\270!\320\004\027\220z\240\021\330\010\024\220B\220h\230d\240!\320#9\270\023\270B\270h\300d\310!\3101\330\010\013\2104\210q\330\014\022\220*\230A\230Q\340\010\014\210G\2208\2301\330\014\022\220!\330\014\024\220A\330\014\030\230\001\330\014\027\220q\330\t \240\001\240\021\340\010\014\210A\330\014\r";
+    #else /* compression: none (2195 bytes) */
+const char* const bytes = ")A list of generic capabilities needed (e.g. ['email.read', 'weather.read']).A short summary of what the user is trying to achieve. (Confidence: Confidence score from 0.0 to 1.0.Error during Intent Analysis: Failed to analyze intent: GROQ API key is not provided.Layer 1: Intent Analysis Complete. Intent: Layer 1: Running Intent Analysis...The broad category of the task (e.g. 'information_retrieval', 'action_execution', 'analysis').The primary intent of the user (e.g. 'email_read', 'weather_query', 'database_query').USER PROMPT:\n\n    Uses the internal Aegis LLM to understand the user's request.\n    Extracts Primary Intent, User Goal, Task Category, Required Capabilities, and Confidence Score.\n    You are the Aegis Intent Analysis Engine.\nYour job is to understand the user's true intent and determine what capabilities they need.\nOutput the primary intent, their high-level goal, the broad task category, and the required capabilities.\nBe precise and structured..?aegis.packages.contextaegis.packages.layers.layer1.baseaegis.packages.layers.layer1.exceptionsaegis/packages/layers/layer1/stages/intent_analysis.pydisableenablegcisenabledlist[str]openai/gpt-oss-20bBaseModelChatGroqExecutionContextFieldGROQ_API_KEYGROQ_API_KEY_AEGISHumanMessageIntentAnalysisStageIntentAnalysisStage.__init__IntentAnalysisStage.processIntentResultLayer1ProcessingErrorLayer1StageNone__Pyx_PyDict_NextRefSystemMessageaegis_keyaegis.packages.layers.layer1.stages.intent_analysisainvoke__annotate____annotations__api_keyasyncio.coroutines__await__basecapabilitiescline_in_tracebackcloseconfidence_scorecontentcontextdebugdescription__doc__eenvironerrorexceptionsfloat__func__getgetLogger__init__intent_is_coroutineitemslangchain_core.messageslangchain_groqlayer1llmloggerlogging__main__max_tokensmessages__metaclass__modelmodel_id__module____mro_entries____name__nextospop__prepare__primary_intentprocesspromptpydantic__qualname__requestrequired_capabilitiesresultreturnselfsend__set_name__setdefaultstrsy""stem_prompttask_categorytemperature__test__throwuser_goaluser_promptvaluevalueswith_structured_output\320\n%\320%:\270!\320\004\027\220z\240\021\330\010\024\220B\220h\230d\240!\320#9\270\023\270B\270h\300d\310!\3101\330\010\013\2104\210q\330\014\022\220*\230A\230Q\340\010\014\210G\2208\2301\330\014\022\220!\330\014\024\220A\330\014\030\230\001\330\014\027\220q\330\t \240\001\240\021\340\010\014\210A\330\014\r";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
     PyObject **stringtab = __pyx_mstate->__pyx_string_tab;
     Py_ssize_t pos = 0;
-    for (int i = 0; i < 118; i++) {
+    for (int i = 0; i < 116; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyUnicode_DecodeUTF8(bytes + pos, bytes_length, NULL);
-      if (likely(string) && i >= 29) PyUnicode_InternInPlace(&string);
+      if (likely(string) && i >= 27) PyUnicode_InternInPlace(&string);
       if (unlikely(!string)) {
         Py_XDECREF(data);
         __PYX_ERR(0, 1, __pyx_L1_error)
@@ -5105,7 +5085,7 @@ const char* const bytes = ")A list of generic capabilities needed (e.g. ['email.
       stringtab[i] = string;
       pos += bytes_length;
     }
-    for (int i = 118; i < 120; i++) {
+    for (int i = 116; i < 118; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyBytes_FromStringAndSize(bytes + pos, bytes_length);
       stringtab[i] = string;
@@ -5116,14 +5096,14 @@ const char* const bytes = ")A list of generic capabilities needed (e.g. ['email.
       }
     }
     Py_XDECREF(data);
-    for (Py_ssize_t i = 0; i < 120; i++) {
+    for (Py_ssize_t i = 0; i < 118; i++) {
       if (unlikely(PyObject_Hash(stringtab[i]) == -1)) {
         __PYX_ERR(0, 1, __pyx_L1_error)
       }
     }
     #if CYTHON_IMMORTAL_CONSTANTS
     {
-      PyObject **table = stringtab + 118;
+      PyObject **table = stringtab + 116;
       for (Py_ssize_t i=0; i<2; ++i) {
         #if PY_VERSION_HEX >= 0x030F0000
         PyUnstable_SetImmortal(table[i]);
@@ -6354,54 +6334,6 @@ static void __Pyx_RaiseArgtupleInvalid(
                  "%.200s() takes %.8s %" CYTHON_FORMAT_SSIZE_T "d positional argument%.1s (%" CYTHON_FORMAT_SSIZE_T "d given)",
                  func_name, more_or_less, num_expected,
                  (num_expected == 1) ? "" : "s", num_found);
-}
-
-/* ArgTypeTestFunc (used by ArgTypeTest) */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact)
-{
-    __Pyx_TypeName type_name;
-    __Pyx_TypeName obj_type_name;
-    PyObject *extra_info = __pyx_mstate_global->__pyx_empty_unicode;
-    int from_annotation_subclass = 0;
-    if (unlikely(!type)) {
-        PyErr_SetString(PyExc_SystemError, "Missing type object");
-        return 0;
-    }
-    else if (!exact) {
-        if (likely(__Pyx_TypeCheck(obj, type))) return 1;
-    } else if (exact == 2) {
-        if (__Pyx_TypeCheck(obj, type)) {
-            from_annotation_subclass = 1;
-            extra_info = __pyx_mstate_global->__pyx_kp_u_Note_that_Cython_is_deliberately;
-        }
-    }
-    type_name = __Pyx_PyType_GetFullyQualifiedName(type);
-    obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError,
-        "Argument '%.200s' has incorrect type (expected " __Pyx_FMT_TYPENAME
-        ", got " __Pyx_FMT_TYPENAME ")"
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        "%s%U"
-#endif
-        , name, type_name, obj_type_name
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        , (from_annotation_subclass ? ". " : ""), extra_info
-#endif
-        );
-#if __PYX_LIMITED_VERSION_HEX >= 0x030C0000
-    if (exact == 2 && from_annotation_subclass) {
-        PyObject *res;
-        PyObject *vargs[2];
-        vargs[0] = PyErr_GetRaisedException();
-        vargs[1] = extra_info;
-        res = PyObject_VectorcallMethod(__pyx_mstate_global->__pyx_kp_u_add_note, vargs, 2, NULL);
-        Py_XDECREF(res);
-        PyErr_SetRaisedException(vargs[0]);
-    }
-#endif
-    __Pyx_DECREF_TypeName(type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
 }
 
 /* PyErrExceptionMatches (used by PyObjectGetAttrStrNoError) */

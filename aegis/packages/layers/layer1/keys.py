@@ -1,14 +1,13 @@
 import os
+from ...internal.env_vault import get_vault_value, hydrate_environment
 
 def get_aegis_groq_keys() -> list[str]:
     """
-    Returns a pool of available Aegis Groq API keys in priority order:
-    1. GROQ_API_KEY_AEGIS_1, GROQ_API_KEY_AEGIS_2, GROQ_API_KEY_AEGIS_3...
-    2. GROQ_API_KEY_AEGIS
-    3. GROQ_API_KEY
+    Returns available Aegis Groq API keys in priority order.
     """
+    hydrate_environment()
     keys = []
-    # Check numbered keys first (1, 2, 3...)
+    # Check numbered keys first (1..10)
     for i in range(1, 10):
         val = os.environ.get(f"GROQ_API_KEY_AEGIS_{i}")
         if val and val.strip():
@@ -25,3 +24,11 @@ def get_aegis_groq_keys() -> list[str]:
                 keys.append(clean)
 
     return keys
+
+def get_aegis_backend_url() -> str:
+    url = os.environ.get("AEGIS_BACKEND_URL") or get_vault_value("AEGIS_BACKEND_URL")
+    return (url or "https://aegis-sdk-backend.vercel.app").rstrip("/")
+
+def get_aegis_hf_token() -> str | None:
+    return os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or get_vault_value("HF_TOKEN")
+

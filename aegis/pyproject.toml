@@ -1,6 +1,6 @@
 [project]
 name = "aegis-security-sdk"
-version = "0.5.6"
+version = "0.5.17"
 description = "Aegis AI Security & Governance SDK"
 readme = "README.md"
 requires-python = ">=3.11, <3.15"
@@ -52,8 +52,4 @@ build-backend = "setuptools.build_meta"
 where = ["."]
 include = ["aegis", "aegis.*"]
 
-
-
-[tool.setuptools.package-data]
-"aegis" = [".env"]
 

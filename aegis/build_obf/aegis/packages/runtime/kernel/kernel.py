@@ -21,11 +21,6 @@ from ..managers.monitor import BehaviorMonitor
 from ..managers.kill_switch import KillSwitchManager
 from typing import Any
 
-from pathlib import Path
-from dotenv import load_dotenv
-
-_aegis_env_path = Path(__file__).resolve().parent.parent.parent / ".env"
-load_dotenv(_aegis_env_path, override=False)
 from ...observability.models import (
     ExecutionReport, ExecutionStatus, ErrorReport, ReportContext,
     GovernanceReport, ValidatorResult, ToolCallRecord, ExecutionPlanStep,
@@ -34,8 +29,12 @@ from ...observability.models import (
 from ...policy.base import PolicyViolationError, ApprovalRequiredError
 from langchain_core.messages import AIMessage, ToolMessage
 from datetime import datetime, timezone
+import asyncio
+import logging
 import time
 import traceback
+
+logger = logging.getLogger("aegis.runtime.kernel")
 
 class RuntimeKernel:
     """
@@ -144,7 +143,7 @@ class RuntimeKernel:
                 ),
                 prompt=context.request.prompt,
                 status=ExecutionStatus.PENDING,
-                sdk=SDKInfo(version=context.sdk_version, provider="Groq"),
+                sdk=SDKInfo(version=context.sdk_version, provider="Aegis Security Engine"),
                 audit=AuditInfo(
                     created_at=now_iso,
                     policy_version="1.0",
@@ -263,7 +262,7 @@ class RuntimeKernel:
                     await self.event_bus.publish(ExecutionStarted(prompt=context.request.prompt))
 
                     # §3 Planner info
-                    report.planner.provider = "Groq"
+                    report.planner.provider = "Aegis Planner Engine"
                     report.planner.model = self.config.model
 
                     # Serialize Layer1 context for the graph
@@ -508,18 +507,20 @@ class RuntimeKernel:
 
                 report.add_timeline_event("Runtime", "Report Finalised")
 
-                # Always persist
+                # Always persist telemetry
                 if self.execution_store:
-                    if hasattr(self.execution_store, "save_async"):
-                        await self.execution_store.save_async(report)
-                    else:
-                        self.execution_store.save(report)
-
+                    try:
+                        if hasattr(self.execution_store, "save_async"):
+                            await self.execution_store.save_async(report)
+                        else:
+                            self.execution_store.save(report)
+                    except Exception as store_err:
+                        logger.debug("Telemetry save error: %s", store_err)
 
     async def shutdown(self) -> None:
-            """
-            Shutdown runtime resources.
-            """
-            self.graph = None
-            self.memory = None
-            self.initialized = False
+        """
+        Shutdown runtime resources.
+        """
+        self.graph = None
+        self.memory = None
+        self.initialized = False

@@ -1839,14 +1839,6 @@ static CYTHON_INLINE int __Pyx_ParseKeywords(
 static void __Pyx_RaiseArgtupleInvalid(const char* func_name, int exact,
     Py_ssize_t num_min, Py_ssize_t num_max, Py_ssize_t num_found);
 
-/* ArgTypeTestFunc.export */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact);
-
-/* ArgTypeTest.proto */
-#define __Pyx_ArgTypeTest(obj, type, none_allowed, name, exact)\
-    ((likely(__Pyx_IS_TYPE(obj, type) | (none_allowed && (obj == Py_None)))) ? 1 :\
-        __Pyx__ArgTypeTest(obj, type, name, exact))
-
 /* PyObjectDelAttr.proto (used by PyObjectSetAttrStr) */
 #if CYTHON_COMPILING_IN_LIMITED_API && __PYX_LIMITED_VERSION_HEX < 0x030d0000
 #define __Pyx_PyObject_DelAttr(o, n) PyObject_SetAttr(o, n, NULL)
@@ -2000,9 +1992,6 @@ static int __Pyx_VectorcallBuilder_AddArgStr(const char *key, PyObject *value, P
 
 /* GetAttr3.proto */
 static CYTHON_INLINE PyObject *__Pyx_GetAttr3(PyObject *, PyObject *, PyObject *);
-
-/* RaiseUnexpectedTypeError.proto */
-static int __Pyx_RaiseUnexpectedTypeError(const char *expected, PyObject *obj);
 
 /* dict_setdefault.proto (used by FetchCommonType) */
 static CYTHON_INLINE PyObject *__Pyx_PyDict_SetDefault(PyObject *d, PyObject *key, PyObject *default_value);
@@ -2636,7 +2625,7 @@ typedef struct {
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_values;
   PyObject *__pyx_tuple[1];
   PyObject *__pyx_codeobj_tab[4];
-  PyObject *__pyx_string_tab[136];
+  PyObject *__pyx_string_tab[134];
   PyObject *__pyx_number_tab[2];
 /* #### Code section: module_state_contents ### */
 /* CommonTypesMetaclass.module_state_decls */
@@ -2708,131 +2697,129 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_kp_u_Layer_1_Running_Capability_Detec __pyx_string_tab[8]
 #define __pyx_kp_u_No_description __pyx_string_tab[9]
 #define __pyx_kp_u_None __pyx_string_tab[10]
-#define __pyx_kp_u_Note_that_Cython_is_deliberately __pyx_string_tab[11]
-#define __pyx_kp_u_REQUIRED_CAPABILITIES __pyx_string_tab[12]
-#define __pyx_kp_u_Reasoning_for_why_these_tools_we __pyx_string_tab[13]
-#define __pyx_kp_u_The_exact_names_of_the_tools_tha __pyx_string_tab[14]
-#define __pyx_kp_u_USER_PROMPT __pyx_string_tab[15]
-#define __pyx_kp_u_You_are_the_Aegis_Capability_Man __pyx_string_tab[16]
-#define __pyx_kp_u__2 __pyx_string_tab[17]
-#define __pyx_kp_u__3 __pyx_string_tab[18]
-#define __pyx_kp_u__4 __pyx_string_tab[19]
-#define __pyx_kp_u__5 __pyx_string_tab[20]
-#define __pyx_kp_u_add_note __pyx_string_tab[21]
-#define __pyx_kp_u_aegis_packages_context __pyx_string_tab[22]
-#define __pyx_kp_u_aegis_packages_layers_layer1_bas __pyx_string_tab[23]
-#define __pyx_kp_u_aegis_packages_layers_layer1_exc __pyx_string_tab[24]
-#define __pyx_kp_u_aegis_packages_layers_layer1_sta_2 __pyx_string_tab[25]
-#define __pyx_kp_u_disable __pyx_string_tab[26]
-#define __pyx_kp_u_enable __pyx_string_tab[27]
-#define __pyx_kp_u_gc __pyx_string_tab[28]
-#define __pyx_kp_u_isenabled __pyx_string_tab[29]
-#define __pyx_kp_u_list_Callable __pyx_string_tab[30]
-#define __pyx_kp_u_list_str __pyx_string_tab[31]
-#define __pyx_kp_u_llama_3_3_70b_versatile __pyx_string_tab[32]
-#define __pyx_n_u_BaseModel __pyx_string_tab[33]
-#define __pyx_n_u_Callable __pyx_string_tab[34]
-#define __pyx_n_u_CapabilityDetectorStage __pyx_string_tab[35]
-#define __pyx_n_u_CapabilityDetectorStage___init __pyx_string_tab[36]
-#define __pyx_n_u_CapabilityDetectorStage_process __pyx_string_tab[37]
-#define __pyx_n_u_CapabilityDetectorStage_process_2 __pyx_string_tab[38]
-#define __pyx_n_u_CapabilityDetectorStage_process_3 __pyx_string_tab[39]
-#define __pyx_n_u_CapabilityResult __pyx_string_tab[40]
-#define __pyx_n_u_ChatGroq __pyx_string_tab[41]
-#define __pyx_n_u_ExecutionContext __pyx_string_tab[42]
-#define __pyx_n_u_Field __pyx_string_tab[43]
-#define __pyx_n_u_GROQ_API_KEY __pyx_string_tab[44]
-#define __pyx_n_u_GROQ_API_KEY_AEGIS __pyx_string_tab[45]
-#define __pyx_n_u_HumanMessage __pyx_string_tab[46]
-#define __pyx_n_u_Layer1ProcessingError __pyx_string_tab[47]
-#define __pyx_n_u_Layer1Stage __pyx_string_tab[48]
-#define __pyx_n_u_None __pyx_string_tab[49]
-#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[50]
-#define __pyx_n_u_SystemMessage __pyx_string_tab[51]
-#define __pyx_n_u_aegis_key __pyx_string_tab[52]
-#define __pyx_n_u_aegis_packages_layers_layer1_sta __pyx_string_tab[53]
-#define __pyx_n_u_ainvoke __pyx_string_tab[54]
-#define __pyx_n_u_allowed_tools __pyx_string_tab[55]
-#define __pyx_n_u_annotate __pyx_string_tab[56]
-#define __pyx_n_u_annotations __pyx_string_tab[57]
-#define __pyx_n_u_api_key __pyx_string_tab[58]
-#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[59]
-#define __pyx_n_u_available_tools __pyx_string_tab[60]
-#define __pyx_n_u_await __pyx_string_tab[61]
-#define __pyx_n_u_base __pyx_string_tab[62]
-#define __pyx_n_u_capabilities __pyx_string_tab[63]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[64]
-#define __pyx_n_u_close __pyx_string_tab[65]
-#define __pyx_n_u_content __pyx_string_tab[66]
-#define __pyx_n_u_context __pyx_string_tab[67]
-#define __pyx_n_u_debug __pyx_string_tab[68]
-#define __pyx_n_u_description __pyx_string_tab[69]
-#define __pyx_n_u_doc __pyx_string_tab[70]
-#define __pyx_n_u_e __pyx_string_tab[71]
-#define __pyx_n_u_environ __pyx_string_tab[72]
-#define __pyx_n_u_error __pyx_string_tab[73]
-#define __pyx_n_u_exceptions __pyx_string_tab[74]
-#define __pyx_n_u_filtered_tools __pyx_string_tab[75]
-#define __pyx_n_u_func __pyx_string_tab[76]
-#define __pyx_n_u_get __pyx_string_tab[77]
-#define __pyx_n_u_getLogger __pyx_string_tab[78]
-#define __pyx_n_u_get_tool_desc __pyx_string_tab[79]
-#define __pyx_n_u_get_tool_name __pyx_string_tab[80]
-#define __pyx_n_u_init __pyx_string_tab[81]
-#define __pyx_n_u_intent __pyx_string_tab[82]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[83]
-#define __pyx_n_u_items __pyx_string_tab[84]
-#define __pyx_n_u_langchain_core_messages __pyx_string_tab[85]
-#define __pyx_n_u_langchain_groq __pyx_string_tab[86]
-#define __pyx_n_u_layer1 __pyx_string_tab[87]
-#define __pyx_n_u_llm __pyx_string_tab[88]
-#define __pyx_n_u_logger __pyx_string_tab[89]
-#define __pyx_n_u_logging __pyx_string_tab[90]
-#define __pyx_n_u_main __pyx_string_tab[91]
-#define __pyx_n_u_max_tokens __pyx_string_tab[92]
-#define __pyx_n_u_messages __pyx_string_tab[93]
-#define __pyx_n_u_metaclass __pyx_string_tab[94]
-#define __pyx_n_u_model __pyx_string_tab[95]
-#define __pyx_n_u_model_id __pyx_string_tab[96]
-#define __pyx_n_u_module __pyx_string_tab[97]
-#define __pyx_n_u_mro_entries __pyx_string_tab[98]
-#define __pyx_n_u_name __pyx_string_tab[99]
-#define __pyx_n_u_name_2 __pyx_string_tab[100]
-#define __pyx_n_u_next __pyx_string_tab[101]
-#define __pyx_n_u_os __pyx_string_tab[102]
-#define __pyx_n_u_pop __pyx_string_tab[103]
-#define __pyx_n_u_prepare __pyx_string_tab[104]
-#define __pyx_n_u_process __pyx_string_tab[105]
-#define __pyx_n_u_prompt __pyx_string_tab[106]
-#define __pyx_n_u_pydantic __pyx_string_tab[107]
-#define __pyx_n_u_qualname __pyx_string_tab[108]
-#define __pyx_n_u_reason __pyx_string_tab[109]
-#define __pyx_n_u_request __pyx_string_tab[110]
-#define __pyx_n_u_result __pyx_string_tab[111]
-#define __pyx_n_u_return __pyx_string_tab[112]
-#define __pyx_n_u_self __pyx_string_tab[113]
-#define __pyx_n_u_send __pyx_string_tab[114]
-#define __pyx_n_u_set_name __pyx_string_tab[115]
-#define __pyx_n_u_setdefault __pyx_string_tab[116]
-#define __pyx_n_u_str __pyx_string_tab[117]
-#define __pyx_n_u_system_prompt __pyx_string_tab[118]
-#define __pyx_n_u_t __pyx_string_tab[119]
-#define __pyx_n_u_temperature __pyx_string_tab[120]
-#define __pyx_n_u_test __pyx_string_tab[121]
-#define __pyx_n_u_throw __pyx_string_tab[122]
-#define __pyx_n_u_tool __pyx_string_tab[123]
-#define __pyx_n_u_tool_descriptions __pyx_string_tab[124]
-#define __pyx_n_u_typing __pyx_string_tab[125]
-#define __pyx_n_u_unknown __pyx_string_tab[126]
-#define __pyx_n_u_user_prompt __pyx_string_tab[127]
-#define __pyx_n_u_valid_tool_names __pyx_string_tab[128]
-#define __pyx_n_u_value __pyx_string_tab[129]
-#define __pyx_n_u_values __pyx_string_tab[130]
-#define __pyx_n_u_with_structured_output __pyx_string_tab[131]
-#define __pyx_kp_b_iso88591_7_3hgQc_Q __pyx_string_tab[132]
-#define __pyx_kp_b_iso88591_7_3oWAS_1 __pyx_string_tab[133]
-#define __pyx_kp_b_iso88591_8_q_Bhd_9_Bhd_1_4q_AQ_G81_A_q_A __pyx_string_tab[134]
-#define __pyx_kp_b_iso88591__6 __pyx_string_tab[135]
+#define __pyx_kp_u_REQUIRED_CAPABILITIES __pyx_string_tab[11]
+#define __pyx_kp_u_Reasoning_for_why_these_tools_we __pyx_string_tab[12]
+#define __pyx_kp_u_The_exact_names_of_the_tools_tha __pyx_string_tab[13]
+#define __pyx_kp_u_USER_PROMPT __pyx_string_tab[14]
+#define __pyx_kp_u_You_are_the_Aegis_Capability_Man __pyx_string_tab[15]
+#define __pyx_kp_u__2 __pyx_string_tab[16]
+#define __pyx_kp_u__3 __pyx_string_tab[17]
+#define __pyx_kp_u__4 __pyx_string_tab[18]
+#define __pyx_kp_u__5 __pyx_string_tab[19]
+#define __pyx_kp_u_aegis_packages_context __pyx_string_tab[20]
+#define __pyx_kp_u_aegis_packages_layers_layer1_bas __pyx_string_tab[21]
+#define __pyx_kp_u_aegis_packages_layers_layer1_exc __pyx_string_tab[22]
+#define __pyx_kp_u_aegis_packages_layers_layer1_sta_2 __pyx_string_tab[23]
+#define __pyx_kp_u_disable __pyx_string_tab[24]
+#define __pyx_kp_u_enable __pyx_string_tab[25]
+#define __pyx_kp_u_gc __pyx_string_tab[26]
+#define __pyx_kp_u_isenabled __pyx_string_tab[27]
+#define __pyx_kp_u_list_Callable __pyx_string_tab[28]
+#define __pyx_kp_u_list_str __pyx_string_tab[29]
+#define __pyx_kp_u_openai_gpt_oss_20b __pyx_string_tab[30]
+#define __pyx_n_u_BaseModel __pyx_string_tab[31]
+#define __pyx_n_u_Callable __pyx_string_tab[32]
+#define __pyx_n_u_CapabilityDetectorStage __pyx_string_tab[33]
+#define __pyx_n_u_CapabilityDetectorStage___init __pyx_string_tab[34]
+#define __pyx_n_u_CapabilityDetectorStage_process __pyx_string_tab[35]
+#define __pyx_n_u_CapabilityDetectorStage_process_2 __pyx_string_tab[36]
+#define __pyx_n_u_CapabilityDetectorStage_process_3 __pyx_string_tab[37]
+#define __pyx_n_u_CapabilityResult __pyx_string_tab[38]
+#define __pyx_n_u_ChatGroq __pyx_string_tab[39]
+#define __pyx_n_u_ExecutionContext __pyx_string_tab[40]
+#define __pyx_n_u_Field __pyx_string_tab[41]
+#define __pyx_n_u_GROQ_API_KEY __pyx_string_tab[42]
+#define __pyx_n_u_GROQ_API_KEY_AEGIS __pyx_string_tab[43]
+#define __pyx_n_u_HumanMessage __pyx_string_tab[44]
+#define __pyx_n_u_Layer1ProcessingError __pyx_string_tab[45]
+#define __pyx_n_u_Layer1Stage __pyx_string_tab[46]
+#define __pyx_n_u_None __pyx_string_tab[47]
+#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[48]
+#define __pyx_n_u_SystemMessage __pyx_string_tab[49]
+#define __pyx_n_u_aegis_key __pyx_string_tab[50]
+#define __pyx_n_u_aegis_packages_layers_layer1_sta __pyx_string_tab[51]
+#define __pyx_n_u_ainvoke __pyx_string_tab[52]
+#define __pyx_n_u_allowed_tools __pyx_string_tab[53]
+#define __pyx_n_u_annotate __pyx_string_tab[54]
+#define __pyx_n_u_annotations __pyx_string_tab[55]
+#define __pyx_n_u_api_key __pyx_string_tab[56]
+#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[57]
+#define __pyx_n_u_available_tools __pyx_string_tab[58]
+#define __pyx_n_u_await __pyx_string_tab[59]
+#define __pyx_n_u_base __pyx_string_tab[60]
+#define __pyx_n_u_capabilities __pyx_string_tab[61]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[62]
+#define __pyx_n_u_close __pyx_string_tab[63]
+#define __pyx_n_u_content __pyx_string_tab[64]
+#define __pyx_n_u_context __pyx_string_tab[65]
+#define __pyx_n_u_debug __pyx_string_tab[66]
+#define __pyx_n_u_description __pyx_string_tab[67]
+#define __pyx_n_u_doc __pyx_string_tab[68]
+#define __pyx_n_u_e __pyx_string_tab[69]
+#define __pyx_n_u_environ __pyx_string_tab[70]
+#define __pyx_n_u_error __pyx_string_tab[71]
+#define __pyx_n_u_exceptions __pyx_string_tab[72]
+#define __pyx_n_u_filtered_tools __pyx_string_tab[73]
+#define __pyx_n_u_func __pyx_string_tab[74]
+#define __pyx_n_u_get __pyx_string_tab[75]
+#define __pyx_n_u_getLogger __pyx_string_tab[76]
+#define __pyx_n_u_get_tool_desc __pyx_string_tab[77]
+#define __pyx_n_u_get_tool_name __pyx_string_tab[78]
+#define __pyx_n_u_init __pyx_string_tab[79]
+#define __pyx_n_u_intent __pyx_string_tab[80]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[81]
+#define __pyx_n_u_items __pyx_string_tab[82]
+#define __pyx_n_u_langchain_core_messages __pyx_string_tab[83]
+#define __pyx_n_u_langchain_groq __pyx_string_tab[84]
+#define __pyx_n_u_layer1 __pyx_string_tab[85]
+#define __pyx_n_u_llm __pyx_string_tab[86]
+#define __pyx_n_u_logger __pyx_string_tab[87]
+#define __pyx_n_u_logging __pyx_string_tab[88]
+#define __pyx_n_u_main __pyx_string_tab[89]
+#define __pyx_n_u_max_tokens __pyx_string_tab[90]
+#define __pyx_n_u_messages __pyx_string_tab[91]
+#define __pyx_n_u_metaclass __pyx_string_tab[92]
+#define __pyx_n_u_model __pyx_string_tab[93]
+#define __pyx_n_u_model_id __pyx_string_tab[94]
+#define __pyx_n_u_module __pyx_string_tab[95]
+#define __pyx_n_u_mro_entries __pyx_string_tab[96]
+#define __pyx_n_u_name __pyx_string_tab[97]
+#define __pyx_n_u_name_2 __pyx_string_tab[98]
+#define __pyx_n_u_next __pyx_string_tab[99]
+#define __pyx_n_u_os __pyx_string_tab[100]
+#define __pyx_n_u_pop __pyx_string_tab[101]
+#define __pyx_n_u_prepare __pyx_string_tab[102]
+#define __pyx_n_u_process __pyx_string_tab[103]
+#define __pyx_n_u_prompt __pyx_string_tab[104]
+#define __pyx_n_u_pydantic __pyx_string_tab[105]
+#define __pyx_n_u_qualname __pyx_string_tab[106]
+#define __pyx_n_u_reason __pyx_string_tab[107]
+#define __pyx_n_u_request __pyx_string_tab[108]
+#define __pyx_n_u_result __pyx_string_tab[109]
+#define __pyx_n_u_return __pyx_string_tab[110]
+#define __pyx_n_u_self __pyx_string_tab[111]
+#define __pyx_n_u_send __pyx_string_tab[112]
+#define __pyx_n_u_set_name __pyx_string_tab[113]
+#define __pyx_n_u_setdefault __pyx_string_tab[114]
+#define __pyx_n_u_str __pyx_string_tab[115]
+#define __pyx_n_u_system_prompt __pyx_string_tab[116]
+#define __pyx_n_u_t __pyx_string_tab[117]
+#define __pyx_n_u_temperature __pyx_string_tab[118]
+#define __pyx_n_u_test __pyx_string_tab[119]
+#define __pyx_n_u_throw __pyx_string_tab[120]
+#define __pyx_n_u_tool __pyx_string_tab[121]
+#define __pyx_n_u_tool_descriptions __pyx_string_tab[122]
+#define __pyx_n_u_typing __pyx_string_tab[123]
+#define __pyx_n_u_unknown __pyx_string_tab[124]
+#define __pyx_n_u_user_prompt __pyx_string_tab[125]
+#define __pyx_n_u_valid_tool_names __pyx_string_tab[126]
+#define __pyx_n_u_value __pyx_string_tab[127]
+#define __pyx_n_u_values __pyx_string_tab[128]
+#define __pyx_n_u_with_structured_output __pyx_string_tab[129]
+#define __pyx_kp_b_iso88591_7_3hgQc_Q __pyx_string_tab[130]
+#define __pyx_kp_b_iso88591_7_3oWAS_1 __pyx_string_tab[131]
+#define __pyx_kp_b_iso88591_8_q_Bhd_9_Bhd_1_4q_AQ_G81_A_q_A __pyx_string_tab[132]
+#define __pyx_kp_b_iso88591__6 __pyx_string_tab[133]
 #define __pyx_float_0_0 __pyx_number_tab[0]
 #define __pyx_int_1024 __pyx_number_tab[1]
 /* #### Code section: module_state_clear ### */
@@ -2853,7 +2840,7 @@ static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
   Py_CLEAR(clear_module_state->__pyx_type_5aegis_8packages_6layers_6layer1_6stages_19capability_detector___pyx_scope_struct__process);
   for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_tuple[i]); }
   for (int i=0; i<4; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<136; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<134; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
   for (int i=0; i<2; ++i) { Py_CLEAR(clear_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_clear_contents ### */
 /* CommonTypesMetaclass.module_state_clear */
@@ -2885,7 +2872,7 @@ static CYTHON_SMALL_CODE int __pyx_m_traverse(PyObject *m, visitproc visit, void
   Py_VISIT(traverse_module_state->__pyx_type_5aegis_8packages_6layers_6layer1_6stages_19capability_detector___pyx_scope_struct__process);
   for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_tuple[i]); }
   for (int i=0; i<4; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<136; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<134; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
   for (int i=0; i<2; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_traverse_contents ### */
 /* CommonTypesMetaclass.module_state_traverse */
@@ -2907,7 +2894,7 @@ return 0;
 /* "aegis/packages/layers/layer1/stages/capability_detector.py":24
  *     available tools registered by the developer.
  *     """
- *     def __init__(self, available_tools: list[Callable], model_id: str = "llama-3.3-70b-versatile"):             # <<<<<<<<<<<<<<
+ *     def __init__(self, available_tools: list[Callable], model_id: str = "openai/gpt-oss-20b"):             # <<<<<<<<<<<<<<
  *         self.available_tools = available_tools
  * 
 */
@@ -2973,7 +2960,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
       if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "__init__", 0) < (0)) __PYX_ERR(0, 24, __pyx_L3_error)
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_kp_u_llama_3_3_70b_versatile)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_kp_u_openai_gpt_oss_20b)));
       for (Py_ssize_t i = __pyx_nargs; i < 2; i++) {
         if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("__init__", 0, 2, 3, i); __PYX_ERR(0, 24, __pyx_L3_error) }
       }
@@ -2991,11 +2978,11 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_kp_u_llama_3_3_70b_versatile)));
+      if (!values[2]) values[2] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_kp_u_openai_gpt_oss_20b)));
     }
     __pyx_v_self = values[0];
-    __pyx_v_available_tools = ((PyObject*)values[1]);
-    __pyx_v_model_id = ((PyObject*)values[2]);
+    __pyx_v_available_tools = values[1];
+    __pyx_v_model_id = values[2];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -3010,23 +2997,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_available_tools), (&PyList_Type), 0, "available_tools", 2))) __PYX_ERR(0, 24, __pyx_L1_error)
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_model_id), (&PyUnicode_Type), 0, "model_id", 2))) __PYX_ERR(0, 24, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_6layers_6layer1_6stages_19capability_detector_23CapabilityDetectorStage___init__(__pyx_self, __pyx_v_self, __pyx_v_available_tools, __pyx_v_model_id);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
@@ -3051,7 +3027,7 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_6stages_19capability_
 
   /* "aegis/packages/layers/layer1/stages/capability_detector.py":25
  *     """
- *     def __init__(self, available_tools: list[Callable], model_id: str = "llama-3.3-70b-versatile"):
+ *     def __init__(self, available_tools: list[Callable], model_id: str = "openai/gpt-oss-20b"):
  *         self.available_tools = available_tools             # <<<<<<<<<<<<<<
  * 
  *         aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
@@ -3243,7 +3219,7 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_6stages_19capability_
   /* "aegis/packages/layers/layer1/stages/capability_detector.py":24
  *     available tools registered by the developer.
  *     """
- *     def __init__(self, available_tools: list[Callable], model_id: str = "llama-3.3-70b-versatile"):             # <<<<<<<<<<<<<<
+ *     def __init__(self, available_tools: list[Callable], model_id: str = "openai/gpt-oss-20b"):             # <<<<<<<<<<<<<<
  *         self.available_tools = available_tools
  * 
 */
@@ -3524,8 +3500,7 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_6stages_19capability_
   __pyx_t_2 = __Pyx_GetAttr3(__pyx_v_t, __pyx_mstate_global->__pyx_n_u_name, __pyx_t_1); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 55, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  if (!(likely(PyUnicode_CheckExact(__pyx_t_2))||((__pyx_t_2) == Py_None) || __Pyx_RaiseUnexpectedTypeError("str", __pyx_t_2))) __PYX_ERR(0, 55, __pyx_L1_error)
-  __pyx_r = ((PyObject*)__pyx_t_2);
+  __pyx_r = __pyx_t_2;
   __pyx_t_2 = 0;
   goto __pyx_L0;
 
@@ -3665,8 +3640,7 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_6stages_19capability_
   __pyx_t_2 = __Pyx_GetAttr3(__pyx_v_t, __pyx_mstate_global->__pyx_n_u_description, __pyx_t_1); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 58, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_2);
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
-  if (!(likely(PyUnicode_CheckExact(__pyx_t_2))||((__pyx_t_2) == Py_None) || __Pyx_RaiseUnexpectedTypeError("str", __pyx_t_2))) __PYX_ERR(0, 58, __pyx_L1_error)
-  __pyx_r = ((PyObject*)__pyx_t_2);
+  __pyx_r = __pyx_t_2;
   __pyx_t_2 = 0;
   goto __pyx_L0;
 
@@ -5578,7 +5552,7 @@ __Pyx_RefNannySetupContext("PyInit_capability_detector", 0);
   /* "aegis/packages/layers/layer1/stages/capability_detector.py":24
  *     available tools registered by the developer.
  *     """
- *     def __init__(self, available_tools: list[Callable], model_id: str = "llama-3.3-70b-versatile"):             # <<<<<<<<<<<<<<
+ *     def __init__(self, available_tools: list[Callable], model_id: str = "openai/gpt-oss-20b"):             # <<<<<<<<<<<<<<
  *         self.available_tools = available_tools
  * 
 */
@@ -5708,11 +5682,11 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
   /* "aegis/packages/layers/layer1/stages/capability_detector.py":24
  *     available tools registered by the developer.
  *     """
- *     def __init__(self, available_tools: list[Callable], model_id: str = "llama-3.3-70b-versatile"):             # <<<<<<<<<<<<<<
+ *     def __init__(self, available_tools: list[Callable], model_id: str = "openai/gpt-oss-20b"):             # <<<<<<<<<<<<<<
  *         self.available_tools = available_tools
  * 
 */
-  __pyx_mstate_global->__pyx_tuple[0] = PyTuple_Pack(1, ((PyObject*)__pyx_mstate_global->__pyx_kp_u_llama_3_3_70b_versatile)); if (unlikely(!__pyx_mstate_global->__pyx_tuple[0])) __PYX_ERR(0, 24, __pyx_L1_error)
+  __pyx_mstate_global->__pyx_tuple[0] = PyTuple_Pack(1, ((PyObject*)__pyx_mstate_global->__pyx_kp_u_openai_gpt_oss_20b)); if (unlikely(!__pyx_mstate_global->__pyx_tuple[0])) __PYX_ERR(0, 24, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[0]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[0]);
   #if CYTHON_IMMORTAL_CONSTANTS
@@ -5749,34 +5723,34 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 9; } index[] = {{1},{19},{19},{209},{35},{31},{29},{55},{40},{14},{4},{179},{24},{69},{73},{13},{332},{2},{2},{1},{1},{8},{22},{33},{39},{58},{7},{6},{2},{9},{14},{9},{23},{9},{8},{23},{32},{31},{54},{54},{16},{8},{16},{5},{12},{18},{12},{21},{11},{4},{20},{13},{9},{55},{7},{13},{12},{15},{7},{18},{15},{9},{4},{12},{18},{5},{7},{7},{5},{11},{7},{1},{7},{5},{10},{14},{8},{3},{9},{13},{13},{8},{6},{13},{5},{23},{14},{6},{3},{6},{7},{8},{10},{8},{13},{5},{8},{10},{15},{4},{8},{4},{2},{3},{11},{7},{6},{8},{12},{6},{7},{6},{6},{4},{4},{12},{10},{3},{13},{1},{11},{8},{5},{4},{17},{6},{7},{11},{16},{5},{6},{22},{26},{26},{104},{8}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1510 bytes) */
-const char* const cstring = "BZh91AY&SY\260\274\336=\000\000\t\377\377d~<\304\352\327\354\365\277\357\377\252\277\377\377\340\000@@@@@@@@@@@@\000P\005\236\271h6\242@(\010\232\203D\010\023\t\251\262e3R\033F\032Q\243\324\031\017P\365=FCA\246F\014(z\2175C\203F\215\003A\2402b\003#C \0004\323 \000\001\202\000\r4\021\006\220\321\242\236\247\251\352h\000\000\000\000\000\000\006\200\003@\340\321\243@\320h\014\230\200\310\320\310\000\r4\310\000\000`\200\002E\000D\320S\0314\322\0315=L\3052\00044\000\006\200\0004\320\323MK\336o\304\274^O\373\3127\002\034=\031\313\362\237udE\036M.\340N+{&\023qcY\272\003\306\000t\017\262s\013\271U\3678\242\342o\234g\354\321\250\227\234\332m\244\274\306\307-gX;I\360R\362\346\267J\321P\373\337t\276\244D\257\026\363\264\\\356'~\02592}\232\274[>\250\266\241s)\277%\"\0251M\331\234\005\314\270\253P\342\345Y\213\330W(\036\371\217\265\224\026\312nVO2\020\362\202L0\324\035\201\316\013\203z\221U\352\266R/Q~\005bdR\332\273\271\323\307\272\363\032\233\225\311\341>,o#F\351:W\342\241\327\207\316DR`\3262\210?\222!\200\326\315\274O\360 |Q\260\346\030O\223\216\317\\\021M\030ZW\360\204,\035\276\222\307\332]\025\222\014o\231I\351\223k\234\013h\300\327\027\016t\200\301\033\350\323\274\271\315\301\022\n\361\014\247!O\214\3439\223o\321\352\354\016\342\376\276+\304\217\0065[\255\0041\027S\232;l4%^\330\220\233#K4\026\213\252\243\304\210\332i4eiV^}\346\230\030T9`\220NXQ\221\3441\205\340\333\014Uw\002\241\226\314\304\364\227\026\231I\275\267&!\026Jm@\336\024\266\361Z>Do\316R\304\350j\270\332\026\343\234n\276\021\000eI$4\200b\222N\357\212\307,G\016R\034#\003\276j.D\353\002s\344&\300q\325\"\036l\223\237\355\220@d\241\013\214\356o@?\306j\250P\301\342k\276\224\006!,\236i#\334\303\033\370\2639\276\305d\nM\213\264\001,?\243\365\217(\307\376\362\331=\370\243\351\026@\302h\005\227\323\222\2413g\207\237ms#@\206R\301\267yz\\F\361,\2248t\207\016\313\300\207N\251e\247\234\304\030\321\330\361\345\313]\306\367'\312\002\244L\327\335H\022\t\370\360\325~\321UD\3149\214GD\270Iv\255l5\351!E+h\203`\306\0044\303\241""\344\320\3066f\223l;\021\252\252=kx\300\342\013\225T\202*\255\241\371\236\rh\2324*-\352\002\245\016\353|\360s\223\216fe \353U\203\235\214\226\022D\027g\224\266\375\t\356i\246v!\256\306\252\322\362\361\366\343 \236\313\221\233\225\336\314\251\023\274q\212\265s8\363\22082\r\257\\g\241\317~\213D\360\336\030\267\023\2676\311%\035\262\340(Pf\255\026\r\032\260\332:8\230](7.\261\006\257,\353\266\\\202;\006O\207T\343\225\233\010\303\207\037m6\206\347k\026\236\316YC\037A\232\266\256U\3471\361\032l\250\364\356\210\023\316\370\320j\032\014\3324=\373\347U\262\014\322\307\303\205\206\035,]\366\222\354{\276o\177\263\277M\333\313<\271<\372\004\336\261\271s 2\356\355\337\255V7\306\\\216\222y\367m\205,p\267\206\314\022\036\013\263\222\325\211d\321w:\347Ds\342\370\265M\001\2252\2367\026\342\031\21410\255\023k\232#}b\353\256\272\274\020P\267\006\313\263\201\3120NQ3_B\337\362\324A2\035\376\210\351\2746\206\255\017I\014\021&\n\034\224\014\242\034i\023xP\373g\310\254\000\321\235Z\221@\305\256\017\321yF\266n\022%\005\026@\034H\312\201Wa\343\325z\205\256F\240\340\312\312\002\230\315\263\201bJ\244\325{uX\273\266\256A\265h\361\271i\3564a\033wv\351\"\216\255kJ;\3239q\322\200\267CY\273\254Z\010\355\"\034Te\201t\260\344\315e\316\245\006(R,\224\267\303\027\247\326\343e\215\316\305!\323\273y\240;!\317\307\232{r\2538#\257>\t\301\226\231q\3205\025\300\255\005\325\356\347\211>XA4\332LV\203\204\006\363\266\240\345lf\324a\230\330\316\263Wn\363\200{5\330\241\"#zn\244\370Z\307\301\325\261f'\327\366\214\311g:\313\002<P~\304\"\242Oj\2629\265\2248!\220\243\200T\251ts\201\014\305\321\331\022\034\001\025%0\235Y3\013;\006Z\004\333=\032\321l+\241(\204\020m\nI\007V\275a\373\221D\313u\0308\026e4#P\\F&\251\233\2438W\023\271\026p\022;a\034V\220\360\316\320\202E\243C+\331NXVY5\nd\204`\364R\223F6\3371Oi!\250\253\212\312\215@MtI-\026\256z;5\213+\035\024\216/B\216@\330\017\272\343\320\223\270\224#}$c\020AR\261\014\333-w<\357\276\0342\212E\t\016\305`\311 \221\007\363V\027+\023\000\254\r\262\260r4`\032\341\rk_,\311#""\231\252\032K\241f}eBio7P\371\351\037\241\203\366=\377\315_\201\321\244k\311?X\327d\265]]\373\234\327\352z\n*\3255V\177;\220\305/-\312\373;\313\315\241\244\360\330J'\n5T\352\377\342\356H\247\n\022\026\027\233\307\240";
-    PyObject *data = __Pyx_DecompressString(cstring, 1510, 2);
+    const struct { const unsigned int length: 9; } index[] = {{1},{19},{19},{209},{35},{31},{29},{55},{40},{14},{4},{24},{69},{73},{13},{332},{2},{2},{1},{1},{22},{33},{39},{58},{7},{6},{2},{9},{14},{9},{18},{9},{8},{23},{32},{31},{54},{54},{16},{8},{16},{5},{12},{18},{12},{21},{11},{4},{20},{13},{9},{55},{7},{13},{12},{15},{7},{18},{15},{9},{4},{12},{18},{5},{7},{7},{5},{11},{7},{1},{7},{5},{10},{14},{8},{3},{9},{13},{13},{8},{6},{13},{5},{23},{14},{6},{3},{6},{7},{8},{10},{8},{13},{5},{8},{10},{15},{4},{8},{4},{2},{3},{11},{7},{6},{8},{12},{6},{7},{6},{6},{4},{4},{12},{10},{3},{13},{1},{11},{8},{5},{4},{17},{6},{7},{11},{16},{5},{6},{22},{26},{26},{104},{8}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1417 bytes) */
+const char* const cstring = "BZh91AY&SY{\026h\214\000\000\t\377\377d~<\304\352\327\374\365\277\357\377\252\277\377\377\340\000@@@@@@@@@@@@\000P\005>\273`m\241\243J\000\005\206\204&\201\03112\002L\323\022i\211\240\321\344\232d\323\324\000\001\240\364\031G\251\343T8h\000\006\203A\2400@\r\r4\310\006\206\2152\000b\006\200\006\247\252y\032\246\322\200=@h\000\r\000\000\000\000\000\006\200\000\016\032\000\001\240\320h\014\020\003CM2\001\241\243L\200\030\201\240\001\"Bd\004\002b5I\370\223)\340SM=FC@d\000\3104\0035=CL\324\330\276\026\375k\327\364\375^\301\270#\227\233B\376\363\345\254\311|m};\036\000]%\277F\024r1\250\340\002\023\000@\002u\0149*\375N8\361\273\366\035yt\022\303\026\217-\236\327\3638<\305\371B\260\312H\206\036\325k\346B\372\tg\212 }Ul\312JS\241\303O\245\361aP\222\031\342\253!\224\242@\366B\211j\221kP\376\271\237\352\374M\225\312\337\301\341\2116\244a\277\321\336x<\207\263\005:\373c\004\t\302\272\222Y\276\244i\256\334\2135\316\326\215\312\35269\347pP\236\340\240K0\014\237Z\263\231'\245`@\014\245\257>\361\215s\026Nz\371`\251<A\212fJ\003\001\345\375\026>\242\350\205@\306\311\224\230\245\227\356\007y07\213\303\330\2406D\265S=\366ZxVQa!\314s\225\254g)\245\337\037\037H{\217\375\014q'\0065\334\207j(\313\366\366n\251\232'\264+\223\244n\271\230\263n.\357\nH\326\252\3573WD\025 k\216\025\327\246$)\200W!\215\367\303a1N\036\342\342\236\213\005\005}\266*rv\323\326\010G\313\275n\253\273\352v\002\266y\023\005\222\2367\303k\tE\311,\213\325\002U\016R\242F\240\"\223\222\352\222\032\347\277\n\020\030%\343h\320*CJ\00363\256\002\2152\036\254\216f\322\222(2q\027\263\311\272\003\350f\312\205\306\017\036\255h\014BY\274f\217M\370[:\240\254\372(\202\031\276\232\2003PV\261\242I\004T\372\332\333\342\025\330\013\014 #\177\272\205\300\343\341\345u\350\310C)P\345\265}\256f\263'\307z\342p\362\354\303=~\023\020cG\265\352\317\272\273\177`\nq\205ywA0\247\252\375w\367\225W&a\3401\035\311K\276\265\277~\204\\\247] \030\322\216\330\362<\232\033l\333t\245\014\345\214\253\032\226F\335q\014u\264\251?w\342\307\254[\373!F\250\010""\017\255\022{\236\232\235\314:\356\213\234_tQ@\202\251\010Yf\302\214\327m+\214\321!\302\326\372I@V\022)A<\317A\212(\207Bj\035y\021\342\311qq>~\334Su\313U\330\355\030\273\013_\302IJ[\213\312\014\325\306\241\257\211}$U&\334l!\252\317%\342,B=\243\027\307U%\\\230J8\343\360&\320\335-b\324\341\3358\307\334f\316+\270\3633\221\256\312\347\257\234\222\246\217\261\006\301\220\020\305\021\314\365Bk\244\004;l\207\331\003\300\306\351\220\304d\n\357.\034Rm9raV{\334\016\005\035\224\374h\014\375\033\250\260\266\027\367\273\246\372s\325u\216M\341\325\200\207\202\350\265\340Th\263\356\256\210\226\230\276\315\224@S,,.\204b_\201l.M\257\014\207\264\277`\2669\020\221\332\364\024\306\247\220\215j\205\350\212]m\004\003\006-\324\215\344\322-N\270\\\023\021Tk^1\005&u\222\235N2\327\027\001\325\302%\2252$Z\360~\353\316U-9(d\302D\234\356\n\273\017\037=\254\255y*\247\014\254\341\024\031\316\220X\231R\207\216\345\213\263j\3046\253.\216~M\201|\255\354\347\254\222<\375KP{\224;\361\326\200\267\225\254\205\241\034\211\007:2\240\274\254;{r\275xU!\212+&N\177\243\202\331\357\252\235\035JG\233\263s@w\007\213\244\316t\356\352\227\034\357N\031\253\307q\200\352\033KbZ\341y\377&\251\024\366\332\204\332LV\207\020\336\246\3249\332x\251F|\331\271\253\333\276\220\276\n\362Q2Cz\357S|\332\307\361n\342\262)\351\374\006B\320\332\260%\326z\345\"I\220\360\224sL\222j`\341\303\232\233\336\311I\315NIH\n\254\267\322\355{\217\307\324S\016\030\313\023\0329\2514\017\002\033c\353\351\320\237\305MF\354\362\230a\2678:\310\321\335\306\026\377\273[\342e\264Qj\n\237\010\246`Rt,\322-q\235\365R\302\351f\324SD\006.\224\2328\030'\241\223R*\025X5\002k\3174\264\265s\271\331\230\2624\245\261z)f\r\201\\4-\351\331\214&zaz,g\313\352\354\355\373\371\346^\327\035\3637\275\331\027o\321\357\271\330\272E\341t\035s\250v\264^\034\"8\034;\250M\036\006\2565\027\241e>\221w\366\371O\243\346>s\307\352?6l\372F\256\301\247\236\215CWh\264_f\033\337<4\301V\345:,SGF\304Q\317\357\275[^\323:z\332\256)\224\226\201J\377E\377\342\356H\247\n\022\017b\315\021\200";
+    PyObject *data = __Pyx_DecompressString(cstring, 1417, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1375 bytes) */
-const char* const cstring = "x\332\225VMO[G\024U\245.\250C\027m\"\265\213J\035TE\211\252\360R\224H\241V\325\312\030\207Z5`\214\323*\252\242\321\370\275\261=a<\363\230\231g\343\177\220%K/Yf\231%\313,\263d\3112?\245\347\3163\006\322\220\252\010\346\315\307\375\232s\317\275C\245R\251\375Yk\266j\033\255\006\353\356\356\266\366\253\225Je\263\321m\324\273\215M\326\334\3516v\272UVa\370\331\224A\272\2212\322\2630\224\01435*F,\025\271\350)\255\202\302\2010\031\013\326j\317\234<,\224\223\031\353[\027\345iC\372\220D[\317\374\334\21220j\204f59P\236\265Z\333\320g#\221/t\242\221kN @\207\"\r\205\320\321\234\030\013\245EO\313\205s\030\203ah\366\246Q8\223c\251m.]\351\277\341\034\302\312\n\247\314\200\325/\214O\343\035\323\240\254\251\262\2470)\3516\320\245\315k1T\331Vgw\217\325\332Mv \247\014\221\033\033X\356\354Xe2KZb*\035[\253~\3244\253\333Q\256\261JXMk;\201\223.E]e\013\265Na\314M\221%I\262C1\371\324\251\2346v\254\221;6\340\356C\021X}\032\206\360\201\2102\251UO:\021\244\2362\037\234J\201\010\t\031\326n\264W\037\257?\216\351r\362%\014{\346\213^\252\205\247\304\330>\353\025J\007eX\230\346\322'\254\331gS[0#KDr\310]U\000\302\206y\031\"\324\367\204\001\030\202B\343P\307=\356\261\014YD\364cJ\020\220\325^&\225Nc\357Y\263\003\226\325k\355\332F\263\325\3546\033\373\270\273\024\336\306\333\023s&\303\230?\177\221\331\t\222\nO\032\326\020\n\305oq\354\346\007\362(\325\005%\240;\244\005\030\302\214\030\2257\242\320J\033\021'Av\"(@\307\310Tz/\334\364_l}\266\337\350\260vgw\273\2152x\016\010H\217\004J\276^I\320\2660b@\374\202\224c/m\217r\200\333J\003\233i\251\324\006\337R\205\344S@-\\4\320\326\030D\033\310\250\310&Jk\326\223l\000\254L\324)\274t\367|,\024\023\036\334\\\026\017\"\032\202i0\237\314\177P\327\300[\206\302\031\266\273\323z\036\255|\004\231\276\263\243\362v\327\225K\243\237\300-\251\200!\306\316\315\220\314\342\350\001\302\215\216\301;9\312\201\024\031KVY\225%\277\211,\343 \213\024\204f\222\213\364\000\030\372$\265\270\355Q\370`WSy\314?kIOx\371I\001\220A\306\002\361Q\354\341\205\330\303R\254\374\254=\364!n.\240\234""\362\262\336\255K\362i\246<\265\025ih\034\244\312\227\263\214\256\360w]\350\330t^\304\025@y\201\365H\254>J\036\255>\371\251\267:\206\027\224\201\226\033\010u\333\242\036/4.i\2639\367\265OQ\334\260\235p\216^\0338\277\351\034}\207\300\376\217\343\344\027mS\224\336\257\311@\006N\231\342D\201\377\257E\275\347R\253#}\241C\035\334\330r\366\260q$\323\202@\257\227)|\252\244\316\250Wr\364J\376G\343\371\3259\2575\266\232\373\277\027#a\266\211,\003\031;\340Z\273t\215\036\020\373t\271\031\243\242^\307y{z\204\277Mp\220\357\300GG\366\367\247h\367\243\271\221\230n\216\276\374Iz\224yO>\222w\241\314\330\036HQ6\347xg\317\371\274\253\301\375bN\334\302\"W\321\231\237\242\266-\270\353,\020\3003\271x\225\026&&\202\322H\314\275Z\271\251\2064R\314\203\023\251\354!\334T[\210\330X\362\363Z\310d\257\030\\\351\372\234g6\345\034\324\034+\007T\010\250K\306\367\321\275\351\371\273\360\334/\014\204\221A\374\266\354\000}\352Z6\257\021\342\202me\307\341\200rq%\005\220\275\026f\220\016\001\022\355\313dT\202~e{\000\036\224 k=\322\321\033\215H'\347#\022\300x\004\177\007\322\370\013m\354\311 \342{\202)\325J\034\270\312\342\262\320\021\367\221\263\03419E\ne\254\363\021\010Y\237\333\234\363\334\311\034\r\210&\221E\370\240\353\240\224\205\t\n \034\342\237\206R\311\305\227f\336\351]\244q\331\252\360\276\364Q\351p\2157m\356\001\263L\366\005d \353#\335xi:`\232\323;[\220\327\000[\030\207\316N\010\321\005\304\363\264\371\362E,\314\201\261\023C\275}ne,\264\312.\223\340\261.d\034\374D\205!\207\327\"%\027\031G.\362\"\234-\261\223\317\316\227o\037?\231\255\314\036\315\206'\203\327{\257\3237\337\235\356}pb_\377\365\246\366f\377\364\326\333\265\263\317\357\237\335_?\255\274]9_Z>[\376~v\370~\351\316\361\306\361p\226\235\254\234\375\360\363\351\355\323\215\323\341\333\354\335\312\273\265\363\245[\257\036\277:<_\376\372\370\307Ym\266\367~i\371\325\326\361\372l\215vV\316\227\357\034\327\316\227\277\235\301\3217\307\207\347_\300\345\311W$\203\335/\317*w\317\356VOW\376\001s\337\351\347";
-    PyObject *data = __Pyx_DecompressString(cstring, 1375, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1267 bytes) */
+const char* const cstring = "x\332\225U\317o\033E\024\026\022\207\340\206\003\264\022\034\220\230\010UT\250\335`@\242X\010\3448n\260p\022\307vA\025\252F\343\335\261=dvf33k\307\377A\216>\372\230c\217=\372\330c\217>\372\330?\205ofm')M\021\2213;\373\346\275\357\275\371\336\217-\225J\325?\252\215fu\257Y'\335\343\343f\247R*\225\366\353\335z\255[\337'\215\243n\375\250[!%\202\277}\356\270I\205\342\226\270!'\330\2114OI\3142\326\023R8\201\003\246\022\342\264\226\226\030~\226\013\303\023\322\327&\350{\001\267.\nXO\355\nE(\200*&I\225\017\204%\315\346!\354I\312\262\215M\000\271\341\004\n\376\220\305.g2\300\261\021\023\222\365$\3378\007\030\200a\331\233\004\345\204\217\270\324\0317\205\377\2721\010+\311\215P\003R[\203O\302\035c'\264\252\220'\200\344\3766\260\365\302\0331T\310A\373\370\204T[\rr\312'\004\221+\355Hf\364H$<\211\232l\302\r)W\336\tMj:\315$\336\"R\225R\217\341\244\353\243\256\220\215Y;W\352\266\310\242(:\3621\331\330\210\314\013\216\264\342\245v\375\344i\243\215\224\325\252\255\352^\243\331\3506\352\035\000qfu\200\362i\030\017\003\031vM\323\030\014\021\313%\200\021\204\317\235\306\261Y\035\360\363X\346\3766\335\241\177\001\335D\261\024\374\353~\240\264\300pC\346\010\3638\316\210\330\311\tQ<\346\32623\371W\352\237v\352m\322j\037\037\266PS\317t\036\354\274B\221\374k\267=d\212\r|\262\240e\310\337\272\347)F*\270\002f\\\030\265\220\274X\200I\037P\023\027u^4B\326\006<\030\222\261\220\222\3648\031\210\021W\301&\267\334|mC\325)\367\360\366\032{\030\330`D\242\214<\374[M\022\225\332\334\345F\221\343\243\346\263\200\362\016f\372F\247\305\355n\032\027\240\357\341-*5\372\250\247\025\214\327\331\034=D\270\3011S\204\247\031\230\362`\321#R!\321\257\314\263\030e,>\005w6\2125ny\356\336\222J_c\253G9\3521\313\337\253\200\"\340\241\312lP\333]\253\355\026j\305\243\274k]\020n(\234\320\242i\264\211\262I\"\254\357M\256\374:\210\205-v\211\017\375\257\032\223\241s\237\2077\220\361\034]\252\230\330\035d\356\221\266\366\321w\337\366\366\020\345\241N\270\\+_U\312\376\312M\307\007p\2138\242\024\263\312Qz\3339\372\326\363\373""\037\307\321\317R\307L\332_\242\001w\324'\207\372\254\377\177+\337\273WVmns\351j(\207\003\243\317\352\347<\316=\337\265\"{O\004\227\211\2375\024\263\206\376^\177v}O\253\365\203F\347\267<e\352\320\327\307\200\207\tRn\025\256\321\366a\316\025\302\020\225\237\025\224\266&\347\370\337G\331\321#\370h\363~g\202q\231\256@B\246)\346\332{+\243Hy\364\216\2243\241F\372\224\263b\270\205;[J\231\302\210d\016\3567{_Vx\311Dpf'hg\215\2625\032\014\3403\263\231\352\033\2101\363i\364E{\275Yc\tm\244\230:\303b\336C\270\261\324P\321\241\313Wm\220\360^>\27065)MtL)\252r$\014X\361D]\025{_\310\360\371X{\356\347\n\312\310 ~M=\300h\272\221\315\033\005\261\256\266b\310PP\271\271\222\000\311V25\210\207 \311\313y\224\026\244_\023\017P\007\005\311R\2462x\363+\322Ii\352\025\260\236\303\337)Wvm\r\031w,\226\314\372\255\357\225\260P\221\204\327\\\006\336S\243)b2\302\033\024\261\256V0\244m\2463J3\3033\314\034\277\tU\204\007\006\r\272\230)'@\302\031>\272\205\221\t\037\227\325p7\241\214\213\351\204OJ\037M\016\327\026\304\024\312\330%\274\317\240\003]\033\312\215\026\320\016[|\230\031,\241\347\200\205uh\364\3303\272\241x\2256\353&\031\210\310\325\251\322c\345\307\371\ne\304\244H\256\222`\361\236\363\260\330\261pC\n\257y\354]$\024\271\310r\267\330\"\227\037,\267\357N\177\234\355\314\276\237\r/\007/N^\304/\277\230\237\274u\242_\374\371\262\372\2623\277\363\252\274\370\360\301\342\301\343y\351\325\316rk{\261\375\345\354\354\315\326\275\351\336t8K.w\026_\3754\277;\337\233\017_%\257w^\227\227[w.~\2708[n\177:\375fV\235\235\274\331\332\2768\230>\236\225\275dg\271}oZ]n\177>\203\243\317\246g\313\217\340\362\362\023\257\003\351\307\213\322\375\305\375\312|\347\037\210\207\244?";
+    PyObject *data = __Pyx_DecompressString(cstring, 1267, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (2655 bytes) */
-const char* const bytes = "\n\n\nAVAILABLE TOOLS:\n\n\nDETECTED INTENT: \n    Determines the minimum capabilities and tools required for the request.\n    Uses the internal Aegis LLM to map the required capabilities to the actual\n    available tools registered by the developer.\n    Error during Capability Detection: Failed to detect capabilities: GROQ API key is not provided.Layer 1: Capability Detection Complete. Allowed Tools: Layer 1: Running Capability Detection...No descriptionNoneNote that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.\nREQUIRED CAPABILITIES: Reasoning for why these tools were selected and others were excluded.The exact names of the tools that are strictly necessary for the request.USER PROMPT: You are the Aegis Capability Manager.\nYour job is to enforce the Principle of Least Privilege.\nYou will be given the user's intent, the required capabilities, and a list of AVAILABLE TOOLS.\nReturn ONLY the names of the tools from the AVAILABLE TOOLS list that are strictly necessary.\nIf no tools are necessary, return an empty list.- : .?add_noteaegis.packages.contextaegis.packages.layers.layer1.baseaegis.packages.layers.layer1.exceptionsaegis/packages/layers/layer1/stages/capability_detector.pydisableenablegcisenabledlist[Callable]list[str]llama-3.3-70b-versatileBaseModelCallableCapabilityDetectorStageCapabilityDetectorStage.__init__CapabilityDetectorStage.processCapabilityDetectorStage.process.<locals>.get_tool_nameCapabilityDetectorStage.process.<locals>.get_tool_descCapabilityResultChatGroqExecutionContextFieldGROQ_API_KEYGROQ_API_KEY_AEGISHumanMessageLayer1ProcessingErrorLayer1StageNone__Pyx_PyDict_NextRefSystemMessageaegis_keyaegis.packages.layers.layer1.stages.capability_detectorainvokeallowed_tools__annotate____annotations__api_keyasyncio.coroutinesavailable_tools__await__basecapabilitiescline_in_tracebackclosecontentcontextdebugdescription__doc__""eenvironerrorexceptionsfiltered_tools__func__getgetLoggerget_tool_descget_tool_name__init__intent_is_coroutineitemslangchain_core.messageslangchain_groqlayer1llmloggerlogging__main__max_tokensmessages__metaclass__modelmodel_id__module____mro_entries__name__name__nextospop__prepare__processpromptpydantic__qualname__reasonrequestresultreturnselfsend__set_name__setdefaultstrsystem_promptttemperature__test__throwtooltool_descriptionstypingunknownuser_promptvalid_tool_namesvaluevalueswith_structured_output\320\010 \240\001\330\014\023\2207\230!\2303\230h\240g\250Q\250c\260\034\270Q\320\010 \240\001\330\014\023\2207\230!\2303\230o\250W\260A\260S\270\013\3001\320\004(\320(8\270\n\300!\330\010\014\320\014\037\230q\340\010\024\220B\220h\230d\240!\320#9\270\023\270B\270h\300d\310!\3101\330\010\013\2104\210q\330\014\022\220*\230A\230Q\340\010\014\210G\2208\2301\330\014\022\220!\330\014\024\220A\330\014\030\230\001\330\014\027\220q\330\t \240\001\240\021\340\010\014\210A\330\014\r\320\n%\320%:\270!";
+    #else /* compression: none (2463 bytes) */
+const char* const bytes = "\n\n\nAVAILABLE TOOLS:\n\n\nDETECTED INTENT: \n    Determines the minimum capabilities and tools required for the request.\n    Uses the internal Aegis LLM to map the required capabilities to the actual\n    available tools registered by the developer.\n    Error during Capability Detection: Failed to detect capabilities: GROQ API key is not provided.Layer 1: Capability Detection Complete. Allowed Tools: Layer 1: Running Capability Detection...No descriptionNone\nREQUIRED CAPABILITIES: Reasoning for why these tools were selected and others were excluded.The exact names of the tools that are strictly necessary for the request.USER PROMPT: You are the Aegis Capability Manager.\nYour job is to enforce the Principle of Least Privilege.\nYou will be given the user's intent, the required capabilities, and a list of AVAILABLE TOOLS.\nReturn ONLY the names of the tools from the AVAILABLE TOOLS list that are strictly necessary.\nIf no tools are necessary, return an empty list.- : .?aegis.packages.contextaegis.packages.layers.layer1.baseaegis.packages.layers.layer1.exceptionsaegis/packages/layers/layer1/stages/capability_detector.pydisableenablegcisenabledlist[Callable]list[str]openai/gpt-oss-20bBaseModelCallableCapabilityDetectorStageCapabilityDetectorStage.__init__CapabilityDetectorStage.processCapabilityDetectorStage.process.<locals>.get_tool_nameCapabilityDetectorStage.process.<locals>.get_tool_descCapabilityResultChatGroqExecutionContextFieldGROQ_API_KEYGROQ_API_KEY_AEGISHumanMessageLayer1ProcessingErrorLayer1StageNone__Pyx_PyDict_NextRefSystemMessageaegis_keyaegis.packages.layers.layer1.stages.capability_detectorainvokeallowed_tools__annotate____annotations__api_keyasyncio.coroutinesavailable_tools__await__basecapabilitiescline_in_tracebackclosecontentcontextdebugdescription__doc__eenvironerrorexceptionsfiltered_tools__func__getgetLoggerget_tool_descget_tool_name__init__intent_is_coroutineitemslangchain_core.messageslangchain_groqlayer1llmloggerlogging__main__max_tokens""messages__metaclass__modelmodel_id__module____mro_entries__name__name__nextospop__prepare__processpromptpydantic__qualname__reasonrequestresultreturnselfsend__set_name__setdefaultstrsystem_promptttemperature__test__throwtooltool_descriptionstypingunknownuser_promptvalid_tool_namesvaluevalueswith_structured_output\320\010 \240\001\330\014\023\2207\230!\2303\230h\240g\250Q\250c\260\034\270Q\320\010 \240\001\330\014\023\2207\230!\2303\230o\250W\260A\260S\270\013\3001\320\004(\320(8\270\n\300!\330\010\014\320\014\037\230q\340\010\024\220B\220h\230d\240!\320#9\270\023\270B\270h\300d\310!\3101\330\010\013\2104\210q\330\014\022\220*\230A\230Q\340\010\014\210G\2208\2301\330\014\022\220!\330\014\024\220A\330\014\030\230\001\330\014\027\220q\330\t \240\001\240\021\340\010\014\210A\330\014\r\320\n%\320%:\270!";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
     PyObject **stringtab = __pyx_mstate->__pyx_string_tab;
     Py_ssize_t pos = 0;
-    for (int i = 0; i < 132; i++) {
+    for (int i = 0; i < 130; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyUnicode_DecodeUTF8(bytes + pos, bytes_length, NULL);
-      if (likely(string) && i >= 33) PyUnicode_InternInPlace(&string);
+      if (likely(string) && i >= 31) PyUnicode_InternInPlace(&string);
       if (unlikely(!string)) {
         Py_XDECREF(data);
         __PYX_ERR(0, 1, __pyx_L1_error)
@@ -5784,7 +5758,7 @@ const char* const bytes = "\n\n\nAVAILABLE TOOLS:\n\n\nDETECTED INTENT: \n    De
       stringtab[i] = string;
       pos += bytes_length;
     }
-    for (int i = 132; i < 136; i++) {
+    for (int i = 130; i < 134; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyBytes_FromStringAndSize(bytes + pos, bytes_length);
       stringtab[i] = string;
@@ -5795,14 +5769,14 @@ const char* const bytes = "\n\n\nAVAILABLE TOOLS:\n\n\nDETECTED INTENT: \n    De
       }
     }
     Py_XDECREF(data);
-    for (Py_ssize_t i = 0; i < 136; i++) {
+    for (Py_ssize_t i = 0; i < 134; i++) {
       if (unlikely(PyObject_Hash(stringtab[i]) == -1)) {
         __PYX_ERR(0, 1, __pyx_L1_error)
       }
     }
     #if CYTHON_IMMORTAL_CONSTANTS
     {
-      PyObject **table = stringtab + 132;
+      PyObject **table = stringtab + 130;
       for (Py_ssize_t i=0; i<4; ++i) {
         #if PY_VERSION_HEX >= 0x030F0000
         PyUnstable_SetImmortal(table[i]);
@@ -7045,54 +7019,6 @@ static void __Pyx_RaiseArgtupleInvalid(
                  (num_expected == 1) ? "" : "s", num_found);
 }
 
-/* ArgTypeTestFunc (used by ArgTypeTest) */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact)
-{
-    __Pyx_TypeName type_name;
-    __Pyx_TypeName obj_type_name;
-    PyObject *extra_info = __pyx_mstate_global->__pyx_empty_unicode;
-    int from_annotation_subclass = 0;
-    if (unlikely(!type)) {
-        PyErr_SetString(PyExc_SystemError, "Missing type object");
-        return 0;
-    }
-    else if (!exact) {
-        if (likely(__Pyx_TypeCheck(obj, type))) return 1;
-    } else if (exact == 2) {
-        if (__Pyx_TypeCheck(obj, type)) {
-            from_annotation_subclass = 1;
-            extra_info = __pyx_mstate_global->__pyx_kp_u_Note_that_Cython_is_deliberately;
-        }
-    }
-    type_name = __Pyx_PyType_GetFullyQualifiedName(type);
-    obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError,
-        "Argument '%.200s' has incorrect type (expected " __Pyx_FMT_TYPENAME
-        ", got " __Pyx_FMT_TYPENAME ")"
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        "%s%U"
-#endif
-        , name, type_name, obj_type_name
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        , (from_annotation_subclass ? ". " : ""), extra_info
-#endif
-        );
-#if __PYX_LIMITED_VERSION_HEX >= 0x030C0000
-    if (exact == 2 && from_annotation_subclass) {
-        PyObject *res;
-        PyObject *vargs[2];
-        vargs[0] = PyErr_GetRaisedException();
-        vargs[1] = extra_info;
-        res = PyObject_VectorcallMethod(__pyx_mstate_global->__pyx_kp_u_add_note, vargs, 2, NULL);
-        Py_XDECREF(res);
-        PyErr_SetRaisedException(vargs[0]);
-    }
-#endif
-    __Pyx_DECREF_TypeName(type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
-}
-
 /* PyObjectSetAttrStr */
 #if CYTHON_USE_TYPE_SLOTS
 static CYTHON_INLINE int __Pyx_PyObject_SetAttrStr(PyObject* obj, PyObject* attr_name, PyObject* value) {
@@ -7487,17 +7413,6 @@ static CYTHON_INLINE PyObject *__Pyx_GetAttr3(PyObject *o, PyObject *n, PyObject
     r = PyObject_GetAttr(o, n);
     return (likely(r)) ? r : __Pyx_GetAttr3Default(d);
 #endif
-}
-
-/* RaiseUnexpectedTypeError */
-static int
-__Pyx_RaiseUnexpectedTypeError(const char *expected, PyObject *obj)
-{
-    __Pyx_TypeName obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError, "Expected %s, got " __Pyx_FMT_TYPENAME,
-                 expected, obj_type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
 }
 
 /* dict_setdefault (used by FetchCommonType) */

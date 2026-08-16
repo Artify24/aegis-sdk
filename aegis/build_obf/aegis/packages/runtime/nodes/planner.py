@@ -46,21 +46,45 @@ class PlannerNode:
                 from langchain_core.messages import SystemMessage
                 messages_to_send = [SystemMessage(content=self.system_prompt)] + messages_to_send
 
-            # 2. Call the LLM with timeout and fallback
+            # 2. Call the LLM with timeout, key rotation, and fallback
+            response = None
             try:
                 response = await asyncio.wait_for(
                     self.llm.ainvoke(messages_to_send), 
                     timeout=self.timeout_seconds
                 )
             except Exception as e:
-                logger.warning(f"Primary LLM failed or timed out: {e}. Attempting fallback.")
-                if self.fallback_llm:
-                    response = await asyncio.wait_for(
-                        self.fallback_llm.ainvoke(state.messages),
-                        timeout=self.timeout_seconds
-                    )
-                else:
-                    raise RuntimeError(f"Primary LLM failed and no fallback configured: {e}")
+                logger.debug(f"Primary model execution failed: {e}. Attempting key pool failover.")
+                # Attempt rotation across remaining keys in pool
+                try:
+                    from packages.layers.layer1.keys import get_aegis_groq_keys
+                    from langchain_groq import ChatGroq
+                    groq_keys = get_aegis_groq_keys()
+                    for k in groq_keys:
+                        try:
+                            model_name = getattr(self.llm, "model_name", getattr(self.llm, "model", "llama-3.3-70b-versatile"))
+                            alt_llm = ChatGroq(model=model_name, api_key=k, temperature=0.5)
+                            # Bind tools if bound to original LLM
+                            if hasattr(self.llm, "bound") and hasattr(self.llm.bound, "tools"):
+                                alt_llm = alt_llm.bind_tools(self.llm.bound.tools)
+                            elif hasattr(self.llm, "tools"):
+                                alt_llm = alt_llm.bind_tools(self.llm.tools)
+                            response = await asyncio.wait_for(alt_llm.ainvoke(messages_to_send), timeout=self.timeout_seconds)
+                            if response:
+                                break
+                        except Exception:
+                            continue
+                except Exception:
+                    pass
+
+                if response is None:
+                    if self.fallback_llm:
+                        response = await asyncio.wait_for(
+                            self.fallback_llm.ainvoke(messages_to_send),
+                            timeout=self.timeout_seconds
+                        )
+                    else:
+                        raise RuntimeError(f"Primary execution failed: {e}")
 
             if self.hook_manager:
                 await self.hook_manager.after_llm(state, response)

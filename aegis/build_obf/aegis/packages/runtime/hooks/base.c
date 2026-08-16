@@ -2046,14 +2046,6 @@ static int __Pyx_GetException(PyObject **type, PyObject **value, PyObject **tb);
 /* pep479.proto */
 static void __Pyx_Generator_Replace_StopIteration(int in_async_gen);
 
-/* ArgTypeTestFunc.export */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact);
-
-/* ArgTypeTest.proto */
-#define __Pyx_ArgTypeTest(obj, type, none_allowed, name, exact)\
-    ((likely(__Pyx_IS_TYPE(obj, type) | (none_allowed && (obj == Py_None)))) ? 1 :\
-        __Pyx__ArgTypeTest(obj, type, name, exact))
-
 /* PyObjectDelAttr.proto (used by PyObjectSetAttrStr) */
 #if CYTHON_COMPILING_IN_LIMITED_API && __PYX_LIMITED_VERSION_HEX < 0x030d0000
 #define __Pyx_PyObject_DelAttr(o, n) PyObject_SetAttr(o, n, NULL)
@@ -2820,7 +2812,7 @@ typedef struct {
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_pop;
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_values;
   PyObject *__pyx_codeobj_tab[14];
-  PyObject *__pyx_string_tab[95];
+  PyObject *__pyx_string_tab[93];
 /* #### Code section: module_state_contents ### */
 /* CommonTypesMetaclass.module_state_decls */
 PyTypeObject *__pyx_CommonTypesMetaclassType;
@@ -2938,98 +2930,96 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_kp_u_ __pyx_string_tab[0]
 #define __pyx_kp_u_Interface_for_hooking_into_the __pyx_string_tab[1]
 #define __pyx_kp_u_Manages_and_executes_registered __pyx_string_tab[2]
-#define __pyx_kp_u_Note_that_Cython_is_deliberately __pyx_string_tab[3]
-#define __pyx_kp_u__2 __pyx_string_tab[4]
-#define __pyx_kp_u_add_note __pyx_string_tab[5]
-#define __pyx_kp_u_aegis_packages_context __pyx_string_tab[6]
-#define __pyx_kp_u_aegis_packages_models __pyx_string_tab[7]
-#define __pyx_kp_u_aegis_packages_runtime_hooks_bas_2 __pyx_string_tab[8]
-#define __pyx_kp_u_aegis_packages_runtime_kernel_st __pyx_string_tab[9]
-#define __pyx_kp_u_dict_str_Any __pyx_string_tab[10]
-#define __pyx_kp_u_disable __pyx_string_tab[11]
-#define __pyx_kp_u_enable __pyx_string_tab[12]
-#define __pyx_kp_u_gc __pyx_string_tab[13]
-#define __pyx_kp_u_isenabled __pyx_string_tab[14]
-#define __pyx_n_u_Any __pyx_string_tab[15]
-#define __pyx_n_u_ExecutionContext __pyx_string_tab[16]
-#define __pyx_n_u_ExecutionResult __pyx_string_tab[17]
-#define __pyx_n_u_HookManager __pyx_string_tab[18]
-#define __pyx_n_u_HookManager___init __pyx_string_tab[19]
-#define __pyx_n_u_HookManager_after_execution __pyx_string_tab[20]
-#define __pyx_n_u_HookManager_after_llm __pyx_string_tab[21]
-#define __pyx_n_u_HookManager_after_tool __pyx_string_tab[22]
-#define __pyx_n_u_HookManager_before_execution __pyx_string_tab[23]
-#define __pyx_n_u_HookManager_before_llm __pyx_string_tab[24]
-#define __pyx_n_u_HookManager_before_tool __pyx_string_tab[25]
-#define __pyx_n_u_HookManager_register __pyx_string_tab[26]
-#define __pyx_n_u_None __pyx_string_tab[27]
-#define __pyx_n_u_Protocol __pyx_string_tab[28]
-#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[29]
-#define __pyx_n_u_RuntimeHook __pyx_string_tab[30]
-#define __pyx_n_u_RuntimeHook_after_execution __pyx_string_tab[31]
-#define __pyx_n_u_RuntimeHook_after_llm __pyx_string_tab[32]
-#define __pyx_n_u_RuntimeHook_after_tool __pyx_string_tab[33]
-#define __pyx_n_u_RuntimeHook_before_execution __pyx_string_tab[34]
-#define __pyx_n_u_RuntimeHook_before_llm __pyx_string_tab[35]
-#define __pyx_n_u_RuntimeHook_before_tool __pyx_string_tab[36]
-#define __pyx_n_u_State __pyx_string_tab[37]
-#define __pyx_n_u_aegis_packages_runtime_hooks_bas __pyx_string_tab[38]
-#define __pyx_n_u_after_execution __pyx_string_tab[39]
-#define __pyx_n_u_after_llm __pyx_string_tab[40]
-#define __pyx_n_u_after_tool __pyx_string_tab[41]
-#define __pyx_n_u_annotate __pyx_string_tab[42]
-#define __pyx_n_u_append __pyx_string_tab[43]
-#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[44]
-#define __pyx_n_u_await __pyx_string_tab[45]
-#define __pyx_n_u_before_execution __pyx_string_tab[46]
-#define __pyx_n_u_before_llm __pyx_string_tab[47]
-#define __pyx_n_u_before_tool __pyx_string_tab[48]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[49]
-#define __pyx_n_u_close __pyx_string_tab[50]
-#define __pyx_n_u_context __pyx_string_tab[51]
-#define __pyx_n_u_doc __pyx_string_tab[52]
-#define __pyx_n_u_func __pyx_string_tab[53]
-#define __pyx_n_u_hook __pyx_string_tab[54]
-#define __pyx_n_u_hooks __pyx_string_tab[55]
-#define __pyx_n_u_init __pyx_string_tab[56]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[57]
-#define __pyx_n_u_items __pyx_string_tab[58]
-#define __pyx_n_u_kernel_state __pyx_string_tab[59]
-#define __pyx_n_u_main __pyx_string_tab[60]
-#define __pyx_n_u_metaclass __pyx_string_tab[61]
-#define __pyx_n_u_models __pyx_string_tab[62]
-#define __pyx_n_u_module __pyx_string_tab[63]
-#define __pyx_n_u_mro_entries __pyx_string_tab[64]
-#define __pyx_n_u_name __pyx_string_tab[65]
-#define __pyx_n_u_next __pyx_string_tab[66]
-#define __pyx_n_u_pop __pyx_string_tab[67]
-#define __pyx_n_u_prepare __pyx_string_tab[68]
-#define __pyx_n_u_qualname __pyx_string_tab[69]
-#define __pyx_n_u_register __pyx_string_tab[70]
-#define __pyx_n_u_response __pyx_string_tab[71]
-#define __pyx_n_u_result __pyx_string_tab[72]
-#define __pyx_n_u_return __pyx_string_tab[73]
-#define __pyx_n_u_runtime_checkable __pyx_string_tab[74]
-#define __pyx_n_u_self __pyx_string_tab[75]
-#define __pyx_n_u_send __pyx_string_tab[76]
-#define __pyx_n_u_set_name __pyx_string_tab[77]
-#define __pyx_n_u_setdefault __pyx_string_tab[78]
-#define __pyx_n_u_state __pyx_string_tab[79]
-#define __pyx_n_u_test __pyx_string_tab[80]
-#define __pyx_n_u_throw __pyx_string_tab[81]
-#define __pyx_n_u_tool_call __pyx_string_tab[82]
-#define __pyx_n_u_tool_result __pyx_string_tab[83]
-#define __pyx_n_u_typing __pyx_string_tab[84]
-#define __pyx_n_u_value __pyx_string_tab[85]
-#define __pyx_n_u_values __pyx_string_tab[86]
-#define __pyx_kp_b_iso88591_6ha __pyx_string_tab[87]
-#define __pyx_kp_b_iso88591_A __pyx_string_tab[88]
-#define __pyx_kp_b_iso88591_C1 __pyx_string_tab[89]
-#define __pyx_kp_b_iso88591_GG __pyx_string_tab[90]
-#define __pyx_kp_b_iso88591_HA __pyx_string_tab[91]
-#define __pyx_kp_b_iso88591_Q_G7_1 __pyx_string_tab[92]
-#define __pyx_kp_b_iso88591_a __pyx_string_tab[93]
-#define __pyx_kp_b_iso88591_j __pyx_string_tab[94]
+#define __pyx_kp_u__2 __pyx_string_tab[3]
+#define __pyx_kp_u_aegis_packages_context __pyx_string_tab[4]
+#define __pyx_kp_u_aegis_packages_models __pyx_string_tab[5]
+#define __pyx_kp_u_aegis_packages_runtime_hooks_bas_2 __pyx_string_tab[6]
+#define __pyx_kp_u_aegis_packages_runtime_kernel_st __pyx_string_tab[7]
+#define __pyx_kp_u_dict_str_Any __pyx_string_tab[8]
+#define __pyx_kp_u_disable __pyx_string_tab[9]
+#define __pyx_kp_u_enable __pyx_string_tab[10]
+#define __pyx_kp_u_gc __pyx_string_tab[11]
+#define __pyx_kp_u_isenabled __pyx_string_tab[12]
+#define __pyx_n_u_Any __pyx_string_tab[13]
+#define __pyx_n_u_ExecutionContext __pyx_string_tab[14]
+#define __pyx_n_u_ExecutionResult __pyx_string_tab[15]
+#define __pyx_n_u_HookManager __pyx_string_tab[16]
+#define __pyx_n_u_HookManager___init __pyx_string_tab[17]
+#define __pyx_n_u_HookManager_after_execution __pyx_string_tab[18]
+#define __pyx_n_u_HookManager_after_llm __pyx_string_tab[19]
+#define __pyx_n_u_HookManager_after_tool __pyx_string_tab[20]
+#define __pyx_n_u_HookManager_before_execution __pyx_string_tab[21]
+#define __pyx_n_u_HookManager_before_llm __pyx_string_tab[22]
+#define __pyx_n_u_HookManager_before_tool __pyx_string_tab[23]
+#define __pyx_n_u_HookManager_register __pyx_string_tab[24]
+#define __pyx_n_u_None __pyx_string_tab[25]
+#define __pyx_n_u_Protocol __pyx_string_tab[26]
+#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[27]
+#define __pyx_n_u_RuntimeHook __pyx_string_tab[28]
+#define __pyx_n_u_RuntimeHook_after_execution __pyx_string_tab[29]
+#define __pyx_n_u_RuntimeHook_after_llm __pyx_string_tab[30]
+#define __pyx_n_u_RuntimeHook_after_tool __pyx_string_tab[31]
+#define __pyx_n_u_RuntimeHook_before_execution __pyx_string_tab[32]
+#define __pyx_n_u_RuntimeHook_before_llm __pyx_string_tab[33]
+#define __pyx_n_u_RuntimeHook_before_tool __pyx_string_tab[34]
+#define __pyx_n_u_State __pyx_string_tab[35]
+#define __pyx_n_u_aegis_packages_runtime_hooks_bas __pyx_string_tab[36]
+#define __pyx_n_u_after_execution __pyx_string_tab[37]
+#define __pyx_n_u_after_llm __pyx_string_tab[38]
+#define __pyx_n_u_after_tool __pyx_string_tab[39]
+#define __pyx_n_u_annotate __pyx_string_tab[40]
+#define __pyx_n_u_append __pyx_string_tab[41]
+#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[42]
+#define __pyx_n_u_await __pyx_string_tab[43]
+#define __pyx_n_u_before_execution __pyx_string_tab[44]
+#define __pyx_n_u_before_llm __pyx_string_tab[45]
+#define __pyx_n_u_before_tool __pyx_string_tab[46]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[47]
+#define __pyx_n_u_close __pyx_string_tab[48]
+#define __pyx_n_u_context __pyx_string_tab[49]
+#define __pyx_n_u_doc __pyx_string_tab[50]
+#define __pyx_n_u_func __pyx_string_tab[51]
+#define __pyx_n_u_hook __pyx_string_tab[52]
+#define __pyx_n_u_hooks __pyx_string_tab[53]
+#define __pyx_n_u_init __pyx_string_tab[54]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[55]
+#define __pyx_n_u_items __pyx_string_tab[56]
+#define __pyx_n_u_kernel_state __pyx_string_tab[57]
+#define __pyx_n_u_main __pyx_string_tab[58]
+#define __pyx_n_u_metaclass __pyx_string_tab[59]
+#define __pyx_n_u_models __pyx_string_tab[60]
+#define __pyx_n_u_module __pyx_string_tab[61]
+#define __pyx_n_u_mro_entries __pyx_string_tab[62]
+#define __pyx_n_u_name __pyx_string_tab[63]
+#define __pyx_n_u_next __pyx_string_tab[64]
+#define __pyx_n_u_pop __pyx_string_tab[65]
+#define __pyx_n_u_prepare __pyx_string_tab[66]
+#define __pyx_n_u_qualname __pyx_string_tab[67]
+#define __pyx_n_u_register __pyx_string_tab[68]
+#define __pyx_n_u_response __pyx_string_tab[69]
+#define __pyx_n_u_result __pyx_string_tab[70]
+#define __pyx_n_u_return __pyx_string_tab[71]
+#define __pyx_n_u_runtime_checkable __pyx_string_tab[72]
+#define __pyx_n_u_self __pyx_string_tab[73]
+#define __pyx_n_u_send __pyx_string_tab[74]
+#define __pyx_n_u_set_name __pyx_string_tab[75]
+#define __pyx_n_u_setdefault __pyx_string_tab[76]
+#define __pyx_n_u_state __pyx_string_tab[77]
+#define __pyx_n_u_test __pyx_string_tab[78]
+#define __pyx_n_u_throw __pyx_string_tab[79]
+#define __pyx_n_u_tool_call __pyx_string_tab[80]
+#define __pyx_n_u_tool_result __pyx_string_tab[81]
+#define __pyx_n_u_typing __pyx_string_tab[82]
+#define __pyx_n_u_value __pyx_string_tab[83]
+#define __pyx_n_u_values __pyx_string_tab[84]
+#define __pyx_kp_b_iso88591_6ha __pyx_string_tab[85]
+#define __pyx_kp_b_iso88591_A __pyx_string_tab[86]
+#define __pyx_kp_b_iso88591_C1 __pyx_string_tab[87]
+#define __pyx_kp_b_iso88591_GG __pyx_string_tab[88]
+#define __pyx_kp_b_iso88591_HA __pyx_string_tab[89]
+#define __pyx_kp_b_iso88591_Q_G7_1 __pyx_string_tab[90]
+#define __pyx_kp_b_iso88591_a __pyx_string_tab[91]
+#define __pyx_kp_b_iso88591_j __pyx_string_tab[92]
 /* #### Code section: module_state_clear ### */
 #if CYTHON_USE_MODULE_STATE
 static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
@@ -3069,7 +3059,7 @@ static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
   Py_CLEAR(clear_module_state->__pyx_ptype_5aegis_8packages_7runtime_5hooks_4base___pyx_scope_struct_11_after_execution);
   Py_CLEAR(clear_module_state->__pyx_type_5aegis_8packages_7runtime_5hooks_4base___pyx_scope_struct_11_after_execution);
   for (int i=0; i<14; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<95; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<93; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
 /* #### Code section: module_state_clear_contents ### */
 /* CommonTypesMetaclass.module_state_clear */
 Py_CLEAR(clear_module_state->__pyx_CommonTypesMetaclassType);
@@ -3121,7 +3111,7 @@ static CYTHON_SMALL_CODE int __pyx_m_traverse(PyObject *m, visitproc visit, void
   Py_VISIT(traverse_module_state->__pyx_ptype_5aegis_8packages_7runtime_5hooks_4base___pyx_scope_struct_11_after_execution);
   Py_VISIT(traverse_module_state->__pyx_type_5aegis_8packages_7runtime_5hooks_4base___pyx_scope_struct_11_after_execution);
   for (int i=0; i<14; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<95; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<93; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
 /* #### Code section: module_state_traverse_contents ### */
 /* CommonTypesMetaclass.module_state_traverse */
 Py_VISIT(traverse_module_state->__pyx_CommonTypesMetaclassType);
@@ -3777,7 +3767,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 23, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
-    __pyx_v_tool_call = ((PyObject*)values[1]);
+    __pyx_v_tool_call = values[1];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -3792,22 +3782,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_tool_call), (&PyDict_Type), 0, "tool_call", 2))) __PYX_ERR(0, 23, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_7runtime_5hooks_4base_11RuntimeHook_9before_tool(__pyx_self, __pyx_v_self, __pyx_v_tool_call);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
@@ -5660,7 +5640,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       if (!CYTHON_ASSUME_SAFE_MACROS && unlikely(!values[1])) __PYX_ERR(0, 62, __pyx_L3_error)
     }
     __pyx_v_self = values[0];
-    __pyx_v_tool_call = ((PyObject*)values[1]);
+    __pyx_v_tool_call = values[1];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -5675,22 +5655,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_tool_call), (&PyDict_Type), 0, "tool_call", 2))) __PYX_ERR(0, 62, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_7runtime_5hooks_4base_11HookManager_13before_tool(__pyx_self, __pyx_v_self, __pyx_v_tool_call);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
@@ -9782,34 +9752,34 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 8; } index[] = {{1},{65},{56},{179},{1},{8},{22},{21},{36},{35},{14},{7},{6},{2},{9},{3},{16},{15},{11},{20},{27},{21},{22},{28},{22},{23},{20},{4},{8},{20},{11},{27},{21},{22},{28},{22},{23},{5},{33},{15},{9},{10},{12},{6},{18},{9},{16},{10},{11},{18},{5},{7},{7},{8},{4},{6},{8},{13},{5},{12},{8},{13},{6},{10},{15},{8},{4},{3},{11},{12},{8},{8},{6},{6},{17},{4},{4},{12},{10},{5},{8},{5},{9},{11},{6},{5},{6},{10},{10},{8},{12},{7},{19},{8},{7}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (800 bytes) */
-const char* const cstring = "BZh91AY&SY\360%6^\000\0002\177\377dT \002c\257\245\301\257\343x\016\277\377\377\340@@@@@@@@@\000@@@\000@\002\312\213\215%\013\r\022\247\224\366\246\246\032\217\023\322OMA\243M\030L!\221\350F\207\352\232\017M\251\352\203M\020\3214#%?S\325?H\231\014\2004\000\006\200\003OQ\240q\223&\206#\023F\001\030\t\204\001\200\232h\323#@0\222S\010eS\362\006\232\246\365=\032\246@\000\030@\310\000dmF\211\003\001\n\030\326\331\017\033\204O\206#\211\360\n\250\036AK\330\376\305\363\316\211g}g\251(\372z\245\301\217:\211\275\317\006w\257\363f\002\354x!\013\217\241\270\232\336\033\302\305\307\320\222`\252L\315\020:\020@\334@XJ\0341]\270\273\273\031-\371\243\264wi\227\201\331\255\034\316H\313\021\002Wn\274\372*\255\222\354W\265\324@\r,_L^!\347Z\032\325W\215\265K\327\362\306\241!\320\241\025\325\007\342\267\365\214\244\254\3029\263\305A\334w\310x\2016\223rg\002Im\212\250\312I*\216fD\310\021\211$\332\2243\3065A\371\257\262\212p\263Pb*FJ\010U \206ra\366`x\250X!0\217)\305\0205\024\211\214\202\216D\264Y\324\250A\207L\320\305\373\267\006\255\261\245\343Q\3137\245q\266\355\225\306\3117a8\024\306M\255\247\252\332\310\321\272O\274\331\244\253\034\371<f\002\307a\021\351\232\204\366\023\210SU\017\376\360\240\305\331\347\\\250\352\325\274\201\337\235h\255R\314YJ\254\265\323l\256\2528\240a\0264[|h2\227d\032[\252\217\255G\005\006\361f\333xG\334E\233wcC}\025\000\277$\003\275A\356I2\n$\030\261eF\\\016\177\246{\377\274\303\265DJ\332\236\343\014\007\226[\004\023v\002\203\240\345\234\226\212\233\256\364\005)o\\\344@`\036\231\263\342\017-}\341+\200B\321\n\371\305Q\204\031\004\214@H!\316\025+(\325d\241\010*\013\004\020yB|r\016!:\234\201\231A!\200hKB\226 G\247\010\330\214\3716\305eb\026\226\014\252A\267\017\344N\240\010\212@C\204D\013\356+l\327\262\273\246\007W\245\205\256\233\367\351\2456\326\311\024@\t\223 \0314\2533[\243\n)\004i\237\226\243z6\n\2141\205\344\032\340\334D\221\000\010UTV\312\000\214E\262\206tqn\003[\320\003}\306\304\345\232E$I\344\274\350\035\026\330\205\324\303\240\254\014\320\224\223\307Z\000u""\234\260d\271\006\214\310\022\370\200,\"\216#WA\3135\325Ue\224\330_Ii\227]e'o\201\306f\321\212<\t4\255\230\300[\336\327(k\207\033\014\3103eq\332\234\021\327.\247\253{\346\247\367\372\215\263\345\303N\006X\307\014\014i\357\206\215\253\203\"\262Vo\370\273\222)\302\204\207\201)\262\360";
-    PyObject *data = __Pyx_DecompressString(cstring, 800, 2);
+    const struct { const unsigned int length: 7; } index[] = {{1},{65},{56},{1},{22},{21},{36},{35},{14},{7},{6},{2},{9},{3},{16},{15},{11},{20},{27},{21},{22},{28},{22},{23},{20},{4},{8},{20},{11},{27},{21},{22},{28},{22},{23},{5},{33},{15},{9},{10},{12},{6},{18},{9},{16},{10},{11},{18},{5},{7},{7},{8},{4},{6},{8},{13},{5},{12},{8},{13},{6},{10},{15},{8},{4},{3},{11},{12},{8},{8},{6},{6},{17},{4},{4},{12},{10},{5},{8},{5},{9},{11},{6},{5},{6},{10},{10},{8},{12},{7},{19},{8},{7}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (686 bytes) */
+const char* const cstring = "BZh91AY&SY_\203\370\333\000\000$\177\377dT \002c/\241\201\256\343x\016\277\377\377\340@@@@@@@@@\000@@@\000@\002mK\200\0104*z&\323SQ\346\224\375D\014\232\000\320=@\304\0324\365\031=Oj\237\252\034d\311\246\230L\214\201\201\030\2320F\020h\323\000\002\rO(\022d\231\032z\214\203\010\030L\203 \320\311\246@\311\210$\223A\002d#\323$\323B\000h\000\000\000d\321\244\200s\220\261\360\203\212\352\210\245\017FJ\001^\003\276\376\237\013\232O)\251G\357k\026\034\210\263UU\t8_\001\220\222\\\221$\251`\023\001r\031D\211\304M\267\227]\252\263\324<\237\325\357Z5\271\374\315\004\356%\352\300\210\213\217\035\033\244\001\310\270\220E\032\356\232\326\211]\311\243\361\321;\003\035\255\006(\246\017\231\251W0\202kC\347l^\201\375<DE\340H\3306\324\356$\226\357\244\306\242IL\211dH\016q$\321\022\030\324|\314\037R\370\232\033\322\323\r\"c\016@B\361\004{mx\214\276\001\014t\212(\033W\332A\321\3007-$\243\023\030m\200\333\0318\320\361\325\024\263\277*\245em\3248\213\030c\t\217\374\243\365m\300\271\215\314\005\217\276\322)\232\n,'\224\351\016D\030\316\2727NY\240\177\256\304QhV\320\256\032\333\213]3A4\2116C;26Y\242\222\302\007%x\263\277\035\302\247\355\2130\243]H \273R\016\355\"\351&A\n\263\266\243v\367\227>\317\306\027\311\013E\035\315\231D\273D\200\310Q\266.\260,\323\327\310\200\232Yp:$0\021f\313pF\370\350\025\232\204\317\"\221e\022\010\223d\t\323e\033Z\024\264R Bb#I\306\256i\320\215F#Q\202Zc.\206U\241N\255\346/L_\215T!j`\230\034y\376\244t\000vEX\022\354\010\221\216\273\302\354\203\233]yn\273,\352\333d\253H\032n\201\345\305K.\223\325\006cn]6\0342\260\264\323\252&|\244\010\003\020\204\0245\360\304me\263\216\312\265\030J\215v\246\251s\305I\273w6d\324/\221\013\334\352h\324\211\276\010\033\006\307K\256\010A\t\3045\216\216{\341\242\250<\330\273W[\234\2640k\366\243\274\210\344\247d\030\001\234\253V%Z`\314\200\3038\304\275\206E.\212\277uk\374\257<2[\221\375}\255\235\360?\352l\373\372\236\254\025M\017\361w$S\205\t\005\370?\215\260";
+    PyObject *data = __Pyx_DecompressString(cstring, 686, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (713 bytes) */
-const char* const cstring = "x\332uT\261n\3340\014E\201\016\301!K? \200:\244A\221\234\017\005\202\266S\213C\232&\031\032\\\3231-\004Y\246\357\224\350(W\222\223x\313\330\261c\306\216\0313f\354'x\354\330O)%\373.\206/5`\231&\365\310G\212T2`\364\034\241\007\233\013\t,7\226\315\2149W8e\n\275a~\006l\014S\345\230-\321\25390\255r\220\225\324\220Dl\\>\t\024SpL`\306\340\nd\351\351\307\006\0309\206l\211\r\256]\203;6\036\310\273\360l\257\3623\203\214Bd\240U\nVx\320\025s\336*I\360\260\t\331d\1772\334}\273\033#X8\003\351\035se*\265p\216b\231\234\245\245\322^!\363U\001.aG9\253L\311\020(<\345Q\320\276.\200\362B\346\300\307\004\267\004\242\361\302+\203\234\340\224\374\026\313\224\245 \352\002\002\372\243\320\016\222\367\"\3138m\004\0212K\n!\317C\326\2114T\277+\337\323\316\r\245\343\242r\264P\216\332B\214b!F\251 \257E\325\003\266{\222s\260\010:qD\0142*\305)Ud\207\215\261\372\226)'R\r\200a\235J\345\032)#\333~\254>%\262\327\220Z\376\237\200+\265?\244\270\315a\331\216\230p\256Py\316\273:\221S\3619,\360\253&\255\347\253Jo\214\356jS\240\226\202\307\335\264\266\236\237V\333w\264\350\246c\2030\261\306\033i4\347\223\352\212\336\017T\035~L\331\236@~\322T/@;b?\233U\023\261XU\006\022]m?\233Gl=?\235l\276\204\203\374\317Y7\203\021\372\241GtI\356\201\020\347m\273\002IE\001\230\tW\241T\206\032\321\032B!8\262\\\212p\242}\306\017,;\314\244&\014\265\000\367\226.\201\224\310Im\034\264}\315yf$\247'/\221\276\201j\\\334\242k\270r|\031Zy\230\273n\353r>\027\344\232\2369x\021\347\217\3048\034\361[j\210Fk8 \315| \3179\2129\251\221\302\027\246\340\274\260P\010\0337~/\205n\254\213\226\260\340\n\203\216n\232\320\342\026|i\261-,\2273\240R\323p8\3209\315I\3069M}\353\236\244\014rA\240\226)][\224\217\237Ys\031+-\205\326Qh\\7w\303\205\320%\304\305\325\203\315z\363\365\335\354^\\\217\377\254\255\327\353/o\237\325\203\244N\366~\277\252\007\303zxP\037\234\326\247_\353\301\316\355\341\335\270~\272Qo\014o?\377][\377q\360\363\315\315\363\033\332\265]o\277\273\027\365\340\305\257\263\273'\377\000\347\351,}";
-    PyObject *data = __Pyx_DecompressString(cstring, 713, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (600 bytes) */
+const char* const cstring = "x\332uT\261n\3330\020E\201\016\201\340\245\037\020@\035R\240H,\243K\273\2650\322\302\351\320 uG\2678\320\324\311fM\221*I5\326\226\261c\307\214\035=z\314\330O\340\330\261\237\322\243$;\202\234\0220u\272\343{zw\274s\022\305\264\336+\207&c\034\343L\233x\251\365J\250E,\224\323\261[b<\306\205\260\261)\225\0239\306Rd\310+.1\251\261\365\366\201)\266@\0333\225\306\270F^:z1\001F\304\230\356\261\201\3326\2707,\204\223\202\361U\200&\\\223\210\265\353ys\235\242\264\265s\264s\216Z\266Q\3156\2323\213IQ\365\200\355\231d\205F\241L\254c\016S\301\335\314:s\026\217U\365%\025\226\315%\242\n\373\202\013\333X)\305\336\325)\010\255\316\033Q\373\367)\332R\272\013\372n\223\261\351\230\t\200P\302\001t},\243\002\000\356\360\207!)\363C\247\323Zv\275s\244{\301\207i\332X\217\247\365\366\211vWr\251\025^\031\3554\327\022\340\252Z\323\357-U\007.)\333)f\323\246z\001\3321\373\331\034\206H\305\2413\210\350z\373\331<\020\353\361t\262\371\024.\362?w\335tW\350\207\236\320\275\270{A\000L)\035\310\310*\nT)\263\225\342BS#\032M(\205\226\"\327,\334h_\361\275\312\2162.\tC-\000\316\320$\315I\034\227\332b\333\327\000\251\346@++\025=\203\324z\263\273\256\001aa\377i\3410\267\335\326\005\310\031Q\323\312\3211.\231%`3\034\365\263\224X\007\215\006T\316\210 \036@\261\234\334\212>_\350\002\2400X0S\037\374V2\331Dw-a\320\026ZY\032\327\320\342\006]iT[X\340K\244R\323pX\224\031\315I\n`\321\265\364d\245\2301\002\265Ji\366)\037\2674\372\272\2564gR\326FC\355\252\202\376]\2763Yb\275Y\037\235\370\223\227\333\345\035\273\031\3779\032\370\301\363\315\023\037%>9\377\375\302GC?\234\370\311\314\317>\373\350ls\261\035\373\307\307\376x\270\371\370\367h\360c\362\363\325\355\323[:u\352O_\3371\037=\373\365u\373\350\037\344\023\350\027";
+    PyObject *data = __Pyx_DecompressString(cstring, 600, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (1424 bytes) */
-const char* const bytes = ".\n    Interface for hooking into the Aegis runtime lifecycle.\n    \n    Manages and executes registered runtime hooks.\n    Note that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.?add_noteaegis.packages.contextaegis.packages.modelsaegis/packages/runtime/hooks/base.pyaegis.packages.runtime.kernel.statedict[str, Any]disableenablegcisenabledAnyExecutionContextExecutionResultHookManagerHookManager.__init__HookManager.after_executionHookManager.after_llmHookManager.after_toolHookManager.before_executionHookManager.before_llmHookManager.before_toolHookManager.registerNoneProtocol__Pyx_PyDict_NextRefRuntimeHookRuntimeHook.after_executionRuntimeHook.after_llmRuntimeHook.after_toolRuntimeHook.before_executionRuntimeHook.before_llmRuntimeHook.before_toolStateaegis.packages.runtime.hooks.baseafter_executionafter_llmafter_tool__annotate__appendasyncio.coroutines__await__before_executionbefore_llmbefore_toolcline_in_tracebackclosecontext__doc____func__hook_hooks__init___is_coroutineitemskernel.state__main____metaclass__models__module____mro_entries____name__nextpop__prepare____qualname__registerresponseresultreturnruntime_checkableselfsend__set_name__setdefaultstate__test__throwtool_calltool_resulttypingvaluevalues\320\n%\320%6\260h\270a\200A\330\010\014\320\014)\250\021\320\n.\320.C\3001\320\n-\320-G\320G[\320[\\\320\n,\250H\260A\320\004\035\320\035-\250Q\340\010\014\210G\2207\230!\2301\320\n+\320+>\270a\320\n&\240j\260\001";
+    #else /* compression: none (1237 bytes) */
+const char* const bytes = ".\n    Interface for hooking into the Aegis runtime lifecycle.\n    \n    Manages and executes registered runtime hooks.\n    ?aegis.packages.contextaegis.packages.modelsaegis/packages/runtime/hooks/base.pyaegis.packages.runtime.kernel.statedict[str, Any]disableenablegcisenabledAnyExecutionContextExecutionResultHookManagerHookManager.__init__HookManager.after_executionHookManager.after_llmHookManager.after_toolHookManager.before_executionHookManager.before_llmHookManager.before_toolHookManager.registerNoneProtocol__Pyx_PyDict_NextRefRuntimeHookRuntimeHook.after_executionRuntimeHook.after_llmRuntimeHook.after_toolRuntimeHook.before_executionRuntimeHook.before_llmRuntimeHook.before_toolStateaegis.packages.runtime.hooks.baseafter_executionafter_llmafter_tool__annotate__appendasyncio.coroutines__await__before_executionbefore_llmbefore_toolcline_in_tracebackclosecontext__doc____func__hook_hooks__init___is_coroutineitemskernel.state__main____metaclass__models__module____mro_entries____name__nextpop__prepare____qualname__registerresponseresultreturnruntime_checkableselfsend__set_name__setdefaultstate__test__throwtool_calltool_resulttypingvaluevalues\320\n%\320%6\260h\270a\200A\330\010\014\320\014)\250\021\320\n.\320.C\3001\320\n-\320-G\320G[\320[\\\320\n,\250H\260A\320\004\035\320\035-\250Q\340\010\014\210G\2207\230!\2301\320\n+\320+>\270a\320\n&\240j\260\001";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
     PyObject **stringtab = __pyx_mstate->__pyx_string_tab;
     Py_ssize_t pos = 0;
-    for (int i = 0; i < 87; i++) {
+    for (int i = 0; i < 85; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyUnicode_DecodeUTF8(bytes + pos, bytes_length, NULL);
-      if (likely(string) && i >= 15) PyUnicode_InternInPlace(&string);
+      if (likely(string) && i >= 13) PyUnicode_InternInPlace(&string);
       if (unlikely(!string)) {
         Py_XDECREF(data);
         __PYX_ERR(0, 1, __pyx_L1_error)
@@ -9817,7 +9787,7 @@ const char* const bytes = ".\n    Interface for hooking into the Aegis runtime l
       stringtab[i] = string;
       pos += bytes_length;
     }
-    for (int i = 87; i < 95; i++) {
+    for (int i = 85; i < 93; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyBytes_FromStringAndSize(bytes + pos, bytes_length);
       stringtab[i] = string;
@@ -9828,14 +9798,14 @@ const char* const bytes = ".\n    Interface for hooking into the Aegis runtime l
       }
     }
     Py_XDECREF(data);
-    for (Py_ssize_t i = 0; i < 95; i++) {
+    for (Py_ssize_t i = 0; i < 93; i++) {
       if (unlikely(PyObject_Hash(stringtab[i]) == -1)) {
         __PYX_ERR(0, 1, __pyx_L1_error)
       }
     }
     #if CYTHON_IMMORTAL_CONSTANTS
     {
-      PyObject **table = stringtab + 87;
+      PyObject **table = stringtab + 85;
       for (Py_ssize_t i=0; i<8; ++i) {
         #if PY_VERSION_HEX >= 0x030F0000
         PyUnstable_SetImmortal(table[i]);
@@ -11221,54 +11191,6 @@ static void __Pyx_Generator_Replace_StopIteration(int in_async_gen) {
     PyException_SetCause(new_exc, val); // steals ref to val
     PyErr_SetObject(PyExc_RuntimeError, new_exc);
     Py_DECREF(new_exc);
-}
-
-/* ArgTypeTestFunc (used by ArgTypeTest) */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact)
-{
-    __Pyx_TypeName type_name;
-    __Pyx_TypeName obj_type_name;
-    PyObject *extra_info = __pyx_mstate_global->__pyx_empty_unicode;
-    int from_annotation_subclass = 0;
-    if (unlikely(!type)) {
-        PyErr_SetString(PyExc_SystemError, "Missing type object");
-        return 0;
-    }
-    else if (!exact) {
-        if (likely(__Pyx_TypeCheck(obj, type))) return 1;
-    } else if (exact == 2) {
-        if (__Pyx_TypeCheck(obj, type)) {
-            from_annotation_subclass = 1;
-            extra_info = __pyx_mstate_global->__pyx_kp_u_Note_that_Cython_is_deliberately;
-        }
-    }
-    type_name = __Pyx_PyType_GetFullyQualifiedName(type);
-    obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError,
-        "Argument '%.200s' has incorrect type (expected " __Pyx_FMT_TYPENAME
-        ", got " __Pyx_FMT_TYPENAME ")"
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        "%s%U"
-#endif
-        , name, type_name, obj_type_name
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        , (from_annotation_subclass ? ". " : ""), extra_info
-#endif
-        );
-#if __PYX_LIMITED_VERSION_HEX >= 0x030C0000
-    if (exact == 2 && from_annotation_subclass) {
-        PyObject *res;
-        PyObject *vargs[2];
-        vargs[0] = PyErr_GetRaisedException();
-        vargs[1] = extra_info;
-        res = PyObject_VectorcallMethod(__pyx_mstate_global->__pyx_kp_u_add_note, vargs, 2, NULL);
-        Py_XDECREF(res);
-        PyErr_SetRaisedException(vargs[0]);
-    }
-#endif
-    __Pyx_DECREF_TypeName(type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
 }
 
 /* PyObjectSetAttrStr */

@@ -54,9 +54,9 @@ class ExecutionSupervisor:
             clean_content = re.sub(r'<think>.*?</think>', '', response.content, flags=re.DOTALL).strip()
             
             event.metadata["supervisor_explanation"] = clean_content
-            logger.info(f"[Supervisor] Explained Decision: {clean_content}")
+            logger.debug(f"[Supervisor] Explained Decision: {clean_content}")
         except Exception as e:
-            logger.warning(f"[Supervisor] Failed to supervise step: {e}")
+            logger.debug(f"[Supervisor] Failed to supervise step: {e}")
 
     def cleanup(self) -> None:
         """Unsubscribe from the event bus to prevent memory leaks."""

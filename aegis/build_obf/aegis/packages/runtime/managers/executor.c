@@ -4173,7 +4173,7 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_8executor_12ToolEx
   __Pyx_INCREF(__pyx_cur_scope->__pyx_v_metadata);
   __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_metadata);
   if (__Pyx_PyTuple_SET_ITEM(__pyx_t_5, 1, __pyx_cur_scope->__pyx_v_metadata) != (0)) __PYX_ERR(0, 80, __pyx_L1_error);
-  __pyx_r = ((PyObject*)__pyx_t_5);
+  __pyx_r = __pyx_t_5;
   __pyx_t_5 = 0;
   goto __pyx_L0;
   CYTHON_MAYBE_UNUSED_VAR(__pyx_cur_scope);

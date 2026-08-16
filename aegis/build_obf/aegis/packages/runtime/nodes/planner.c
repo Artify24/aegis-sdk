@@ -1544,10 +1544,16 @@ struct __pyx_obj_5aegis_8packages_7runtime_5nodes_7planner___pyx_scope_struct___
 */
 struct __pyx_obj_5aegis_8packages_7runtime_5nodes_7planner___pyx_scope_struct____call__ {
   PyObject_HEAD
+  PyObject *__pyx_v_ChatGroq;
   PyObject *__pyx_v_SystemMessage;
+  PyObject *__pyx_v_alt_llm;
   PyObject *__pyx_v_e;
   PyObject *__pyx_v_error_message;
+  PyObject *__pyx_v_get_aegis_groq_keys;
+  PyObject *__pyx_v_groq_keys;
+  PyObject *__pyx_v_k;
   PyObject *__pyx_v_messages_to_send;
+  PyObject *__pyx_v_model_name;
   PyObject *__pyx_v_response;
   PyObject *__pyx_v_self;
   PyObject *__pyx_v_state;
@@ -1559,7 +1565,16 @@ struct __pyx_obj_5aegis_8packages_7runtime_5nodes_7planner___pyx_scope_struct___
   PyObject *__pyx_t_5;
   PyObject *__pyx_t_6;
   PyObject *__pyx_t_7;
-  PyObject *__pyx_t_8;
+  Py_ssize_t __pyx_t_8;
+  PyObject *__pyx_t_9;
+  PyObject *__pyx_t_10;
+  PyObject *__pyx_t_11;
+  PyObject *__pyx_t_12;
+  PyObject *__pyx_t_13;
+  PyObject *__pyx_t_14;
+  PyObject *(*__pyx_t_15)(PyObject *);
+  PyObject *__pyx_t_16;
+  PyObject *__pyx_t_17;
 };
 
 /* #### Code section: utility_code_proto ### */
@@ -1837,17 +1852,6 @@ static CYTHON_INLINE int __Pyx_ParseKeywords(
 /* RaiseArgTupleInvalid.proto */
 static void __Pyx_RaiseArgtupleInvalid(const char* func_name, int exact,
     Py_ssize_t num_min, Py_ssize_t num_max, Py_ssize_t num_found);
-
-/* pyint_simplify.proto */
-static CYTHON_INLINE int __Pyx_PyInt_FromNumber(PyObject **number_var, const char *argname, int accept_none);
-
-/* ArgTypeTestFunc.export */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact);
-
-/* ArgTypeTest.proto */
-#define __Pyx_ArgTypeTest(obj, type, none_allowed, name, exact)\
-    ((likely(__Pyx_IS_TYPE(obj, type) | (none_allowed && (obj == Py_None)))) ? 1 :\
-        __Pyx__ArgTypeTest(obj, type, name, exact))
 
 /* PyObjectDelAttr.proto (used by PyObjectSetAttrStr) */
 #if CYTHON_COMPILING_IN_LIMITED_API && __PYX_LIMITED_VERSION_HEX < 0x030d0000
@@ -2236,6 +2240,9 @@ static int __Pyx_GetException(PyObject **type, PyObject **value, PyObject **tb);
 static PyObject* __Pyx_PyUnicode_Join(PyObject** values, Py_ssize_t value_count, Py_ssize_t result_ulength,
                                       Py_UCS4 max_char);
 
+/* GetAttr3.proto */
+static CYTHON_INLINE PyObject *__Pyx_GetAttr3(PyObject *, PyObject *, PyObject *);
+
 /* PyRuntimeError_Check.proto */
 #define __Pyx_PyExc_RuntimeError_Check(obj)  __Pyx_TypeCheck(obj, PyExc_RuntimeError)
 
@@ -2597,8 +2604,8 @@ typedef struct {
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_values;
   PyObject *__pyx_tuple[1];
   PyObject *__pyx_codeobj_tab[2];
-  PyObject *__pyx_string_tab[103];
-  PyObject *__pyx_number_tab[1];
+  PyObject *__pyx_string_tab[116];
+  PyObject *__pyx_number_tab[2];
 /* #### Code section: module_state_contents ### */
 /* CommonTypesMetaclass.module_state_decls */
 PyTypeObject *__pyx_CommonTypesMetaclassType;
@@ -2660,30 +2667,30 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 /* #### Code section: constant_name_defines ### */
 #define __pyx_kp_u_ __pyx_string_tab[0]
 #define __pyx_kp_u_Action_Requires_Approval __pyx_string_tab[1]
-#define __pyx_kp_u_Attempting_fallback __pyx_string_tab[2]
+#define __pyx_kp_u_Attempting_key_pool_failover __pyx_string_tab[2]
 #define __pyx_kp_u_Based_on_tools __pyx_string_tab[3]
 #define __pyx_kp_u_Decided_next_step __pyx_string_tab[4]
-#define __pyx_kp_u_Note_that_Cython_is_deliberately __pyx_string_tab[5]
-#define __pyx_kp_u_Primary_LLM_failed_and_no_fallba __pyx_string_tab[6]
-#define __pyx_kp_u_Primary_LLM_failed_or_timed_out __pyx_string_tab[7]
-#define __pyx_kp_u_Request_blocked_by_policy __pyx_string_tab[8]
-#define __pyx_kp_u_The_Planner_node_wraps_the_LLM __pyx_string_tab[9]
-#define __pyx_kp_u_Type_I_approve_to_proceed __pyx_string_tab[10]
-#define __pyx_kp_u__2 __pyx_string_tab[11]
-#define __pyx_kp_u_add_note __pyx_string_tab[12]
-#define __pyx_kp_u_aegis_packages_policy_base __pyx_string_tab[13]
-#define __pyx_kp_u_aegis_packages_runtime_events_bu __pyx_string_tab[14]
-#define __pyx_kp_u_aegis_packages_runtime_events_mo __pyx_string_tab[15]
-#define __pyx_kp_u_aegis_packages_runtime_hooks_bas __pyx_string_tab[16]
-#define __pyx_kp_u_aegis_packages_runtime_kernel_st __pyx_string_tab[17]
-#define __pyx_kp_u_aegis_packages_runtime_nodes_pla_2 __pyx_string_tab[18]
-#define __pyx_kp_u_disable __pyx_string_tab[19]
-#define __pyx_kp_u_enable __pyx_string_tab[20]
-#define __pyx_kp_u_gc __pyx_string_tab[21]
-#define __pyx_kp_u_isenabled __pyx_string_tab[22]
-#define __pyx_n_u_AIMessage __pyx_string_tab[23]
-#define __pyx_n_u_ApprovalRequiredError __pyx_string_tab[24]
-#define __pyx_n_u_BaseChatModel __pyx_string_tab[25]
+#define __pyx_kp_u_Primary_execution_failed __pyx_string_tab[5]
+#define __pyx_kp_u_Primary_model_execution_failed __pyx_string_tab[6]
+#define __pyx_kp_u_Request_blocked_by_policy __pyx_string_tab[7]
+#define __pyx_kp_u_The_Planner_node_wraps_the_LLM __pyx_string_tab[8]
+#define __pyx_kp_u_Type_I_approve_to_proceed __pyx_string_tab[9]
+#define __pyx_kp_u__2 __pyx_string_tab[10]
+#define __pyx_kp_u_aegis_packages_policy_base __pyx_string_tab[11]
+#define __pyx_kp_u_aegis_packages_runtime_events_bu __pyx_string_tab[12]
+#define __pyx_kp_u_aegis_packages_runtime_events_mo __pyx_string_tab[13]
+#define __pyx_kp_u_aegis_packages_runtime_hooks_bas __pyx_string_tab[14]
+#define __pyx_kp_u_aegis_packages_runtime_kernel_st __pyx_string_tab[15]
+#define __pyx_kp_u_aegis_packages_runtime_nodes_pla_2 __pyx_string_tab[16]
+#define __pyx_kp_u_disable __pyx_string_tab[17]
+#define __pyx_kp_u_enable __pyx_string_tab[18]
+#define __pyx_kp_u_gc __pyx_string_tab[19]
+#define __pyx_kp_u_isenabled __pyx_string_tab[20]
+#define __pyx_kp_u_llama_3_3_70b_versatile __pyx_string_tab[21]
+#define __pyx_n_u_AIMessage __pyx_string_tab[22]
+#define __pyx_n_u_ApprovalRequiredError __pyx_string_tab[23]
+#define __pyx_n_u_BaseChatModel __pyx_string_tab[24]
+#define __pyx_n_u_ChatGroq __pyx_string_tab[25]
 #define __pyx_n_u_HookManager __pyx_string_tab[26]
 #define __pyx_n_u_PlannerNode __pyx_string_tab[27]
 #define __pyx_n_u_PlannerNode___call __pyx_string_tab[28]
@@ -2698,70 +2705,84 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 #define __pyx_n_u_aegis_packages_runtime_nodes_pla __pyx_string_tab[37]
 #define __pyx_n_u_after_llm __pyx_string_tab[38]
 #define __pyx_n_u_ainvoke __pyx_string_tab[39]
-#define __pyx_n_u_annotate __pyx_string_tab[40]
-#define __pyx_n_u_asyncio __pyx_string_tab[41]
-#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[42]
-#define __pyx_n_u_await __pyx_string_tab[43]
-#define __pyx_n_u_before_llm __pyx_string_tab[44]
-#define __pyx_n_u_call __pyx_string_tab[45]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[46]
-#define __pyx_n_u_close __pyx_string_tab[47]
-#define __pyx_n_u_content __pyx_string_tab[48]
-#define __pyx_n_u_decision __pyx_string_tab[49]
-#define __pyx_n_u_doc __pyx_string_tab[50]
-#define __pyx_n_u_e __pyx_string_tab[51]
-#define __pyx_n_u_error_message __pyx_string_tab[52]
-#define __pyx_n_u_event_bus __pyx_string_tab[53]
-#define __pyx_n_u_events_bus __pyx_string_tab[54]
-#define __pyx_n_u_events_models __pyx_string_tab[55]
-#define __pyx_n_u_fallback_llm __pyx_string_tab[56]
-#define __pyx_n_u_func __pyx_string_tab[57]
-#define __pyx_n_u_getLogger __pyx_string_tab[58]
-#define __pyx_n_u_hook_manager __pyx_string_tab[59]
-#define __pyx_n_u_hooks_base __pyx_string_tab[60]
-#define __pyx_n_u_init __pyx_string_tab[61]
-#define __pyx_n_u_int __pyx_string_tab[62]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[63]
-#define __pyx_n_u_items __pyx_string_tab[64]
-#define __pyx_n_u_kernel_state __pyx_string_tab[65]
-#define __pyx_n_u_langchain_core_language_models_c __pyx_string_tab[66]
-#define __pyx_n_u_langchain_core_messages __pyx_string_tab[67]
-#define __pyx_n_u_llm __pyx_string_tab[68]
-#define __pyx_n_u_logger __pyx_string_tab[69]
-#define __pyx_n_u_logging __pyx_string_tab[70]
-#define __pyx_n_u_main __pyx_string_tab[71]
-#define __pyx_n_u_message __pyx_string_tab[72]
-#define __pyx_n_u_messages __pyx_string_tab[73]
-#define __pyx_n_u_messages_to_send __pyx_string_tab[74]
-#define __pyx_n_u_metaclass __pyx_string_tab[75]
-#define __pyx_n_u_module __pyx_string_tab[76]
-#define __pyx_n_u_name __pyx_string_tab[77]
-#define __pyx_n_u_next __pyx_string_tab[78]
-#define __pyx_n_u_policy_base __pyx_string_tab[79]
-#define __pyx_n_u_pop __pyx_string_tab[80]
-#define __pyx_n_u_prepare __pyx_string_tab[81]
-#define __pyx_n_u_publish __pyx_string_tab[82]
-#define __pyx_n_u_qualname __pyx_string_tab[83]
-#define __pyx_n_u_reasoning __pyx_string_tab[84]
-#define __pyx_n_u_response __pyx_string_tab[85]
-#define __pyx_n_u_self __pyx_string_tab[86]
-#define __pyx_n_u_send __pyx_string_tab[87]
-#define __pyx_n_u_set_name __pyx_string_tab[88]
-#define __pyx_n_u_setdefault __pyx_string_tab[89]
-#define __pyx_n_u_state __pyx_string_tab[90]
-#define __pyx_n_u_str __pyx_string_tab[91]
-#define __pyx_n_u_system_prompt __pyx_string_tab[92]
-#define __pyx_n_u_test __pyx_string_tab[93]
-#define __pyx_n_u_throw __pyx_string_tab[94]
-#define __pyx_n_u_timeout __pyx_string_tab[95]
-#define __pyx_n_u_timeout_seconds __pyx_string_tab[96]
-#define __pyx_n_u_value __pyx_string_tab[97]
-#define __pyx_n_u_values __pyx_string_tab[98]
-#define __pyx_n_u_wait_for __pyx_string_tab[99]
-#define __pyx_n_u_warning __pyx_string_tab[100]
-#define __pyx_kp_b_iso88591_A __pyx_string_tab[101]
-#define __pyx_kp_b_iso88591_A_1_a_a_q_G1_M_A_A_q_Q __pyx_string_tab[102]
-#define __pyx_int_30 __pyx_number_tab[0]
+#define __pyx_n_u_alt_llm __pyx_string_tab[40]
+#define __pyx_n_u_annotate __pyx_string_tab[41]
+#define __pyx_n_u_api_key __pyx_string_tab[42]
+#define __pyx_n_u_asyncio __pyx_string_tab[43]
+#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[44]
+#define __pyx_n_u_await __pyx_string_tab[45]
+#define __pyx_n_u_before_llm __pyx_string_tab[46]
+#define __pyx_n_u_bind_tools __pyx_string_tab[47]
+#define __pyx_n_u_bound __pyx_string_tab[48]
+#define __pyx_n_u_call __pyx_string_tab[49]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[50]
+#define __pyx_n_u_close __pyx_string_tab[51]
+#define __pyx_n_u_content __pyx_string_tab[52]
+#define __pyx_n_u_debug __pyx_string_tab[53]
+#define __pyx_n_u_decision __pyx_string_tab[54]
+#define __pyx_n_u_doc __pyx_string_tab[55]
+#define __pyx_n_u_e __pyx_string_tab[56]
+#define __pyx_n_u_error_message __pyx_string_tab[57]
+#define __pyx_n_u_event_bus __pyx_string_tab[58]
+#define __pyx_n_u_events_bus __pyx_string_tab[59]
+#define __pyx_n_u_events_models __pyx_string_tab[60]
+#define __pyx_n_u_fallback_llm __pyx_string_tab[61]
+#define __pyx_n_u_func __pyx_string_tab[62]
+#define __pyx_n_u_getLogger __pyx_string_tab[63]
+#define __pyx_n_u_get_aegis_groq_keys __pyx_string_tab[64]
+#define __pyx_n_u_groq_keys __pyx_string_tab[65]
+#define __pyx_n_u_hook_manager __pyx_string_tab[66]
+#define __pyx_n_u_hooks_base __pyx_string_tab[67]
+#define __pyx_n_u_init __pyx_string_tab[68]
+#define __pyx_n_u_int __pyx_string_tab[69]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[70]
+#define __pyx_n_u_items __pyx_string_tab[71]
+#define __pyx_n_u_k __pyx_string_tab[72]
+#define __pyx_n_u_kernel_state __pyx_string_tab[73]
+#define __pyx_n_u_langchain_core_language_models_c __pyx_string_tab[74]
+#define __pyx_n_u_langchain_core_messages __pyx_string_tab[75]
+#define __pyx_n_u_langchain_groq __pyx_string_tab[76]
+#define __pyx_n_u_llm __pyx_string_tab[77]
+#define __pyx_n_u_logger __pyx_string_tab[78]
+#define __pyx_n_u_logging __pyx_string_tab[79]
+#define __pyx_n_u_main __pyx_string_tab[80]
+#define __pyx_n_u_message __pyx_string_tab[81]
+#define __pyx_n_u_messages __pyx_string_tab[82]
+#define __pyx_n_u_messages_to_send __pyx_string_tab[83]
+#define __pyx_n_u_metaclass __pyx_string_tab[84]
+#define __pyx_n_u_model __pyx_string_tab[85]
+#define __pyx_n_u_model_name __pyx_string_tab[86]
+#define __pyx_n_u_module __pyx_string_tab[87]
+#define __pyx_n_u_name __pyx_string_tab[88]
+#define __pyx_n_u_next __pyx_string_tab[89]
+#define __pyx_n_u_packages_layers_layer1_keys __pyx_string_tab[90]
+#define __pyx_n_u_policy_base __pyx_string_tab[91]
+#define __pyx_n_u_pop __pyx_string_tab[92]
+#define __pyx_n_u_prepare __pyx_string_tab[93]
+#define __pyx_n_u_publish __pyx_string_tab[94]
+#define __pyx_n_u_qualname __pyx_string_tab[95]
+#define __pyx_n_u_reasoning __pyx_string_tab[96]
+#define __pyx_n_u_response __pyx_string_tab[97]
+#define __pyx_n_u_self __pyx_string_tab[98]
+#define __pyx_n_u_send __pyx_string_tab[99]
+#define __pyx_n_u_set_name __pyx_string_tab[100]
+#define __pyx_n_u_setdefault __pyx_string_tab[101]
+#define __pyx_n_u_state __pyx_string_tab[102]
+#define __pyx_n_u_str __pyx_string_tab[103]
+#define __pyx_n_u_system_prompt __pyx_string_tab[104]
+#define __pyx_n_u_temperature __pyx_string_tab[105]
+#define __pyx_n_u_test __pyx_string_tab[106]
+#define __pyx_n_u_throw __pyx_string_tab[107]
+#define __pyx_n_u_timeout __pyx_string_tab[108]
+#define __pyx_n_u_timeout_seconds __pyx_string_tab[109]
+#define __pyx_n_u_tools __pyx_string_tab[110]
+#define __pyx_n_u_value __pyx_string_tab[111]
+#define __pyx_n_u_values __pyx_string_tab[112]
+#define __pyx_n_u_wait_for __pyx_string_tab[113]
+#define __pyx_kp_b_iso88591_A __pyx_string_tab[114]
+#define __pyx_kp_b_iso88591_A_1_a_a_q_G1_M_A_A_q_Q __pyx_string_tab[115]
+#define __pyx_float_0_5 __pyx_number_tab[0]
+#define __pyx_int_30 __pyx_number_tab[1]
 /* #### Code section: module_state_clear ### */
 #if CYTHON_USE_MODULE_STATE
 static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
@@ -2780,8 +2801,8 @@ static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
   Py_CLEAR(clear_module_state->__pyx_type_5aegis_8packages_7runtime_5nodes_7planner___pyx_scope_struct____call__);
   for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_tuple[i]); }
   for (int i=0; i<2; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<103; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
-  for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_number_tab[i]); }
+  for (int i=0; i<116; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<2; ++i) { Py_CLEAR(clear_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_clear_contents ### */
 /* CommonTypesMetaclass.module_state_clear */
 Py_CLEAR(clear_module_state->__pyx_CommonTypesMetaclassType);
@@ -2812,8 +2833,8 @@ static CYTHON_SMALL_CODE int __pyx_m_traverse(PyObject *m, visitproc visit, void
   Py_VISIT(traverse_module_state->__pyx_type_5aegis_8packages_7runtime_5nodes_7planner___pyx_scope_struct____call__);
   for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_tuple[i]); }
   for (int i=0; i<2; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<103; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
-  for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_number_tab[i]); }
+  for (int i=0; i<116; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<2; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_traverse_contents ### */
 /* CommonTypesMetaclass.module_state_traverse */
 Py_VISIT(traverse_module_state->__pyx_CommonTypesMetaclassType);
@@ -2947,7 +2968,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
  *         system_prompt: str = None
 */
       if (!values[4]) values[4] = __Pyx_NewRef(((PyObject *)Py_None));
-      if (!values[5]) values[5] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_int_30)));
+      if (!values[5]) values[5] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_int_30)));
 
       /* "aegis/packages/runtime/nodes/planner.py":26
  *         fallback_llm: BaseChatModel = None,
@@ -2956,7 +2977,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
  *     ):
  *         self.llm = llm
 */
-      if (!values[6]) values[6] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (!values[6]) values[6] = __Pyx_NewRef(((PyObject *)Py_None));
       for (Py_ssize_t i = __pyx_nargs; i < 2; i++) {
         if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("__init__", 0, 2, 7, i); __PYX_ERR(0, 19, __pyx_L3_error) }
       }
@@ -3017,7 +3038,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
  *         system_prompt: str = None
 */
       if (!values[4]) values[4] = __Pyx_NewRef(((PyObject *)Py_None));
-      if (!values[5]) values[5] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_int_30)));
+      if (!values[5]) values[5] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_int_30)));
 
       /* "aegis/packages/runtime/nodes/planner.py":26
  *         fallback_llm: BaseChatModel = None,
@@ -3026,16 +3047,15 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
  *     ):
  *         self.llm = llm
 */
-      if (!values[6]) values[6] = __Pyx_NewRef(((PyObject*)Py_None));
+      if (!values[6]) values[6] = __Pyx_NewRef(((PyObject *)Py_None));
     }
     __pyx_v_self = values[0];
     __pyx_v_llm = values[1];
     __pyx_v_event_bus = values[2];
     __pyx_v_hook_manager = values[3];
     __pyx_v_fallback_llm = values[4];
-    if (__Pyx_PyInt_FromNumber(&values[5], "timeout_seconds", 0) < (0)) __PYX_ERR(0, 25, __pyx_L3_error)
-    __pyx_v_timeout_seconds = ((PyObject*)values[5]);
-    __pyx_v_system_prompt = ((PyObject*)values[6]);
+    __pyx_v_timeout_seconds = values[5];
+    __pyx_v_system_prompt = values[6];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -3050,8 +3070,6 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_timeout_seconds), (&PyLong_Type), 0, "timeout_seconds", 2))) __PYX_ERR(0, 25, __pyx_L1_error)
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_system_prompt), (&PyUnicode_Type), 1, "system_prompt", 2))) __PYX_ERR(0, 26, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNode___init__(__pyx_self, __pyx_v_self, __pyx_v_llm, __pyx_v_event_bus, __pyx_v_hook_manager, __pyx_v_fallback_llm, __pyx_v_timeout_seconds, __pyx_v_system_prompt);
 
   /* "aegis/packages/runtime/nodes/planner.py":19
@@ -3063,18 +3081,9 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
 */
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
@@ -3328,16 +3337,18 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
   PyObject *__pyx_t_20 = NULL;
   PyObject *__pyx_t_21 = NULL;
   PyObject *__pyx_t_22 = NULL;
-  int __pyx_t_23;
-  char const *__pyx_t_24;
-  PyObject *__pyx_t_25 = NULL;
+  PyObject *__pyx_t_23 = NULL;
+  PyObject *__pyx_t_24 = NULL;
+  PyObject *(*__pyx_t_25)(PyObject *);
   PyObject *__pyx_t_26 = NULL;
   PyObject *__pyx_t_27 = NULL;
-  PyObject *__pyx_t_28 = NULL;
+  int __pyx_t_28;
   PyObject *__pyx_t_29 = NULL;
   PyObject *__pyx_t_30 = NULL;
-  char const *__pyx_t_31;
+  int __pyx_t_31;
   char const *__pyx_t_32;
+  char const *__pyx_t_33;
+  char const *__pyx_t_34;
   int __pyx_lineno = 0;
   const char *__pyx_filename = NULL;
   int __pyx_clineno = 0;
@@ -3348,9 +3359,10 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
     case 1: goto __pyx_L11_resume_from_await;
     case 2: goto __pyx_L13_resume_from_await;
     case 3: goto __pyx_L21_resume_from_await;
-    case 4: goto __pyx_L30_resume_from_await;
-    case 5: goto __pyx_L36_resume_from_await;
-    case 6: goto __pyx_L38_resume_from_await;
+    case 4: goto __pyx_L50_resume_from_await;
+    case 5: goto __pyx_L59_resume_from_await;
+    case 6: goto __pyx_L65_resume_from_await;
+    case 7: goto __pyx_L67_resume_from_await;
     default: /* CPython raises the right error here */
     __Pyx_RefNannyFinishContext();
     return NULL;
@@ -3615,7 +3627,7 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
  *                 from langchain_core.messages import SystemMessage
  *                 messages_to_send = [SystemMessage(content=self.system_prompt)] + messages_to_send             # <<<<<<<<<<<<<<
  * 
- *             # 2. Call the LLM with timeout and fallback
+ *             # 2. Call the LLM with timeout, key rotation, and fallback
 */
         __pyx_t_6 = NULL;
         __Pyx_INCREF(__pyx_cur_scope->__pyx_v_SystemMessage);
@@ -3671,7 +3683,18 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
 
       /* "aegis/packages/runtime/nodes/planner.py":50
  * 
- *             # 2. Call the LLM with timeout and fallback
+ *             # 2. Call the LLM with timeout, key rotation, and fallback
+ *             response = None             # <<<<<<<<<<<<<<
+ *             try:
+ *                 response = await asyncio.wait_for(
+*/
+      __Pyx_INCREF(Py_None);
+      __Pyx_GIVEREF(Py_None);
+      __pyx_cur_scope->__pyx_v_response = Py_None;
+
+      /* "aegis/packages/runtime/nodes/planner.py":51
+ *             # 2. Call the LLM with timeout, key rotation, and fallback
+ *             response = None
  *             try:             # <<<<<<<<<<<<<<
  *                 response = await asyncio.wait_for(
  *                     self.llm.ainvoke(messages_to_send),
@@ -3683,28 +3706,28 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
         __Pyx_XGOTREF(__pyx_t_16);
         /*try:*/ {
 
-          /* "aegis/packages/runtime/nodes/planner.py":51
- *             # 2. Call the LLM with timeout and fallback
+          /* "aegis/packages/runtime/nodes/planner.py":52
+ *             response = None
  *             try:
  *                 response = await asyncio.wait_for(             # <<<<<<<<<<<<<<
  *                     self.llm.ainvoke(messages_to_send),
  *                     timeout=self.timeout_seconds
 */
           __pyx_t_10 = NULL;
-          __Pyx_GetModuleGlobalName(__pyx_t_12, __pyx_mstate_global->__pyx_n_u_asyncio); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 51, __pyx_L15_error)
+          __Pyx_GetModuleGlobalName(__pyx_t_12, __pyx_mstate_global->__pyx_n_u_asyncio); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 52, __pyx_L15_error)
           __Pyx_GOTREF(__pyx_t_12);
-          __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_t_12, __pyx_mstate_global->__pyx_n_u_wait_for); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 51, __pyx_L15_error)
+          __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_t_12, __pyx_mstate_global->__pyx_n_u_wait_for); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 52, __pyx_L15_error)
           __Pyx_GOTREF(__pyx_t_7);
           __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
 
-          /* "aegis/packages/runtime/nodes/planner.py":52
+          /* "aegis/packages/runtime/nodes/planner.py":53
  *             try:
  *                 response = await asyncio.wait_for(
  *                     self.llm.ainvoke(messages_to_send),             # <<<<<<<<<<<<<<
  *                     timeout=self.timeout_seconds
  *                 )
 */
-          __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_llm); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 52, __pyx_L15_error)
+          __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_llm); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 53, __pyx_L15_error)
           __Pyx_GOTREF(__pyx_t_11);
           __pyx_t_6 = __pyx_t_11;
           __Pyx_INCREF(__pyx_t_6);
@@ -3714,18 +3737,18 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
             __pyx_t_12 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_ainvoke, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
             __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
             __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-            if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 52, __pyx_L15_error)
+            if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 53, __pyx_L15_error)
             __Pyx_GOTREF(__pyx_t_12);
           }
 
-          /* "aegis/packages/runtime/nodes/planner.py":53
+          /* "aegis/packages/runtime/nodes/planner.py":54
  *                 response = await asyncio.wait_for(
  *                     self.llm.ainvoke(messages_to_send),
  *                     timeout=self.timeout_seconds             # <<<<<<<<<<<<<<
  *                 )
  *             except Exception as e:
 */
-          __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_timeout_seconds); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 53, __pyx_L15_error)
+          __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_timeout_seconds); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 54, __pyx_L15_error)
           __Pyx_GOTREF(__pyx_t_11);
           __pyx_t_8 = 1;
           #if CYTHON_UNPACK_METHODS
@@ -3741,16 +3764,16 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
           #endif
           {
             PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_10, __pyx_t_12};
-            __pyx_t_6 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 51, __pyx_L15_error)
+            __pyx_t_6 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 52, __pyx_L15_error)
             __Pyx_GOTREF(__pyx_t_6);
-            if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_timeout, __pyx_t_11, __pyx_t_6, __pyx_callargs+2, 0) < (0)) __PYX_ERR(0, 51, __pyx_L15_error)
+            if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_timeout, __pyx_t_11, __pyx_t_6, __pyx_callargs+2, 0) < (0)) __PYX_ERR(0, 52, __pyx_L15_error)
             __pyx_t_4 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_7, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_6);
             __Pyx_XDECREF(__pyx_t_10); __pyx_t_10 = 0;
             __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
             __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
             __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
             __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-            if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 51, __pyx_L15_error)
+            if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 52, __pyx_L15_error)
             __Pyx_GOTREF(__pyx_t_4);
           }
           __pyx_t_9 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_4, &__pyx_r);
@@ -3794,22 +3817,23 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
             __pyx_t_16 = __pyx_cur_scope->__pyx_t_5;
             __pyx_cur_scope->__pyx_t_5 = 0;
             __Pyx_XGOTREF(__pyx_t_16);
-            if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 51, __pyx_L15_error)
+            if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 52, __pyx_L15_error)
             __pyx_t_4 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_4);
           } else if (likely(__pyx_t_9 == PYGEN_RETURN)) {
             __Pyx_GOTREF(__pyx_r);
             __pyx_t_4 = __pyx_r; __pyx_r = NULL;
           } else {
             __Pyx_XGOTREF(__pyx_r);
-            __PYX_ERR(0, 51, __pyx_L15_error)
+            __PYX_ERR(0, 52, __pyx_L15_error)
           }
+          __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_response);
+          __Pyx_DECREF_SET(__pyx_cur_scope->__pyx_v_response, __pyx_t_4);
           __Pyx_GIVEREF(__pyx_t_4);
-          __pyx_cur_scope->__pyx_v_response = __pyx_t_4;
           __pyx_t_4 = 0;
 
-          /* "aegis/packages/runtime/nodes/planner.py":50
- * 
- *             # 2. Call the LLM with timeout and fallback
+          /* "aegis/packages/runtime/nodes/planner.py":51
+ *             # 2. Call the LLM with timeout, key rotation, and fallback
+ *             response = None
  *             try:             # <<<<<<<<<<<<<<
  *                 response = await asyncio.wait_for(
  *                     self.llm.ainvoke(messages_to_send),
@@ -3827,17 +3851,17 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
         __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
         __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
 
-        /* "aegis/packages/runtime/nodes/planner.py":55
+        /* "aegis/packages/runtime/nodes/planner.py":56
  *                     timeout=self.timeout_seconds
  *                 )
  *             except Exception as e:             # <<<<<<<<<<<<<<
- *                 logger.warning(f"Primary LLM failed or timed out: {e}. Attempting fallback.")
- *                 if self.fallback_llm:
+ *                 logger.debug(f"Primary model execution failed: {e}. Attempting key pool failover.")
+ *                 # Attempt rotation across remaining keys in pool
 */
         __pyx_t_17 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_Exception))));
         if (__pyx_t_17) {
           __Pyx_AddTraceback("aegis.packages.runtime.nodes.planner.PlannerNode.__call__", __pyx_clineno, __pyx_lineno, __pyx_filename);
-          if (__Pyx_GetException(&__pyx_t_4, &__pyx_t_7, &__pyx_t_6) < 0) __PYX_ERR(0, 55, __pyx_L17_except_error)
+          if (__Pyx_GetException(&__pyx_t_4, &__pyx_t_7, &__pyx_t_6) < 0) __PYX_ERR(0, 56, __pyx_L17_except_error)
           __Pyx_XGOTREF(__pyx_t_4);
           __Pyx_XGOTREF(__pyx_t_7);
           __Pyx_XGOTREF(__pyx_t_6);
@@ -3846,26 +3870,26 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
           __pyx_cur_scope->__pyx_v_e = __pyx_t_7;
           /*try:*/ {
 
-            /* "aegis/packages/runtime/nodes/planner.py":56
+            /* "aegis/packages/runtime/nodes/planner.py":57
  *                 )
  *             except Exception as e:
- *                 logger.warning(f"Primary LLM failed or timed out: {e}. Attempting fallback.")             # <<<<<<<<<<<<<<
- *                 if self.fallback_llm:
- *                     response = await asyncio.wait_for(
+ *                 logger.debug(f"Primary model execution failed: {e}. Attempting key pool failover.")             # <<<<<<<<<<<<<<
+ *                 # Attempt rotation across remaining keys in pool
+ *                 try:
 */
             __pyx_t_12 = NULL;
-            __Pyx_GetModuleGlobalName(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 56, __pyx_L27_error)
+            __Pyx_GetModuleGlobalName(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 57, __pyx_L27_error)
             __Pyx_GOTREF(__pyx_t_10);
-            __pyx_t_18 = __Pyx_PyObject_GetAttrStr(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_warning); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 56, __pyx_L27_error)
+            __pyx_t_18 = __Pyx_PyObject_GetAttrStr(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_debug); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 57, __pyx_L27_error)
             __Pyx_GOTREF(__pyx_t_18);
             __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
-            __pyx_t_10 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 56, __pyx_L27_error)
+            __pyx_t_10 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 57, __pyx_L27_error)
             __Pyx_GOTREF(__pyx_t_10);
-            __pyx_t_19[0] = __pyx_mstate_global->__pyx_kp_u_Primary_LLM_failed_or_timed_out;
+            __pyx_t_19[0] = __pyx_mstate_global->__pyx_kp_u_Primary_model_execution_failed;
             __pyx_t_19[1] = __pyx_t_10;
-            __pyx_t_19[2] = __pyx_mstate_global->__pyx_kp_u_Attempting_fallback;
-            __pyx_t_20 = __Pyx_PyUnicode_Join(__pyx_t_19, 3, 33 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_10) + 22, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_10));
-            if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 56, __pyx_L27_error)
+            __pyx_t_19[2] = __pyx_mstate_global->__pyx_kp_u_Attempting_key_pool_failover;
+            __pyx_t_20 = __Pyx_PyUnicode_Join(__pyx_t_19, 3, 32 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_10) + 31, 127 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_10));
+            if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 57, __pyx_L27_error)
             __Pyx_GOTREF(__pyx_t_20);
             __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
             __pyx_t_8 = 1;
@@ -3886,213 +3910,936 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
               __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
               __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
               __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
-              if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 56, __pyx_L27_error)
+              if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 57, __pyx_L27_error)
               __Pyx_GOTREF(__pyx_t_11);
             }
             __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
 
-            /* "aegis/packages/runtime/nodes/planner.py":57
- *             except Exception as e:
- *                 logger.warning(f"Primary LLM failed or timed out: {e}. Attempting fallback.")
- *                 if self.fallback_llm:             # <<<<<<<<<<<<<<
- *                     response = await asyncio.wait_for(
- *                         self.fallback_llm.ainvoke(state.messages),
+            /* "aegis/packages/runtime/nodes/planner.py":59
+ *                 logger.debug(f"Primary model execution failed: {e}. Attempting key pool failover.")
+ *                 # Attempt rotation across remaining keys in pool
+ *                 try:             # <<<<<<<<<<<<<<
+ *                     from packages.layers.layer1.keys import get_aegis_groq_keys
+ *                     from langchain_groq import ChatGroq
 */
-            __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_fallback_llm); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 57, __pyx_L27_error)
-            __Pyx_GOTREF(__pyx_t_11);
-            __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_11); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 57, __pyx_L27_error)
-            __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-            if (likely(__pyx_t_5)) {
+            {
+              __Pyx_ExceptionSave(&__pyx_t_21, &__pyx_t_22, &__pyx_t_23);
+              __Pyx_XGOTREF(__pyx_t_21);
+              __Pyx_XGOTREF(__pyx_t_22);
+              __Pyx_XGOTREF(__pyx_t_23);
+              /*try:*/ {
 
-              /* "aegis/packages/runtime/nodes/planner.py":58
- *                 logger.warning(f"Primary LLM failed or timed out: {e}. Attempting fallback.")
- *                 if self.fallback_llm:
- *                     response = await asyncio.wait_for(             # <<<<<<<<<<<<<<
- *                         self.fallback_llm.ainvoke(state.messages),
- *                         timeout=self.timeout_seconds
+                /* "aegis/packages/runtime/nodes/planner.py":60
+ *                 # Attempt rotation across remaining keys in pool
+ *                 try:
+ *                     from packages.layers.layer1.keys import get_aegis_groq_keys             # <<<<<<<<<<<<<<
+ *                     from langchain_groq import ChatGroq
+ *                     groq_keys = get_aegis_groq_keys()
 */
-              __pyx_t_18 = NULL;
-              __Pyx_GetModuleGlobalName(__pyx_t_20, __pyx_mstate_global->__pyx_n_u_asyncio); if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 58, __pyx_L27_error)
-              __Pyx_GOTREF(__pyx_t_20);
-              __pyx_t_12 = __Pyx_PyObject_GetAttrStr(__pyx_t_20, __pyx_mstate_global->__pyx_n_u_wait_for); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 58, __pyx_L27_error)
-              __Pyx_GOTREF(__pyx_t_12);
-              __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
+                {
+                  PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_get_aegis_groq_keys};
+                  __pyx_t_24 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_packages_layers_layer1_keys, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_24)) __PYX_ERR(0, 60, __pyx_L29_error)
+                }
+                __pyx_t_11 = __pyx_t_24;
+                __Pyx_GOTREF(__pyx_t_11);
+                {
+                  PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_get_aegis_groq_keys};
+                  __pyx_t_14 = 0; {
+                    __pyx_t_18 = __Pyx_ImportFrom(__pyx_t_11, __pyx_imported_names[__pyx_t_14]); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 60, __pyx_L29_error)
+                    __Pyx_GOTREF(__pyx_t_18);
+                    switch (__pyx_t_14) {
+                      case 0:
+                      __Pyx_INCREF(__pyx_t_18);
+                      __Pyx_GIVEREF(__pyx_t_18);
+                      __pyx_cur_scope->__pyx_v_get_aegis_groq_keys = __pyx_t_18;
+                      break;
+                      default:;
+                    }
+                    __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+                  }
+                }
+                __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+
+                /* "aegis/packages/runtime/nodes/planner.py":61
+ *                 try:
+ *                     from packages.layers.layer1.keys import get_aegis_groq_keys
+ *                     from langchain_groq import ChatGroq             # <<<<<<<<<<<<<<
+ *                     groq_keys = get_aegis_groq_keys()
+ *                     for k in groq_keys:
+*/
+                {
+                  PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatGroq};
+                  __pyx_t_24 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_langchain_groq, __pyx_imported_names, 1, NULL, 0); if (unlikely(!__pyx_t_24)) __PYX_ERR(0, 61, __pyx_L29_error)
+                }
+                __pyx_t_11 = __pyx_t_24;
+                __Pyx_GOTREF(__pyx_t_11);
+                {
+                  PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_ChatGroq};
+                  __pyx_t_14 = 0; {
+                    __pyx_t_18 = __Pyx_ImportFrom(__pyx_t_11, __pyx_imported_names[__pyx_t_14]); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 61, __pyx_L29_error)
+                    __Pyx_GOTREF(__pyx_t_18);
+                    switch (__pyx_t_14) {
+                      case 0:
+                      __Pyx_INCREF(__pyx_t_18);
+                      __Pyx_GIVEREF(__pyx_t_18);
+                      __pyx_cur_scope->__pyx_v_ChatGroq = __pyx_t_18;
+                      break;
+                      default:;
+                    }
+                    __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+                  }
+                }
+                __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+
+                /* "aegis/packages/runtime/nodes/planner.py":62
+ *                     from packages.layers.layer1.keys import get_aegis_groq_keys
+ *                     from langchain_groq import ChatGroq
+ *                     groq_keys = get_aegis_groq_keys()             # <<<<<<<<<<<<<<
+ *                     for k in groq_keys:
+ *                         try:
+*/
+                __pyx_t_18 = NULL;
+                __Pyx_INCREF(__pyx_cur_scope->__pyx_v_get_aegis_groq_keys);
+                __pyx_t_20 = __pyx_cur_scope->__pyx_v_get_aegis_groq_keys; 
+                __pyx_t_8 = 1;
+                #if CYTHON_UNPACK_METHODS
+                if (unlikely(PyMethod_Check(__pyx_t_20))) {
+                  __pyx_t_18 = PyMethod_GET_SELF(__pyx_t_20);
+                  assert(__pyx_t_18);
+                  PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_20);
+                  __Pyx_INCREF(__pyx_t_18);
+                  __Pyx_INCREF(__pyx__function);
+                  __Pyx_DECREF_SET(__pyx_t_20, __pyx__function);
+                  __pyx_t_8 = 0;
+                }
+                #endif
+                {
+                  PyObject *__pyx_callargs[2] = {__pyx_t_18, NULL};
+                  __pyx_t_11 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_20, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+                  __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
+                  __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
+                  if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 62, __pyx_L29_error)
+                  __Pyx_GOTREF(__pyx_t_11);
+                }
+                __Pyx_GIVEREF(__pyx_t_11);
+                __pyx_cur_scope->__pyx_v_groq_keys = __pyx_t_11;
+                __pyx_t_11 = 0;
+
+                /* "aegis/packages/runtime/nodes/planner.py":63
+ *                     from langchain_groq import ChatGroq
+ *                     groq_keys = get_aegis_groq_keys()
+ *                     for k in groq_keys:             # <<<<<<<<<<<<<<
+ *                         try:
+ *                             model_name = getattr(self.llm, "model_name", getattr(self.llm, "model", "llama-3.3-70b-versatile"))
+*/
+                if (likely(PyList_CheckExact(__pyx_cur_scope->__pyx_v_groq_keys)) || PyTuple_CheckExact(__pyx_cur_scope->__pyx_v_groq_keys)) {
+                  __pyx_t_11 = __pyx_cur_scope->__pyx_v_groq_keys; __Pyx_INCREF(__pyx_t_11);
+                  __pyx_t_14 = 0;
+                  __pyx_t_25 = NULL;
+                } else {
+                  __pyx_t_14 = -1; __pyx_t_11 = PyObject_GetIter(__pyx_cur_scope->__pyx_v_groq_keys); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 63, __pyx_L29_error)
+                  __Pyx_GOTREF(__pyx_t_11);
+                  __pyx_t_25 = (CYTHON_COMPILING_IN_LIMITED_API) ? PyIter_Next : __Pyx_PyObject_GetIterNextFunc(__pyx_t_11); if (unlikely(!__pyx_t_25)) __PYX_ERR(0, 63, __pyx_L29_error)
+                }
+                for (;;) {
+                  if (likely(!__pyx_t_25)) {
+                    if (likely(PyList_CheckExact(__pyx_t_11))) {
+                      {
+                        Py_ssize_t __pyx_temp = __Pyx_PyList_GET_SIZE(__pyx_t_11);
+                        #if !CYTHON_ASSUME_SAFE_SIZE
+                        if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 63, __pyx_L29_error)
+                        #endif
+                        if (__pyx_t_14 >= __pyx_temp) break;
+                      }
+                      __pyx_t_20 = __Pyx_PyList_GET_ITEM_REF(__pyx_t_11, __pyx_t_14, __Pyx_ReferenceSharing_OwnStrongReference);
+                      ++__pyx_t_14;
+                    } else {
+                      {
+                        Py_ssize_t __pyx_temp = __Pyx_PyTuple_GET_SIZE(__pyx_t_11);
+                        #if !CYTHON_ASSUME_SAFE_SIZE
+                        if (unlikely((__pyx_temp < 0))) __PYX_ERR(0, 63, __pyx_L29_error)
+                        #endif
+                        if (__pyx_t_14 >= __pyx_temp) break;
+                      }
+                      #if CYTHON_ASSUME_SAFE_MACROS && !CYTHON_AVOID_BORROWED_REFS
+                      __pyx_t_20 = __Pyx_NewRef(PyTuple_GET_ITEM(__pyx_t_11, __pyx_t_14));
+                      #else
+                      __pyx_t_20 = __Pyx_PySequence_ITEM(__pyx_t_11, __pyx_t_14);
+                      #endif
+                      ++__pyx_t_14;
+                    }
+                    if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 63, __pyx_L29_error)
+                  } else {
+                    __pyx_t_20 = __pyx_t_25(__pyx_t_11);
+                    if (unlikely(!__pyx_t_20)) {
+                      PyObject* exc_type = PyErr_Occurred();
+                      if (exc_type) {
+                        if (unlikely(!__Pyx_PyErr_GivenExceptionMatches(exc_type, PyExc_StopIteration))) __PYX_ERR(0, 63, __pyx_L29_error)
+                        PyErr_Clear();
+                      }
+                      break;
+                    }
+                  }
+                  __Pyx_GOTREF(__pyx_t_20);
+                  __Pyx_XGOTREF(__pyx_cur_scope->__pyx_v_k);
+                  __Pyx_XDECREF_SET(__pyx_cur_scope->__pyx_v_k, __pyx_t_20);
+                  __Pyx_GIVEREF(__pyx_t_20);
+                  __pyx_t_20 = 0;
+
+                  /* "aegis/packages/runtime/nodes/planner.py":64
+ *                     groq_keys = get_aegis_groq_keys()
+ *                     for k in groq_keys:
+ *                         try:             # <<<<<<<<<<<<<<
+ *                             model_name = getattr(self.llm, "model_name", getattr(self.llm, "model", "llama-3.3-70b-versatile"))
+ *                             alt_llm = ChatGroq(model=model_name, api_key=k, temperature=0.5)
+*/
+                  {
+                    __Pyx_ExceptionSave(&__pyx_t_24, &__pyx_t_26, &__pyx_t_27);
+                    __Pyx_XGOTREF(__pyx_t_24);
+                    __Pyx_XGOTREF(__pyx_t_26);
+                    __Pyx_XGOTREF(__pyx_t_27);
+                    /*try:*/ {
+
+                      /* "aegis/packages/runtime/nodes/planner.py":65
+ *                     for k in groq_keys:
+ *                         try:
+ *                             model_name = getattr(self.llm, "model_name", getattr(self.llm, "model", "llama-3.3-70b-versatile"))             # <<<<<<<<<<<<<<
+ *                             alt_llm = ChatGroq(model=model_name, api_key=k, temperature=0.5)
+ *                             # Bind tools if bound to original LLM
+*/
+                      __pyx_t_20 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_llm); if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 65, __pyx_L39_error)
+                      __Pyx_GOTREF(__pyx_t_20);
+                      __pyx_t_18 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_llm); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 65, __pyx_L39_error)
+                      __Pyx_GOTREF(__pyx_t_18);
+                      __pyx_t_12 = __Pyx_GetAttr3(__pyx_t_18, __pyx_mstate_global->__pyx_n_u_model, __pyx_mstate_global->__pyx_kp_u_llama_3_3_70b_versatile); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 65, __pyx_L39_error)
+                      __Pyx_GOTREF(__pyx_t_12);
+                      __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+                      __pyx_t_18 = __Pyx_GetAttr3(__pyx_t_20, __pyx_mstate_global->__pyx_n_u_model_name, __pyx_t_12); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 65, __pyx_L39_error)
+                      __Pyx_GOTREF(__pyx_t_18);
+                      __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
+                      __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
+                      __Pyx_XGOTREF(__pyx_cur_scope->__pyx_v_model_name);
+                      __Pyx_XDECREF_SET(__pyx_cur_scope->__pyx_v_model_name, __pyx_t_18);
+                      __Pyx_GIVEREF(__pyx_t_18);
+                      __pyx_t_18 = 0;
+
+                      /* "aegis/packages/runtime/nodes/planner.py":66
+ *                         try:
+ *                             model_name = getattr(self.llm, "model_name", getattr(self.llm, "model", "llama-3.3-70b-versatile"))
+ *                             alt_llm = ChatGroq(model=model_name, api_key=k, temperature=0.5)             # <<<<<<<<<<<<<<
+ *                             # Bind tools if bound to original LLM
+ *                             if hasattr(self.llm, "bound") and hasattr(self.llm.bound, "tools"):
+*/
+                      __pyx_t_12 = NULL;
+                      __Pyx_INCREF(__pyx_cur_scope->__pyx_v_ChatGroq);
+                      __pyx_t_20 = __pyx_cur_scope->__pyx_v_ChatGroq; 
+                      __pyx_t_8 = 1;
+                      #if CYTHON_UNPACK_METHODS
+                      if (unlikely(PyMethod_Check(__pyx_t_20))) {
+                        __pyx_t_12 = PyMethod_GET_SELF(__pyx_t_20);
+                        assert(__pyx_t_12);
+                        PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_20);
+                        __Pyx_INCREF(__pyx_t_12);
+                        __Pyx_INCREF(__pyx__function);
+                        __Pyx_DECREF_SET(__pyx_t_20, __pyx__function);
+                        __pyx_t_8 = 0;
+                      }
+                      #endif
+                      {
+                        PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 3 : 0)] = {__pyx_t_12, NULL};
+                        __pyx_t_10 = __Pyx_MakeVectorcallBuilderKwds(3); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 66, __pyx_L39_error)
+                        __Pyx_GOTREF(__pyx_t_10);
+                        if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_model, __pyx_cur_scope->__pyx_v_model_name, __pyx_t_10, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 66, __pyx_L39_error)
+                        if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_api_key, __pyx_cur_scope->__pyx_v_k, __pyx_t_10, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 66, __pyx_L39_error)
+                        if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_temperature, __pyx_mstate_global->__pyx_float_0_5, __pyx_t_10, __pyx_callargs+1, 2) < (0)) __PYX_ERR(0, 66, __pyx_L39_error)
+                        __pyx_t_18 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_20, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_10);
+                        __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
+                        __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+                        __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
+                        if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 66, __pyx_L39_error)
+                        __Pyx_GOTREF(__pyx_t_18);
+                      }
+                      __Pyx_XGOTREF(__pyx_cur_scope->__pyx_v_alt_llm);
+                      __Pyx_XDECREF_SET(__pyx_cur_scope->__pyx_v_alt_llm, __pyx_t_18);
+                      __Pyx_GIVEREF(__pyx_t_18);
+                      __pyx_t_18 = 0;
+
+                      /* "aegis/packages/runtime/nodes/planner.py":68
+ *                             alt_llm = ChatGroq(model=model_name, api_key=k, temperature=0.5)
+ *                             # Bind tools if bound to original LLM
+ *                             if hasattr(self.llm, "bound") and hasattr(self.llm.bound, "tools"):             # <<<<<<<<<<<<<<
+ *                                 alt_llm = alt_llm.bind_tools(self.llm.bound.tools)
+ *                             elif hasattr(self.llm, "tools"):
+*/
+                      __pyx_t_18 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_llm); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 68, __pyx_L39_error)
+                      __Pyx_GOTREF(__pyx_t_18);
+                      __pyx_t_28 = __Pyx_HasAttr(__pyx_t_18, __pyx_mstate_global->__pyx_n_u_bound); if (unlikely(__pyx_t_28 == ((int)-1))) __PYX_ERR(0, 68, __pyx_L39_error)
+                      __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+                      if (__pyx_t_28) {
+                      } else {
+                        __pyx_t_5 = __pyx_t_28;
+                        goto __pyx_L48_bool_binop_done;
+                      }
+                      __pyx_t_18 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_llm); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 68, __pyx_L39_error)
+                      __Pyx_GOTREF(__pyx_t_18);
+                      __pyx_t_20 = __Pyx_PyObject_GetAttrStr(__pyx_t_18, __pyx_mstate_global->__pyx_n_u_bound); if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 68, __pyx_L39_error)
+                      __Pyx_GOTREF(__pyx_t_20);
+                      __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+                      __pyx_t_28 = __Pyx_HasAttr(__pyx_t_20, __pyx_mstate_global->__pyx_n_u_tools); if (unlikely(__pyx_t_28 == ((int)-1))) __PYX_ERR(0, 68, __pyx_L39_error)
+                      __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
+                      __pyx_t_5 = __pyx_t_28;
+                      __pyx_L48_bool_binop_done:;
+                      if (__pyx_t_5) {
+
+                        /* "aegis/packages/runtime/nodes/planner.py":69
+ *                             # Bind tools if bound to original LLM
+ *                             if hasattr(self.llm, "bound") and hasattr(self.llm.bound, "tools"):
+ *                                 alt_llm = alt_llm.bind_tools(self.llm.bound.tools)             # <<<<<<<<<<<<<<
+ *                             elif hasattr(self.llm, "tools"):
+ *                                 alt_llm = alt_llm.bind_tools(self.llm.tools)
+*/
+                        __pyx_t_18 = __pyx_cur_scope->__pyx_v_alt_llm;
+                        __Pyx_INCREF(__pyx_t_18);
+                        __pyx_t_10 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_llm); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 69, __pyx_L39_error)
+                        __Pyx_GOTREF(__pyx_t_10);
+                        __pyx_t_12 = __Pyx_PyObject_GetAttrStr(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_bound); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 69, __pyx_L39_error)
+                        __Pyx_GOTREF(__pyx_t_12);
+                        __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+                        __pyx_t_10 = __Pyx_PyObject_GetAttrStr(__pyx_t_12, __pyx_mstate_global->__pyx_n_u_tools); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 69, __pyx_L39_error)
+                        __Pyx_GOTREF(__pyx_t_10);
+                        __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
+                        __pyx_t_8 = 0;
+                        {
+                          PyObject *__pyx_callargs[2] = {__pyx_t_18, __pyx_t_10};
+                          __pyx_t_20 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_bind_tools, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+                          __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
+                          __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+                          if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 69, __pyx_L39_error)
+                          __Pyx_GOTREF(__pyx_t_20);
+                        }
+                        __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_alt_llm);
+                        __Pyx_DECREF_SET(__pyx_cur_scope->__pyx_v_alt_llm, __pyx_t_20);
+                        __Pyx_GIVEREF(__pyx_t_20);
+                        __pyx_t_20 = 0;
+
+                        /* "aegis/packages/runtime/nodes/planner.py":68
+ *                             alt_llm = ChatGroq(model=model_name, api_key=k, temperature=0.5)
+ *                             # Bind tools if bound to original LLM
+ *                             if hasattr(self.llm, "bound") and hasattr(self.llm.bound, "tools"):             # <<<<<<<<<<<<<<
+ *                                 alt_llm = alt_llm.bind_tools(self.llm.bound.tools)
+ *                             elif hasattr(self.llm, "tools"):
+*/
+                        goto __pyx_L47;
+                      }
+
+                      /* "aegis/packages/runtime/nodes/planner.py":70
+ *                             if hasattr(self.llm, "bound") and hasattr(self.llm.bound, "tools"):
+ *                                 alt_llm = alt_llm.bind_tools(self.llm.bound.tools)
+ *                             elif hasattr(self.llm, "tools"):             # <<<<<<<<<<<<<<
+ *                                 alt_llm = alt_llm.bind_tools(self.llm.tools)
+ *                             response = await asyncio.wait_for(alt_llm.ainvoke(messages_to_send), timeout=self.timeout_seconds)
+*/
+                      __pyx_t_20 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_llm); if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 70, __pyx_L39_error)
+                      __Pyx_GOTREF(__pyx_t_20);
+                      __pyx_t_5 = __Pyx_HasAttr(__pyx_t_20, __pyx_mstate_global->__pyx_n_u_tools); if (unlikely(__pyx_t_5 == ((int)-1))) __PYX_ERR(0, 70, __pyx_L39_error)
+                      __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
+                      if (__pyx_t_5) {
+
+                        /* "aegis/packages/runtime/nodes/planner.py":71
+ *                                 alt_llm = alt_llm.bind_tools(self.llm.bound.tools)
+ *                             elif hasattr(self.llm, "tools"):
+ *                                 alt_llm = alt_llm.bind_tools(self.llm.tools)             # <<<<<<<<<<<<<<
+ *                             response = await asyncio.wait_for(alt_llm.ainvoke(messages_to_send), timeout=self.timeout_seconds)
+ *                             if response:
+*/
+                        __pyx_t_10 = __pyx_cur_scope->__pyx_v_alt_llm;
+                        __Pyx_INCREF(__pyx_t_10);
+                        __pyx_t_18 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_llm); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 71, __pyx_L39_error)
+                        __Pyx_GOTREF(__pyx_t_18);
+                        __pyx_t_12 = __Pyx_PyObject_GetAttrStr(__pyx_t_18, __pyx_mstate_global->__pyx_n_u_tools); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 71, __pyx_L39_error)
+                        __Pyx_GOTREF(__pyx_t_12);
+                        __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+                        __pyx_t_8 = 0;
+                        {
+                          PyObject *__pyx_callargs[2] = {__pyx_t_10, __pyx_t_12};
+                          __pyx_t_20 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_bind_tools, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+                          __Pyx_XDECREF(__pyx_t_10); __pyx_t_10 = 0;
+                          __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
+                          if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 71, __pyx_L39_error)
+                          __Pyx_GOTREF(__pyx_t_20);
+                        }
+                        __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_alt_llm);
+                        __Pyx_DECREF_SET(__pyx_cur_scope->__pyx_v_alt_llm, __pyx_t_20);
+                        __Pyx_GIVEREF(__pyx_t_20);
+                        __pyx_t_20 = 0;
+
+                        /* "aegis/packages/runtime/nodes/planner.py":70
+ *                             if hasattr(self.llm, "bound") and hasattr(self.llm.bound, "tools"):
+ *                                 alt_llm = alt_llm.bind_tools(self.llm.bound.tools)
+ *                             elif hasattr(self.llm, "tools"):             # <<<<<<<<<<<<<<
+ *                                 alt_llm = alt_llm.bind_tools(self.llm.tools)
+ *                             response = await asyncio.wait_for(alt_llm.ainvoke(messages_to_send), timeout=self.timeout_seconds)
+*/
+                      }
+                      __pyx_L47:;
+
+                      /* "aegis/packages/runtime/nodes/planner.py":72
+ *                             elif hasattr(self.llm, "tools"):
+ *                                 alt_llm = alt_llm.bind_tools(self.llm.tools)
+ *                             response = await asyncio.wait_for(alt_llm.ainvoke(messages_to_send), timeout=self.timeout_seconds)             # <<<<<<<<<<<<<<
+ *                             if response:
+ *                                 break
+*/
+                      __pyx_t_12 = NULL;
+                      __Pyx_GetModuleGlobalName(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_asyncio); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 72, __pyx_L39_error)
+                      __Pyx_GOTREF(__pyx_t_10);
+                      __pyx_t_18 = __Pyx_PyObject_GetAttrStr(__pyx_t_10, __pyx_mstate_global->__pyx_n_u_wait_for); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 72, __pyx_L39_error)
+                      __Pyx_GOTREF(__pyx_t_18);
+                      __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+                      __pyx_t_29 = __pyx_cur_scope->__pyx_v_alt_llm;
+                      __Pyx_INCREF(__pyx_t_29);
+                      __pyx_t_8 = 0;
+                      {
+                        PyObject *__pyx_callargs[2] = {__pyx_t_29, __pyx_cur_scope->__pyx_v_messages_to_send};
+                        __pyx_t_10 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_ainvoke, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+                        __Pyx_XDECREF(__pyx_t_29); __pyx_t_29 = 0;
+                        if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 72, __pyx_L39_error)
+                        __Pyx_GOTREF(__pyx_t_10);
+                      }
+                      __pyx_t_29 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_timeout_seconds); if (unlikely(!__pyx_t_29)) __PYX_ERR(0, 72, __pyx_L39_error)
+                      __Pyx_GOTREF(__pyx_t_29);
+                      __pyx_t_8 = 1;
+                      #if CYTHON_UNPACK_METHODS
+                      if (unlikely(PyMethod_Check(__pyx_t_18))) {
+                        __pyx_t_12 = PyMethod_GET_SELF(__pyx_t_18);
+                        assert(__pyx_t_12);
+                        PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_18);
+                        __Pyx_INCREF(__pyx_t_12);
+                        __Pyx_INCREF(__pyx__function);
+                        __Pyx_DECREF_SET(__pyx_t_18, __pyx__function);
+                        __pyx_t_8 = 0;
+                      }
+                      #endif
+                      {
+                        PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_12, __pyx_t_10};
+                        __pyx_t_30 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_30)) __PYX_ERR(0, 72, __pyx_L39_error)
+                        __Pyx_GOTREF(__pyx_t_30);
+                        if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_timeout, __pyx_t_29, __pyx_t_30, __pyx_callargs+2, 0) < (0)) __PYX_ERR(0, 72, __pyx_L39_error)
+                        __pyx_t_20 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_18, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_30);
+                        __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
+                        __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+                        __Pyx_DECREF(__pyx_t_29); __pyx_t_29 = 0;
+                        __Pyx_DECREF(__pyx_t_30); __pyx_t_30 = 0;
+                        __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+                        if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 72, __pyx_L39_error)
+                        __Pyx_GOTREF(__pyx_t_20);
+                      }
+                      __pyx_t_9 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_20, &__pyx_r);
+                      __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
+                      if (likely(__pyx_t_9 == PYGEN_NEXT)) {
+                        __Pyx_GOTREF(__pyx_r);
+                        __Pyx_XGIVEREF(__pyx_t_1);
+                        __pyx_cur_scope->__pyx_t_0 = __pyx_t_1;
+                        __Pyx_XGIVEREF(__pyx_t_2);
+                        __pyx_cur_scope->__pyx_t_1 = __pyx_t_2;
+                        __Pyx_XGIVEREF(__pyx_t_3);
+                        __pyx_cur_scope->__pyx_t_2 = __pyx_t_3;
+                        __Pyx_XGIVEREF(__pyx_t_4);
+                        __pyx_cur_scope->__pyx_t_3 = __pyx_t_4;
+                        __Pyx_XGIVEREF(__pyx_t_6);
+                        __pyx_cur_scope->__pyx_t_4 = __pyx_t_6;
+                        __Pyx_XGIVEREF(__pyx_t_7);
+                        __pyx_cur_scope->__pyx_t_5 = __pyx_t_7;
+                        __Pyx_XGIVEREF(__pyx_t_11);
+                        __pyx_cur_scope->__pyx_t_6 = __pyx_t_11;
+                        __Pyx_XGIVEREF(__pyx_t_13);
+                        __pyx_cur_scope->__pyx_t_7 = __pyx_t_13;
+                        __pyx_cur_scope->__pyx_t_8 = __pyx_t_14;
+                        __Pyx_XGIVEREF(__pyx_t_15);
+                        __pyx_cur_scope->__pyx_t_9 = __pyx_t_15;
+                        __Pyx_XGIVEREF(__pyx_t_16);
+                        __pyx_cur_scope->__pyx_t_10 = __pyx_t_16;
+                        __Pyx_XGIVEREF(__pyx_t_21);
+                        __pyx_cur_scope->__pyx_t_11 = __pyx_t_21;
+                        __Pyx_XGIVEREF(__pyx_t_22);
+                        __pyx_cur_scope->__pyx_t_12 = __pyx_t_22;
+                        __Pyx_XGIVEREF(__pyx_t_23);
+                        __pyx_cur_scope->__pyx_t_13 = __pyx_t_23;
+                        __Pyx_XGIVEREF(__pyx_t_24);
+                        __pyx_cur_scope->__pyx_t_14 = __pyx_t_24;
+                        __pyx_cur_scope->__pyx_t_15 = __pyx_t_25;
+                        __Pyx_XGIVEREF(__pyx_t_26);
+                        __pyx_cur_scope->__pyx_t_16 = __pyx_t_26;
+                        __Pyx_XGIVEREF(__pyx_t_27);
+                        __pyx_cur_scope->__pyx_t_17 = __pyx_t_27;
+                        __Pyx_XGIVEREF(__pyx_r);
+                        __Pyx_RefNannyFinishContext();
+                        __Pyx_Coroutine_SwapException(__pyx_generator);
+                        /* return from generator, awaiting value */
+                        __pyx_generator->resume_label = 4;
+                        return __pyx_r;
+                        __pyx_L50_resume_from_await:;
+                        __pyx_t_1 = __pyx_cur_scope->__pyx_t_0;
+                        __pyx_cur_scope->__pyx_t_0 = 0;
+                        __Pyx_XGOTREF(__pyx_t_1);
+                        __pyx_t_2 = __pyx_cur_scope->__pyx_t_1;
+                        __pyx_cur_scope->__pyx_t_1 = 0;
+                        __Pyx_XGOTREF(__pyx_t_2);
+                        __pyx_t_3 = __pyx_cur_scope->__pyx_t_2;
+                        __pyx_cur_scope->__pyx_t_2 = 0;
+                        __Pyx_XGOTREF(__pyx_t_3);
+                        __pyx_t_4 = __pyx_cur_scope->__pyx_t_3;
+                        __pyx_cur_scope->__pyx_t_3 = 0;
+                        __Pyx_XGOTREF(__pyx_t_4);
+                        __pyx_t_6 = __pyx_cur_scope->__pyx_t_4;
+                        __pyx_cur_scope->__pyx_t_4 = 0;
+                        __Pyx_XGOTREF(__pyx_t_6);
+                        __pyx_t_7 = __pyx_cur_scope->__pyx_t_5;
+                        __pyx_cur_scope->__pyx_t_5 = 0;
+                        __Pyx_XGOTREF(__pyx_t_7);
+                        __pyx_t_11 = __pyx_cur_scope->__pyx_t_6;
+                        __pyx_cur_scope->__pyx_t_6 = 0;
+                        __Pyx_XGOTREF(__pyx_t_11);
+                        __pyx_t_13 = __pyx_cur_scope->__pyx_t_7;
+                        __pyx_cur_scope->__pyx_t_7 = 0;
+                        __Pyx_XGOTREF(__pyx_t_13);
+                        __pyx_t_14 = __pyx_cur_scope->__pyx_t_8;
+                        __pyx_t_15 = __pyx_cur_scope->__pyx_t_9;
+                        __pyx_cur_scope->__pyx_t_9 = 0;
+                        __Pyx_XGOTREF(__pyx_t_15);
+                        __pyx_t_16 = __pyx_cur_scope->__pyx_t_10;
+                        __pyx_cur_scope->__pyx_t_10 = 0;
+                        __Pyx_XGOTREF(__pyx_t_16);
+                        __pyx_t_21 = __pyx_cur_scope->__pyx_t_11;
+                        __pyx_cur_scope->__pyx_t_11 = 0;
+                        __Pyx_XGOTREF(__pyx_t_21);
+                        __pyx_t_22 = __pyx_cur_scope->__pyx_t_12;
+                        __pyx_cur_scope->__pyx_t_12 = 0;
+                        __Pyx_XGOTREF(__pyx_t_22);
+                        __pyx_t_23 = __pyx_cur_scope->__pyx_t_13;
+                        __pyx_cur_scope->__pyx_t_13 = 0;
+                        __Pyx_XGOTREF(__pyx_t_23);
+                        __pyx_t_24 = __pyx_cur_scope->__pyx_t_14;
+                        __pyx_cur_scope->__pyx_t_14 = 0;
+                        __Pyx_XGOTREF(__pyx_t_24);
+                        __pyx_t_25 = __pyx_cur_scope->__pyx_t_15;
+                        __pyx_t_26 = __pyx_cur_scope->__pyx_t_16;
+                        __pyx_cur_scope->__pyx_t_16 = 0;
+                        __Pyx_XGOTREF(__pyx_t_26);
+                        __pyx_t_27 = __pyx_cur_scope->__pyx_t_17;
+                        __pyx_cur_scope->__pyx_t_17 = 0;
+                        __Pyx_XGOTREF(__pyx_t_27);
+                        if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 72, __pyx_L39_error)
+                        __pyx_t_20 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_20);
+                      } else if (likely(__pyx_t_9 == PYGEN_RETURN)) {
+                        __Pyx_GOTREF(__pyx_r);
+                        __pyx_t_20 = __pyx_r; __pyx_r = NULL;
+                      } else {
+                        __Pyx_XGOTREF(__pyx_r);
+                        __PYX_ERR(0, 72, __pyx_L39_error)
+                      }
+                      __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_response);
+                      __Pyx_DECREF_SET(__pyx_cur_scope->__pyx_v_response, __pyx_t_20);
+                      __Pyx_GIVEREF(__pyx_t_20);
+                      __pyx_t_20 = 0;
+
+                      /* "aegis/packages/runtime/nodes/planner.py":73
+ *                                 alt_llm = alt_llm.bind_tools(self.llm.tools)
+ *                             response = await asyncio.wait_for(alt_llm.ainvoke(messages_to_send), timeout=self.timeout_seconds)
+ *                             if response:             # <<<<<<<<<<<<<<
+ *                                 break
+ *                         except Exception:
+*/
+                      __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_cur_scope->__pyx_v_response); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 73, __pyx_L39_error)
+                      if (__pyx_t_5) {
+
+                        /* "aegis/packages/runtime/nodes/planner.py":74
+ *                             response = await asyncio.wait_for(alt_llm.ainvoke(messages_to_send), timeout=self.timeout_seconds)
+ *                             if response:
+ *                                 break             # <<<<<<<<<<<<<<
+ *                         except Exception:
+ *                             continue
+*/
+                        goto __pyx_L44_try_break;
+
+                        /* "aegis/packages/runtime/nodes/planner.py":73
+ *                                 alt_llm = alt_llm.bind_tools(self.llm.tools)
+ *                             response = await asyncio.wait_for(alt_llm.ainvoke(messages_to_send), timeout=self.timeout_seconds)
+ *                             if response:             # <<<<<<<<<<<<<<
+ *                                 break
+ *                         except Exception:
+*/
+                      }
+
+                      /* "aegis/packages/runtime/nodes/planner.py":64
+ *                     groq_keys = get_aegis_groq_keys()
+ *                     for k in groq_keys:
+ *                         try:             # <<<<<<<<<<<<<<
+ *                             model_name = getattr(self.llm, "model_name", getattr(self.llm, "model", "llama-3.3-70b-versatile"))
+ *                             alt_llm = ChatGroq(model=model_name, api_key=k, temperature=0.5)
+*/
+                    }
+                    __Pyx_XDECREF(__pyx_t_24); __pyx_t_24 = 0;
+                    __Pyx_XDECREF(__pyx_t_26); __pyx_t_26 = 0;
+                    __Pyx_XDECREF(__pyx_t_27); __pyx_t_27 = 0;
+                    goto __pyx_L46_try_end;
+                    __pyx_L39_error:;
+                    __Pyx_XDECREF(__pyx_t_10); __pyx_t_10 = 0;
+                    __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
+                    __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
+                    __Pyx_XDECREF(__pyx_t_20); __pyx_t_20 = 0;
+                    __Pyx_XDECREF(__pyx_t_29); __pyx_t_29 = 0;
+                    __Pyx_XDECREF(__pyx_t_30); __pyx_t_30 = 0;
+
+                    /* "aegis/packages/runtime/nodes/planner.py":75
+ *                             if response:
+ *                                 break
+ *                         except Exception:             # <<<<<<<<<<<<<<
+ *                             continue
+ *                 except Exception:
+*/
+                    __pyx_t_17 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_Exception))));
+                    if (__pyx_t_17) {
+                      __Pyx_AddTraceback("aegis.packages.runtime.nodes.planner.PlannerNode.__call__", __pyx_clineno, __pyx_lineno, __pyx_filename);
+                      if (__Pyx_GetException(&__pyx_t_20, &__pyx_t_18, &__pyx_t_30) < 0) __PYX_ERR(0, 75, __pyx_L41_except_error)
+                      __Pyx_XGOTREF(__pyx_t_20);
+                      __Pyx_XGOTREF(__pyx_t_18);
+                      __Pyx_XGOTREF(__pyx_t_30);
+
+                      /* "aegis/packages/runtime/nodes/planner.py":76
+ *                                 break
+ *                         except Exception:
+ *                             continue             # <<<<<<<<<<<<<<
+ *                 except Exception:
+ *                     pass
+*/
+                      goto __pyx_L52_except_continue;
+                      __pyx_L52_except_continue:;
+                      __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
+                      __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+                      __Pyx_XDECREF(__pyx_t_30); __pyx_t_30 = 0;
+                      goto __pyx_L45_try_continue;
+                    }
+                    goto __pyx_L41_except_error;
+
+                    /* "aegis/packages/runtime/nodes/planner.py":64
+ *                     groq_keys = get_aegis_groq_keys()
+ *                     for k in groq_keys:
+ *                         try:             # <<<<<<<<<<<<<<
+ *                             model_name = getattr(self.llm, "model_name", getattr(self.llm, "model", "llama-3.3-70b-versatile"))
+ *                             alt_llm = ChatGroq(model=model_name, api_key=k, temperature=0.5)
+*/
+                    __pyx_L41_except_error:;
+                    __Pyx_XGIVEREF(__pyx_t_24);
+                    __Pyx_XGIVEREF(__pyx_t_26);
+                    __Pyx_XGIVEREF(__pyx_t_27);
+                    __Pyx_ExceptionReset(__pyx_t_24, __pyx_t_26, __pyx_t_27);
+                    goto __pyx_L29_error;
+                    __pyx_L44_try_break:;
+                    __Pyx_XGIVEREF(__pyx_t_24);
+                    __Pyx_XGIVEREF(__pyx_t_26);
+                    __Pyx_XGIVEREF(__pyx_t_27);
+                    __Pyx_ExceptionReset(__pyx_t_24, __pyx_t_26, __pyx_t_27);
+                    goto __pyx_L38_break;
+                    __pyx_L45_try_continue:;
+                    __Pyx_XGIVEREF(__pyx_t_24);
+                    __Pyx_XGIVEREF(__pyx_t_26);
+                    __Pyx_XGIVEREF(__pyx_t_27);
+                    __Pyx_ExceptionReset(__pyx_t_24, __pyx_t_26, __pyx_t_27);
+                    goto __pyx_L37_continue;
+                    __pyx_L46_try_end:;
+                  }
+
+                  /* "aegis/packages/runtime/nodes/planner.py":63
+ *                     from langchain_groq import ChatGroq
+ *                     groq_keys = get_aegis_groq_keys()
+ *                     for k in groq_keys:             # <<<<<<<<<<<<<<
+ *                         try:
+ *                             model_name = getattr(self.llm, "model_name", getattr(self.llm, "model", "llama-3.3-70b-versatile"))
+*/
+                  __pyx_L37_continue:;
+                }
+                __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+                goto __pyx_L54_for_end;
+                __pyx_L38_break:;
+                __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+                goto __pyx_L54_for_end;
+                __pyx_L54_for_end:;
+
+                /* "aegis/packages/runtime/nodes/planner.py":59
+ *                 logger.debug(f"Primary model execution failed: {e}. Attempting key pool failover.")
+ *                 # Attempt rotation across remaining keys in pool
+ *                 try:             # <<<<<<<<<<<<<<
+ *                     from packages.layers.layer1.keys import get_aegis_groq_keys
+ *                     from langchain_groq import ChatGroq
+*/
+              }
+              __Pyx_XDECREF(__pyx_t_21); __pyx_t_21 = 0;
+              __Pyx_XDECREF(__pyx_t_22); __pyx_t_22 = 0;
+              __Pyx_XDECREF(__pyx_t_23); __pyx_t_23 = 0;
+              goto __pyx_L36_try_end;
+              __pyx_L29_error:;
+              __Pyx_XDECREF(__pyx_t_10); __pyx_t_10 = 0;
+              __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
+              __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
+              __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
+              __Pyx_XDECREF(__pyx_t_20); __pyx_t_20 = 0;
+              __Pyx_XDECREF(__pyx_t_29); __pyx_t_29 = 0;
+              __Pyx_XDECREF(__pyx_t_30); __pyx_t_30 = 0;
+
+              /* "aegis/packages/runtime/nodes/planner.py":77
+ *                         except Exception:
+ *                             continue
+ *                 except Exception:             # <<<<<<<<<<<<<<
+ *                     pass
+ * 
+*/
+              __pyx_t_17 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_Exception))));
+              if (__pyx_t_17) {
+                __Pyx_ErrRestore(0,0,0);
+                goto __pyx_L30_exception_handled;
+              }
+              goto __pyx_L31_except_error;
 
               /* "aegis/packages/runtime/nodes/planner.py":59
- *                 if self.fallback_llm:
- *                     response = await asyncio.wait_for(
- *                         self.fallback_llm.ainvoke(state.messages),             # <<<<<<<<<<<<<<
- *                         timeout=self.timeout_seconds
- *                     )
+ *                 logger.debug(f"Primary model execution failed: {e}. Attempting key pool failover.")
+ *                 # Attempt rotation across remaining keys in pool
+ *                 try:             # <<<<<<<<<<<<<<
+ *                     from packages.layers.layer1.keys import get_aegis_groq_keys
+ *                     from langchain_groq import ChatGroq
 */
-              __pyx_t_21 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_fallback_llm); if (unlikely(!__pyx_t_21)) __PYX_ERR(0, 59, __pyx_L27_error)
-              __Pyx_GOTREF(__pyx_t_21);
-              __pyx_t_10 = __pyx_t_21;
-              __Pyx_INCREF(__pyx_t_10);
-              __pyx_t_22 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_state, __pyx_mstate_global->__pyx_n_u_messages); if (unlikely(!__pyx_t_22)) __PYX_ERR(0, 59, __pyx_L27_error)
-              __Pyx_GOTREF(__pyx_t_22);
-              __pyx_t_8 = 0;
-              {
-                PyObject *__pyx_callargs[2] = {__pyx_t_10, __pyx_t_22};
-                __pyx_t_20 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_ainvoke, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-                __Pyx_XDECREF(__pyx_t_10); __pyx_t_10 = 0;
-                __Pyx_DECREF(__pyx_t_22); __pyx_t_22 = 0;
-                __Pyx_DECREF(__pyx_t_21); __pyx_t_21 = 0;
-                if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 59, __pyx_L27_error)
-                __Pyx_GOTREF(__pyx_t_20);
-              }
-
-              /* "aegis/packages/runtime/nodes/planner.py":60
- *                     response = await asyncio.wait_for(
- *                         self.fallback_llm.ainvoke(state.messages),
- *                         timeout=self.timeout_seconds             # <<<<<<<<<<<<<<
- *                     )
- *                 else:
-*/
-              __pyx_t_21 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_timeout_seconds); if (unlikely(!__pyx_t_21)) __PYX_ERR(0, 60, __pyx_L27_error)
-              __Pyx_GOTREF(__pyx_t_21);
-              __pyx_t_8 = 1;
-              #if CYTHON_UNPACK_METHODS
-              if (unlikely(PyMethod_Check(__pyx_t_12))) {
-                __pyx_t_18 = PyMethod_GET_SELF(__pyx_t_12);
-                assert(__pyx_t_18);
-                PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_12);
-                __Pyx_INCREF(__pyx_t_18);
-                __Pyx_INCREF(__pyx__function);
-                __Pyx_DECREF_SET(__pyx_t_12, __pyx__function);
-                __pyx_t_8 = 0;
-              }
-              #endif
-              {
-                PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_18, __pyx_t_20};
-                __pyx_t_22 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_22)) __PYX_ERR(0, 58, __pyx_L27_error)
-                __Pyx_GOTREF(__pyx_t_22);
-                if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_timeout, __pyx_t_21, __pyx_t_22, __pyx_callargs+2, 0) < (0)) __PYX_ERR(0, 58, __pyx_L27_error)
-                __pyx_t_11 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_12, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_22);
-                __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
-                __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
-                __Pyx_DECREF(__pyx_t_21); __pyx_t_21 = 0;
-                __Pyx_DECREF(__pyx_t_22); __pyx_t_22 = 0;
-                __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
-                if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 58, __pyx_L27_error)
-                __Pyx_GOTREF(__pyx_t_11);
-              }
-              __pyx_t_9 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_11, &__pyx_r);
-              __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-              if (likely(__pyx_t_9 == PYGEN_NEXT)) {
-                __Pyx_GOTREF(__pyx_r);
-                __Pyx_XGIVEREF(__pyx_t_1);
-                __pyx_cur_scope->__pyx_t_0 = __pyx_t_1;
-                __Pyx_XGIVEREF(__pyx_t_2);
-                __pyx_cur_scope->__pyx_t_1 = __pyx_t_2;
-                __Pyx_XGIVEREF(__pyx_t_3);
-                __pyx_cur_scope->__pyx_t_2 = __pyx_t_3;
-                __Pyx_XGIVEREF(__pyx_t_4);
-                __pyx_cur_scope->__pyx_t_3 = __pyx_t_4;
-                __Pyx_XGIVEREF(__pyx_t_6);
-                __pyx_cur_scope->__pyx_t_4 = __pyx_t_6;
-                __Pyx_XGIVEREF(__pyx_t_7);
-                __pyx_cur_scope->__pyx_t_5 = __pyx_t_7;
-                __Pyx_XGIVEREF(__pyx_t_13);
-                __pyx_cur_scope->__pyx_t_6 = __pyx_t_13;
-                __Pyx_XGIVEREF(__pyx_t_15);
-                __pyx_cur_scope->__pyx_t_7 = __pyx_t_15;
-                __Pyx_XGIVEREF(__pyx_t_16);
-                __pyx_cur_scope->__pyx_t_8 = __pyx_t_16;
-                __Pyx_XGIVEREF(__pyx_r);
-                __Pyx_RefNannyFinishContext();
-                __Pyx_Coroutine_SwapException(__pyx_generator);
-                /* return from generator, awaiting value */
-                __pyx_generator->resume_label = 4;
-                return __pyx_r;
-                __pyx_L30_resume_from_await:;
-                __pyx_t_1 = __pyx_cur_scope->__pyx_t_0;
-                __pyx_cur_scope->__pyx_t_0 = 0;
-                __Pyx_XGOTREF(__pyx_t_1);
-                __pyx_t_2 = __pyx_cur_scope->__pyx_t_1;
-                __pyx_cur_scope->__pyx_t_1 = 0;
-                __Pyx_XGOTREF(__pyx_t_2);
-                __pyx_t_3 = __pyx_cur_scope->__pyx_t_2;
-                __pyx_cur_scope->__pyx_t_2 = 0;
-                __Pyx_XGOTREF(__pyx_t_3);
-                __pyx_t_4 = __pyx_cur_scope->__pyx_t_3;
-                __pyx_cur_scope->__pyx_t_3 = 0;
-                __Pyx_XGOTREF(__pyx_t_4);
-                __pyx_t_6 = __pyx_cur_scope->__pyx_t_4;
-                __pyx_cur_scope->__pyx_t_4 = 0;
-                __Pyx_XGOTREF(__pyx_t_6);
-                __pyx_t_7 = __pyx_cur_scope->__pyx_t_5;
-                __pyx_cur_scope->__pyx_t_5 = 0;
-                __Pyx_XGOTREF(__pyx_t_7);
-                __pyx_t_13 = __pyx_cur_scope->__pyx_t_6;
-                __pyx_cur_scope->__pyx_t_6 = 0;
-                __Pyx_XGOTREF(__pyx_t_13);
-                __pyx_t_15 = __pyx_cur_scope->__pyx_t_7;
-                __pyx_cur_scope->__pyx_t_7 = 0;
-                __Pyx_XGOTREF(__pyx_t_15);
-                __pyx_t_16 = __pyx_cur_scope->__pyx_t_8;
-                __pyx_cur_scope->__pyx_t_8 = 0;
-                __Pyx_XGOTREF(__pyx_t_16);
-                if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 58, __pyx_L27_error)
-                __pyx_t_11 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_11);
-              } else if (likely(__pyx_t_9 == PYGEN_RETURN)) {
-                __Pyx_GOTREF(__pyx_r);
-                __pyx_t_11 = __pyx_r; __pyx_r = NULL;
-              } else {
-                __Pyx_XGOTREF(__pyx_r);
-                __PYX_ERR(0, 58, __pyx_L27_error)
-              }
-              __Pyx_XGOTREF(__pyx_cur_scope->__pyx_v_response);
-              __Pyx_XDECREF_SET(__pyx_cur_scope->__pyx_v_response, __pyx_t_11);
-              __Pyx_GIVEREF(__pyx_t_11);
-              __pyx_t_11 = 0;
-
-              /* "aegis/packages/runtime/nodes/planner.py":57
- *             except Exception as e:
- *                 logger.warning(f"Primary LLM failed or timed out: {e}. Attempting fallback.")
- *                 if self.fallback_llm:             # <<<<<<<<<<<<<<
- *                     response = await asyncio.wait_for(
- *                         self.fallback_llm.ainvoke(state.messages),
-*/
-              goto __pyx_L29;
+              __pyx_L31_except_error:;
+              __Pyx_XGIVEREF(__pyx_t_21);
+              __Pyx_XGIVEREF(__pyx_t_22);
+              __Pyx_XGIVEREF(__pyx_t_23);
+              __Pyx_ExceptionReset(__pyx_t_21, __pyx_t_22, __pyx_t_23);
+              goto __pyx_L27_error;
+              __pyx_L30_exception_handled:;
+              __Pyx_XGIVEREF(__pyx_t_21);
+              __Pyx_XGIVEREF(__pyx_t_22);
+              __Pyx_XGIVEREF(__pyx_t_23);
+              __Pyx_ExceptionReset(__pyx_t_21, __pyx_t_22, __pyx_t_23);
+              __pyx_L36_try_end:;
             }
 
-            /* "aegis/packages/runtime/nodes/planner.py":63
- *                     )
- *                 else:
- *                     raise RuntimeError(f"Primary LLM failed and no fallback configured: {e}")             # <<<<<<<<<<<<<<
+            /* "aegis/packages/runtime/nodes/planner.py":80
+ *                     pass
+ * 
+ *                 if response is None:             # <<<<<<<<<<<<<<
+ *                     if self.fallback_llm:
+ *                         response = await asyncio.wait_for(
+*/
+            __pyx_t_5 = (__pyx_cur_scope->__pyx_v_response == Py_None);
+            if (__pyx_t_5) {
+
+              /* "aegis/packages/runtime/nodes/planner.py":81
+ * 
+ *                 if response is None:
+ *                     if self.fallback_llm:             # <<<<<<<<<<<<<<
+ *                         response = await asyncio.wait_for(
+ *                             self.fallback_llm.ainvoke(messages_to_send),
+*/
+              __pyx_t_11 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_fallback_llm); if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 81, __pyx_L27_error)
+              __Pyx_GOTREF(__pyx_t_11);
+              __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_11); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 81, __pyx_L27_error)
+              __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+              if (likely(__pyx_t_5)) {
+
+                /* "aegis/packages/runtime/nodes/planner.py":82
+ *                 if response is None:
+ *                     if self.fallback_llm:
+ *                         response = await asyncio.wait_for(             # <<<<<<<<<<<<<<
+ *                             self.fallback_llm.ainvoke(messages_to_send),
+ *                             timeout=self.timeout_seconds
+*/
+                __pyx_t_30 = NULL;
+                __Pyx_GetModuleGlobalName(__pyx_t_18, __pyx_mstate_global->__pyx_n_u_asyncio); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 82, __pyx_L27_error)
+                __Pyx_GOTREF(__pyx_t_18);
+                __pyx_t_20 = __Pyx_PyObject_GetAttrStr(__pyx_t_18, __pyx_mstate_global->__pyx_n_u_wait_for); if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 82, __pyx_L27_error)
+                __Pyx_GOTREF(__pyx_t_20);
+                __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+
+                /* "aegis/packages/runtime/nodes/planner.py":83
+ *                     if self.fallback_llm:
+ *                         response = await asyncio.wait_for(
+ *                             self.fallback_llm.ainvoke(messages_to_send),             # <<<<<<<<<<<<<<
+ *                             timeout=self.timeout_seconds
+ *                         )
+*/
+                __pyx_t_10 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_fallback_llm); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 83, __pyx_L27_error)
+                __Pyx_GOTREF(__pyx_t_10);
+                __pyx_t_29 = __pyx_t_10;
+                __Pyx_INCREF(__pyx_t_29);
+                __pyx_t_8 = 0;
+                {
+                  PyObject *__pyx_callargs[2] = {__pyx_t_29, __pyx_cur_scope->__pyx_v_messages_to_send};
+                  __pyx_t_18 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_ainvoke, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+                  __Pyx_XDECREF(__pyx_t_29); __pyx_t_29 = 0;
+                  __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+                  if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 83, __pyx_L27_error)
+                  __Pyx_GOTREF(__pyx_t_18);
+                }
+
+                /* "aegis/packages/runtime/nodes/planner.py":84
+ *                         response = await asyncio.wait_for(
+ *                             self.fallback_llm.ainvoke(messages_to_send),
+ *                             timeout=self.timeout_seconds             # <<<<<<<<<<<<<<
+ *                         )
+ *                     else:
+*/
+                __pyx_t_10 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_timeout_seconds); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 84, __pyx_L27_error)
+                __Pyx_GOTREF(__pyx_t_10);
+                __pyx_t_8 = 1;
+                #if CYTHON_UNPACK_METHODS
+                if (unlikely(PyMethod_Check(__pyx_t_20))) {
+                  __pyx_t_30 = PyMethod_GET_SELF(__pyx_t_20);
+                  assert(__pyx_t_30);
+                  PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_20);
+                  __Pyx_INCREF(__pyx_t_30);
+                  __Pyx_INCREF(__pyx__function);
+                  __Pyx_DECREF_SET(__pyx_t_20, __pyx__function);
+                  __pyx_t_8 = 0;
+                }
+                #endif
+                {
+                  PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_30, __pyx_t_18};
+                  __pyx_t_29 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_29)) __PYX_ERR(0, 82, __pyx_L27_error)
+                  __Pyx_GOTREF(__pyx_t_29);
+                  if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_timeout, __pyx_t_10, __pyx_t_29, __pyx_callargs+2, 0) < (0)) __PYX_ERR(0, 82, __pyx_L27_error)
+                  __pyx_t_11 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_20, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_29);
+                  __Pyx_XDECREF(__pyx_t_30); __pyx_t_30 = 0;
+                  __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+                  __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+                  __Pyx_DECREF(__pyx_t_29); __pyx_t_29 = 0;
+                  __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
+                  if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 82, __pyx_L27_error)
+                  __Pyx_GOTREF(__pyx_t_11);
+                }
+                __pyx_t_9 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_11, &__pyx_r);
+                __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+                if (likely(__pyx_t_9 == PYGEN_NEXT)) {
+                  __Pyx_GOTREF(__pyx_r);
+                  __Pyx_XGIVEREF(__pyx_t_1);
+                  __pyx_cur_scope->__pyx_t_0 = __pyx_t_1;
+                  __Pyx_XGIVEREF(__pyx_t_2);
+                  __pyx_cur_scope->__pyx_t_1 = __pyx_t_2;
+                  __Pyx_XGIVEREF(__pyx_t_3);
+                  __pyx_cur_scope->__pyx_t_2 = __pyx_t_3;
+                  __Pyx_XGIVEREF(__pyx_t_4);
+                  __pyx_cur_scope->__pyx_t_3 = __pyx_t_4;
+                  __Pyx_XGIVEREF(__pyx_t_6);
+                  __pyx_cur_scope->__pyx_t_4 = __pyx_t_6;
+                  __Pyx_XGIVEREF(__pyx_t_7);
+                  __pyx_cur_scope->__pyx_t_5 = __pyx_t_7;
+                  __Pyx_XGIVEREF(__pyx_t_13);
+                  __pyx_cur_scope->__pyx_t_6 = __pyx_t_13;
+                  __Pyx_XGIVEREF(__pyx_t_15);
+                  __pyx_cur_scope->__pyx_t_7 = __pyx_t_15;
+                  __Pyx_XGIVEREF(__pyx_t_16);
+                  __pyx_cur_scope->__pyx_t_9 = __pyx_t_16;
+                  __Pyx_XGIVEREF(__pyx_r);
+                  __Pyx_RefNannyFinishContext();
+                  __Pyx_Coroutine_SwapException(__pyx_generator);
+                  /* return from generator, awaiting value */
+                  __pyx_generator->resume_label = 5;
+                  return __pyx_r;
+                  __pyx_L59_resume_from_await:;
+                  __pyx_t_1 = __pyx_cur_scope->__pyx_t_0;
+                  __pyx_cur_scope->__pyx_t_0 = 0;
+                  __Pyx_XGOTREF(__pyx_t_1);
+                  __pyx_t_2 = __pyx_cur_scope->__pyx_t_1;
+                  __pyx_cur_scope->__pyx_t_1 = 0;
+                  __Pyx_XGOTREF(__pyx_t_2);
+                  __pyx_t_3 = __pyx_cur_scope->__pyx_t_2;
+                  __pyx_cur_scope->__pyx_t_2 = 0;
+                  __Pyx_XGOTREF(__pyx_t_3);
+                  __pyx_t_4 = __pyx_cur_scope->__pyx_t_3;
+                  __pyx_cur_scope->__pyx_t_3 = 0;
+                  __Pyx_XGOTREF(__pyx_t_4);
+                  __pyx_t_6 = __pyx_cur_scope->__pyx_t_4;
+                  __pyx_cur_scope->__pyx_t_4 = 0;
+                  __Pyx_XGOTREF(__pyx_t_6);
+                  __pyx_t_7 = __pyx_cur_scope->__pyx_t_5;
+                  __pyx_cur_scope->__pyx_t_5 = 0;
+                  __Pyx_XGOTREF(__pyx_t_7);
+                  __pyx_t_13 = __pyx_cur_scope->__pyx_t_6;
+                  __pyx_cur_scope->__pyx_t_6 = 0;
+                  __Pyx_XGOTREF(__pyx_t_13);
+                  __pyx_t_15 = __pyx_cur_scope->__pyx_t_7;
+                  __pyx_cur_scope->__pyx_t_7 = 0;
+                  __Pyx_XGOTREF(__pyx_t_15);
+                  __pyx_t_16 = __pyx_cur_scope->__pyx_t_9;
+                  __pyx_cur_scope->__pyx_t_9 = 0;
+                  __Pyx_XGOTREF(__pyx_t_16);
+                  if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 82, __pyx_L27_error)
+                  __pyx_t_11 = __pyx_sent_value; __Pyx_INCREF(__pyx_t_11);
+                } else if (likely(__pyx_t_9 == PYGEN_RETURN)) {
+                  __Pyx_GOTREF(__pyx_r);
+                  __pyx_t_11 = __pyx_r; __pyx_r = NULL;
+                } else {
+                  __Pyx_XGOTREF(__pyx_r);
+                  __PYX_ERR(0, 82, __pyx_L27_error)
+                }
+                __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_response);
+                __Pyx_DECREF_SET(__pyx_cur_scope->__pyx_v_response, __pyx_t_11);
+                __Pyx_GIVEREF(__pyx_t_11);
+                __pyx_t_11 = 0;
+
+                /* "aegis/packages/runtime/nodes/planner.py":81
+ * 
+ *                 if response is None:
+ *                     if self.fallback_llm:             # <<<<<<<<<<<<<<
+ *                         response = await asyncio.wait_for(
+ *                             self.fallback_llm.ainvoke(messages_to_send),
+*/
+                goto __pyx_L58;
+              }
+
+              /* "aegis/packages/runtime/nodes/planner.py":87
+ *                         )
+ *                     else:
+ *                         raise RuntimeError(f"Primary execution failed: {e}")             # <<<<<<<<<<<<<<
  * 
  *             if self.hook_manager:
 */
-            /*else*/ {
-              __pyx_t_12 = NULL;
-              __pyx_t_22 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_22)) __PYX_ERR(0, 63, __pyx_L27_error)
-              __Pyx_GOTREF(__pyx_t_22);
-              __pyx_t_21 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_Primary_LLM_failed_and_no_fallba, __pyx_t_22); if (unlikely(!__pyx_t_21)) __PYX_ERR(0, 63, __pyx_L27_error)
-              __Pyx_GOTREF(__pyx_t_21);
-              __Pyx_DECREF(__pyx_t_22); __pyx_t_22 = 0;
-              __pyx_t_8 = 1;
-              {
-                PyObject *__pyx_callargs[2] = {__pyx_t_12, __pyx_t_21};
-                __pyx_t_11 = __Pyx_PyObject_FastCall((PyObject*)(((PyTypeObject*)PyExc_RuntimeError)), __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-                __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
-                __Pyx_DECREF(__pyx_t_21); __pyx_t_21 = 0;
-                if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 63, __pyx_L27_error)
-                __Pyx_GOTREF(__pyx_t_11);
+              /*else*/ {
+                __pyx_t_20 = NULL;
+                __pyx_t_29 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_29)) __PYX_ERR(0, 87, __pyx_L27_error)
+                __Pyx_GOTREF(__pyx_t_29);
+                __pyx_t_10 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_Primary_execution_failed, __pyx_t_29); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 87, __pyx_L27_error)
+                __Pyx_GOTREF(__pyx_t_10);
+                __Pyx_DECREF(__pyx_t_29); __pyx_t_29 = 0;
+                __pyx_t_8 = 1;
+                {
+                  PyObject *__pyx_callargs[2] = {__pyx_t_20, __pyx_t_10};
+                  __pyx_t_11 = __Pyx_PyObject_FastCall((PyObject*)(((PyTypeObject*)PyExc_RuntimeError)), __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+                  __Pyx_XDECREF(__pyx_t_20); __pyx_t_20 = 0;
+                  __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+                  if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 87, __pyx_L27_error)
+                  __Pyx_GOTREF(__pyx_t_11);
+                }
+                __Pyx_Raise(__pyx_t_11, 0, 0, 0);
+                __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+                __PYX_ERR(0, 87, __pyx_L27_error)
               }
-              __Pyx_Raise(__pyx_t_11, 0, 0, 0);
-              __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-              __PYX_ERR(0, 63, __pyx_L27_error)
+              __pyx_L58:;
+
+              /* "aegis/packages/runtime/nodes/planner.py":80
+ *                     pass
+ * 
+ *                 if response is None:             # <<<<<<<<<<<<<<
+ *                     if self.fallback_llm:
+ *                         response = await asyncio.wait_for(
+*/
             }
-            __pyx_L29:;
           }
 
-          /* "aegis/packages/runtime/nodes/planner.py":55
+          /* "aegis/packages/runtime/nodes/planner.py":56
  *                     timeout=self.timeout_seconds
  *                 )
  *             except Exception as e:             # <<<<<<<<<<<<<<
- *                 logger.warning(f"Primary LLM failed or timed out: {e}. Attempting fallback.")
- *                 if self.fallback_llm:
+ *                 logger.debug(f"Primary model execution failed: {e}. Attempting key pool failover.")
+ *                 # Attempt rotation across remaining keys in pool
 */
           /*finally:*/ {
             /*normal exit:*/{
@@ -4103,37 +4850,37 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
             __pyx_L27_error:;
             /*exception exit:*/{
               __Pyx_PyThreadState_assign
-              __pyx_t_25 = 0; __pyx_t_26 = 0; __pyx_t_27 = 0; __pyx_t_28 = 0; __pyx_t_29 = 0; __pyx_t_30 = 0;
+              __pyx_t_23 = 0; __pyx_t_22 = 0; __pyx_t_21 = 0; __pyx_t_27 = 0; __pyx_t_26 = 0; __pyx_t_24 = 0;
               __Pyx_XDECREF(__pyx_t_10); __pyx_t_10 = 0;
               __Pyx_XDECREF(__pyx_t_11); __pyx_t_11 = 0;
               __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
               __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
               __Pyx_XDECREF(__pyx_t_20); __pyx_t_20 = 0;
-              __Pyx_XDECREF(__pyx_t_21); __pyx_t_21 = 0;
-              __Pyx_XDECREF(__pyx_t_22); __pyx_t_22 = 0;
-               __Pyx_ExceptionSwap(&__pyx_t_28, &__pyx_t_29, &__pyx_t_30);
-              if ( unlikely(__Pyx_GetException(&__pyx_t_25, &__pyx_t_26, &__pyx_t_27) < 0)) __Pyx_ErrFetch(&__pyx_t_25, &__pyx_t_26, &__pyx_t_27);
-              __Pyx_XGOTREF(__pyx_t_25);
-              __Pyx_XGOTREF(__pyx_t_26);
+              __Pyx_XDECREF(__pyx_t_29); __pyx_t_29 = 0;
+              __Pyx_XDECREF(__pyx_t_30); __pyx_t_30 = 0;
+               __Pyx_ExceptionSwap(&__pyx_t_27, &__pyx_t_26, &__pyx_t_24);
+              if ( unlikely(__Pyx_GetException(&__pyx_t_23, &__pyx_t_22, &__pyx_t_21) < 0)) __Pyx_ErrFetch(&__pyx_t_23, &__pyx_t_22, &__pyx_t_21);
+              __Pyx_XGOTREF(__pyx_t_23);
+              __Pyx_XGOTREF(__pyx_t_22);
+              __Pyx_XGOTREF(__pyx_t_21);
               __Pyx_XGOTREF(__pyx_t_27);
-              __Pyx_XGOTREF(__pyx_t_28);
-              __Pyx_XGOTREF(__pyx_t_29);
-              __Pyx_XGOTREF(__pyx_t_30);
-              __pyx_t_17 = __pyx_lineno; __pyx_t_23 = __pyx_clineno; __pyx_t_24 = __pyx_filename;
+              __Pyx_XGOTREF(__pyx_t_26);
+              __Pyx_XGOTREF(__pyx_t_24);
+              __pyx_t_17 = __pyx_lineno; __pyx_t_31 = __pyx_clineno; __pyx_t_32 = __pyx_filename;
               {
                 __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_e);
                 __Pyx_DECREF(__pyx_cur_scope->__pyx_v_e); __pyx_cur_scope->__pyx_v_e = 0;
               }
-              __Pyx_XGIVEREF(__pyx_t_28);
-              __Pyx_XGIVEREF(__pyx_t_29);
-              __Pyx_XGIVEREF(__pyx_t_30);
-              __Pyx_ExceptionReset(__pyx_t_28, __pyx_t_29, __pyx_t_30);
-              __Pyx_XGIVEREF(__pyx_t_25);
-              __Pyx_XGIVEREF(__pyx_t_26);
               __Pyx_XGIVEREF(__pyx_t_27);
-              __Pyx_ErrRestore(__pyx_t_25, __pyx_t_26, __pyx_t_27);
-              __pyx_t_25 = 0; __pyx_t_26 = 0; __pyx_t_27 = 0; __pyx_t_28 = 0; __pyx_t_29 = 0; __pyx_t_30 = 0;
-              __pyx_lineno = __pyx_t_17; __pyx_clineno = __pyx_t_23; __pyx_filename = __pyx_t_24;
+              __Pyx_XGIVEREF(__pyx_t_26);
+              __Pyx_XGIVEREF(__pyx_t_24);
+              __Pyx_ExceptionReset(__pyx_t_27, __pyx_t_26, __pyx_t_24);
+              __Pyx_XGIVEREF(__pyx_t_23);
+              __Pyx_XGIVEREF(__pyx_t_22);
+              __Pyx_XGIVEREF(__pyx_t_21);
+              __Pyx_ErrRestore(__pyx_t_23, __pyx_t_22, __pyx_t_21);
+              __pyx_t_23 = 0; __pyx_t_22 = 0; __pyx_t_21 = 0; __pyx_t_27 = 0; __pyx_t_26 = 0; __pyx_t_24 = 0;
+              __pyx_lineno = __pyx_t_17; __pyx_clineno = __pyx_t_31; __pyx_filename = __pyx_t_32;
               goto __pyx_L17_except_error;
             }
             __pyx_L28:;
@@ -4145,9 +4892,9 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
         }
         goto __pyx_L17_except_error;
 
-        /* "aegis/packages/runtime/nodes/planner.py":50
- * 
- *             # 2. Call the LLM with timeout and fallback
+        /* "aegis/packages/runtime/nodes/planner.py":51
+ *             # 2. Call the LLM with timeout, key rotation, and fallback
+ *             response = None
  *             try:             # <<<<<<<<<<<<<<
  *                 response = await asyncio.wait_for(
  *                     self.llm.ainvoke(messages_to_send),
@@ -4166,27 +4913,27 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
         __pyx_L20_try_end:;
       }
 
-      /* "aegis/packages/runtime/nodes/planner.py":65
- *                     raise RuntimeError(f"Primary LLM failed and no fallback configured: {e}")
+      /* "aegis/packages/runtime/nodes/planner.py":89
+ *                         raise RuntimeError(f"Primary execution failed: {e}")
  * 
  *             if self.hook_manager:             # <<<<<<<<<<<<<<
  *                 await self.hook_manager.after_llm(state, response)
  * 
 */
-      __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_hook_manager); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 65, __pyx_L4_error)
+      __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_hook_manager); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 89, __pyx_L4_error)
       __Pyx_GOTREF(__pyx_t_6);
-      __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_6); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 65, __pyx_L4_error)
+      __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_6); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 89, __pyx_L4_error)
       __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
       if (__pyx_t_5) {
 
-        /* "aegis/packages/runtime/nodes/planner.py":66
+        /* "aegis/packages/runtime/nodes/planner.py":90
  * 
  *             if self.hook_manager:
  *                 await self.hook_manager.after_llm(state, response)             # <<<<<<<<<<<<<<
  * 
  *             if self.event_bus:
 */
-        __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_hook_manager); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 66, __pyx_L4_error)
+        __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_hook_manager); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 90, __pyx_L4_error)
         __Pyx_GOTREF(__pyx_t_4);
         __pyx_t_7 = __pyx_t_4;
         __Pyx_INCREF(__pyx_t_7);
@@ -4196,113 +4943,7 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
           __pyx_t_6 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_after_llm, __pyx_callargs+__pyx_t_8, (3-__pyx_t_8) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
           __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
           __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-          if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 66, __pyx_L4_error)
-          __Pyx_GOTREF(__pyx_t_6);
-        }
-        __pyx_t_9 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_6, &__pyx_r);
-        __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-        if (likely(__pyx_t_9 == PYGEN_NEXT)) {
-          __Pyx_GOTREF(__pyx_r);
-          __Pyx_XGIVEREF(__pyx_t_1);
-          __pyx_cur_scope->__pyx_t_0 = __pyx_t_1;
-          __Pyx_XGIVEREF(__pyx_t_2);
-          __pyx_cur_scope->__pyx_t_1 = __pyx_t_2;
-          __Pyx_XGIVEREF(__pyx_t_3);
-          __pyx_cur_scope->__pyx_t_2 = __pyx_t_3;
-          __Pyx_XGIVEREF(__pyx_r);
-          __Pyx_RefNannyFinishContext();
-          __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
-          /* return from generator, awaiting value */
-          __pyx_generator->resume_label = 5;
-          return __pyx_r;
-          __pyx_L36_resume_from_await:;
-          __pyx_t_1 = __pyx_cur_scope->__pyx_t_0;
-          __pyx_cur_scope->__pyx_t_0 = 0;
-          __Pyx_XGOTREF(__pyx_t_1);
-          __pyx_t_2 = __pyx_cur_scope->__pyx_t_1;
-          __pyx_cur_scope->__pyx_t_1 = 0;
-          __Pyx_XGOTREF(__pyx_t_2);
-          __pyx_t_3 = __pyx_cur_scope->__pyx_t_2;
-          __pyx_cur_scope->__pyx_t_2 = 0;
-          __Pyx_XGOTREF(__pyx_t_3);
-          if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 66, __pyx_L4_error)
-        } else if (likely(__pyx_t_9 == PYGEN_RETURN)) {
-          __Pyx_GOTREF(__pyx_r);
-          __Pyx_DECREF(__pyx_r); __pyx_r = 0;
-        } else {
-          __Pyx_XGOTREF(__pyx_r);
-          __PYX_ERR(0, 66, __pyx_L4_error)
-        }
-
-        /* "aegis/packages/runtime/nodes/planner.py":65
- *                     raise RuntimeError(f"Primary LLM failed and no fallback configured: {e}")
- * 
- *             if self.hook_manager:             # <<<<<<<<<<<<<<
- *                 await self.hook_manager.after_llm(state, response)
- * 
-*/
-      }
-
-      /* "aegis/packages/runtime/nodes/planner.py":68
- *                 await self.hook_manager.after_llm(state, response)
- * 
- *             if self.event_bus:             # <<<<<<<<<<<<<<
- *                 # We can't easily parse reasoning without a structured output, but we can emit the event
- *                 await self.event_bus.publish(PlannerStepFinished(decision="Decided next step", reasoning="Based on tools"))
-*/
-      __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_event_bus); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 68, __pyx_L4_error)
-      __Pyx_GOTREF(__pyx_t_6);
-      __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_6); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 68, __pyx_L4_error)
-      __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-      if (__pyx_t_5) {
-
-        /* "aegis/packages/runtime/nodes/planner.py":70
- *             if self.event_bus:
- *                 # We can't easily parse reasoning without a structured output, but we can emit the event
- *                 await self.event_bus.publish(PlannerStepFinished(decision="Decided next step", reasoning="Based on tools"))             # <<<<<<<<<<<<<<
- * 
- *             return {"messages": [response]}
-*/
-        __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_event_bus); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 70, __pyx_L4_error)
-        __Pyx_GOTREF(__pyx_t_7);
-        __pyx_t_4 = __pyx_t_7;
-        __Pyx_INCREF(__pyx_t_4);
-        __pyx_t_21 = NULL;
-        __Pyx_GetModuleGlobalName(__pyx_t_12, __pyx_mstate_global->__pyx_n_u_PlannerStepFinished); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 70, __pyx_L4_error)
-        __Pyx_GOTREF(__pyx_t_12);
-        __pyx_t_8 = 1;
-        #if CYTHON_UNPACK_METHODS
-        if (unlikely(PyMethod_Check(__pyx_t_12))) {
-          __pyx_t_21 = PyMethod_GET_SELF(__pyx_t_12);
-          assert(__pyx_t_21);
-          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_12);
-          __Pyx_INCREF(__pyx_t_21);
-          __Pyx_INCREF(__pyx__function);
-          __Pyx_DECREF_SET(__pyx_t_12, __pyx__function);
-          __pyx_t_8 = 0;
-        }
-        #endif
-        {
-          PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 2 : 0)] = {__pyx_t_21, NULL};
-          __pyx_t_22 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_22)) __PYX_ERR(0, 70, __pyx_L4_error)
-          __Pyx_GOTREF(__pyx_t_22);
-          if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_decision, __pyx_mstate_global->__pyx_kp_u_Decided_next_step, __pyx_t_22, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 70, __pyx_L4_error)
-          if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_reasoning, __pyx_mstate_global->__pyx_kp_u_Based_on_tools, __pyx_t_22, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 70, __pyx_L4_error)
-          __pyx_t_11 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_12, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_22);
-          __Pyx_XDECREF(__pyx_t_21); __pyx_t_21 = 0;
-          __Pyx_DECREF(__pyx_t_22); __pyx_t_22 = 0;
-          __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
-          if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 70, __pyx_L4_error)
-          __Pyx_GOTREF(__pyx_t_11);
-        }
-        __pyx_t_8 = 0;
-        {
-          PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_t_11};
-          __pyx_t_6 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_publish, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-          __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-          __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-          __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
-          if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 70, __pyx_L4_error)
+          if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 90, __pyx_L4_error)
           __Pyx_GOTREF(__pyx_t_6);
         }
         __pyx_t_9 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_6, &__pyx_r);
@@ -4321,7 +4962,7 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
           /* return from generator, awaiting value */
           __pyx_generator->resume_label = 6;
           return __pyx_r;
-          __pyx_L38_resume_from_await:;
+          __pyx_L65_resume_from_await:;
           __pyx_t_1 = __pyx_cur_scope->__pyx_t_0;
           __pyx_cur_scope->__pyx_t_0 = 0;
           __Pyx_XGOTREF(__pyx_t_1);
@@ -4331,16 +4972,122 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
           __pyx_t_3 = __pyx_cur_scope->__pyx_t_2;
           __pyx_cur_scope->__pyx_t_2 = 0;
           __Pyx_XGOTREF(__pyx_t_3);
-          if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 70, __pyx_L4_error)
+          if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 90, __pyx_L4_error)
         } else if (likely(__pyx_t_9 == PYGEN_RETURN)) {
           __Pyx_GOTREF(__pyx_r);
           __Pyx_DECREF(__pyx_r); __pyx_r = 0;
         } else {
           __Pyx_XGOTREF(__pyx_r);
-          __PYX_ERR(0, 70, __pyx_L4_error)
+          __PYX_ERR(0, 90, __pyx_L4_error)
         }
 
-        /* "aegis/packages/runtime/nodes/planner.py":68
+        /* "aegis/packages/runtime/nodes/planner.py":89
+ *                         raise RuntimeError(f"Primary execution failed: {e}")
+ * 
+ *             if self.hook_manager:             # <<<<<<<<<<<<<<
+ *                 await self.hook_manager.after_llm(state, response)
+ * 
+*/
+      }
+
+      /* "aegis/packages/runtime/nodes/planner.py":92
+ *                 await self.hook_manager.after_llm(state, response)
+ * 
+ *             if self.event_bus:             # <<<<<<<<<<<<<<
+ *                 # We can't easily parse reasoning without a structured output, but we can emit the event
+ *                 await self.event_bus.publish(PlannerStepFinished(decision="Decided next step", reasoning="Based on tools"))
+*/
+      __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_event_bus); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 92, __pyx_L4_error)
+      __Pyx_GOTREF(__pyx_t_6);
+      __pyx_t_5 = __Pyx_PyObject_IsTrue(__pyx_t_6); if (unlikely((__pyx_t_5 < 0))) __PYX_ERR(0, 92, __pyx_L4_error)
+      __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+      if (__pyx_t_5) {
+
+        /* "aegis/packages/runtime/nodes/planner.py":94
+ *             if self.event_bus:
+ *                 # We can't easily parse reasoning without a structured output, but we can emit the event
+ *                 await self.event_bus.publish(PlannerStepFinished(decision="Decided next step", reasoning="Based on tools"))             # <<<<<<<<<<<<<<
+ * 
+ *             return {"messages": [response]}
+*/
+        __pyx_t_7 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_self, __pyx_mstate_global->__pyx_n_u_event_bus); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 94, __pyx_L4_error)
+        __Pyx_GOTREF(__pyx_t_7);
+        __pyx_t_4 = __pyx_t_7;
+        __Pyx_INCREF(__pyx_t_4);
+        __pyx_t_10 = NULL;
+        __Pyx_GetModuleGlobalName(__pyx_t_20, __pyx_mstate_global->__pyx_n_u_PlannerStepFinished); if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 94, __pyx_L4_error)
+        __Pyx_GOTREF(__pyx_t_20);
+        __pyx_t_8 = 1;
+        #if CYTHON_UNPACK_METHODS
+        if (unlikely(PyMethod_Check(__pyx_t_20))) {
+          __pyx_t_10 = PyMethod_GET_SELF(__pyx_t_20);
+          assert(__pyx_t_10);
+          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_20);
+          __Pyx_INCREF(__pyx_t_10);
+          __Pyx_INCREF(__pyx__function);
+          __Pyx_DECREF_SET(__pyx_t_20, __pyx__function);
+          __pyx_t_8 = 0;
+        }
+        #endif
+        {
+          PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 2 : 0)] = {__pyx_t_10, NULL};
+          __pyx_t_29 = __Pyx_MakeVectorcallBuilderKwds(2); if (unlikely(!__pyx_t_29)) __PYX_ERR(0, 94, __pyx_L4_error)
+          __Pyx_GOTREF(__pyx_t_29);
+          if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_decision, __pyx_mstate_global->__pyx_kp_u_Decided_next_step, __pyx_t_29, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 94, __pyx_L4_error)
+          if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_reasoning, __pyx_mstate_global->__pyx_kp_u_Based_on_tools, __pyx_t_29, __pyx_callargs+1, 1) < (0)) __PYX_ERR(0, 94, __pyx_L4_error)
+          __pyx_t_11 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_20, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_29);
+          __Pyx_XDECREF(__pyx_t_10); __pyx_t_10 = 0;
+          __Pyx_DECREF(__pyx_t_29); __pyx_t_29 = 0;
+          __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
+          if (unlikely(!__pyx_t_11)) __PYX_ERR(0, 94, __pyx_L4_error)
+          __Pyx_GOTREF(__pyx_t_11);
+        }
+        __pyx_t_8 = 0;
+        {
+          PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_t_11};
+          __pyx_t_6 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_publish, __pyx_callargs+__pyx_t_8, (2-__pyx_t_8) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+          __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+          __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
+          __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+          if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 94, __pyx_L4_error)
+          __Pyx_GOTREF(__pyx_t_6);
+        }
+        __pyx_t_9 = __Pyx_Coroutine_Yield_From(__pyx_generator, __pyx_t_6, &__pyx_r);
+        __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+        if (likely(__pyx_t_9 == PYGEN_NEXT)) {
+          __Pyx_GOTREF(__pyx_r);
+          __Pyx_XGIVEREF(__pyx_t_1);
+          __pyx_cur_scope->__pyx_t_0 = __pyx_t_1;
+          __Pyx_XGIVEREF(__pyx_t_2);
+          __pyx_cur_scope->__pyx_t_1 = __pyx_t_2;
+          __Pyx_XGIVEREF(__pyx_t_3);
+          __pyx_cur_scope->__pyx_t_2 = __pyx_t_3;
+          __Pyx_XGIVEREF(__pyx_r);
+          __Pyx_RefNannyFinishContext();
+          __Pyx_Coroutine_ResetAndClearException(__pyx_generator);
+          /* return from generator, awaiting value */
+          __pyx_generator->resume_label = 7;
+          return __pyx_r;
+          __pyx_L67_resume_from_await:;
+          __pyx_t_1 = __pyx_cur_scope->__pyx_t_0;
+          __pyx_cur_scope->__pyx_t_0 = 0;
+          __Pyx_XGOTREF(__pyx_t_1);
+          __pyx_t_2 = __pyx_cur_scope->__pyx_t_1;
+          __pyx_cur_scope->__pyx_t_1 = 0;
+          __Pyx_XGOTREF(__pyx_t_2);
+          __pyx_t_3 = __pyx_cur_scope->__pyx_t_2;
+          __pyx_cur_scope->__pyx_t_2 = 0;
+          __Pyx_XGOTREF(__pyx_t_3);
+          if (unlikely(!__pyx_sent_value)) __PYX_ERR(0, 94, __pyx_L4_error)
+        } else if (likely(__pyx_t_9 == PYGEN_RETURN)) {
+          __Pyx_GOTREF(__pyx_r);
+          __Pyx_DECREF(__pyx_r); __pyx_r = 0;
+        } else {
+          __Pyx_XGOTREF(__pyx_r);
+          __PYX_ERR(0, 94, __pyx_L4_error)
+        }
+
+        /* "aegis/packages/runtime/nodes/planner.py":92
  *                 await self.hook_manager.after_llm(state, response)
  * 
  *             if self.event_bus:             # <<<<<<<<<<<<<<
@@ -4349,7 +5096,7 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
 */
       }
 
-      /* "aegis/packages/runtime/nodes/planner.py":72
+      /* "aegis/packages/runtime/nodes/planner.py":96
  *                 await self.event_bus.publish(PlannerStepFinished(decision="Decided next step", reasoning="Based on tools"))
  * 
  *             return {"messages": [response]}             # <<<<<<<<<<<<<<
@@ -4357,14 +5104,14 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
  *             error_message = AIMessage(content=f" **Action Requires Approval**: {e.message}\n\nType 'I approve' to proceed.")
 */
       __Pyx_XDECREF(__pyx_r);
-      __pyx_t_6 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 72, __pyx_L4_error)
+      __pyx_t_6 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 96, __pyx_L4_error)
       __Pyx_GOTREF(__pyx_t_6);
-      __pyx_t_7 = PyList_New(1); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 72, __pyx_L4_error)
+      __pyx_t_7 = PyList_New(1); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 96, __pyx_L4_error)
       __Pyx_GOTREF(__pyx_t_7);
       __Pyx_INCREF(__pyx_cur_scope->__pyx_v_response);
       __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_response);
-      if (__Pyx_PyList_SET_ITEM(__pyx_t_7, 0, __pyx_cur_scope->__pyx_v_response) != (0)) __PYX_ERR(0, 72, __pyx_L4_error);
-      if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_messages, __pyx_t_7) < (0)) __PYX_ERR(0, 72, __pyx_L4_error)
+      if (__Pyx_PyList_SET_ITEM(__pyx_t_7, 0, __pyx_cur_scope->__pyx_v_response) != (0)) __PYX_ERR(0, 96, __pyx_L4_error);
+      if (PyDict_SetItem(__pyx_t_6, __pyx_mstate_global->__pyx_n_u_messages, __pyx_t_7) < (0)) __PYX_ERR(0, 96, __pyx_L4_error)
       __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
       __pyx_r = __pyx_t_6;
       __pyx_t_6 = 0;
@@ -4384,13 +5131,13 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
     __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
     __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
     __Pyx_XDECREF(__pyx_t_20); __pyx_t_20 = 0;
-    __Pyx_XDECREF(__pyx_t_21); __pyx_t_21 = 0;
-    __Pyx_XDECREF(__pyx_t_22); __pyx_t_22 = 0;
+    __Pyx_XDECREF(__pyx_t_29); __pyx_t_29 = 0;
+    __Pyx_XDECREF(__pyx_t_30); __pyx_t_30 = 0;
     __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
     __Pyx_XDECREF(__pyx_t_7); __pyx_t_7 = 0;
 
-    /* "aegis/packages/runtime/nodes/planner.py":73
+    /* "aegis/packages/runtime/nodes/planner.py":97
  * 
  *             return {"messages": [response]}
  *         except ApprovalRequiredError as e:             # <<<<<<<<<<<<<<
@@ -4398,15 +5145,15 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
  *             return {"messages": [error_message]}
 */
     __Pyx_ErrFetch(&__pyx_t_6, &__pyx_t_7, &__pyx_t_11);
-    __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_ApprovalRequiredError); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 73, __pyx_L6_except_error)
+    __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_ApprovalRequiredError); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 97, __pyx_L6_except_error)
     __Pyx_GOTREF(__pyx_t_4);
-    __pyx_t_23 = __Pyx_PyErr_GivenExceptionMatches(__pyx_t_6, __pyx_t_4);
+    __pyx_t_31 = __Pyx_PyErr_GivenExceptionMatches(__pyx_t_6, __pyx_t_4);
     __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
     __Pyx_ErrRestore(__pyx_t_6, __pyx_t_7, __pyx_t_11);
     __pyx_t_6 = 0; __pyx_t_7 = 0; __pyx_t_11 = 0;
-    if (__pyx_t_23) {
+    if (__pyx_t_31) {
       __Pyx_AddTraceback("aegis.packages.runtime.nodes.planner.PlannerNode.__call__", __pyx_clineno, __pyx_lineno, __pyx_filename);
-      if (__Pyx_GetException(&__pyx_t_11, &__pyx_t_7, &__pyx_t_6) < 0) __PYX_ERR(0, 73, __pyx_L6_except_error)
+      if (__Pyx_GetException(&__pyx_t_11, &__pyx_t_7, &__pyx_t_6) < 0) __PYX_ERR(0, 97, __pyx_L6_except_error)
       __Pyx_XGOTREF(__pyx_t_11);
       __Pyx_XGOTREF(__pyx_t_7);
       __Pyx_XGOTREF(__pyx_t_6);
@@ -4416,58 +5163,58 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
       __Pyx_GIVEREF(__pyx_t_7);
       /*try:*/ {
 
-        /* "aegis/packages/runtime/nodes/planner.py":74
+        /* "aegis/packages/runtime/nodes/planner.py":98
  *             return {"messages": [response]}
  *         except ApprovalRequiredError as e:
  *             error_message = AIMessage(content=f" **Action Requires Approval**: {e.message}\n\nType 'I approve' to proceed.")             # <<<<<<<<<<<<<<
  *             return {"messages": [error_message]}
  *         except PolicyViolationError as e:
 */
-        __pyx_t_12 = NULL;
-        __Pyx_GetModuleGlobalName(__pyx_t_22, __pyx_mstate_global->__pyx_n_u_AIMessage); if (unlikely(!__pyx_t_22)) __PYX_ERR(0, 74, __pyx_L44_error)
-        __Pyx_GOTREF(__pyx_t_22);
-        __pyx_t_21 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_n_u_message); if (unlikely(!__pyx_t_21)) __PYX_ERR(0, 74, __pyx_L44_error)
-        __Pyx_GOTREF(__pyx_t_21);
-        __pyx_t_20 = __Pyx_PyObject_FormatSimple(__pyx_t_21, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 74, __pyx_L44_error)
-        __Pyx_GOTREF(__pyx_t_20);
-        __Pyx_DECREF(__pyx_t_21); __pyx_t_21 = 0;
+        __pyx_t_20 = NULL;
+        __Pyx_GetModuleGlobalName(__pyx_t_29, __pyx_mstate_global->__pyx_n_u_AIMessage); if (unlikely(!__pyx_t_29)) __PYX_ERR(0, 98, __pyx_L73_error)
+        __Pyx_GOTREF(__pyx_t_29);
+        __pyx_t_10 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_n_u_message); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 98, __pyx_L73_error)
+        __Pyx_GOTREF(__pyx_t_10);
+        __pyx_t_18 = __Pyx_PyObject_FormatSimple(__pyx_t_10, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 98, __pyx_L73_error)
+        __Pyx_GOTREF(__pyx_t_18);
+        __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
         __pyx_t_19[0] = __pyx_mstate_global->__pyx_kp_u_Action_Requires_Approval;
-        __pyx_t_19[1] = __pyx_t_20;
+        __pyx_t_19[1] = __pyx_t_18;
         __pyx_t_19[2] = __pyx_mstate_global->__pyx_kp_u_Type_I_approve_to_proceed;
-        __pyx_t_21 = __Pyx_PyUnicode_Join(__pyx_t_19, 3, 33 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_20) + 30, 65535 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_20));
-        if (unlikely(!__pyx_t_21)) __PYX_ERR(0, 74, __pyx_L44_error)
-        __Pyx_GOTREF(__pyx_t_21);
-        __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
+        __pyx_t_10 = __Pyx_PyUnicode_Join(__pyx_t_19, 3, 33 + __Pyx_PyUnicode_GET_LENGTH(__pyx_t_18) + 30, 65535 | __Pyx_PyUnicode_MAX_CHAR_VALUE(__pyx_t_18));
+        if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 98, __pyx_L73_error)
+        __Pyx_GOTREF(__pyx_t_10);
+        __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
         __pyx_t_8 = 1;
         #if CYTHON_UNPACK_METHODS
-        if (unlikely(PyMethod_Check(__pyx_t_22))) {
-          __pyx_t_12 = PyMethod_GET_SELF(__pyx_t_22);
-          assert(__pyx_t_12);
-          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_22);
-          __Pyx_INCREF(__pyx_t_12);
+        if (unlikely(PyMethod_Check(__pyx_t_29))) {
+          __pyx_t_20 = PyMethod_GET_SELF(__pyx_t_29);
+          assert(__pyx_t_20);
+          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_29);
+          __Pyx_INCREF(__pyx_t_20);
           __Pyx_INCREF(__pyx__function);
-          __Pyx_DECREF_SET(__pyx_t_22, __pyx__function);
+          __Pyx_DECREF_SET(__pyx_t_29, __pyx__function);
           __pyx_t_8 = 0;
         }
         #endif
         {
-          PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_12, NULL};
-          __pyx_t_20 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 74, __pyx_L44_error)
-          __Pyx_GOTREF(__pyx_t_20);
-          if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_content, __pyx_t_21, __pyx_t_20, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 74, __pyx_L44_error)
-          __pyx_t_4 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_22, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_20);
-          __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
-          __Pyx_DECREF(__pyx_t_21); __pyx_t_21 = 0;
-          __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
-          __Pyx_DECREF(__pyx_t_22); __pyx_t_22 = 0;
-          if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 74, __pyx_L44_error)
+          PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_20, NULL};
+          __pyx_t_18 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 98, __pyx_L73_error)
+          __Pyx_GOTREF(__pyx_t_18);
+          if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_content, __pyx_t_10, __pyx_t_18, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 98, __pyx_L73_error)
+          __pyx_t_4 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_29, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_18);
+          __Pyx_XDECREF(__pyx_t_20); __pyx_t_20 = 0;
+          __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+          __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+          __Pyx_DECREF(__pyx_t_29); __pyx_t_29 = 0;
+          if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 98, __pyx_L73_error)
           __Pyx_GOTREF(__pyx_t_4);
         }
         __Pyx_GIVEREF(__pyx_t_4);
         __pyx_cur_scope->__pyx_v_error_message = __pyx_t_4;
         __pyx_t_4 = 0;
 
-        /* "aegis/packages/runtime/nodes/planner.py":75
+        /* "aegis/packages/runtime/nodes/planner.py":99
  *         except ApprovalRequiredError as e:
  *             error_message = AIMessage(content=f" **Action Requires Approval**: {e.message}\n\nType 'I approve' to proceed.")
  *             return {"messages": [error_message]}             # <<<<<<<<<<<<<<
@@ -4475,24 +5222,24 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
  *             # Elegant error handling: short-circuit and return the violation message
 */
         __Pyx_XDECREF(__pyx_r);
-        __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 75, __pyx_L44_error)
+        __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 99, __pyx_L73_error)
         __Pyx_GOTREF(__pyx_t_4);
-        __pyx_t_22 = PyList_New(1); if (unlikely(!__pyx_t_22)) __PYX_ERR(0, 75, __pyx_L44_error)
-        __Pyx_GOTREF(__pyx_t_22);
+        __pyx_t_29 = PyList_New(1); if (unlikely(!__pyx_t_29)) __PYX_ERR(0, 99, __pyx_L73_error)
+        __Pyx_GOTREF(__pyx_t_29);
         __Pyx_INCREF(__pyx_cur_scope->__pyx_v_error_message);
         __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_error_message);
-        if (__Pyx_PyList_SET_ITEM(__pyx_t_22, 0, __pyx_cur_scope->__pyx_v_error_message) != (0)) __PYX_ERR(0, 75, __pyx_L44_error);
-        if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_messages, __pyx_t_22) < (0)) __PYX_ERR(0, 75, __pyx_L44_error)
-        __Pyx_DECREF(__pyx_t_22); __pyx_t_22 = 0;
+        if (__Pyx_PyList_SET_ITEM(__pyx_t_29, 0, __pyx_cur_scope->__pyx_v_error_message) != (0)) __PYX_ERR(0, 99, __pyx_L73_error);
+        if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_messages, __pyx_t_29) < (0)) __PYX_ERR(0, 99, __pyx_L73_error)
+        __Pyx_DECREF(__pyx_t_29); __pyx_t_29 = 0;
         __pyx_r = __pyx_t_4;
         __pyx_t_4 = 0;
         __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
         __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
         __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-        goto __pyx_L43_return;
+        goto __pyx_L72_return;
       }
 
-      /* "aegis/packages/runtime/nodes/planner.py":73
+      /* "aegis/packages/runtime/nodes/planner.py":97
  * 
  *             return {"messages": [response]}
  *         except ApprovalRequiredError as e:             # <<<<<<<<<<<<<<
@@ -4500,55 +5247,55 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
  *             return {"messages": [error_message]}
 */
       /*finally:*/ {
-        __pyx_L44_error:;
+        __pyx_L73_error:;
         /*exception exit:*/{
           __Pyx_PyThreadState_assign
-          __pyx_t_16 = 0; __pyx_t_15 = 0; __pyx_t_13 = 0; __pyx_t_30 = 0; __pyx_t_29 = 0; __pyx_t_28 = 0;
+          __pyx_t_16 = 0; __pyx_t_15 = 0; __pyx_t_13 = 0; __pyx_t_24 = 0; __pyx_t_26 = 0; __pyx_t_27 = 0;
           __Pyx_XDECREF(__pyx_t_10); __pyx_t_10 = 0;
           __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
           __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
           __Pyx_XDECREF(__pyx_t_20); __pyx_t_20 = 0;
-          __Pyx_XDECREF(__pyx_t_21); __pyx_t_21 = 0;
-          __Pyx_XDECREF(__pyx_t_22); __pyx_t_22 = 0;
+          __Pyx_XDECREF(__pyx_t_29); __pyx_t_29 = 0;
+          __Pyx_XDECREF(__pyx_t_30); __pyx_t_30 = 0;
           __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-           __Pyx_ExceptionSwap(&__pyx_t_30, &__pyx_t_29, &__pyx_t_28);
+           __Pyx_ExceptionSwap(&__pyx_t_24, &__pyx_t_26, &__pyx_t_27);
           if ( unlikely(__Pyx_GetException(&__pyx_t_16, &__pyx_t_15, &__pyx_t_13) < 0)) __Pyx_ErrFetch(&__pyx_t_16, &__pyx_t_15, &__pyx_t_13);
           __Pyx_XGOTREF(__pyx_t_16);
           __Pyx_XGOTREF(__pyx_t_15);
           __Pyx_XGOTREF(__pyx_t_13);
-          __Pyx_XGOTREF(__pyx_t_30);
-          __Pyx_XGOTREF(__pyx_t_29);
-          __Pyx_XGOTREF(__pyx_t_28);
-          __pyx_t_23 = __pyx_lineno; __pyx_t_17 = __pyx_clineno; __pyx_t_31 = __pyx_filename;
+          __Pyx_XGOTREF(__pyx_t_24);
+          __Pyx_XGOTREF(__pyx_t_26);
+          __Pyx_XGOTREF(__pyx_t_27);
+          __pyx_t_31 = __pyx_lineno; __pyx_t_17 = __pyx_clineno; __pyx_t_33 = __pyx_filename;
           {
             __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_e);
             __Pyx_DECREF(__pyx_cur_scope->__pyx_v_e); __pyx_cur_scope->__pyx_v_e = 0;
           }
-          __Pyx_XGIVEREF(__pyx_t_30);
-          __Pyx_XGIVEREF(__pyx_t_29);
-          __Pyx_XGIVEREF(__pyx_t_28);
-          __Pyx_ExceptionReset(__pyx_t_30, __pyx_t_29, __pyx_t_28);
+          __Pyx_XGIVEREF(__pyx_t_24);
+          __Pyx_XGIVEREF(__pyx_t_26);
+          __Pyx_XGIVEREF(__pyx_t_27);
+          __Pyx_ExceptionReset(__pyx_t_24, __pyx_t_26, __pyx_t_27);
           __Pyx_XGIVEREF(__pyx_t_16);
           __Pyx_XGIVEREF(__pyx_t_15);
           __Pyx_XGIVEREF(__pyx_t_13);
           __Pyx_ErrRestore(__pyx_t_16, __pyx_t_15, __pyx_t_13);
-          __pyx_t_16 = 0; __pyx_t_15 = 0; __pyx_t_13 = 0; __pyx_t_30 = 0; __pyx_t_29 = 0; __pyx_t_28 = 0;
-          __pyx_lineno = __pyx_t_23; __pyx_clineno = __pyx_t_17; __pyx_filename = __pyx_t_31;
+          __pyx_t_16 = 0; __pyx_t_15 = 0; __pyx_t_13 = 0; __pyx_t_24 = 0; __pyx_t_26 = 0; __pyx_t_27 = 0;
+          __pyx_lineno = __pyx_t_31; __pyx_clineno = __pyx_t_17; __pyx_filename = __pyx_t_33;
           goto __pyx_L6_except_error;
         }
-        __pyx_L43_return: {
-          __pyx_t_28 = __pyx_r;
+        __pyx_L72_return: {
+          __pyx_t_27 = __pyx_r;
           __pyx_r = 0;
           __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_e);
           __Pyx_DECREF(__pyx_cur_scope->__pyx_v_e); __pyx_cur_scope->__pyx_v_e = 0;
-          __pyx_r = __pyx_t_28;
-          __pyx_t_28 = 0;
+          __pyx_r = __pyx_t_27;
+          __pyx_t_27 = 0;
           goto __pyx_L7_except_return;
         }
       }
     }
 
-    /* "aegis/packages/runtime/nodes/planner.py":76
+    /* "aegis/packages/runtime/nodes/planner.py":100
  *             error_message = AIMessage(content=f" **Action Requires Approval**: {e.message}\n\nType 'I approve' to proceed.")
  *             return {"messages": [error_message]}
  *         except PolicyViolationError as e:             # <<<<<<<<<<<<<<
@@ -4556,7 +5303,7 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
  *             error_message = AIMessage(content=f"Request blocked by policy: {e.message}")
 */
     __Pyx_ErrFetch(&__pyx_t_6, &__pyx_t_7, &__pyx_t_11);
-    __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_PolicyViolationError); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 76, __pyx_L6_except_error)
+    __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_PolicyViolationError); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 100, __pyx_L6_except_error)
     __Pyx_GOTREF(__pyx_t_4);
     __pyx_t_17 = __Pyx_PyErr_GivenExceptionMatches(__pyx_t_6, __pyx_t_4);
     __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
@@ -4564,7 +5311,7 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
     __pyx_t_6 = 0; __pyx_t_7 = 0; __pyx_t_11 = 0;
     if (__pyx_t_17) {
       __Pyx_AddTraceback("aegis.packages.runtime.nodes.planner.PlannerNode.__call__", __pyx_clineno, __pyx_lineno, __pyx_filename);
-      if (__Pyx_GetException(&__pyx_t_11, &__pyx_t_7, &__pyx_t_6) < 0) __PYX_ERR(0, 76, __pyx_L6_except_error)
+      if (__Pyx_GetException(&__pyx_t_11, &__pyx_t_7, &__pyx_t_6) < 0) __PYX_ERR(0, 100, __pyx_L6_except_error)
       __Pyx_XGOTREF(__pyx_t_11);
       __Pyx_XGOTREF(__pyx_t_7);
       __Pyx_XGOTREF(__pyx_t_6);
@@ -4574,76 +5321,76 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
       __Pyx_GIVEREF(__pyx_t_7);
       /*try:*/ {
 
-        /* "aegis/packages/runtime/nodes/planner.py":78
+        /* "aegis/packages/runtime/nodes/planner.py":102
  *         except PolicyViolationError as e:
  *             # Elegant error handling: short-circuit and return the violation message
  *             error_message = AIMessage(content=f"Request blocked by policy: {e.message}")             # <<<<<<<<<<<<<<
  *             return {"messages": [error_message]}
 */
-        __pyx_t_22 = NULL;
-        __Pyx_GetModuleGlobalName(__pyx_t_20, __pyx_mstate_global->__pyx_n_u_AIMessage); if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 78, __pyx_L55_error)
+        __pyx_t_29 = NULL;
+        __Pyx_GetModuleGlobalName(__pyx_t_18, __pyx_mstate_global->__pyx_n_u_AIMessage); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 102, __pyx_L84_error)
+        __Pyx_GOTREF(__pyx_t_18);
+        __pyx_t_10 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_n_u_message); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 102, __pyx_L84_error)
+        __Pyx_GOTREF(__pyx_t_10);
+        __pyx_t_20 = __Pyx_PyObject_FormatSimple(__pyx_t_10, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 102, __pyx_L84_error)
         __Pyx_GOTREF(__pyx_t_20);
-        __pyx_t_21 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_n_u_message); if (unlikely(!__pyx_t_21)) __PYX_ERR(0, 78, __pyx_L55_error)
-        __Pyx_GOTREF(__pyx_t_21);
-        __pyx_t_12 = __Pyx_PyObject_FormatSimple(__pyx_t_21, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 78, __pyx_L55_error)
-        __Pyx_GOTREF(__pyx_t_12);
-        __Pyx_DECREF(__pyx_t_21); __pyx_t_21 = 0;
-        __pyx_t_21 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_Request_blocked_by_policy, __pyx_t_12); if (unlikely(!__pyx_t_21)) __PYX_ERR(0, 78, __pyx_L55_error)
-        __Pyx_GOTREF(__pyx_t_21);
-        __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
+        __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
+        __pyx_t_10 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_kp_u_Request_blocked_by_policy, __pyx_t_20); if (unlikely(!__pyx_t_10)) __PYX_ERR(0, 102, __pyx_L84_error)
+        __Pyx_GOTREF(__pyx_t_10);
+        __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
         __pyx_t_8 = 1;
         #if CYTHON_UNPACK_METHODS
-        if (unlikely(PyMethod_Check(__pyx_t_20))) {
-          __pyx_t_22 = PyMethod_GET_SELF(__pyx_t_20);
-          assert(__pyx_t_22);
-          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_20);
-          __Pyx_INCREF(__pyx_t_22);
+        if (unlikely(PyMethod_Check(__pyx_t_18))) {
+          __pyx_t_29 = PyMethod_GET_SELF(__pyx_t_18);
+          assert(__pyx_t_29);
+          PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_18);
+          __Pyx_INCREF(__pyx_t_29);
           __Pyx_INCREF(__pyx__function);
-          __Pyx_DECREF_SET(__pyx_t_20, __pyx__function);
+          __Pyx_DECREF_SET(__pyx_t_18, __pyx__function);
           __pyx_t_8 = 0;
         }
         #endif
         {
-          PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_22, NULL};
-          __pyx_t_12 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 78, __pyx_L55_error)
-          __Pyx_GOTREF(__pyx_t_12);
-          if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_content, __pyx_t_21, __pyx_t_12, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 78, __pyx_L55_error)
-          __pyx_t_4 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_20, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_12);
-          __Pyx_XDECREF(__pyx_t_22); __pyx_t_22 = 0;
-          __Pyx_DECREF(__pyx_t_21); __pyx_t_21 = 0;
-          __Pyx_DECREF(__pyx_t_12); __pyx_t_12 = 0;
+          PyObject *__pyx_callargs[2 + ((CYTHON_VECTORCALL) ? 1 : 0)] = {__pyx_t_29, NULL};
+          __pyx_t_20 = __Pyx_MakeVectorcallBuilderKwds(1); if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 102, __pyx_L84_error)
+          __Pyx_GOTREF(__pyx_t_20);
+          if (__Pyx_VectorcallBuilder_AddArg(__pyx_mstate_global->__pyx_n_u_content, __pyx_t_10, __pyx_t_20, __pyx_callargs+1, 0) < (0)) __PYX_ERR(0, 102, __pyx_L84_error)
+          __pyx_t_4 = __Pyx_Object_Vectorcall_CallFromBuilder((PyObject*)__pyx_t_18, __pyx_callargs+__pyx_t_8, (1-__pyx_t_8) | (__pyx_t_8*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET), __pyx_t_20);
+          __Pyx_XDECREF(__pyx_t_29); __pyx_t_29 = 0;
+          __Pyx_DECREF(__pyx_t_10); __pyx_t_10 = 0;
           __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
-          if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 78, __pyx_L55_error)
+          __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
+          if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 102, __pyx_L84_error)
           __Pyx_GOTREF(__pyx_t_4);
         }
         __Pyx_GIVEREF(__pyx_t_4);
         __pyx_cur_scope->__pyx_v_error_message = __pyx_t_4;
         __pyx_t_4 = 0;
 
-        /* "aegis/packages/runtime/nodes/planner.py":79
+        /* "aegis/packages/runtime/nodes/planner.py":103
  *             # Elegant error handling: short-circuit and return the violation message
  *             error_message = AIMessage(content=f"Request blocked by policy: {e.message}")
  *             return {"messages": [error_message]}             # <<<<<<<<<<<<<<
 */
         __Pyx_XDECREF(__pyx_r);
-        __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 79, __pyx_L55_error)
+        __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 103, __pyx_L84_error)
         __Pyx_GOTREF(__pyx_t_4);
-        __pyx_t_20 = PyList_New(1); if (unlikely(!__pyx_t_20)) __PYX_ERR(0, 79, __pyx_L55_error)
-        __Pyx_GOTREF(__pyx_t_20);
+        __pyx_t_18 = PyList_New(1); if (unlikely(!__pyx_t_18)) __PYX_ERR(0, 103, __pyx_L84_error)
+        __Pyx_GOTREF(__pyx_t_18);
         __Pyx_INCREF(__pyx_cur_scope->__pyx_v_error_message);
         __Pyx_GIVEREF(__pyx_cur_scope->__pyx_v_error_message);
-        if (__Pyx_PyList_SET_ITEM(__pyx_t_20, 0, __pyx_cur_scope->__pyx_v_error_message) != (0)) __PYX_ERR(0, 79, __pyx_L55_error);
-        if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_messages, __pyx_t_20) < (0)) __PYX_ERR(0, 79, __pyx_L55_error)
-        __Pyx_DECREF(__pyx_t_20); __pyx_t_20 = 0;
+        if (__Pyx_PyList_SET_ITEM(__pyx_t_18, 0, __pyx_cur_scope->__pyx_v_error_message) != (0)) __PYX_ERR(0, 103, __pyx_L84_error);
+        if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_messages, __pyx_t_18) < (0)) __PYX_ERR(0, 103, __pyx_L84_error)
+        __Pyx_DECREF(__pyx_t_18); __pyx_t_18 = 0;
         __pyx_r = __pyx_t_4;
         __pyx_t_4 = 0;
         __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
         __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
         __Pyx_DECREF(__pyx_t_11); __pyx_t_11 = 0;
-        goto __pyx_L54_return;
+        goto __pyx_L83_return;
       }
 
-      /* "aegis/packages/runtime/nodes/planner.py":76
+      /* "aegis/packages/runtime/nodes/planner.py":100
  *             error_message = AIMessage(content=f" **Action Requires Approval**: {e.message}\n\nType 'I approve' to proceed.")
  *             return {"messages": [error_message]}
  *         except PolicyViolationError as e:             # <<<<<<<<<<<<<<
@@ -4651,26 +5398,26 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
  *             error_message = AIMessage(content=f"Request blocked by policy: {e.message}")
 */
       /*finally:*/ {
-        __pyx_L55_error:;
+        __pyx_L84_error:;
         /*exception exit:*/{
           __Pyx_PyThreadState_assign
-          __pyx_t_28 = 0; __pyx_t_29 = 0; __pyx_t_30 = 0; __pyx_t_13 = 0; __pyx_t_15 = 0; __pyx_t_16 = 0;
+          __pyx_t_27 = 0; __pyx_t_26 = 0; __pyx_t_24 = 0; __pyx_t_13 = 0; __pyx_t_15 = 0; __pyx_t_16 = 0;
           __Pyx_XDECREF(__pyx_t_10); __pyx_t_10 = 0;
           __Pyx_XDECREF(__pyx_t_12); __pyx_t_12 = 0;
           __Pyx_XDECREF(__pyx_t_18); __pyx_t_18 = 0;
           __Pyx_XDECREF(__pyx_t_20); __pyx_t_20 = 0;
-          __Pyx_XDECREF(__pyx_t_21); __pyx_t_21 = 0;
-          __Pyx_XDECREF(__pyx_t_22); __pyx_t_22 = 0;
+          __Pyx_XDECREF(__pyx_t_29); __pyx_t_29 = 0;
+          __Pyx_XDECREF(__pyx_t_30); __pyx_t_30 = 0;
           __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
            __Pyx_ExceptionSwap(&__pyx_t_13, &__pyx_t_15, &__pyx_t_16);
-          if ( unlikely(__Pyx_GetException(&__pyx_t_28, &__pyx_t_29, &__pyx_t_30) < 0)) __Pyx_ErrFetch(&__pyx_t_28, &__pyx_t_29, &__pyx_t_30);
-          __Pyx_XGOTREF(__pyx_t_28);
-          __Pyx_XGOTREF(__pyx_t_29);
-          __Pyx_XGOTREF(__pyx_t_30);
+          if ( unlikely(__Pyx_GetException(&__pyx_t_27, &__pyx_t_26, &__pyx_t_24) < 0)) __Pyx_ErrFetch(&__pyx_t_27, &__pyx_t_26, &__pyx_t_24);
+          __Pyx_XGOTREF(__pyx_t_27);
+          __Pyx_XGOTREF(__pyx_t_26);
+          __Pyx_XGOTREF(__pyx_t_24);
           __Pyx_XGOTREF(__pyx_t_13);
           __Pyx_XGOTREF(__pyx_t_15);
           __Pyx_XGOTREF(__pyx_t_16);
-          __pyx_t_17 = __pyx_lineno; __pyx_t_23 = __pyx_clineno; __pyx_t_32 = __pyx_filename;
+          __pyx_t_17 = __pyx_lineno; __pyx_t_31 = __pyx_clineno; __pyx_t_34 = __pyx_filename;
           {
             __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_e);
             __Pyx_DECREF(__pyx_cur_scope->__pyx_v_e); __pyx_cur_scope->__pyx_v_e = 0;
@@ -4679,15 +5426,15 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
           __Pyx_XGIVEREF(__pyx_t_15);
           __Pyx_XGIVEREF(__pyx_t_16);
           __Pyx_ExceptionReset(__pyx_t_13, __pyx_t_15, __pyx_t_16);
-          __Pyx_XGIVEREF(__pyx_t_28);
-          __Pyx_XGIVEREF(__pyx_t_29);
-          __Pyx_XGIVEREF(__pyx_t_30);
-          __Pyx_ErrRestore(__pyx_t_28, __pyx_t_29, __pyx_t_30);
-          __pyx_t_28 = 0; __pyx_t_29 = 0; __pyx_t_30 = 0; __pyx_t_13 = 0; __pyx_t_15 = 0; __pyx_t_16 = 0;
-          __pyx_lineno = __pyx_t_17; __pyx_clineno = __pyx_t_23; __pyx_filename = __pyx_t_32;
+          __Pyx_XGIVEREF(__pyx_t_27);
+          __Pyx_XGIVEREF(__pyx_t_26);
+          __Pyx_XGIVEREF(__pyx_t_24);
+          __Pyx_ErrRestore(__pyx_t_27, __pyx_t_26, __pyx_t_24);
+          __pyx_t_27 = 0; __pyx_t_26 = 0; __pyx_t_24 = 0; __pyx_t_13 = 0; __pyx_t_15 = 0; __pyx_t_16 = 0;
+          __pyx_lineno = __pyx_t_17; __pyx_clineno = __pyx_t_31; __pyx_filename = __pyx_t_34;
           goto __pyx_L6_except_error;
         }
-        __pyx_L54_return: {
+        __pyx_L83_return: {
           __pyx_t_16 = __pyx_r;
           __pyx_r = 0;
           __Pyx_GOTREF(__pyx_cur_scope->__pyx_v_e);
@@ -4746,8 +5493,8 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_5nodes_7planner_11PlannerNod
   __Pyx_XDECREF(__pyx_t_12);
   __Pyx_XDECREF(__pyx_t_18);
   __Pyx_XDECREF(__pyx_t_20);
-  __Pyx_XDECREF(__pyx_t_21);
-  __Pyx_XDECREF(__pyx_t_22);
+  __Pyx_XDECREF(__pyx_t_29);
+  __Pyx_XDECREF(__pyx_t_30);
   if (__Pyx_PyErr_Occurred()) {
     __Pyx_Generator_Replace_StopIteration(0);
     __Pyx_AddTraceback("__call__", __pyx_clineno, __pyx_lineno, __pyx_filename);
@@ -4799,10 +5546,16 @@ static void __pyx_tp_dealloc_5aegis_8packages_7runtime_5nodes_7planner___pyx_sco
   }
   #endif
   PyObject_GC_UnTrack(o);
+  Py_CLEAR(p->__pyx_v_ChatGroq);
   Py_CLEAR(p->__pyx_v_SystemMessage);
+  Py_CLEAR(p->__pyx_v_alt_llm);
   Py_CLEAR(p->__pyx_v_e);
   Py_CLEAR(p->__pyx_v_error_message);
+  Py_CLEAR(p->__pyx_v_get_aegis_groq_keys);
+  Py_CLEAR(p->__pyx_v_groq_keys);
+  Py_CLEAR(p->__pyx_v_k);
   Py_CLEAR(p->__pyx_v_messages_to_send);
+  Py_CLEAR(p->__pyx_v_model_name);
   Py_CLEAR(p->__pyx_v_response);
   Py_CLEAR(p->__pyx_v_self);
   Py_CLEAR(p->__pyx_v_state);
@@ -4814,7 +5567,14 @@ static void __pyx_tp_dealloc_5aegis_8packages_7runtime_5nodes_7planner___pyx_sco
   Py_CLEAR(p->__pyx_t_5);
   Py_CLEAR(p->__pyx_t_6);
   Py_CLEAR(p->__pyx_t_7);
-  Py_CLEAR(p->__pyx_t_8);
+  Py_CLEAR(p->__pyx_t_9);
+  Py_CLEAR(p->__pyx_t_10);
+  Py_CLEAR(p->__pyx_t_11);
+  Py_CLEAR(p->__pyx_t_12);
+  Py_CLEAR(p->__pyx_t_13);
+  Py_CLEAR(p->__pyx_t_14);
+  Py_CLEAR(p->__pyx_t_16);
+  Py_CLEAR(p->__pyx_t_17);
   #if CYTHON_USE_FREELISTS
   if (likely((int)(__pyx_mstate_global->__pyx_freecount_5aegis_8packages_7runtime_5nodes_7planner___pyx_scope_struct____call__ < 8) & __PYX_CHECK_FINAL_TYPE_FOR_FREELISTS(Py_TYPE(o), __pyx_mstate_global->__pyx_ptype_5aegis_8packages_7runtime_5nodes_7planner___pyx_scope_struct____call__, sizeof(struct __pyx_obj_5aegis_8packages_7runtime_5nodes_7planner___pyx_scope_struct____call__))))
   {
@@ -4844,8 +5604,14 @@ static int __pyx_tp_traverse_5aegis_8packages_7runtime_5nodes_7planner___pyx_sco
     e = __Pyx_call_type_traverse(o, 1, v, a);
     if (e) return e;
   }
+  if (p->__pyx_v_ChatGroq) {
+    e = (*v)(p->__pyx_v_ChatGroq, a); if (e) return e;
+  }
   if (p->__pyx_v_SystemMessage) {
     e = (*v)(p->__pyx_v_SystemMessage, a); if (e) return e;
+  }
+  if (p->__pyx_v_alt_llm) {
+    e = (*v)(p->__pyx_v_alt_llm, a); if (e) return e;
   }
   if (p->__pyx_v_e) {
     e = (*v)(p->__pyx_v_e, a); if (e) return e;
@@ -4853,8 +5619,20 @@ static int __pyx_tp_traverse_5aegis_8packages_7runtime_5nodes_7planner___pyx_sco
   if (p->__pyx_v_error_message) {
     e = (*v)(p->__pyx_v_error_message, a); if (e) return e;
   }
+  if (p->__pyx_v_get_aegis_groq_keys) {
+    e = (*v)(p->__pyx_v_get_aegis_groq_keys, a); if (e) return e;
+  }
+  if (p->__pyx_v_groq_keys) {
+    e = (*v)(p->__pyx_v_groq_keys, a); if (e) return e;
+  }
+  if (p->__pyx_v_k) {
+    e = (*v)(p->__pyx_v_k, a); if (e) return e;
+  }
   if (p->__pyx_v_messages_to_send) {
     e = (*v)(p->__pyx_v_messages_to_send, a); if (e) return e;
+  }
+  if (p->__pyx_v_model_name) {
+    e = (*v)(p->__pyx_v_model_name, a); if (e) return e;
   }
   if (p->__pyx_v_response) {
     e = (*v)(p->__pyx_v_response, a); if (e) return e;
@@ -4889,8 +5667,29 @@ static int __pyx_tp_traverse_5aegis_8packages_7runtime_5nodes_7planner___pyx_sco
   if (p->__pyx_t_7) {
     e = (*v)(p->__pyx_t_7, a); if (e) return e;
   }
-  if (p->__pyx_t_8) {
-    e = (*v)(p->__pyx_t_8, a); if (e) return e;
+  if (p->__pyx_t_9) {
+    e = (*v)(p->__pyx_t_9, a); if (e) return e;
+  }
+  if (p->__pyx_t_10) {
+    e = (*v)(p->__pyx_t_10, a); if (e) return e;
+  }
+  if (p->__pyx_t_11) {
+    e = (*v)(p->__pyx_t_11, a); if (e) return e;
+  }
+  if (p->__pyx_t_12) {
+    e = (*v)(p->__pyx_t_12, a); if (e) return e;
+  }
+  if (p->__pyx_t_13) {
+    e = (*v)(p->__pyx_t_13, a); if (e) return e;
+  }
+  if (p->__pyx_t_14) {
+    e = (*v)(p->__pyx_t_14, a); if (e) return e;
+  }
+  if (p->__pyx_t_16) {
+    e = (*v)(p->__pyx_t_16, a); if (e) return e;
+  }
+  if (p->__pyx_t_17) {
+    e = (*v)(p->__pyx_t_17, a); if (e) return e;
   }
   return 0;
 }
@@ -5761,34 +6560,34 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 8; } index[] = {{1},{37},{22},{14},{17},{179},{47},{33},{27},{193},{30},{1},{8},{26},{33},{36},{33},{35},{39},{7},{6},{2},{9},{9},{21},{13},{11},{11},{20},{20},{19},{18},{20},{20},{15},{5},{13},{36},{9},{7},{12},{7},{18},{9},{10},{8},{18},{5},{7},{8},{7},{1},{13},{9},{10},{13},{12},{8},{9},{12},{10},{8},{3},{13},{5},{12},{42},{23},{3},{6},{7},{8},{7},{8},{16},{13},{10},{8},{4},{11},{3},{11},{7},{12},{9},{8},{4},{4},{12},{10},{5},{3},{13},{8},{5},{7},{15},{5},{6},{8},{7},{5},{76}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1065 bytes) */
-const char* const cstring = "BZh91AY&SY{M\235\254\000\000g\177\373@W)\246\304\367\244P\277\347}\000\277\377\377\340@@\300P@\000\000@@@P\000\320\003\336\273\265\301\320\000-\301\244\032\2322\246\310\324\366\222\006\200z\2004\323@\006\2154\003\324\332\2324\332\203D\322\246\330Jz\233z\224\365\032\r\032\032bd\000\0324\000\000i\223@j\236L)M\344(6Q\240\000\001\240\000\000\000\003@\034di\223\023A\223&\023L\201\220\320\032\003L\232\030\0014\006\022\232@&\205\030L\023I\251\351\2244\365\036\247\244\000\000\0002z'\250f\035\347\217\210\304w\222\335\343d\026\032\267\365\020c\020\250{\010\n\207\316wxK\366\217\343\325,\250 {!\2010xo\0374F\337\026O\351\t\321dE\345\211Q\256\227\nbI.T%Hh\324\312\r\320\340\003\222 q\"I\302U]0\260RR\361;\242\353s\224VT[Y\221L\314\225\0010\031\200\024\310J:\332\205\210q\360\351B|\265\256\304\253\023\374\327\030\247s\344d\216~s\340\203\037\353\356v\237\002\010b!\032\010i\355\324\266\335\230\254ah\220\315\026\203\315B\333T\247f,\317\200\212\331\255(\211\214fR\243\220=\344m\231d\255\362\206\331*Z\251Cg;\206\2073\020I\246b\344\021\024\316\373\263\213\273\220\210\364Y&\207\262\341[2U\3646,\312\237}\312\t\246\375\251\252d\314\355\270\313\220^\262\376\263Y6X~\261.\326\356\303\211\307{1\315\327\023N\315\032,_\363\332\311l\246-\273*5\206\272\3277\346\237\274E\260\342\033M\023\360\360h\305\245$\371\355\211\010MS\310R\325 \363f&\264\226\343,\024\032\330\036\334I@\035\256\2312\001\0358\\4NO\n!\227U\345\035\233\030\344Ez:rx\020\200\305\002\340!m\r\026\312\315U\310Ps\252\2038\\\362\264\301/F*\260\215\210N\213;\345\214\264\347\351\303D\266\263V\350\226\031\273\016\326F1\311\032\253\250\232\016Q\332\022\315\257\024\030!\326pm\005\353X+\3451\222\252\212&u\030\261\317\210\2475\0258\337\236)[\322\267v\317\234&\362[v\355x\261\030\r\232Hb6hE\232G\025\276\310\321u\375A\303\301\022]kQ\245\371x\371%\000\267\227Q\262EY\2106\272A\270k\322{SmU\304\365Y\264\2569\224\2735\243\\\261y\275\322\333\202\221\271$\002Z\362\234E&V\0362\357\320\230Uj\321\2717\235-\201 \234.\307+b\366\005\036\216jVvuDax\020$+\272\223""\004Y3\227\316p\232\200\274\326\221W\035U2\004\344\010\322v\354$\3176\245u,\215@<-(5D\223\315\332\003\0221\364T\255*Y\254\237\006g\010\032\312 t\271\273+\311>\246\362\363\004\005\313\347\231\231d_so\201\214zl\341\274\337Q\374&\332H\322\2553\245\013.SJ\341\306\273,$\t\271x\r\302\022\246H\214\214\345\240\247?\230\\d\260ho!eF\357\355s4\220\311,_\261@\262\246\376\225\226\234\341\016\245b\374Gk\332\245\232\343\267<|\345-]\014sZ\004\270r?uv\313.\023*\273J\023E\206\2132D3\264\"\224#\026j\275C^/Z\307\2425+\256F\006\025m\357\201d!3!\024\320e\316@\212:\336f\305\226{:\315MM\007l\306\232\273\347\2013\316R\274\034\2539\211\324\334\002*\010(\277\264\363\241J\232])\000\250\342$\205zj\211\343\0029\001<\302\262`\330\200\373\020\241\356\243S\034D\314h\331H\320\2634V\301]s\363\3578\230EjM\025k\254\204\3428,d|:P\221\207M\031m\"w\006\362J..\364:\230G\366Z~\206;\365}\214\237\231\262\346\256\211\000\256\271xQZ\3504\031\337\367\377\027rE8P\220{M\235\254";
-    PyObject *data = __Pyx_DecompressString(cstring, 1065, 2);
+    const struct { const unsigned int length: 8; } index[] = {{1},{37},{31},{14},{17},{26},{32},{27},{193},{30},{1},{26},{33},{36},{33},{35},{39},{7},{6},{2},{9},{23},{9},{21},{13},{8},{11},{11},{20},{20},{19},{18},{20},{20},{15},{5},{13},{36},{9},{7},{7},{12},{7},{7},{18},{9},{10},{10},{5},{8},{18},{5},{7},{5},{8},{7},{1},{13},{9},{10},{13},{12},{8},{9},{19},{9},{12},{10},{8},{3},{13},{5},{1},{12},{42},{23},{14},{3},{6},{7},{8},{7},{8},{16},{13},{5},{10},{10},{8},{4},{27},{11},{3},{11},{7},{12},{9},{8},{4},{4},{12},{10},{5},{3},{13},{11},{8},{5},{7},{15},{5},{5},{6},{8},{5},{76}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1036 bytes) */
+const char* const cstring = "BZh91AY&SYb\255\027[\000\000X\377\373@W)\246\304\367\350\220\277\347}\000\277\357\377\340@@\300P@\000\000@@@P\000\320\003\336\353fU\000(\246\021\024\332M\017H\321\240\0324\003F\2002\000\001\240\014FLC\214\2152bh2d\302i\2202\032\003@i\223C\000&\200\303S\324\310\321'\250z\223hi'\241\031\006&M2\014\203A\264\321\003CF\203\214\2152bh2d\302i\2202\032\003@i\223C\000&\200\302SH\002\nf\211\210\321F\311\036\243\324\033H\000\003@\003M\224\365\014\303\317\343\3421\036b\\<l\202\303W\016\362\014b\025\016\244\005C\350\363z\245\372\347 \020i\372'\036\244o\2068\366j\230:pY\2463\372\227\205\274\226P \n\213\343+E\3268\350\255\233\366\235\263\364w~\020\302\221\313\\\214\365\244\233\\\003\316\240$$\004\223\031\237l`%\315p),\005\227\034\t\024\304!\017\365pp\247O\223\021\003\317\230FNu\264\366^DL\010\341\211\245\033%\234V\272X\021\rF\030 \313$\264\376\"\374\223\026W\305\226\227\210\355\"\211$\225M\220\272\262\273\262F\022m\330\312p\030\216\361R\030P\002\\\301\236\020\207\242\243\227\363\240?=c\024\203\264\"\372\235\315I\237\331p\303\034f\240\255\355r\000\255\350\306\202k\322\036\244\3263\001\333\235\261\321\227\201\217\201\274\232\276Q6b\036k\364D\033Q\322k\333\235\r_\237+%\235\363lE\322s\262c\215-\302\203xj}6@\326\216.'\\\242\3733\025\305\231B$\216\316\323\232U \363\030\232\257DGjW\262\362 \t\256&d\026\r\270J0\210\306\351\336\013\2370\027\021]\255\213\301\342\3203\2022\325\222\021\201U\021 \320\262\203\013W^}j\207Y8Ai\211\\\357\013\2551\376\355\256\\\300j\212\021l\235\207*\232\031#f{\t \330;BY5\346\271S]\024V\203ha:^2\305\014\225V\010\221\3442c\216B\2218\251\307\0361K\234\277\245d\304\342\322s\227n\327\243\021\274F\311$\314K\036v\214\300\244\254\237|\023a\373\217\255\273\321/ac\244xq\351\330\027\226\215Q\330\0349:'\026\323_\3656\322\267<*\306\255\305\331\252\270\323\034_\007\301-\333\344\223\002[xJ\2304r\241U7eq\322\211.\375\311\205\205bS\253R6\265\346\024\206\006\245\220v\275\330\253\317\247}\260\302\265t\220\253\212!\021>\020S\0353@\021\003Vs\204\365\247\"\"%\222f\243\016T\217\267G""\277Q'&QU\314\216P\037\0339VJn\316\301\034}4\255\0135S\335\231\302\007\000Im\353\247%\272\233oZ\032\002\356\221\221T\327\346nx\006\021m\023p\341A\373\372\232\032\002\2534\217q\006\375t\014\221\004\271K\335\202w\007\\\275\352d\327\204F,d\031Ct\035\nf\344\230IP\036\255\346\367\\\"\206If\375\212\005\275w\2576\231>~Uc\210\232\323;\346\325k\221n3\357*\334\231\350\306\347-.\037\022\303\214g\330\\\236r\201\260gfH\216o\317\021\324#\026i\275\254\034\271=\255\036\230\316\005\312\364PK\214,VN:`\341\260\344\220\236\0301a\206\375x}\030\026,a\340\203\232\021C6Z\232v\211\033^\351A\234/\225\025\030N\261[v\323\006\035\346\315_[#~\247&T*\205\206\267{\206\273uZ\332\372{f\250y\\\337M7\033\206\356\3456\374\027i\264\004\331\350\376H0\377>\323)\370p\237MX\3441s\304\240\341M(\024\026 \2230\344\230\007\225e\240mo\237A\307_y\370(\240\001\352\004U\034\004H\321\232j\376\177\213\271\"\234(H1V\213\255\200";
+    PyObject *data = __Pyx_DecompressString(cstring, 1036, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (941 bytes) */
-const char* const cstring = "x\332}U\301n$5\020\275FQ@BH $\020> \rDKGH{@\271\240\331\335,D\312D!Yq\265\334\356\352i3n\273\343rg\266o\034\367F\216\021\247\375\014>c\2179\256\370\001~\201gwO2Y\261\333\322\330\356\352gW\275WU\236\342\237\277^\377\373\367\237b\177\177\256\243\361N\234\323eo\002\261\230w]\360W\312\356\357\037\212B\314c\244\266\213\306-E\255\254-\225^\025O\024S%\260'zo\371\031iS\341\335\321\313(8Rw\352#\211\330\250(\236\016\261\001\314\260\250\310\232\222\202\212d\007\200\202\321\221B\0029qvt\366\375\343\037\037\013\345*\021\350w\322\221\005\367\245\266\212\031\341\370Z\224\275\261\210@\304\241#.\304q-\006\337\303\037\234F/:\340\2667\304\206\234`\212i!f\3129\037Ub(\261\0354f\242\002Mp\276\242\264\373\271\262L\305Y0\255\n\20389Y\200\246\26189\205\343\374\035i\241\275\253\315\262\017T\035\212\377\201{\2601mZ\364\3610\213I\034Ei\275^\301X\016\242\363\326\350\341P\354\n</\020\332\231El\020\301\371\212\304:\250.\207\236\3174\356\312\353\034t\221\341\307 \243V#7\241\373\020\310Eq\001Z\364Hh\004x\277\363\333uct#\032\305crD\351{\227e2\361\273G\371\260Q\347\330\007w\267m\306\260p\347\035gMJ\022\252\353\310U\243\300\t\304\311\331\030\314\356\356\013\344A\314\216\023\010\225B\263\234\205\3405\022R\374\244\252JBrR\2644\\t\220N-\221\265\221~Q\242t\336\371\022z\227\224+\350\n\254\270({\3760\240\205^\366}\230\306\373\025\177\310\313\212\202#[d>\031r\260\201\034L\220\203\224\020\230\307\364\024\335P\031V\245%ri\\j\303\343\252\232\037/\210\031[7\0353\265Pu\024\202\017\251I\236\242\t\026)\334_\020\326B9`\303\224\366S\230\267\226\205\224)\221R>\264\031g\342\235\355\002\275\365\034\026n\250\3322\241\016B\204%\013\374\233\3616\027N\216\001[\207\227\370=C\273\311S\364\3479\325\347#\313\243$\346\223\236s\025]\014\350\333vb\363\036\341\262*\305\244\212\252\321\276\322\332V\245R]\221\224S\237\245\025\017N\033?M\205\366\001-a\0341>\255U\342SR\355\003\245\355\033\326\332\002\000\2662\006\245)\365\233\266\236\t=\027\021f\205\033\206S\007\313\312k)\2112\267v\0147W\205D\325\334\327\317\203B\3314\360\350\256\356""\035NXR<\361K$#\225\213l\307\304\334\227\316Fw\203\203\r\313;\006\006\"\361v\001A\214\245n\240A\302P\221^{\034%G\317\005>\305i\375\016r\212\235\021\223\315\201\244\021\227\223\224IQ\271\341\266\201mf\031\275D\365U\t\020U\276\360$\036\270\350-\245\225S-\346t\023o\365[\347;)\273@\235\202\350\262\353K\213\022\222\362\262Wv\304\007R\354\035\334o.\001&[\217~p\217N\207bUQ\255z\0333u\334\341\234\253\006'{\374AH\231l\030\233\340\327\251` \3314\311\234\310\212\321!=\345\201s\035\240\010\326*$\277ov\277y=\377c\376\366\243\217ow>\275\376\341v\347\263k5\r_\334|r\273\363\371\365\345\333\235\275W?\247O{\257\026\311\264\367f\357\313\233\371\203\371\353\233\313<\177u\363\353\177\003\027\240*";
-    PyObject *data = __Pyx_DecompressString(cstring, 941, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (906 bytes) */
+const char* const cstring = "x\332}TMk$7\020\275\032\343\004B !\220\020\035\002N\314\272\235e\017\001_\302\354G6\006\317\262\261\227\\\205Z]\323#F-\365Hj\333}\313qo\361\321\344\264?#?c\217>.\371\003\371\013y\245\356\036\217\227\354\016L\253Tz*U\275zR\361\317_o\376\375\373Oqp0\323\311x'\316h\335\231@Q\314\3326\370\013e\017\016\216E!f)Q\323&\343j\261\242^\264\336[\261P\306\372\013\n\305c\025\251\022\330\234\340\216OI\233\nsGWI\304D\355\313`\032\025zAW\244\273|\010\357\244\352XL+\215\257\310\376\317:'C1\211\322z\275B\310\222O\266F\367\307bW\340\367jI\342\245U\316Q\020\0161\304ePm\024\t\356\323\323\2710\356\302k\305\021\213\014?I\"\251\025\r\000\335\205@.\211\363\244\022=\020ZY{\267\363\373\313\245\321K\261Tq\250I\224\276s\025la\322\017\017r0\205y\240\324\005\267\331\266\037\341\211\255w\221\030Z\222PmK\216\311\300\224A\221\017\033\222\331\335}\325\267$\366O\030\004\246i\237A\2604QU\374\254\2506\261h\225^\251\232`\344\262\213\022L\277\267\022:\227LC\005]\240\232X\224]\3748 s\375!\314\322\373U\374\330)+\n\216l\221\353\310\220\243\tr4B\216\270\021p\017m)\332\2762Q\225\226\310\361\267\326&\016Ve\255j\324\341\243\342\321\341O?\226\207\320QD\253,\315N\346\024#\"N\002\034\025Y=\013\301\007\226\332\223\245Js\256\202\215\347\301\257\177E\326s\345\260'\214jx\201\345-\263\220\222\373+\345}\237q&m|\347P\352/\360\304%U[.\310#$x2\377\277\033o\263\236r.\330\332_\341\377\324\350$_@\355g\2648\033Hx\306\\?\356b\026\327y\217[\320\214U}\200\327LZ1\222\246\026\211\202\264\266Q\254\340\025)\233x&%V=G\204\325\032\211\213\250b\357\264\361\343Ph\037<n\220\243\010\304\245\342\352JZ\370@\274\2754\256\222Y\315Y\314\023%\332\002\017*d\nJS\211\304\264\365\221\264w\t5TTvu\205\033\035Q\265\224\225\327R\022\345\352\233\241\240,+\t\331\335\t\360\236\322\0268\205\243\016\025,:\207\0105\245S_\243]0dfD\326\350#W\0247\006kQ6C[\357t9u\315\340Pl\333Tl@q\\m\313\023\\\326z\t\n\031D\005O;\304\222CZ\005\226\322h\277\207\034\013\333rsNH\337\346\234\371\213wPJn\217\234h\2306M#\230\226Pz\305\200\244\264U\021=\311\307\345\217t\252\241\354\350,F""9\316\371\315\334h\303\252\036\227b\030\036\026L\311\326+\320\372V\3126P\253\320]\331v\245\205r\245\\w\312\016\241\002\251\350\035\022\235\236\244Hv1d\024\301\372\000\202U\321Bu6e\312b\n1\213\025\221=\236{~\363!G<r\300\3622\276\313\340/Y\262\240}\034dVK\025\263\266pa;\312\237\230\005\010\365\275\335\375\356\315\354\217\331\273O>\275\335\371\374\372\341\355\316\027\327j\374|u\363\331\355\316\227\327\353w;{\257\237\363\322\336\3539\273\366\336\356}}3\2737~{\263\316\34377\277\375\007~\242\227\346";
+    PyObject *data = __Pyx_DecompressString(cstring, 906, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (1758 bytes) */
-const char* const bytes = ".\342\232\240\357\270\217 **Action Requires Approval**: . Attempting fallback.Based on toolsDecided next stepNote that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.Primary LLM failed and no fallback configured: Primary LLM failed or timed out: Request blocked by policy: \n    The Planner node wraps the LLM invocation.\n    It takes the current State, calls the LLM (which has tools bound to it),\n    and returns the LLM's response to be appended to the state.\n    \n\nType 'I approve' to proceed.?add_noteaegis.packages.policy.baseaegis.packages.runtime.events.busaegis.packages.runtime.events.modelsaegis.packages.runtime.hooks.baseaegis.packages.runtime.kernel.stateaegis/packages/runtime/nodes/planner.pydisableenablegcisenabledAIMessageApprovalRequiredErrorBaseChatModelHookManagerPlannerNodePlannerNode.__call__PlannerNode.__init__PlannerStepFinishedPlannerStepStartedPolicyViolationError__Pyx_PyDict_NextRefRuntimeEventBusStateSystemMessageaegis.packages.runtime.nodes.plannerafter_llmainvoke__annotate__asyncioasyncio.coroutines__await__before_llm__call__cline_in_tracebackclosecontentdecision__doc__eerror_messageevent_busevents.busevents.modelsfallback_llm__func__getLoggerhook_managerhooks.base__init__int_is_coroutineitemskernel.statelangchain_core.language_models.chat_modelslangchain_core.messagesllmloggerlogging__main__messagemessagesmessages_to_send__metaclass____module____name__nextpolicy.basepop__prepare__publish__qualname__reasoningresponseselfsend__set_name__setdefaultstatestrsystem_prompt__test__throwtimeouttimeout_secondsvaluevalueswait_forwarning\320\n$\240A\200A\340\r\016\330\010\023\2201\330\010\026\220a\330\010\026\220a\330\010\031\230\021\330\010\027\220q\340\010\014\210G\2201\330\010\014\210M\230\021\330\010\014\320\014\034\230A\330\010\014\320\014\034\230A\330\010\014\320\014\037\230q\330\010\014\320\014\035\230Q";
+    #else /* compression: none (1717 bytes) */
+const char* const bytes = ".\342\232\240\357\270\217 **Action Requires Approval**: . Attempting key pool failover.Based on toolsDecided next stepPrimary execution failed: Primary model execution failed: Request blocked by policy: \n    The Planner node wraps the LLM invocation.\n    It takes the current State, calls the LLM (which has tools bound to it),\n    and returns the LLM's response to be appended to the state.\n    \n\nType 'I approve' to proceed.?aegis.packages.policy.baseaegis.packages.runtime.events.busaegis.packages.runtime.events.modelsaegis.packages.runtime.hooks.baseaegis.packages.runtime.kernel.stateaegis/packages/runtime/nodes/planner.pydisableenablegcisenabledllama-3.3-70b-versatileAIMessageApprovalRequiredErrorBaseChatModelChatGroqHookManagerPlannerNodePlannerNode.__call__PlannerNode.__init__PlannerStepFinishedPlannerStepStartedPolicyViolationError__Pyx_PyDict_NextRefRuntimeEventBusStateSystemMessageaegis.packages.runtime.nodes.plannerafter_llmainvokealt_llm__annotate__api_keyasyncioasyncio.coroutines__await__before_llmbind_toolsbound__call__cline_in_tracebackclosecontentdebugdecision__doc__eerror_messageevent_busevents.busevents.modelsfallback_llm__func__getLoggerget_aegis_groq_keysgroq_keyshook_managerhooks.base__init__int_is_coroutineitemskkernel.statelangchain_core.language_models.chat_modelslangchain_core.messageslangchain_groqllmloggerlogging__main__messagemessagesmessages_to_send__metaclass__modelmodel_name__module____name__nextpackages.layers.layer1.keyspolicy.basepop__prepare__publish__qualname__reasoningresponseselfsend__set_name__setdefaultstatestrsystem_prompttemperature__test__throwtimeouttimeout_secondstoolsvaluevalueswait_for\320\n$\240A\200A\340\r\016\330\010\023\2201\330\010\026\220a\330\010\026\220a\330\010\031\230\021\330\010\027\220q\340\010\014\210G\2201\330\010\014\210M\230\021\330\010\014\320\014\034\230A\330\010\014\320\014\034\230A\330\010\014\320\014\037\230q\330\010\014\320\014\035\230Q";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
     PyObject **stringtab = __pyx_mstate->__pyx_string_tab;
     Py_ssize_t pos = 0;
-    for (int i = 0; i < 101; i++) {
+    for (int i = 0; i < 114; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyUnicode_DecodeUTF8(bytes + pos, bytes_length, NULL);
-      if (likely(string) && i >= 23) PyUnicode_InternInPlace(&string);
+      if (likely(string) && i >= 22) PyUnicode_InternInPlace(&string);
       if (unlikely(!string)) {
         Py_XDECREF(data);
         __PYX_ERR(0, 1, __pyx_L1_error)
@@ -5796,7 +6595,7 @@ const char* const bytes = ".\342\232\240\357\270\217 **Action Requires Approval*
       stringtab[i] = string;
       pos += bytes_length;
     }
-    for (int i = 101; i < 103; i++) {
+    for (int i = 114; i < 116; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyBytes_FromStringAndSize(bytes + pos, bytes_length);
       stringtab[i] = string;
@@ -5807,14 +6606,14 @@ const char* const bytes = ".\342\232\240\357\270\217 **Action Requires Approval*
       }
     }
     Py_XDECREF(data);
-    for (Py_ssize_t i = 0; i < 103; i++) {
+    for (Py_ssize_t i = 0; i < 116; i++) {
       if (unlikely(PyObject_Hash(stringtab[i]) == -1)) {
         __PYX_ERR(0, 1, __pyx_L1_error)
       }
     }
     #if CYTHON_IMMORTAL_CONSTANTS
     {
-      PyObject **table = stringtab + 101;
+      PyObject **table = stringtab + 114;
       for (Py_ssize_t i=0; i<2; ++i) {
         #if PY_VERSION_HEX >= 0x030F0000
         PyUnstable_SetImmortal(table[i]);
@@ -5837,7 +6636,15 @@ const char* const bytes = ".\342\232\240\357\270\217 **Action Requires Approval*
     #endif
   }
   {
-    PyObject **numbertab = __pyx_mstate->__pyx_number_tab + 0;
+    PyObject **numbertab = __pyx_mstate->__pyx_number_tab;
+    double const c_constants[] = {0.5};
+    for (int i = 0; i < 1; i++) {
+      numbertab[i] = PyFloat_FromDouble(c_constants[i]);
+      if (unlikely(!numbertab[i])) __PYX_ERR(0, 1, __pyx_L1_error)
+    }
+  }
+  {
+    PyObject **numbertab = __pyx_mstate->__pyx_number_tab + 1;
     int8_t const cint_constants_1[] = {30};
     for (int i = 0; i < 1; i++) {
       numbertab[i] = PyLong_FromLong(cint_constants_1[i - 0]);
@@ -5847,7 +6654,7 @@ const char* const bytes = ".\342\232\240\357\270\217 **Action Requires Approval*
   #if CYTHON_IMMORTAL_CONSTANTS
   {
     PyObject **table = __pyx_mstate->__pyx_number_tab;
-    for (Py_ssize_t i=0; i<1; ++i) {
+    for (Py_ssize_t i=0; i<2; ++i) {
       #if PY_VERSION_HEX >= 0x030F0000
       PyUnstable_SetImmortal(table[i]);
       #elif CYTHON_COMPILING_IN_CPYTHON_FREETHREADING
@@ -5876,7 +6683,7 @@ typedef struct {
     unsigned int argcount : 3;
     unsigned int num_posonly_args : 1;
     unsigned int num_kwonly_args : 1;
-    unsigned int nlocals : 3;
+    unsigned int nlocals : 4;
     unsigned int flags : 10;
     unsigned int first_line : 6;
 } __Pyx_PyCode_New_function_description;
@@ -5895,8 +6702,8 @@ static int __Pyx_CreateCodeObjects(__pyx_mstatetype *__pyx_mstate) {
   PyObject* tuple_dedup_map = PyDict_New();
   if (unlikely(!tuple_dedup_map)) return -1;
   {
-    const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 7, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS|CO_COROUTINE), 35};
-    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_state, __pyx_mstate->__pyx_n_u_messages_to_send, __pyx_mstate->__pyx_n_u_SystemMessage, __pyx_mstate->__pyx_n_u_response, __pyx_mstate->__pyx_n_u_e, __pyx_mstate->__pyx_n_u_error_message};
+    const __Pyx_PyCode_New_function_description descr = {2, 0, 0, 13, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS|CO_COROUTINE), 35};
+    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_self, __pyx_mstate->__pyx_n_u_state, __pyx_mstate->__pyx_n_u_messages_to_send, __pyx_mstate->__pyx_n_u_SystemMessage, __pyx_mstate->__pyx_n_u_response, __pyx_mstate->__pyx_n_u_e, __pyx_mstate->__pyx_n_u_get_aegis_groq_keys, __pyx_mstate->__pyx_n_u_ChatGroq, __pyx_mstate->__pyx_n_u_groq_keys, __pyx_mstate->__pyx_n_u_k, __pyx_mstate->__pyx_n_u_model_name, __pyx_mstate->__pyx_n_u_alt_llm, __pyx_mstate->__pyx_n_u_error_message};
     __pyx_mstate_global->__pyx_codeobj_tab[0] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_runtime_nodes_pla_2, __pyx_mstate->__pyx_n_u_call, __pyx_mstate->__pyx_kp_b_iso88591_A, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[0])) goto bad;
   }
   {
@@ -7037,94 +7844,6 @@ static void __Pyx_RaiseArgtupleInvalid(
                  "%.200s() takes %.8s %" CYTHON_FORMAT_SSIZE_T "d positional argument%.1s (%" CYTHON_FORMAT_SSIZE_T "d given)",
                  func_name, more_or_less, num_expected,
                  (num_expected == 1) ? "" : "s", num_found);
-}
-
-/* pybuiltin_invalid (used by pyint_simplify) */
-static void __Pyx_PyBuiltin_Invalid(PyObject *obj, const char *type_name, const char *argname) {
-    __Pyx_TypeName obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    if (argname) {
-        PyErr_Format(PyExc_TypeError,
-            "Argument '%.200s' has incorrect type (expected %.200s, got " __Pyx_FMT_TYPENAME ")",
-            argname, type_name, obj_type_name
-        );
-    } else {
-        PyErr_Format(PyExc_TypeError,
-            "Expected %.200s, got " __Pyx_FMT_TYPENAME,
-            type_name, obj_type_name
-        );
-    }
-    __Pyx_DECREF_TypeName(obj_type_name);
-}
-
-/* pyint_simplify */
-static CYTHON_INLINE int __Pyx_PyInt_FromNumber(PyObject **number_var, const char *argname, int accept_none) {
-    PyObject *number = *number_var;
-    if (likely((accept_none && number == Py_None) || PyLong_CheckExact(number))) {
-        return 0;
-    }
-    PyObject *int_object;
-    if (likely(PyNumber_Check(number))) {
-        int_object = PyNumber_Long(number);
-        if (unlikely(!int_object)) goto bad;
-    } else {
-        __Pyx_PyBuiltin_Invalid(number, "int", argname);
-        goto bad;
-    }
-    *number_var = int_object;
-    Py_DECREF(number);
-    return 0;
-bad:
-    *number_var = NULL;
-    Py_DECREF(number);
-    return -1;
-}
-
-/* ArgTypeTestFunc (used by ArgTypeTest) */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact)
-{
-    __Pyx_TypeName type_name;
-    __Pyx_TypeName obj_type_name;
-    PyObject *extra_info = __pyx_mstate_global->__pyx_empty_unicode;
-    int from_annotation_subclass = 0;
-    if (unlikely(!type)) {
-        PyErr_SetString(PyExc_SystemError, "Missing type object");
-        return 0;
-    }
-    else if (!exact) {
-        if (likely(__Pyx_TypeCheck(obj, type))) return 1;
-    } else if (exact == 2) {
-        if (__Pyx_TypeCheck(obj, type)) {
-            from_annotation_subclass = 1;
-            extra_info = __pyx_mstate_global->__pyx_kp_u_Note_that_Cython_is_deliberately;
-        }
-    }
-    type_name = __Pyx_PyType_GetFullyQualifiedName(type);
-    obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError,
-        "Argument '%.200s' has incorrect type (expected " __Pyx_FMT_TYPENAME
-        ", got " __Pyx_FMT_TYPENAME ")"
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        "%s%U"
-#endif
-        , name, type_name, obj_type_name
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        , (from_annotation_subclass ? ". " : ""), extra_info
-#endif
-        );
-#if __PYX_LIMITED_VERSION_HEX >= 0x030C0000
-    if (exact == 2 && from_annotation_subclass) {
-        PyObject *res;
-        PyObject *vargs[2];
-        vargs[0] = PyErr_GetRaisedException();
-        vargs[1] = extra_info;
-        res = PyObject_VectorcallMethod(__pyx_mstate_global->__pyx_kp_u_add_note, vargs, 2, NULL);
-        Py_XDECREF(res);
-        PyErr_SetRaisedException(vargs[0]);
-    }
-#endif
-    __Pyx_DECREF_TypeName(type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
 }
 
 /* PyObjectSetAttrStr */
@@ -9944,6 +10663,38 @@ bad:
   bad:
       Py_DECREF(value_tuple);
       return result;
+  #endif
+  }
+  
+/* GetAttr3 */
+  #if __PYX_LIMITED_VERSION_HEX < 0x030d0000
+  static PyObject *__Pyx_GetAttr3Default(PyObject *d) {
+      __Pyx_PyThreadState_declare
+      __Pyx_PyThreadState_assign
+      if (unlikely(!__Pyx_PyErr_ExceptionMatches(PyExc_AttributeError)))
+          return NULL;
+      __Pyx_PyErr_Clear();
+      Py_INCREF(d);
+      return d;
+  }
+  #endif
+  static CYTHON_INLINE PyObject *__Pyx_GetAttr3(PyObject *o, PyObject *n, PyObject *d) {
+      PyObject *r;
+  #if __PYX_LIMITED_VERSION_HEX >= 0x030d0000
+      int res = PyObject_GetOptionalAttr(o, n, &r);
+      return (res != 0) ? r : __Pyx_NewRef(d);
+  #else
+    #if CYTHON_USE_TYPE_SLOTS
+      if (likely(PyUnicode_Check(n))) {
+          r = __Pyx_PyObject_GetAttrStrNoError(o, n);
+          if (unlikely(!r) && likely(!PyErr_Occurred())) {
+              r = __Pyx_NewRef(d);
+          }
+          return r;
+      }
+    #endif
+      r = PyObject_GetAttr(o, n);
+      return (likely(r)) ? r : __Pyx_GetAttr3Default(d);
   #endif
   }
   

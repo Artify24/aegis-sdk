@@ -1773,6 +1773,22 @@ static PyObject *__Pyx__GetModuleGlobalName(PyObject *name, PY_UINT64_T *dict_ve
 static CYTHON_INLINE PyObject *__Pyx__GetModuleGlobalName(PyObject *name);
 #endif
 
+/* PyObjectCall.proto (used by PyObjectFastCall) */
+#if CYTHON_COMPILING_IN_CPYTHON
+static CYTHON_INLINE PyObject* __Pyx_PyObject_Call(PyObject *func, PyObject *arg, PyObject *kw);
+#else
+#define __Pyx_PyObject_Call(func, arg, kw) PyObject_Call(func, arg, kw)
+#endif
+
+/* PyObjectCallMethO.proto (used by PyObjectFastCall) */
+#if CYTHON_COMPILING_IN_CPYTHON
+static CYTHON_INLINE PyObject* __Pyx_PyObject_CallMethO(PyObject *func, PyObject *arg);
+#endif
+
+/* PyObjectFastCall.proto */
+#define __Pyx_PyObject_FastCall(func, args, nargs)  __Pyx_PyObject_FastCallDict(func, args, (size_t)(nargs), NULL)
+static CYTHON_INLINE PyObject* __Pyx_PyObject_FastCallDict(PyObject *func, PyObject * const*args, size_t nargs, PyObject *kwargs);
+
 /* BuildPyUnicode.proto (used by COrdinalToPyUnicode) */
 static PyObject* __Pyx_PyUnicode_BuildFromAscii(Py_ssize_t ulength, const char* chars, int clength,
                                                 int prepend_sign, char padding_char);
@@ -1797,22 +1813,6 @@ static CYTHON_INLINE PyObject* __Pyx_PyUnicode_FromOrdinal_Padded(int value, Py_
     )
 static CYTHON_INLINE PyObject* __Pyx_uchar___Pyx_PyUnicode_From_long(long value, Py_ssize_t width, char padding_char);
 static CYTHON_INLINE PyObject* __Pyx____Pyx_PyUnicode_From_long(long value, Py_ssize_t width, char padding_char, char format_char);
-
-/* PyObjectCall.proto (used by PyObjectFastCall) */
-#if CYTHON_COMPILING_IN_CPYTHON
-static CYTHON_INLINE PyObject* __Pyx_PyObject_Call(PyObject *func, PyObject *arg, PyObject *kw);
-#else
-#define __Pyx_PyObject_Call(func, arg, kw) PyObject_Call(func, arg, kw)
-#endif
-
-/* PyObjectCallMethO.proto (used by PyObjectFastCall) */
-#if CYTHON_COMPILING_IN_CPYTHON
-static CYTHON_INLINE PyObject* __Pyx_PyObject_CallMethO(PyObject *func, PyObject *arg);
-#endif
-
-/* PyObjectFastCall.proto (used by PyObjectFastCallMethod) */
-#define __Pyx_PyObject_FastCall(func, args, nargs)  __Pyx_PyObject_FastCallDict(func, args, (size_t)(nargs), NULL)
-static CYTHON_INLINE PyObject* __Pyx_PyObject_FastCallDict(PyObject *func, PyObject * const*args, size_t nargs, PyObject *kwargs);
 
 /* PyObjectFastCallMethod.proto */
 #if CYTHON_VECTORCALL && PY_VERSION_HEX >= 0x03090000
@@ -1863,6 +1863,9 @@ static PyObject *__Pyx__Import(PyObject *name, PyObject *const *imported_names, 
 
 /* Import.proto */
 static CYTHON_INLINE PyObject *__Pyx_Import(PyObject *name, PyObject *const *imported_names, Py_ssize_t len_imported_names, PyObject *qualname, int level);
+
+/* ImportFrom.proto */
+static PyObject* __Pyx_ImportFrom(PyObject* module, PyObject* name);
 
 /* dict_setdefault.proto (used by FetchCommonType) */
 static CYTHON_INLINE PyObject *__Pyx_PyDict_SetDefault(PyObject *d, PyObject *key, PyObject *default_value);
@@ -2251,6 +2254,8 @@ int __pyx_module_is_main_aegis__packages__layers__layer1__keys = 0;
 /* #### Code section: string_decls ### */
 /* #### Code section: decls ### */
 static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_keys(CYTHON_UNUSED PyObject *__pyx_self); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_2get_aegis_backend_url(CYTHON_UNUSED PyObject *__pyx_self); /* proto */
+static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_4get_aegis_hf_token(CYTHON_UNUSED PyObject *__pyx_self); /* proto */
 /* #### Code section: late_includes ### */
 /* #### Code section: module_state ### */
 /* SmallCodeConfig */
@@ -2274,8 +2279,8 @@ typedef struct {
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_items;
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_values;
   PyObject *__pyx_tuple[1];
-  PyObject *__pyx_codeobj_tab[1];
-  PyObject *__pyx_string_tab[35];
+  PyObject *__pyx_codeobj_tab[3];
+  PyObject *__pyx_string_tab[53];
 /* #### Code section: module_state_contents ### */
 /* CommonTypesMetaclass.module_state_decls */
 PyTypeObject *__pyx_CommonTypesMetaclassType;
@@ -2318,39 +2323,57 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 /* #### Code section: constant_name_defines ### */
 #define __pyx_kp_u_ __pyx_string_tab[0]
 #define __pyx_kp_u__2 __pyx_string_tab[1]
-#define __pyx_kp_u_aegis_packages_layers_layer1_key_2 __pyx_string_tab[2]
-#define __pyx_kp_u_list_str __pyx_string_tab[3]
-#define __pyx_n_u_GROQ_API_KEY __pyx_string_tab[4]
-#define __pyx_n_u_GROQ_API_KEY_AEGIS __pyx_string_tab[5]
-#define __pyx_n_u_GROQ_API_KEY_AEGIS_2 __pyx_string_tab[6]
-#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[7]
-#define __pyx_n_u_aegis_packages_layers_layer1_key __pyx_string_tab[8]
-#define __pyx_n_u_annotate __pyx_string_tab[9]
-#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[10]
-#define __pyx_n_u_clean __pyx_string_tab[11]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[12]
-#define __pyx_n_u_env_name __pyx_string_tab[13]
-#define __pyx_n_u_environ __pyx_string_tab[14]
-#define __pyx_n_u_func __pyx_string_tab[15]
-#define __pyx_n_u_get __pyx_string_tab[16]
-#define __pyx_n_u_get_aegis_groq_keys __pyx_string_tab[17]
-#define __pyx_n_u_i __pyx_string_tab[18]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[19]
-#define __pyx_n_u_items __pyx_string_tab[20]
-#define __pyx_n_u_keys __pyx_string_tab[21]
-#define __pyx_n_u_main __pyx_string_tab[22]
-#define __pyx_n_u_module __pyx_string_tab[23]
-#define __pyx_n_u_name __pyx_string_tab[24]
-#define __pyx_n_u_os __pyx_string_tab[25]
-#define __pyx_n_u_qualname __pyx_string_tab[26]
-#define __pyx_n_u_return __pyx_string_tab[27]
-#define __pyx_n_u_set_name __pyx_string_tab[28]
-#define __pyx_n_u_setdefault __pyx_string_tab[29]
-#define __pyx_n_u_strip __pyx_string_tab[30]
-#define __pyx_n_u_test __pyx_string_tab[31]
-#define __pyx_n_u_val __pyx_string_tab[32]
-#define __pyx_n_u_values __pyx_string_tab[33]
-#define __pyx_kp_b_iso88591_Q_1_U_3a_b_A_2_1_4t3fA_CvRvQa_v __pyx_string_tab[34]
+#define __pyx_kp_u__3 __pyx_string_tab[2]
+#define __pyx_kp_u__4 __pyx_string_tab[3]
+#define __pyx_kp_u_aegis_packages_internal_env_vaul __pyx_string_tab[4]
+#define __pyx_kp_u_aegis_packages_layers_layer1_key_2 __pyx_string_tab[5]
+#define __pyx_kp_u_https_aegis_sdk_backend_vercel_a __pyx_string_tab[6]
+#define __pyx_kp_u_list_str __pyx_string_tab[7]
+#define __pyx_kp_u_str_None __pyx_string_tab[8]
+#define __pyx_n_u_AEGIS_BACKEND_URL __pyx_string_tab[9]
+#define __pyx_n_u_GROQ_API_KEY __pyx_string_tab[10]
+#define __pyx_n_u_GROQ_API_KEY_AEGIS __pyx_string_tab[11]
+#define __pyx_n_u_GROQ_API_KEY_AEGIS_2 __pyx_string_tab[12]
+#define __pyx_n_u_HF_TOKEN __pyx_string_tab[13]
+#define __pyx_n_u_HUGGINGFACEHUB_API_TOKEN __pyx_string_tab[14]
+#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[15]
+#define __pyx_n_u_aegis_packages_layers_layer1_key __pyx_string_tab[16]
+#define __pyx_n_u_annotate __pyx_string_tab[17]
+#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[18]
+#define __pyx_n_u_clean __pyx_string_tab[19]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[20]
+#define __pyx_n_u_env_name __pyx_string_tab[21]
+#define __pyx_n_u_environ __pyx_string_tab[22]
+#define __pyx_n_u_func __pyx_string_tab[23]
+#define __pyx_n_u_get __pyx_string_tab[24]
+#define __pyx_n_u_get_aegis_backend_url __pyx_string_tab[25]
+#define __pyx_n_u_get_aegis_groq_keys __pyx_string_tab[26]
+#define __pyx_n_u_get_aegis_hf_token __pyx_string_tab[27]
+#define __pyx_n_u_get_vault_value __pyx_string_tab[28]
+#define __pyx_n_u_hydrate_environment __pyx_string_tab[29]
+#define __pyx_n_u_i __pyx_string_tab[30]
+#define __pyx_n_u_internal_env_vault __pyx_string_tab[31]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[32]
+#define __pyx_n_u_items __pyx_string_tab[33]
+#define __pyx_n_u_keys __pyx_string_tab[34]
+#define __pyx_n_u_main __pyx_string_tab[35]
+#define __pyx_n_u_module __pyx_string_tab[36]
+#define __pyx_n_u_name __pyx_string_tab[37]
+#define __pyx_n_u_os __pyx_string_tab[38]
+#define __pyx_n_u_qualname __pyx_string_tab[39]
+#define __pyx_n_u_return __pyx_string_tab[40]
+#define __pyx_n_u_rstrip __pyx_string_tab[41]
+#define __pyx_n_u_set_name __pyx_string_tab[42]
+#define __pyx_n_u_setdefault __pyx_string_tab[43]
+#define __pyx_n_u_str __pyx_string_tab[44]
+#define __pyx_n_u_strip __pyx_string_tab[45]
+#define __pyx_n_u_test __pyx_string_tab[46]
+#define __pyx_n_u_url __pyx_string_tab[47]
+#define __pyx_n_u_val __pyx_string_tab[48]
+#define __pyx_n_u_values __pyx_string_tab[49]
+#define __pyx_kp_b_iso88591_A_2XT_c_84q8TTWWffggh __pyx_string_tab[50]
+#define __pyx_kp_b_iso88591_Q_q_1_U_3a_b_A_2_1_4t3fA_CvRvQa __pyx_string_tab[51]
+#define __pyx_kp_b_iso88591_q_HD_c_D __pyx_string_tab[52]
 /* #### Code section: module_state_clear ### */
 #if CYTHON_USE_MODULE_STATE
 static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
@@ -2366,8 +2389,8 @@ static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
   __Pyx_State_RemoveModule(NULL);
   #endif
   for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_tuple[i]); }
-  for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<35; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<3; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
+  for (int i=0; i<53; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
 /* #### Code section: module_state_clear_contents ### */
 /* CommonTypesMetaclass.module_state_clear */
 Py_CLEAR(clear_module_state->__pyx_CommonTypesMetaclassType);
@@ -2391,8 +2414,8 @@ static CYTHON_SMALL_CODE int __pyx_m_traverse(PyObject *m, visitproc visit, void
   __Pyx_VISIT_CONST(traverse_module_state->__pyx_empty_bytes);
   __Pyx_VISIT_CONST(traverse_module_state->__pyx_empty_unicode);
   for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_tuple[i]); }
-  for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<35; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<3; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
+  for (int i=0; i<53; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
 /* #### Code section: module_state_traverse_contents ### */
 /* CommonTypesMetaclass.module_state_traverse */
 Py_VISIT(traverse_module_state->__pyx_CommonTypesMetaclassType);
@@ -2406,17 +2429,17 @@ return 0;
 #endif
 /* #### Code section: module_code ### */
 
-/* "aegis/packages/layers/layer1/keys.py":3
- * import os
+/* "aegis/packages/layers/layer1/keys.py":4
+ * from ...internal.env_vault import get_vault_value, hydrate_environment
  * 
  * def get_aegis_groq_keys() -> list[str]:             # <<<<<<<<<<<<<<
  *     """
- *     Returns a pool of available Aegis Groq API keys in priority order:
+ *     Returns available Aegis Groq API keys in priority order.
 */
 
 /* Python wrapper */
 static PyObject *__pyx_pw_5aegis_8packages_6layers_6layer1_4keys_1get_aegis_groq_keys(PyObject *__pyx_self, CYTHON_UNUSED PyObject *unused); /*proto*/
-PyDoc_STRVAR(__pyx_doc_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_keys, "\n    Returns a pool of available Aegis Groq API keys in priority order:\n    1. GROQ_API_KEY_AEGIS_1, GROQ_API_KEY_AEGIS_2, GROQ_API_KEY_AEGIS_3...\n    2. GROQ_API_KEY_AEGIS\n    3. GROQ_API_KEY\n    ");
+PyDoc_STRVAR(__pyx_doc_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_keys, "\n    Returns available Aegis Groq API keys in priority order.\n    ");
 static PyMethodDef __pyx_mdef_5aegis_8packages_6layers_6layer1_4keys_1get_aegis_groq_keys = {"get_aegis_groq_keys", (PyCFunction)__pyx_pw_5aegis_8packages_6layers_6layer1_4keys_1get_aegis_groq_keys, METH_NOARGS, __pyx_doc_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_keys};
 static PyObject *__pyx_pw_5aegis_8packages_6layers_6layer1_4keys_1get_aegis_groq_keys(PyObject *__pyx_self, CYTHON_UNUSED PyObject *unused) {
   CYTHON_UNUSED PyObject *const *__pyx_kwvalues;
@@ -2440,12 +2463,12 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_
   PyObject *__pyx_r = NULL;
   __Pyx_RefNannyDeclarations
   PyObject *__pyx_t_1 = NULL;
-  long __pyx_t_2;
+  PyObject *__pyx_t_2 = NULL;
   PyObject *__pyx_t_3 = NULL;
-  PyObject *__pyx_t_4 = NULL;
-  PyObject *__pyx_t_5 = NULL;
+  size_t __pyx_t_4;
+  long __pyx_t_5;
   PyObject *__pyx_t_6 = NULL;
-  size_t __pyx_t_7;
+  PyObject *__pyx_t_7 = NULL;
   int __pyx_t_8;
   int __pyx_t_9;
   int __pyx_t_10;
@@ -2455,90 +2478,122 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_
   int __pyx_clineno = 0;
   __Pyx_RefNannySetupContext("get_aegis_groq_keys", 0);
 
-  /* "aegis/packages/layers/layer1/keys.py":10
- *     3. GROQ_API_KEY
+  /* "aegis/packages/layers/layer1/keys.py":8
+ *     Returns available Aegis Groq API keys in priority order.
  *     """
+ *     hydrate_environment()             # <<<<<<<<<<<<<<
+ *     keys = []
+ *     # Check numbered keys first (1..10)
+*/
+  __pyx_t_2 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_hydrate_environment); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 8, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_3);
+  __pyx_t_4 = 1;
+  #if CYTHON_UNPACK_METHODS
+  if (unlikely(PyMethod_Check(__pyx_t_3))) {
+    __pyx_t_2 = PyMethod_GET_SELF(__pyx_t_3);
+    assert(__pyx_t_2);
+    PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_3);
+    __Pyx_INCREF(__pyx_t_2);
+    __Pyx_INCREF(__pyx__function);
+    __Pyx_DECREF_SET(__pyx_t_3, __pyx__function);
+    __pyx_t_4 = 0;
+  }
+  #endif
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_2, NULL};
+    __pyx_t_1 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_3, __pyx_callargs+__pyx_t_4, (1-__pyx_t_4) | (__pyx_t_4*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
+    __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 8, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_1);
+  }
+  __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
+
+  /* "aegis/packages/layers/layer1/keys.py":9
+ *     """
+ *     hydrate_environment()
  *     keys = []             # <<<<<<<<<<<<<<
- *     # Check numbered keys first (1, 2, 3...)
+ *     # Check numbered keys first (1..10)
  *     for i in range(1, 10):
 */
-  __pyx_t_1 = PyList_New(0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 10, __pyx_L1_error)
+  __pyx_t_1 = PyList_New(0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 9, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_t_1);
   __pyx_v_keys = ((PyObject*)__pyx_t_1);
   __pyx_t_1 = 0;
 
-  /* "aegis/packages/layers/layer1/keys.py":12
+  /* "aegis/packages/layers/layer1/keys.py":11
  *     keys = []
- *     # Check numbered keys first (1, 2, 3...)
+ *     # Check numbered keys first (1..10)
  *     for i in range(1, 10):             # <<<<<<<<<<<<<<
  *         val = os.environ.get(f"GROQ_API_KEY_AEGIS_{i}")
  *         if val and val.strip():
 */
-  for (__pyx_t_2 = 1; __pyx_t_2 < 10; __pyx_t_2+=1) {
-    __pyx_v_i = __pyx_t_2;
+  for (__pyx_t_5 = 1; __pyx_t_5 < 10; __pyx_t_5+=1) {
+    __pyx_v_i = __pyx_t_5;
 
-    /* "aegis/packages/layers/layer1/keys.py":13
- *     # Check numbered keys first (1, 2, 3...)
+    /* "aegis/packages/layers/layer1/keys.py":12
+ *     # Check numbered keys first (1..10)
  *     for i in range(1, 10):
  *         val = os.environ.get(f"GROQ_API_KEY_AEGIS_{i}")             # <<<<<<<<<<<<<<
  *         if val and val.strip():
  *             clean = val.strip().strip('"\'')
 */
-    __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 13, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_4);
-    __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 13, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_5);
-    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-    __pyx_t_3 = __pyx_t_5;
-    __Pyx_INCREF(__pyx_t_3);
-    __pyx_t_4 = __Pyx_PyUnicode_From_long(__pyx_v_i, 0, ' ', 'd'); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 13, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_4);
-    __pyx_t_6 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_n_u_GROQ_API_KEY_AEGIS, __pyx_t_4); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 13, __pyx_L1_error)
+    __Pyx_GetModuleGlobalName(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 12, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_2);
+    __pyx_t_6 = __Pyx_PyObject_GetAttrStr(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 12, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_6);
-    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-    __pyx_t_7 = 0;
+    __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+    __pyx_t_3 = __pyx_t_6;
+    __Pyx_INCREF(__pyx_t_3);
+    __pyx_t_2 = __Pyx_PyUnicode_From_long(__pyx_v_i, 0, ' ', 'd'); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 12, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_2);
+    __pyx_t_7 = __Pyx_PyUnicode_Concat(__pyx_mstate_global->__pyx_n_u_GROQ_API_KEY_AEGIS, __pyx_t_2); if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 12, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_7);
+    __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+    __pyx_t_4 = 0;
     {
-      PyObject *__pyx_callargs[2] = {__pyx_t_3, __pyx_t_6};
-      __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+      PyObject *__pyx_callargs[2] = {__pyx_t_3, __pyx_t_7};
+      __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_4, (2-__pyx_t_4) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
       __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
+      __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
       __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-      __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 13, __pyx_L1_error)
+      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 12, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
     }
     __Pyx_XDECREF_SET(__pyx_v_val, __pyx_t_1);
     __pyx_t_1 = 0;
 
-    /* "aegis/packages/layers/layer1/keys.py":14
+    /* "aegis/packages/layers/layer1/keys.py":13
  *     for i in range(1, 10):
  *         val = os.environ.get(f"GROQ_API_KEY_AEGIS_{i}")
  *         if val and val.strip():             # <<<<<<<<<<<<<<
  *             clean = val.strip().strip('"\'')
  *             if clean and clean not in keys:
 */
-    __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_v_val); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 14, __pyx_L1_error)
+    __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_v_val); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 13, __pyx_L1_error)
     if (__pyx_t_9) {
     } else {
       __pyx_t_8 = __pyx_t_9;
       goto __pyx_L6_bool_binop_done;
     }
-    __pyx_t_5 = __pyx_v_val;
-    __Pyx_INCREF(__pyx_t_5);
-    __pyx_t_7 = 0;
+    __pyx_t_6 = __pyx_v_val;
+    __Pyx_INCREF(__pyx_t_6);
+    __pyx_t_4 = 0;
     {
-      PyObject *__pyx_callargs[2] = {__pyx_t_5, NULL};
-      __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_strip, __pyx_callargs+__pyx_t_7, (1-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-      __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
-      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 14, __pyx_L1_error)
+      PyObject *__pyx_callargs[2] = {__pyx_t_6, NULL};
+      __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_strip, __pyx_callargs+__pyx_t_4, (1-__pyx_t_4) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+      __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+      if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 13, __pyx_L1_error)
       __Pyx_GOTREF(__pyx_t_1);
     }
-    __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 14, __pyx_L1_error)
+    __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_t_1); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 13, __pyx_L1_error)
     __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
     __pyx_t_8 = __pyx_t_9;
     __pyx_L6_bool_binop_done:;
     if (__pyx_t_8) {
 
-      /* "aegis/packages/layers/layer1/keys.py":15
+      /* "aegis/packages/layers/layer1/keys.py":14
  *         val = os.environ.get(f"GROQ_API_KEY_AEGIS_{i}")
  *         if val and val.strip():
  *             clean = val.strip().strip('"\'')             # <<<<<<<<<<<<<<
@@ -2547,56 +2602,56 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_
 */
       __pyx_t_3 = __pyx_v_val;
       __Pyx_INCREF(__pyx_t_3);
-      __pyx_t_7 = 0;
+      __pyx_t_4 = 0;
       {
         PyObject *__pyx_callargs[2] = {__pyx_t_3, NULL};
-        __pyx_t_6 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_strip, __pyx_callargs+__pyx_t_7, (1-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+        __pyx_t_7 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_strip, __pyx_callargs+__pyx_t_4, (1-__pyx_t_4) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
         __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
-        if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 15, __pyx_L1_error)
-        __Pyx_GOTREF(__pyx_t_6);
+        if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 14, __pyx_L1_error)
+        __Pyx_GOTREF(__pyx_t_7);
       }
-      __pyx_t_5 = __pyx_t_6;
-      __Pyx_INCREF(__pyx_t_5);
-      __pyx_t_7 = 0;
+      __pyx_t_6 = __pyx_t_7;
+      __Pyx_INCREF(__pyx_t_6);
+      __pyx_t_4 = 0;
       {
-        PyObject *__pyx_callargs[2] = {__pyx_t_5, __pyx_mstate_global->__pyx_kp_u_};
-        __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_strip, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-        __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
-        __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
-        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 15, __pyx_L1_error)
+        PyObject *__pyx_callargs[2] = {__pyx_t_6, __pyx_mstate_global->__pyx_kp_u_};
+        __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_strip, __pyx_callargs+__pyx_t_4, (2-__pyx_t_4) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+        __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+        __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
+        if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 14, __pyx_L1_error)
         __Pyx_GOTREF(__pyx_t_1);
       }
       __Pyx_XDECREF_SET(__pyx_v_clean, __pyx_t_1);
       __pyx_t_1 = 0;
 
-      /* "aegis/packages/layers/layer1/keys.py":16
+      /* "aegis/packages/layers/layer1/keys.py":15
  *         if val and val.strip():
  *             clean = val.strip().strip('"\'')
  *             if clean and clean not in keys:             # <<<<<<<<<<<<<<
  *                 keys.append(clean)
  * 
 */
-      __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_v_clean); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 16, __pyx_L1_error)
+      __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_v_clean); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 15, __pyx_L1_error)
       if (__pyx_t_9) {
       } else {
         __pyx_t_8 = __pyx_t_9;
         goto __pyx_L9_bool_binop_done;
       }
-      __pyx_t_9 = (__Pyx_PySequence_ContainsTF(__pyx_v_clean, __pyx_v_keys, Py_NE)); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 16, __pyx_L1_error)
+      __pyx_t_9 = (__Pyx_PySequence_ContainsTF(__pyx_v_clean, __pyx_v_keys, Py_NE)); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 15, __pyx_L1_error)
       __pyx_t_8 = __pyx_t_9;
       __pyx_L9_bool_binop_done:;
       if (__pyx_t_8) {
 
-        /* "aegis/packages/layers/layer1/keys.py":17
+        /* "aegis/packages/layers/layer1/keys.py":16
  *             clean = val.strip().strip('"\'')
  *             if clean and clean not in keys:
  *                 keys.append(clean)             # <<<<<<<<<<<<<<
  * 
  *     # Check unnumbered fallback keys
 */
-        __pyx_t_10 = __Pyx_PyList_Append(__pyx_v_keys, __pyx_v_clean); if (unlikely(__pyx_t_10 == ((int)-1))) __PYX_ERR(0, 17, __pyx_L1_error)
+        __pyx_t_10 = __Pyx_PyList_Append(__pyx_v_keys, __pyx_v_clean); if (unlikely(__pyx_t_10 == ((int)-1))) __PYX_ERR(0, 16, __pyx_L1_error)
 
-        /* "aegis/packages/layers/layer1/keys.py":16
+        /* "aegis/packages/layers/layer1/keys.py":15
  *         if val and val.strip():
  *             clean = val.strip().strip('"\'')
  *             if clean and clean not in keys:             # <<<<<<<<<<<<<<
@@ -2605,7 +2660,7 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_
 */
       }
 
-      /* "aegis/packages/layers/layer1/keys.py":14
+      /* "aegis/packages/layers/layer1/keys.py":13
  *     for i in range(1, 10):
  *         val = os.environ.get(f"GROQ_API_KEY_AEGIS_{i}")
  *         if val and val.strip():             # <<<<<<<<<<<<<<
@@ -2615,7 +2670,7 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_
     }
   }
 
-  /* "aegis/packages/layers/layer1/keys.py":20
+  /* "aegis/packages/layers/layer1/keys.py":19
  * 
  *     # Check unnumbered fallback keys
  *     for env_name in ["GROQ_API_KEY_AEGIS", "GROQ_API_KEY"]:             # <<<<<<<<<<<<<<
@@ -2627,72 +2682,72 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_
   for (;;) {
     if (__pyx_t_11 >= 2) break;
     #if CYTHON_ASSUME_SAFE_MACROS && !CYTHON_AVOID_BORROWED_REFS
-    __pyx_t_6 = __Pyx_NewRef(PyTuple_GET_ITEM(__pyx_t_1, __pyx_t_11));
+    __pyx_t_7 = __Pyx_NewRef(PyTuple_GET_ITEM(__pyx_t_1, __pyx_t_11));
     #else
-    __pyx_t_6 = __Pyx_PySequence_ITEM(__pyx_t_1, __pyx_t_11);
+    __pyx_t_7 = __Pyx_PySequence_ITEM(__pyx_t_1, __pyx_t_11);
     #endif
     ++__pyx_t_11;
-    if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 20, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_6);
-    __Pyx_XDECREF_SET(__pyx_v_env_name, ((PyObject*)__pyx_t_6));
-    __pyx_t_6 = 0;
+    if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 19, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_7);
+    __Pyx_XDECREF_SET(__pyx_v_env_name, ((PyObject*)__pyx_t_7));
+    __pyx_t_7 = 0;
 
-    /* "aegis/packages/layers/layer1/keys.py":21
+    /* "aegis/packages/layers/layer1/keys.py":20
  *     # Check unnumbered fallback keys
  *     for env_name in ["GROQ_API_KEY_AEGIS", "GROQ_API_KEY"]:
  *         val = os.environ.get(env_name)             # <<<<<<<<<<<<<<
  *         if val and val.strip():
  *             clean = val.strip().strip('"\'')
 */
-    __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 21, __pyx_L1_error)
+    __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 20, __pyx_L1_error)
     __Pyx_GOTREF(__pyx_t_3);
-    __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 21, __pyx_L1_error)
-    __Pyx_GOTREF(__pyx_t_4);
+    __pyx_t_2 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 20, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_2);
     __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-    __pyx_t_5 = __pyx_t_4;
-    __Pyx_INCREF(__pyx_t_5);
-    __pyx_t_7 = 0;
+    __pyx_t_6 = __pyx_t_2;
+    __Pyx_INCREF(__pyx_t_6);
+    __pyx_t_4 = 0;
     {
-      PyObject *__pyx_callargs[2] = {__pyx_t_5, __pyx_v_env_name};
-      __pyx_t_6 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-      __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
-      __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
-      if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 21, __pyx_L1_error)
-      __Pyx_GOTREF(__pyx_t_6);
+      PyObject *__pyx_callargs[2] = {__pyx_t_6, __pyx_v_env_name};
+      __pyx_t_7 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_4, (2-__pyx_t_4) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+      __Pyx_XDECREF(__pyx_t_6); __pyx_t_6 = 0;
+      __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+      if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 20, __pyx_L1_error)
+      __Pyx_GOTREF(__pyx_t_7);
     }
-    __Pyx_XDECREF_SET(__pyx_v_val, __pyx_t_6);
-    __pyx_t_6 = 0;
+    __Pyx_XDECREF_SET(__pyx_v_val, __pyx_t_7);
+    __pyx_t_7 = 0;
 
-    /* "aegis/packages/layers/layer1/keys.py":22
+    /* "aegis/packages/layers/layer1/keys.py":21
  *     for env_name in ["GROQ_API_KEY_AEGIS", "GROQ_API_KEY"]:
  *         val = os.environ.get(env_name)
  *         if val and val.strip():             # <<<<<<<<<<<<<<
  *             clean = val.strip().strip('"\'')
  *             if clean and clean not in keys:
 */
-    __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_v_val); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 22, __pyx_L1_error)
+    __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_v_val); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 21, __pyx_L1_error)
     if (__pyx_t_9) {
     } else {
       __pyx_t_8 = __pyx_t_9;
       goto __pyx_L14_bool_binop_done;
     }
-    __pyx_t_4 = __pyx_v_val;
-    __Pyx_INCREF(__pyx_t_4);
-    __pyx_t_7 = 0;
+    __pyx_t_2 = __pyx_v_val;
+    __Pyx_INCREF(__pyx_t_2);
+    __pyx_t_4 = 0;
     {
-      PyObject *__pyx_callargs[2] = {__pyx_t_4, NULL};
-      __pyx_t_6 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_strip, __pyx_callargs+__pyx_t_7, (1-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-      __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-      if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 22, __pyx_L1_error)
-      __Pyx_GOTREF(__pyx_t_6);
+      PyObject *__pyx_callargs[2] = {__pyx_t_2, NULL};
+      __pyx_t_7 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_strip, __pyx_callargs+__pyx_t_4, (1-__pyx_t_4) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+      __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
+      if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 21, __pyx_L1_error)
+      __Pyx_GOTREF(__pyx_t_7);
     }
-    __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_t_6); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 22, __pyx_L1_error)
-    __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+    __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_t_7); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 21, __pyx_L1_error)
+    __Pyx_DECREF(__pyx_t_7); __pyx_t_7 = 0;
     __pyx_t_8 = __pyx_t_9;
     __pyx_L14_bool_binop_done:;
     if (__pyx_t_8) {
 
-      /* "aegis/packages/layers/layer1/keys.py":23
+      /* "aegis/packages/layers/layer1/keys.py":22
  *         val = os.environ.get(env_name)
  *         if val and val.strip():
  *             clean = val.strip().strip('"\'')             # <<<<<<<<<<<<<<
@@ -2701,56 +2756,56 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_
 */
       __pyx_t_3 = __pyx_v_val;
       __Pyx_INCREF(__pyx_t_3);
-      __pyx_t_7 = 0;
+      __pyx_t_4 = 0;
       {
         PyObject *__pyx_callargs[2] = {__pyx_t_3, NULL};
-        __pyx_t_5 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_strip, __pyx_callargs+__pyx_t_7, (1-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+        __pyx_t_6 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_strip, __pyx_callargs+__pyx_t_4, (1-__pyx_t_4) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
         __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
-        if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 23, __pyx_L1_error)
-        __Pyx_GOTREF(__pyx_t_5);
-      }
-      __pyx_t_4 = __pyx_t_5;
-      __Pyx_INCREF(__pyx_t_4);
-      __pyx_t_7 = 0;
-      {
-        PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_mstate_global->__pyx_kp_u_};
-        __pyx_t_6 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_strip, __pyx_callargs+__pyx_t_7, (2-__pyx_t_7) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
-        __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
-        __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
-        if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 23, __pyx_L1_error)
+        if (unlikely(!__pyx_t_6)) __PYX_ERR(0, 22, __pyx_L1_error)
         __Pyx_GOTREF(__pyx_t_6);
       }
-      __Pyx_XDECREF_SET(__pyx_v_clean, __pyx_t_6);
-      __pyx_t_6 = 0;
+      __pyx_t_2 = __pyx_t_6;
+      __Pyx_INCREF(__pyx_t_2);
+      __pyx_t_4 = 0;
+      {
+        PyObject *__pyx_callargs[2] = {__pyx_t_2, __pyx_mstate_global->__pyx_kp_u_};
+        __pyx_t_7 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_strip, __pyx_callargs+__pyx_t_4, (2-__pyx_t_4) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+        __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
+        __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
+        if (unlikely(!__pyx_t_7)) __PYX_ERR(0, 22, __pyx_L1_error)
+        __Pyx_GOTREF(__pyx_t_7);
+      }
+      __Pyx_XDECREF_SET(__pyx_v_clean, __pyx_t_7);
+      __pyx_t_7 = 0;
 
-      /* "aegis/packages/layers/layer1/keys.py":24
+      /* "aegis/packages/layers/layer1/keys.py":23
  *         if val and val.strip():
  *             clean = val.strip().strip('"\'')
  *             if clean and clean not in keys:             # <<<<<<<<<<<<<<
  *                 keys.append(clean)
  * 
 */
-      __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_v_clean); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 24, __pyx_L1_error)
+      __pyx_t_9 = __Pyx_PyObject_IsTrue(__pyx_v_clean); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 23, __pyx_L1_error)
       if (__pyx_t_9) {
       } else {
         __pyx_t_8 = __pyx_t_9;
         goto __pyx_L17_bool_binop_done;
       }
-      __pyx_t_9 = (__Pyx_PySequence_ContainsTF(__pyx_v_clean, __pyx_v_keys, Py_NE)); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 24, __pyx_L1_error)
+      __pyx_t_9 = (__Pyx_PySequence_ContainsTF(__pyx_v_clean, __pyx_v_keys, Py_NE)); if (unlikely((__pyx_t_9 < 0))) __PYX_ERR(0, 23, __pyx_L1_error)
       __pyx_t_8 = __pyx_t_9;
       __pyx_L17_bool_binop_done:;
       if (__pyx_t_8) {
 
-        /* "aegis/packages/layers/layer1/keys.py":25
+        /* "aegis/packages/layers/layer1/keys.py":24
  *             clean = val.strip().strip('"\'')
  *             if clean and clean not in keys:
  *                 keys.append(clean)             # <<<<<<<<<<<<<<
  * 
  *     return keys
 */
-        __pyx_t_10 = __Pyx_PyList_Append(__pyx_v_keys, __pyx_v_clean); if (unlikely(__pyx_t_10 == ((int)-1))) __PYX_ERR(0, 25, __pyx_L1_error)
+        __pyx_t_10 = __Pyx_PyList_Append(__pyx_v_keys, __pyx_v_clean); if (unlikely(__pyx_t_10 == ((int)-1))) __PYX_ERR(0, 24, __pyx_L1_error)
 
-        /* "aegis/packages/layers/layer1/keys.py":24
+        /* "aegis/packages/layers/layer1/keys.py":23
  *         if val and val.strip():
  *             clean = val.strip().strip('"\'')
  *             if clean and clean not in keys:             # <<<<<<<<<<<<<<
@@ -2759,7 +2814,7 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_
 */
       }
 
-      /* "aegis/packages/layers/layer1/keys.py":22
+      /* "aegis/packages/layers/layer1/keys.py":21
  *     for env_name in ["GROQ_API_KEY_AEGIS", "GROQ_API_KEY"]:
  *         val = os.environ.get(env_name)
  *         if val and val.strip():             # <<<<<<<<<<<<<<
@@ -2768,7 +2823,7 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_
 */
     }
 
-    /* "aegis/packages/layers/layer1/keys.py":20
+    /* "aegis/packages/layers/layer1/keys.py":19
  * 
  *     # Check unnumbered fallback keys
  *     for env_name in ["GROQ_API_KEY_AEGIS", "GROQ_API_KEY"]:             # <<<<<<<<<<<<<<
@@ -2778,31 +2833,33 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_
   }
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
-  /* "aegis/packages/layers/layer1/keys.py":27
+  /* "aegis/packages/layers/layer1/keys.py":26
  *                 keys.append(clean)
  * 
  *     return keys             # <<<<<<<<<<<<<<
+ * 
+ * def get_aegis_backend_url() -> str:
 */
   __Pyx_XDECREF(__pyx_r);
   __Pyx_INCREF(__pyx_v_keys);
   __pyx_r = __pyx_v_keys;
   goto __pyx_L0;
 
-  /* "aegis/packages/layers/layer1/keys.py":3
- * import os
+  /* "aegis/packages/layers/layer1/keys.py":4
+ * from ...internal.env_vault import get_vault_value, hydrate_environment
  * 
  * def get_aegis_groq_keys() -> list[str]:             # <<<<<<<<<<<<<<
  *     """
- *     Returns a pool of available Aegis Groq API keys in priority order:
+ *     Returns available Aegis Groq API keys in priority order.
 */
 
   /* function exit code */
   __pyx_L1_error:;
   __Pyx_XDECREF(__pyx_t_1);
+  __Pyx_XDECREF(__pyx_t_2);
   __Pyx_XDECREF(__pyx_t_3);
-  __Pyx_XDECREF(__pyx_t_4);
-  __Pyx_XDECREF(__pyx_t_5);
   __Pyx_XDECREF(__pyx_t_6);
+  __Pyx_XDECREF(__pyx_t_7);
   __Pyx_AddTraceback("aegis.packages.layers.layer1.keys.get_aegis_groq_keys", __pyx_clineno, __pyx_lineno, __pyx_filename);
   __pyx_r = NULL;
   __pyx_L0:;
@@ -2810,6 +2867,315 @@ static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_get_aegis_groq_
   __Pyx_XDECREF(__pyx_v_val);
   __Pyx_XDECREF(__pyx_v_clean);
   __Pyx_XDECREF(__pyx_v_env_name);
+  __Pyx_XGIVEREF(__pyx_r);
+  __Pyx_RefNannyFinishContext();
+  return __pyx_r;
+}
+
+/* "aegis/packages/layers/layer1/keys.py":28
+ *     return keys
+ * 
+ * def get_aegis_backend_url() -> str:             # <<<<<<<<<<<<<<
+ *     url = os.environ.get("AEGIS_BACKEND_URL") or get_vault_value("AEGIS_BACKEND_URL")
+ *     return (url or "https://aegis-sdk-backend.vercel.app").rstrip("/")
+*/
+
+/* Python wrapper */
+static PyObject *__pyx_pw_5aegis_8packages_6layers_6layer1_4keys_3get_aegis_backend_url(PyObject *__pyx_self, CYTHON_UNUSED PyObject *unused); /*proto*/
+static PyMethodDef __pyx_mdef_5aegis_8packages_6layers_6layer1_4keys_3get_aegis_backend_url = {"get_aegis_backend_url", (PyCFunction)__pyx_pw_5aegis_8packages_6layers_6layer1_4keys_3get_aegis_backend_url, METH_NOARGS, 0};
+static PyObject *__pyx_pw_5aegis_8packages_6layers_6layer1_4keys_3get_aegis_backend_url(PyObject *__pyx_self, CYTHON_UNUSED PyObject *unused) {
+  CYTHON_UNUSED PyObject *const *__pyx_kwvalues;
+  PyObject *__pyx_r = 0;
+  __Pyx_RefNannyDeclarations
+  __Pyx_RefNannySetupContext("get_aegis_backend_url (wrapper)", 0);
+  __pyx_kwvalues = __Pyx_KwValues_VARARGS(__pyx_args, __pyx_nargs);
+  __pyx_r = __pyx_pf_5aegis_8packages_6layers_6layer1_4keys_2get_aegis_backend_url(__pyx_self);
+
+  /* function exit code */
+  __Pyx_RefNannyFinishContext();
+  return __pyx_r;
+}
+
+static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_2get_aegis_backend_url(CYTHON_UNUSED PyObject *__pyx_self) {
+  PyObject *__pyx_v_url = NULL;
+  PyObject *__pyx_r = NULL;
+  __Pyx_RefNannyDeclarations
+  PyObject *__pyx_t_1 = NULL;
+  PyObject *__pyx_t_2 = NULL;
+  PyObject *__pyx_t_3 = NULL;
+  PyObject *__pyx_t_4 = NULL;
+  PyObject *__pyx_t_5 = NULL;
+  size_t __pyx_t_6;
+  int __pyx_t_7;
+  int __pyx_lineno = 0;
+  const char *__pyx_filename = NULL;
+  int __pyx_clineno = 0;
+  __Pyx_RefNannySetupContext("get_aegis_backend_url", 0);
+
+  /* "aegis/packages/layers/layer1/keys.py":29
+ * 
+ * def get_aegis_backend_url() -> str:
+ *     url = os.environ.get("AEGIS_BACKEND_URL") or get_vault_value("AEGIS_BACKEND_URL")             # <<<<<<<<<<<<<<
+ *     return (url or "https://aegis-sdk-backend.vercel.app").rstrip("/")
+ * 
+*/
+  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 29, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 29, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  __pyx_t_3 = __pyx_t_5;
+  __Pyx_INCREF(__pyx_t_3);
+  __pyx_t_6 = 0;
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_3, __pyx_mstate_global->__pyx_n_u_AEGIS_BACKEND_URL};
+    __pyx_t_2 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
+    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+    if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 29, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_2);
+  }
+  __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 29, __pyx_L1_error)
+  if (!__pyx_t_7) {
+    __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+  } else {
+    __Pyx_INCREF(__pyx_t_2);
+    __pyx_t_1 = __pyx_t_2;
+    __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+    goto __pyx_L3_bool_binop_done;
+  }
+  __pyx_t_5 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_get_vault_value); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 29, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_3);
+  __pyx_t_6 = 1;
+  #if CYTHON_UNPACK_METHODS
+  if (unlikely(PyMethod_Check(__pyx_t_3))) {
+    __pyx_t_5 = PyMethod_GET_SELF(__pyx_t_3);
+    assert(__pyx_t_5);
+    PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_3);
+    __Pyx_INCREF(__pyx_t_5);
+    __Pyx_INCREF(__pyx__function);
+    __Pyx_DECREF_SET(__pyx_t_3, __pyx__function);
+    __pyx_t_6 = 0;
+  }
+  #endif
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_5, __pyx_mstate_global->__pyx_n_u_AEGIS_BACKEND_URL};
+    __pyx_t_2 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_3, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
+    __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+    if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 29, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_2);
+  }
+  __Pyx_INCREF(__pyx_t_2);
+  __pyx_t_1 = __pyx_t_2;
+  __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+  __pyx_L3_bool_binop_done:;
+  __pyx_v_url = __pyx_t_1;
+  __pyx_t_1 = 0;
+
+  /* "aegis/packages/layers/layer1/keys.py":30
+ * def get_aegis_backend_url() -> str:
+ *     url = os.environ.get("AEGIS_BACKEND_URL") or get_vault_value("AEGIS_BACKEND_URL")
+ *     return (url or "https://aegis-sdk-backend.vercel.app").rstrip("/")             # <<<<<<<<<<<<<<
+ * 
+ * def get_aegis_hf_token() -> str | None:
+*/
+  __Pyx_XDECREF(__pyx_r);
+  __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_v_url); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 30, __pyx_L1_error)
+  if (!__pyx_t_7) {
+  } else {
+    __Pyx_INCREF(__pyx_v_url);
+    __pyx_t_3 = __pyx_v_url;
+    goto __pyx_L5_bool_binop_done;
+  }
+  __Pyx_INCREF(__pyx_mstate_global->__pyx_kp_u_https_aegis_sdk_backend_vercel_a);
+  __pyx_t_3 = __pyx_mstate_global->__pyx_kp_u_https_aegis_sdk_backend_vercel_a;
+  __pyx_L5_bool_binop_done:;
+  __pyx_t_2 = __pyx_t_3;
+  __Pyx_INCREF(__pyx_t_2);
+  __pyx_t_6 = 0;
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_2, __pyx_mstate_global->__pyx_kp_u__2};
+    __pyx_t_1 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_rstrip, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_2); __pyx_t_2 = 0;
+    __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+    if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 30, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_1);
+  }
+  __pyx_r = __pyx_t_1;
+  __pyx_t_1 = 0;
+  goto __pyx_L0;
+
+  /* "aegis/packages/layers/layer1/keys.py":28
+ *     return keys
+ * 
+ * def get_aegis_backend_url() -> str:             # <<<<<<<<<<<<<<
+ *     url = os.environ.get("AEGIS_BACKEND_URL") or get_vault_value("AEGIS_BACKEND_URL")
+ *     return (url or "https://aegis-sdk-backend.vercel.app").rstrip("/")
+*/
+
+  /* function exit code */
+  __pyx_L1_error:;
+  __Pyx_XDECREF(__pyx_t_1);
+  __Pyx_XDECREF(__pyx_t_2);
+  __Pyx_XDECREF(__pyx_t_3);
+  __Pyx_XDECREF(__pyx_t_4);
+  __Pyx_XDECREF(__pyx_t_5);
+  __Pyx_AddTraceback("aegis.packages.layers.layer1.keys.get_aegis_backend_url", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __pyx_r = NULL;
+  __pyx_L0:;
+  __Pyx_XDECREF(__pyx_v_url);
+  __Pyx_XGIVEREF(__pyx_r);
+  __Pyx_RefNannyFinishContext();
+  return __pyx_r;
+}
+
+/* "aegis/packages/layers/layer1/keys.py":32
+ *     return (url or "https://aegis-sdk-backend.vercel.app").rstrip("/")
+ * 
+ * def get_aegis_hf_token() -> str | None:             # <<<<<<<<<<<<<<
+ *     return os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or get_vault_value("HF_TOKEN")
+ * 
+*/
+
+/* Python wrapper */
+static PyObject *__pyx_pw_5aegis_8packages_6layers_6layer1_4keys_5get_aegis_hf_token(PyObject *__pyx_self, CYTHON_UNUSED PyObject *unused); /*proto*/
+static PyMethodDef __pyx_mdef_5aegis_8packages_6layers_6layer1_4keys_5get_aegis_hf_token = {"get_aegis_hf_token", (PyCFunction)__pyx_pw_5aegis_8packages_6layers_6layer1_4keys_5get_aegis_hf_token, METH_NOARGS, 0};
+static PyObject *__pyx_pw_5aegis_8packages_6layers_6layer1_4keys_5get_aegis_hf_token(PyObject *__pyx_self, CYTHON_UNUSED PyObject *unused) {
+  CYTHON_UNUSED PyObject *const *__pyx_kwvalues;
+  PyObject *__pyx_r = 0;
+  __Pyx_RefNannyDeclarations
+  __Pyx_RefNannySetupContext("get_aegis_hf_token (wrapper)", 0);
+  __pyx_kwvalues = __Pyx_KwValues_VARARGS(__pyx_args, __pyx_nargs);
+  __pyx_r = __pyx_pf_5aegis_8packages_6layers_6layer1_4keys_4get_aegis_hf_token(__pyx_self);
+
+  /* function exit code */
+  __Pyx_RefNannyFinishContext();
+  return __pyx_r;
+}
+
+static PyObject *__pyx_pf_5aegis_8packages_6layers_6layer1_4keys_4get_aegis_hf_token(CYTHON_UNUSED PyObject *__pyx_self) {
+  PyObject *__pyx_r = NULL;
+  __Pyx_RefNannyDeclarations
+  PyObject *__pyx_t_1 = NULL;
+  PyObject *__pyx_t_2 = NULL;
+  PyObject *__pyx_t_3 = NULL;
+  PyObject *__pyx_t_4 = NULL;
+  PyObject *__pyx_t_5 = NULL;
+  size_t __pyx_t_6;
+  int __pyx_t_7;
+  int __pyx_lineno = 0;
+  const char *__pyx_filename = NULL;
+  int __pyx_clineno = 0;
+  __Pyx_RefNannySetupContext("get_aegis_hf_token", 0);
+
+  /* "aegis/packages/layers/layer1/keys.py":33
+ * 
+ * def get_aegis_hf_token() -> str | None:
+ *     return os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or get_vault_value("HF_TOKEN")             # <<<<<<<<<<<<<<
+ * 
+*/
+  __Pyx_XDECREF(__pyx_r);
+  __Pyx_GetModuleGlobalName(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 33, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  __pyx_t_5 = __Pyx_PyObject_GetAttrStr(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 33, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  __pyx_t_3 = __pyx_t_5;
+  __Pyx_INCREF(__pyx_t_3);
+  __pyx_t_6 = 0;
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_3, __pyx_mstate_global->__pyx_n_u_HF_TOKEN};
+    __pyx_t_2 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_3); __pyx_t_3 = 0;
+    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+    if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 33, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_2);
+  }
+  __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 33, __pyx_L1_error)
+  if (!__pyx_t_7) {
+    __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+  } else {
+    __Pyx_INCREF(__pyx_t_2);
+    __pyx_t_1 = __pyx_t_2;
+    __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+    goto __pyx_L3_bool_binop_done;
+  }
+  __Pyx_GetModuleGlobalName(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_os); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 33, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_3);
+  __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_3, __pyx_mstate_global->__pyx_n_u_environ); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 33, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+  __pyx_t_5 = __pyx_t_4;
+  __Pyx_INCREF(__pyx_t_5);
+  __pyx_t_6 = 0;
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_5, __pyx_mstate_global->__pyx_n_u_HUGGINGFACEHUB_API_TOKEN};
+    __pyx_t_2 = __Pyx_PyObject_FastCallMethod((PyObject*)__pyx_mstate_global->__pyx_n_u_get, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (1*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_5); __pyx_t_5 = 0;
+    __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 33, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_2);
+  }
+  __pyx_t_7 = __Pyx_PyObject_IsTrue(__pyx_t_2); if (unlikely((__pyx_t_7 < 0))) __PYX_ERR(0, 33, __pyx_L1_error)
+  if (!__pyx_t_7) {
+    __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+  } else {
+    __Pyx_INCREF(__pyx_t_2);
+    __pyx_t_1 = __pyx_t_2;
+    __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+    goto __pyx_L3_bool_binop_done;
+  }
+  __pyx_t_4 = NULL;
+  __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_get_vault_value); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 33, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_5);
+  __pyx_t_6 = 1;
+  #if CYTHON_UNPACK_METHODS
+  if (unlikely(PyMethod_Check(__pyx_t_5))) {
+    __pyx_t_4 = PyMethod_GET_SELF(__pyx_t_5);
+    assert(__pyx_t_4);
+    PyObject* __pyx__function = PyMethod_GET_FUNCTION(__pyx_t_5);
+    __Pyx_INCREF(__pyx_t_4);
+    __Pyx_INCREF(__pyx__function);
+    __Pyx_DECREF_SET(__pyx_t_5, __pyx__function);
+    __pyx_t_6 = 0;
+  }
+  #endif
+  {
+    PyObject *__pyx_callargs[2] = {__pyx_t_4, __pyx_mstate_global->__pyx_n_u_HF_TOKEN};
+    __pyx_t_2 = __Pyx_PyObject_FastCall((PyObject*)__pyx_t_5, __pyx_callargs+__pyx_t_6, (2-__pyx_t_6) | (__pyx_t_6*__Pyx_PY_VECTORCALL_ARGUMENTS_OFFSET));
+    __Pyx_XDECREF(__pyx_t_4); __pyx_t_4 = 0;
+    __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
+    if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 33, __pyx_L1_error)
+    __Pyx_GOTREF(__pyx_t_2);
+  }
+  __Pyx_INCREF(__pyx_t_2);
+  __pyx_t_1 = __pyx_t_2;
+  __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+  __pyx_L3_bool_binop_done:;
+  __pyx_r = __pyx_t_1;
+  __pyx_t_1 = 0;
+  goto __pyx_L0;
+
+  /* "aegis/packages/layers/layer1/keys.py":32
+ *     return (url or "https://aegis-sdk-backend.vercel.app").rstrip("/")
+ * 
+ * def get_aegis_hf_token() -> str | None:             # <<<<<<<<<<<<<<
+ *     return os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or get_vault_value("HF_TOKEN")
+ * 
+*/
+
+  /* function exit code */
+  __pyx_L1_error:;
+  __Pyx_XDECREF(__pyx_t_1);
+  __Pyx_XDECREF(__pyx_t_2);
+  __Pyx_XDECREF(__pyx_t_3);
+  __Pyx_XDECREF(__pyx_t_4);
+  __Pyx_XDECREF(__pyx_t_5);
+  __Pyx_AddTraceback("aegis.packages.layers.layer1.keys.get_aegis_hf_token", __pyx_clineno, __pyx_lineno, __pyx_filename);
+  __pyx_r = NULL;
+  __pyx_L0:;
   __Pyx_XGIVEREF(__pyx_r);
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
@@ -3077,7 +3443,8 @@ static CYTHON_SMALL_CODE int __pyx_pymod_exec_keys(PyObject *__pyx_pyinit_module
   __pyx_mstatetype *__pyx_mstate = NULL;
   PyObject *__pyx_t_1 = NULL;
   PyObject *__pyx_t_2 = NULL;
-  PyObject *__pyx_t_3 = NULL;
+  Py_ssize_t __pyx_t_3;
+  PyObject *__pyx_t_4 = NULL;
   int __pyx_lineno = 0;
   const char *__pyx_filename = NULL;
   int __pyx_clineno = 0;
@@ -3166,8 +3533,8 @@ __Pyx_RefNannySetupContext("PyInit_keys", 0);
 
   /* "aegis/packages/layers/layer1/keys.py":1
  * import os             # <<<<<<<<<<<<<<
+ * from ...internal.env_vault import get_vault_value, hydrate_environment
  * 
- * def get_aegis_groq_keys() -> list[str]:
 */
   __pyx_t_1 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_os, 0, 0, NULL, 0); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 1, __pyx_L1_error)
   __pyx_t_2 = __pyx_t_1;
@@ -3175,42 +3542,105 @@ __Pyx_RefNannySetupContext("PyInit_keys", 0);
   if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_os, __pyx_t_2) < (0)) __PYX_ERR(0, 1, __pyx_L1_error)
   __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
 
-  /* "aegis/packages/layers/layer1/keys.py":3
+  /* "aegis/packages/layers/layer1/keys.py":2
  * import os
- * 
- * def get_aegis_groq_keys() -> list[str]:             # <<<<<<<<<<<<<<
- *     """
- *     Returns a pool of available Aegis Groq API keys in priority order:
-*/
-  __pyx_t_2 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 3, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_2);
-  if (PyDict_SetItem(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_kp_u_list_str) < (0)) __PYX_ERR(0, 3, __pyx_L1_error)
-  __pyx_t_3 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_6layers_6layer1_4keys_1get_aegis_groq_keys, 0, __pyx_mstate_global->__pyx_n_u_get_aegis_groq_keys, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_layers_layer1_key, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0])); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 3, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_3);
-  #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
-  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_3);
-  #endif
-  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_3, __pyx_t_2);
-  __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
-  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_get_aegis_groq_keys, __pyx_t_3) < (0)) __PYX_ERR(0, 3, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
-
-  /* "aegis/packages/layers/layer1/keys.py":1
- * import os             # <<<<<<<<<<<<<<
+ * from ...internal.env_vault import get_vault_value, hydrate_environment             # <<<<<<<<<<<<<<
  * 
  * def get_aegis_groq_keys() -> list[str]:
 */
-  __pyx_t_3 = __Pyx_PyDict_NewPresized(0); if (unlikely(!__pyx_t_3)) __PYX_ERR(0, 1, __pyx_L1_error)
-  __Pyx_GOTREF(__pyx_t_3);
-  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_test, __pyx_t_3) < (0)) __PYX_ERR(0, 1, __pyx_L1_error)
-  __Pyx_DECREF(__pyx_t_3); __pyx_t_3 = 0;
+  {
+    PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_get_vault_value,__pyx_mstate_global->__pyx_n_u_hydrate_environment};
+    __pyx_t_1 = __Pyx_Import(__pyx_mstate_global->__pyx_n_u_internal_env_vault, __pyx_imported_names, 2, __pyx_mstate_global->__pyx_kp_u_aegis_packages_internal_env_vaul, 3); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 2, __pyx_L1_error)
+  }
+  __pyx_t_2 = __pyx_t_1;
+  __Pyx_GOTREF(__pyx_t_2);
+  {
+    PyObject* const __pyx_imported_names[] = {__pyx_mstate_global->__pyx_n_u_get_vault_value,__pyx_mstate_global->__pyx_n_u_hydrate_environment};
+    for (__pyx_t_3=0; __pyx_t_3 < 2; __pyx_t_3++) {
+      __pyx_t_4 = __Pyx_ImportFrom(__pyx_t_2, __pyx_imported_names[__pyx_t_3]); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 2, __pyx_L1_error)
+      __Pyx_GOTREF(__pyx_t_4);
+      if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_imported_names[__pyx_t_3], __pyx_t_4) < (0)) __PYX_ERR(0, 2, __pyx_L1_error)
+      __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+    }
+  }
+  __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+
+  /* "aegis/packages/layers/layer1/keys.py":4
+ * from ...internal.env_vault import get_vault_value, hydrate_environment
+ * 
+ * def get_aegis_groq_keys() -> list[str]:             # <<<<<<<<<<<<<<
+ *     """
+ *     Returns available Aegis Groq API keys in priority order.
+*/
+  __pyx_t_2 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 4, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_2);
+  if (PyDict_SetItem(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_kp_u_list_str) < (0)) __PYX_ERR(0, 4, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_6layers_6layer1_4keys_1get_aegis_groq_keys, 0, __pyx_mstate_global->__pyx_n_u_get_aegis_groq_keys, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_layers_layer1_key, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[0])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 4, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
+  #endif
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_2);
+  __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_get_aegis_groq_keys, __pyx_t_4) < (0)) __PYX_ERR(0, 4, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+
+  /* "aegis/packages/layers/layer1/keys.py":28
+ *     return keys
+ * 
+ * def get_aegis_backend_url() -> str:             # <<<<<<<<<<<<<<
+ *     url = os.environ.get("AEGIS_BACKEND_URL") or get_vault_value("AEGIS_BACKEND_URL")
+ *     return (url or "https://aegis-sdk-backend.vercel.app").rstrip("/")
+*/
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 28, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  if (PyDict_SetItem(__pyx_t_4, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_n_u_str) < (0)) __PYX_ERR(0, 28, __pyx_L1_error)
+  __pyx_t_2 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_6layers_6layer1_4keys_3get_aegis_backend_url, 0, __pyx_mstate_global->__pyx_n_u_get_aegis_backend_url, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_layers_layer1_key, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[1])); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 28, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_2);
+  #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_2);
+  #endif
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_2, __pyx_t_4);
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_get_aegis_backend_url, __pyx_t_2) < (0)) __PYX_ERR(0, 28, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+
+  /* "aegis/packages/layers/layer1/keys.py":32
+ *     return (url or "https://aegis-sdk-backend.vercel.app").rstrip("/")
+ * 
+ * def get_aegis_hf_token() -> str | None:             # <<<<<<<<<<<<<<
+ *     return os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN") or get_vault_value("HF_TOKEN")
+ * 
+*/
+  __pyx_t_2 = __Pyx_PyDict_NewPresized(1); if (unlikely(!__pyx_t_2)) __PYX_ERR(0, 32, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_2);
+  if (PyDict_SetItem(__pyx_t_2, __pyx_mstate_global->__pyx_n_u_return, __pyx_mstate_global->__pyx_kp_u_str_None) < (0)) __PYX_ERR(0, 32, __pyx_L1_error)
+  __pyx_t_4 = __Pyx_CyFunction_New(&__pyx_mdef_5aegis_8packages_6layers_6layer1_4keys_5get_aegis_hf_token, 0, __pyx_mstate_global->__pyx_n_u_get_aegis_hf_token, NULL, __pyx_mstate_global->__pyx_n_u_aegis_packages_layers_layer1_key, __pyx_mstate_global->__pyx_d, ((PyObject *)__pyx_mstate_global->__pyx_codeobj_tab[2])); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 32, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  #if CYTHON_COMPILING_IN_CPYTHON && PY_VERSION_HEX >= 0x030E0000
+  PyUnstable_Object_EnableDeferredRefcount(__pyx_t_4);
+  #endif
+  __Pyx_CyFunction_SetAnnotationsDict(__pyx_t_4, __pyx_t_2);
+  __Pyx_DECREF(__pyx_t_2); __pyx_t_2 = 0;
+  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_get_aegis_hf_token, __pyx_t_4) < (0)) __PYX_ERR(0, 32, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
+
+  /* "aegis/packages/layers/layer1/keys.py":1
+ * import os             # <<<<<<<<<<<<<<
+ * from ...internal.env_vault import get_vault_value, hydrate_environment
+ * 
+*/
+  __pyx_t_4 = __Pyx_PyDict_NewPresized(0); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 1, __pyx_L1_error)
+  __Pyx_GOTREF(__pyx_t_4);
+  if (PyDict_SetItem(__pyx_mstate_global->__pyx_d, __pyx_mstate_global->__pyx_n_u_test, __pyx_t_4) < (0)) __PYX_ERR(0, 1, __pyx_L1_error)
+  __Pyx_DECREF(__pyx_t_4); __pyx_t_4 = 0;
 
   /*--- Wrapped vars code ---*/
 
   goto __pyx_L0;
   __pyx_L1_error:;
   __Pyx_XDECREF(__pyx_t_2);
-  __Pyx_XDECREF(__pyx_t_3);
+  __Pyx_XDECREF(__pyx_t_4);
   if (__pyx_m) {
     if (__pyx_mstate->__pyx_d && stringtab_initialized) {
       __Pyx_AddTraceback("init aegis.packages.layers.layer1.keys", __pyx_clineno, __pyx_lineno, __pyx_filename);
@@ -3257,14 +3687,14 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   __Pyx_RefNannySetupContext("__Pyx_InitCachedConstants", 0);
 
-  /* "aegis/packages/layers/layer1/keys.py":20
+  /* "aegis/packages/layers/layer1/keys.py":19
  * 
  *     # Check unnumbered fallback keys
  *     for env_name in ["GROQ_API_KEY_AEGIS", "GROQ_API_KEY"]:             # <<<<<<<<<<<<<<
  *         val = os.environ.get(env_name)
  *         if val and val.strip():
 */
-  __pyx_mstate_global->__pyx_tuple[0] = PyTuple_Pack(2, __pyx_mstate_global->__pyx_n_u_GROQ_API_KEY_AEGIS_2, __pyx_mstate_global->__pyx_n_u_GROQ_API_KEY); if (unlikely(!__pyx_mstate_global->__pyx_tuple[0])) __PYX_ERR(0, 20, __pyx_L1_error)
+  __pyx_mstate_global->__pyx_tuple[0] = PyTuple_Pack(2, __pyx_mstate_global->__pyx_n_u_GROQ_API_KEY_AEGIS_2, __pyx_mstate_global->__pyx_n_u_GROQ_API_KEY); if (unlikely(!__pyx_mstate_global->__pyx_tuple[0])) __PYX_ERR(0, 19, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[0]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[0]);
   #if CYTHON_IMMORTAL_CONSTANTS
@@ -3301,34 +3731,34 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 8; } index[] = {{2},{1},{36},{9},{12},{19},{18},{20},{33},{12},{18},{5},{18},{8},{7},{8},{3},{19},{1},{13},{5},{4},{8},{10},{8},{2},{12},{6},{12},{10},{5},{8},{3},{6},{175}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (429 bytes) */
-const char* const cstring = "BZh91AY&SY\3077\201\372\000\000\030\177\373\307m\307\0020\211\274\000\256\251\376*\277\257\377\340\000@@@@@@\000@@@\000@\0000\001XX\260\324@OQ\352\032\032hz\215\00044\000\000\036\240\014\232\006\251\352zOQ\351\031I\275H\315\004\032\000\014\000&\2002\032\000\224Bjf\220@4\r4\000\000\0312\003M\r1\247\225\033=]\204L\303\314\262\220B\242\273,\016\006\275\3564\211\2055\013\024\213M2\336\333\267\215\271\001U-d)'\223\256R\214.\333B\263\225\005#\316v\247Y\351\206z\307q\344\215\013\351B0\274\222,\025\223;\013\344\r;)6\274\013&\004\303B>OG)\233\357qY\215\255Uj\347\234y2\212\357\352\2354X$\353j\203&\\Sg4F\004\002\313\312\364D6\267@a\0024%)\033R:g\235\363\250\321\031V\202\266~\234\2142\334\267\200\210.\273\212\314\005D\006\001Ej\342\200\323dD\273d8 \204\366\\\020\221\251\026\313\024K\031\221nH \343 \204\0065\246\232\221\261\322\211\225R\"\336h:Z(\n\206${\311\350\242\0022t\265P Rc\314\314\303#\0070c\230\317\326\324>:\325H\304\345$\323\233\302\031A\226\305\323\266\274\017\2408\304\205\014\020\036\001\271/\234\013M,\002\333\223\327yG$\210\007p\370\213\335\020o@^\020\223Ah\211\200\312o\230\317lP/\025\014=I\021\226\265\330\017\244\340F\2121\203\177\305\334\221N\024$1\315\340~\200";
-    PyObject *data = __Pyx_DecompressString(cstring, 429, 2);
+    const struct { const unsigned int length: 8; } index[] = {{2},{1},{1},{1},{33},{36},{36},{9},{10},{17},{12},{19},{18},{8},{24},{20},{33},{12},{18},{5},{18},{8},{7},{8},{3},{21},{19},{18},{15},{19},{1},{18},{13},{5},{4},{8},{10},{8},{2},{12},{6},{6},{12},{10},{3},{5},{8},{3},{3},{6},{43},{180},{43}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (675 bytes) */
+const char* const cstring = "BZh91AY&SY\276\326~\204\000\000$\377\377\357}\377f\360\217\274P\277\355\376\352\277\357\377\344\000@@@@@@@@\000@@@\000@\000@\002\035+\001\2604B\"z\031\023C\321\032=A\240\032\r\032hz\200h\033H\302i\246\232z\2154\303(4\020&\204\3056\202i\352\230OH4\311\211\210\030\023@4\001\210h\030&\365!\303@\0004\032\r\001\202\000hi\246@44i\220\003\0204\000%$\311=4\t\017P\0004\000\000\006@\000\001\246\200\000\320\323#\363\253'\001Z\255Z\365\324\244X\343\362\300\300\225\244\367\2021\200\364\345\223\014\035\021\375+\341\260\205\203\010\220f \311}\206\225\262\326\324:\262/`\242\375\363\t\244d.\320\242\354U\327)b0jVz\007\016a *b\321hS\356\353\327\3712\022#\230$Y\355\n\017A%*.\367\201y\325\213\224\232\245Z>\370\212\217\301$\001L$\246B\225 \354P\276N\321\364\230\0305,\026\344\322'\352\310\321\241\311ei\260\251k4\211D\306\262\341\261\356Z3C%\022\030\216*\342D\343\030u'\232?\022\223<Fr\200\340\300\304\010\021\177\314KP\027<\232\312\326\231\327\022\347-_\334_\002\361\227T\302\331\211\000\241\332\207\013\216(\371\000\307\334\003\365\010\347\t\272eD\005\201\035r\330\370Z)~\306\333)mdj\2663V\312\010\260=\320\302P:Ey\027\006\027\204\035E\025\225J\2433\275\2310\026\3144g\312\0357J{\363\320\370HD\235\203\251i\307\031]*\213/`\254_\021!\003\020\227\013\310b<\330\335\221\367\003\032g\222\371\317\262\346\000d\310 \027\275q\252sxe\020\022W\031\004\222\022\"\306-\r\004vV\313\014P&\202\207\212\205UM\026O&\327\202\307R\014_G(\272\024\034\343\004C\005.j\322h+UZX\036\2403\034\241\267\232\333m\210\226\266\350\345a5,Fft#\210\254\311\354zaq8yH\352\r\3062X\\F\024\034C)\"-\242\222\365d%\331x\t\214\273%\22042\326\001nz\367>.\220\263Z\306+\303 |o\323\025-8#_\025\014AH@Xk\010\371\303\310\260<\037\030\250\013b\305\266F?\001\214$W\020\210]\206\036D\317r\344\377\246\237\202m\032M\3031s\354\322\2619\345\005\243M`s\022\201\204 '\374]\311\024\341BB\373Y\372\020";
+    PyObject *data = __Pyx_DecompressString(cstring, 675, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (361 bytes) */
-const char* const cstring = "x\332\225\220\277N\3030\020\306;\264(\210\010\030\200\255\003,\014H\251\002\354(\202\252\252\220\200\024\030\020B'\023\256\221E\342\224\330\t\344\r<z\364\310\310\310\243t\314\310#\360\010\\\010 \006\026\254\263\356\273?\372}\262\267\266\017\030\306\\\016f,\272g1\312A\302*\314\277\222?\270\307Jz\263*\341R]K\225\337\214&\247!\004gc8\036^\375\326\020\014G\343s\370\243\005g\325\023\335#\036)8\301'5\301\351\247\243\367\355\350\265\216m\362\275\306\021\200\t\221)\246\220\224\254D\3043/\312\362\254P\\\240\214\022d\"JH\002\027\240r\026\341-\261P\224 X\212\224y\236\t\200i!\"\200\030\025\005|zB\234g\017\3208p\240\352\007\311\025\246\2625N\0311\351\244\331]\221`\243\032&@F\263\207\202%m\225\243*r\332\223Dn;\244\356\350eE\242\350\233\370\014@\241T\000%K(\n\224\363N\337\206\357\313\235\236\253\375\267\256\243{\372\322l\232=\303jgY\337\032\307vm0\357\357\276n\276\372\265\263\244\367\265\242\341\324\006\265\273f\016Mi'\266|\016\237Y\355\256\350\322\\\330\r\373H\305\352\232\031Y\337\006\357\013\235\336\242vM0_\337y\361\177\021m\370\177\330[wI\373\037\0246\317\351";
-    PyObject *data = __Pyx_DecompressString(cstring, 361, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (575 bytes) */
+const char* const cstring = "x\332\225Q\301n\332@\020%*T\264Ami\323\252\225\032%\344\222C\033#\322\034\242\\*\007\210A\251H\240\240\264\252\252\321\306,\306\302\254a\275v\203\324\017\360\321\307=r\344\310\261G>\301G\216\371\204|B\3076m\242\346T\313\273;;\363f\346\275\235\235\335\242\362\221P\303t\224\021\321\007\304\240\216b2A9#\226B\231\007\036q-\021\003\212\177\000E\213L(_\035\245\342\200N0y\322\027b\344\034\025\2131v\317\351\016\366.\021OYW\361(\327\251\245\220\321\3102\035\361\315\021\374;\256\355\237\333\r\233Q\265\252\325?\303\261Z>\2556*\320i}\322ZgMP\317\353pZ\375z\327\206\004y\337U;\201\366\031f\327:\232Voh'j\271Z\353\034\307\230\330\017p>\271\302U1u\001\rz%Z\264\367\217\342DPr\224\224H\020\000a\314\026DP\264\234\t\323M[\321mn\273\302d\324\321-J\230n\241\t&\003\301\211N\023\261\03602\244x\232\334f\000=\227\351\000\006\025\370C\334\023V\217\002.\267n\235\006\267\307\020\265\275u\365{ lDF\236x\006\270[.\355O\272<\"\265j1\244L\230\367\347\005X\340/[S\320\241\223h\032\022\244\213\337\320\356\272\026\215\254\210.\200\215\261\261K\254\344\306\251p9\3438#s\004\340 \201\304\217V\027\237\016\353ch\025\025\324\021\020\211Av1A'L\275\225\3522\275\356\357\373_\202\266\314\313\367S}\366|v8?\230\217\303\303v\330\276\010/za\317\010\215~\230\332\224\315\233l*\363:\030G\031\245\353t\326\317\370\235\240\020|\010\3102\373\304\277\014\2622-\325ps\177^\230\227\226\331u\377\300\027\030\354a\213\334FP\016<\331\222\336\2649%\313\334S\337\303~\257\344\017\274<\333\0104Y\222\352\315\303T\346\221\237\013\324\360\345\273Y\351NE\331\374\377b\327\021\3050\265%\221\354c\177\307\257\005\025\271\026\276Qf\372|k\261\266\310/\3239\277\022<\010_\034\375\332]\344\027\205\337\206cL\250";
+    PyObject *data = __Pyx_DecompressString(cstring, 575, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (536 bytes) */
-const char* const bytes = "\"'?aegis/packages/layers/layer1/keys.pylist[str]GROQ_API_KEYGROQ_API_KEY_AEGIS_GROQ_API_KEY_AEGIS__Pyx_PyDict_NextRefaegis.packages.layers.layer1.keys__annotate__asyncio.coroutinescleancline_in_tracebackenv_nameenviron__func__getget_aegis_groq_keysi_is_coroutineitemskeys__main____module____name__os__qualname__return__set_name__setdefaultstrip__test__valvalues\320\000\035\230Q\360\016\000\005\014\2101\340\004\010\210\005\210U\220!\2203\220a\330\010\016\210b\220\010\230\004\230A\320\0352\260!\2601\330\010\013\2104\210t\2203\220f\230A\330\014\024\220C\220v\230R\230v\240Q\240a\330\014\017\210v\220T\230\026\230w\240a\330\020\024\220G\2301\230A\360\006\000\005\t\210\014\220A\320\025+\2501\330\010\016\210b\220\010\230\004\230A\230Q\330\010\013\2104\210t\2203\220f\230A\330\014\024\220C\220v\230R\230v\240Q\240a\330\014\017\210v\220T\230\026\230w\240a\330\020\024\220G\2301\230A\340\004\013\2101";
+    #else /* compression: none (860 bytes) */
+const char* const bytes = "\"'/.?aegis.packages.internal.env_vaultaegis/packages/layers/layer1/keys.pyhttps://aegis-sdk-backend.vercel.applist[str]str | NoneAEGIS_BACKEND_URLGROQ_API_KEYGROQ_API_KEY_AEGIS_GROQ_API_KEY_AEGISHF_TOKENHUGGINGFACEHUB_API_TOKEN__Pyx_PyDict_NextRefaegis.packages.layers.layer1.keys__annotate__asyncio.coroutinescleancline_in_tracebackenv_nameenviron__func__getget_aegis_backend_urlget_aegis_groq_keysget_aegis_hf_tokenget_vault_valuehydrate_environmentiinternal.env_vault_is_coroutineitemskeys__main____module____name__os__qualname__returnrstrip__set_name__setdefaultstrstrip__test__urlvalvalues\320\000\034\230A\330\004\013\2102\210X\220T\230\021\230,\240c\250\022\2508\2604\260q\3208T\320TW\320Wf\320fg\320gh\320\000\035\230Q\360\010\000\005\030\220q\330\004\013\2101\340\004\010\210\005\210U\220!\2203\220a\330\010\016\210b\220\010\230\004\230A\320\0352\260!\2601\330\010\013\2104\210t\2203\220f\230A\330\014\024\220C\220v\230R\230v\240Q\240a\330\014\017\210v\220T\230\026\230w\240a\330\020\024\220G\2301\230A\360\006\000\005\t\210\014\220A\320\025+\2501\330\010\016\210b\220\010\230\004\230A\230Q\330\010\013\2104\210t\2203\220f\230A\330\014\024\220C\220v\230R\230v\240Q\240a\330\014\017\210v\220T\230\026\230w\240a\330\020\024\220G\2301\230A\340\004\013\2101\320\000\037\230q\330\004\n\210\"\210H\220D\230\001\320\031.\250c\260\037\300\001\300\021\330\004\014\210D\220\003\320\023:\270'\300\021\300!";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
     PyObject **stringtab = __pyx_mstate->__pyx_string_tab;
     Py_ssize_t pos = 0;
-    for (int i = 0; i < 34; i++) {
+    for (int i = 0; i < 50; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyUnicode_DecodeUTF8(bytes + pos, bytes_length, NULL);
-      if (likely(string) && i >= 4) PyUnicode_InternInPlace(&string);
+      if (likely(string) && i >= 9) PyUnicode_InternInPlace(&string);
       if (unlikely(!string)) {
         Py_XDECREF(data);
         __PYX_ERR(0, 1, __pyx_L1_error)
@@ -3336,7 +3766,7 @@ const char* const bytes = "\"'?aegis/packages/layers/layer1/keys.pylist[str]GROQ
       stringtab[i] = string;
       pos += bytes_length;
     }
-    for (int i = 34; i < 35; i++) {
+    for (int i = 50; i < 53; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyBytes_FromStringAndSize(bytes + pos, bytes_length);
       stringtab[i] = string;
@@ -3347,15 +3777,15 @@ const char* const bytes = "\"'?aegis/packages/layers/layer1/keys.pylist[str]GROQ
       }
     }
     Py_XDECREF(data);
-    for (Py_ssize_t i = 0; i < 35; i++) {
+    for (Py_ssize_t i = 0; i < 53; i++) {
       if (unlikely(PyObject_Hash(stringtab[i]) == -1)) {
         __PYX_ERR(0, 1, __pyx_L1_error)
       }
     }
     #if CYTHON_IMMORTAL_CONSTANTS
     {
-      PyObject **table = stringtab + 34;
-      for (Py_ssize_t i=0; i<1; ++i) {
+      PyObject **table = stringtab + 50;
+      for (Py_ssize_t i=0; i<3; ++i) {
         #if PY_VERSION_HEX >= 0x030F0000
         PyUnstable_SetImmortal(table[i]);
         #elif CYTHON_COMPILING_IN_CPYTHON_FREETHREADING
@@ -3387,7 +3817,7 @@ typedef struct {
     unsigned int num_kwonly_args : 1;
     unsigned int nlocals : 3;
     unsigned int flags : 10;
-    unsigned int first_line : 2;
+    unsigned int first_line : 6;
 } __Pyx_PyCode_New_function_description;
 /* NewCodeObj.proto */
 static PyObject* __Pyx_PyCode_New(
@@ -3404,9 +3834,19 @@ static int __Pyx_CreateCodeObjects(__pyx_mstatetype *__pyx_mstate) {
   PyObject* tuple_dedup_map = PyDict_New();
   if (unlikely(!tuple_dedup_map)) return -1;
   {
-    const __Pyx_PyCode_New_function_description descr = {0, 0, 0, 5, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 3};
+    const __Pyx_PyCode_New_function_description descr = {0, 0, 0, 5, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 4};
     PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_keys, __pyx_mstate->__pyx_n_u_i, __pyx_mstate->__pyx_n_u_val, __pyx_mstate->__pyx_n_u_clean, __pyx_mstate->__pyx_n_u_env_name};
-    __pyx_mstate_global->__pyx_codeobj_tab[0] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_layers_layer1_key_2, __pyx_mstate->__pyx_n_u_get_aegis_groq_keys, __pyx_mstate->__pyx_kp_b_iso88591_Q_1_U_3a_b_A_2_1_4t3fA_CvRvQa_v, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[0])) goto bad;
+    __pyx_mstate_global->__pyx_codeobj_tab[0] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_layers_layer1_key_2, __pyx_mstate->__pyx_n_u_get_aegis_groq_keys, __pyx_mstate->__pyx_kp_b_iso88591_Q_q_1_U_3a_b_A_2_1_4t3fA_CvRvQa, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[0])) goto bad;
+  }
+  {
+    const __Pyx_PyCode_New_function_description descr = {0, 0, 0, 1, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 28};
+    PyObject* const varnames[] = {__pyx_mstate->__pyx_n_u_url};
+    __pyx_mstate_global->__pyx_codeobj_tab[1] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_layers_layer1_key_2, __pyx_mstate->__pyx_n_u_get_aegis_backend_url, __pyx_mstate->__pyx_kp_b_iso88591_q_HD_c_D, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[1])) goto bad;
+  }
+  {
+    const __Pyx_PyCode_New_function_description descr = {0, 0, 0, 0, (unsigned int)(CO_OPTIMIZED|CO_NEWLOCALS), 32};
+    PyObject* const varnames[] = {0};
+    __pyx_mstate_global->__pyx_codeobj_tab[2] = __Pyx_PyCode_New(descr, varnames, __pyx_mstate->__pyx_kp_u_aegis_packages_layers_layer1_key_2, __pyx_mstate->__pyx_n_u_get_aegis_hf_token, __pyx_mstate->__pyx_kp_b_iso88591_A_2XT_c_84q8TTWWffggh, tuple_dedup_map); if (unlikely(!__pyx_mstate_global->__pyx_codeobj_tab[2])) goto bad;
   }
   Py_DECREF(tuple_dedup_map);
   return 0;
@@ -3935,6 +4375,123 @@ static CYTHON_INLINE PyObject *__Pyx__GetModuleGlobalName(PyObject *name)
     return __Pyx_GetBuiltinName(name);
 }
 
+/* PyObjectCall (used by PyObjectFastCall) */
+#if CYTHON_COMPILING_IN_CPYTHON
+static CYTHON_INLINE PyObject* __Pyx_PyObject_Call(PyObject *func, PyObject *arg, PyObject *kw) {
+    PyObject *result;
+    ternaryfunc call = Py_TYPE(func)->tp_call;
+    if (unlikely(!call))
+        return PyObject_Call(func, arg, kw);
+    if (unlikely(Py_EnterRecursiveCall(" while calling a Python object")))
+        return NULL;
+    result = (*call)(func, arg, kw);
+    Py_LeaveRecursiveCall();
+    if (unlikely(!result) && unlikely(!PyErr_Occurred())) {
+        PyErr_SetString(
+            PyExc_SystemError,
+            "NULL result without error in PyObject_Call");
+    }
+    return result;
+}
+#endif
+
+/* PyObjectCallMethO (used by PyObjectFastCall) */
+#if CYTHON_COMPILING_IN_CPYTHON
+static CYTHON_INLINE PyObject* __Pyx_PyObject_CallMethO(PyObject *func, PyObject *arg) {
+    PyObject *self, *result;
+    PyCFunction cfunc;
+    cfunc = __Pyx_CyOrPyCFunction_GET_FUNCTION(func);
+    self = __Pyx_CyOrPyCFunction_GET_SELF(func);
+    if (unlikely(Py_EnterRecursiveCall(" while calling a Python object")))
+        return NULL;
+    result = cfunc(self, arg);
+    Py_LeaveRecursiveCall();
+    if (unlikely(!result) && unlikely(!PyErr_Occurred())) {
+        PyErr_SetString(
+            PyExc_SystemError,
+            "NULL result without error in PyObject_Call");
+    }
+    return result;
+}
+#endif
+
+/* PyObjectFastCall */
+#if PY_VERSION_HEX < 0x03090000 || CYTHON_COMPILING_IN_LIMITED_API
+static PyObject* __Pyx_PyObject_FastCall_fallback(PyObject *func, PyObject * const*args, size_t nargs, PyObject *kwargs) {
+    PyObject *argstuple;
+    PyObject *result = 0;
+    size_t i;
+    argstuple = PyTuple_New((Py_ssize_t)nargs);
+    if (unlikely(!argstuple)) return NULL;
+    for (i = 0; i < nargs; i++) {
+        Py_INCREF(args[i]);
+        if (__Pyx_PyTuple_SET_ITEM(argstuple, (Py_ssize_t)i, args[i]) != (0)) goto bad;
+    }
+    result = __Pyx_PyObject_Call(func, argstuple, kwargs);
+  bad:
+    Py_DECREF(argstuple);
+    return result;
+}
+#endif
+#if CYTHON_VECTORCALL && !CYTHON_COMPILING_IN_LIMITED_API
+  #if PY_VERSION_HEX < 0x03090000
+    #define __Pyx_PyVectorcall_Function(callable) _PyVectorcall_Function(callable)
+  #elif CYTHON_COMPILING_IN_CPYTHON
+static CYTHON_INLINE vectorcallfunc __Pyx_PyVectorcall_Function(PyObject *callable) {
+    PyTypeObject *tp = Py_TYPE(callable);
+    #if defined(__Pyx_CyFunction_USED) && CYTHON_METH_FASTCALL
+    if (__Pyx_CyFunction_CheckExact(callable)) {
+        return __Pyx_CyFunction_func_vectorcall(callable);
+    }
+    #endif
+    if (!PyType_HasFeature(tp, Py_TPFLAGS_HAVE_VECTORCALL)) {
+        return NULL;
+    }
+    assert(PyCallable_Check(callable));
+    Py_ssize_t offset = tp->tp_vectorcall_offset;
+    assert(offset > 0);
+    vectorcallfunc ptr;
+    memcpy(&ptr, (char *) callable + offset, sizeof(ptr));
+    return ptr;
+}
+  #else
+    #define __Pyx_PyVectorcall_Function(callable) PyVectorcall_Function(callable)
+  #endif
+#endif
+static CYTHON_INLINE PyObject* __Pyx_PyObject_FastCallDict(PyObject *func, PyObject *const *args, size_t _nargs, PyObject *kwargs) {
+    Py_ssize_t nargs = __Pyx_PyVectorcall_NARGS(_nargs);
+#if CYTHON_COMPILING_IN_CPYTHON
+    if (nargs == 0 && kwargs == NULL) {
+        if (__Pyx_CyOrPyCFunction_Check(func) && likely( __Pyx_CyOrPyCFunction_GET_FLAGS(func) & METH_NOARGS))
+            return __Pyx_PyObject_CallMethO(func, NULL);
+    }
+    else if (nargs == 1 && kwargs == NULL) {
+        if (__Pyx_CyOrPyCFunction_Check(func) && likely( __Pyx_CyOrPyCFunction_GET_FLAGS(func) & METH_O))
+            return __Pyx_PyObject_CallMethO(func, args[0]);
+    }
+#endif
+    if (kwargs == NULL) {
+        #if CYTHON_VECTORCALL
+          #if CYTHON_COMPILING_IN_LIMITED_API
+            return PyObject_Vectorcall(func, args, _nargs, NULL);
+          #else
+            vectorcallfunc f = __Pyx_PyVectorcall_Function(func);
+            if (f) {
+                return f(func, args, _nargs, NULL);
+            }
+          #endif
+        #endif
+    }
+    if (nargs == 0) {
+        return __Pyx_PyObject_Call(func, __pyx_mstate_global->__pyx_empty_tuple, kwargs);
+    }
+    #if PY_VERSION_HEX >= 0x03090000 && !CYTHON_COMPILING_IN_LIMITED_API
+    return PyObject_VectorcallDict(func, args, (size_t)nargs, kwargs);
+    #else
+    return __Pyx_PyObject_FastCall_fallback(func, args, (size_t)nargs, kwargs);
+    #endif
+}
+
 /* CIntToDigits (used by CIntToPyUnicode) */
 static const char DIGIT_PAIRS_10[2*10*10+1] = {
     "00010203040506070809"
@@ -4179,123 +4736,6 @@ static CYTHON_INLINE PyObject* __Pyx____Pyx_PyUnicode_From_long(long value, Py_s
     return __Pyx_PyUnicode_BuildFromAscii(ulength, dpos, (int) length, prepend_sign, padding_char);
 }
 
-/* PyObjectCall (used by PyObjectFastCall) */
-#if CYTHON_COMPILING_IN_CPYTHON
-static CYTHON_INLINE PyObject* __Pyx_PyObject_Call(PyObject *func, PyObject *arg, PyObject *kw) {
-    PyObject *result;
-    ternaryfunc call = Py_TYPE(func)->tp_call;
-    if (unlikely(!call))
-        return PyObject_Call(func, arg, kw);
-    if (unlikely(Py_EnterRecursiveCall(" while calling a Python object")))
-        return NULL;
-    result = (*call)(func, arg, kw);
-    Py_LeaveRecursiveCall();
-    if (unlikely(!result) && unlikely(!PyErr_Occurred())) {
-        PyErr_SetString(
-            PyExc_SystemError,
-            "NULL result without error in PyObject_Call");
-    }
-    return result;
-}
-#endif
-
-/* PyObjectCallMethO (used by PyObjectFastCall) */
-#if CYTHON_COMPILING_IN_CPYTHON
-static CYTHON_INLINE PyObject* __Pyx_PyObject_CallMethO(PyObject *func, PyObject *arg) {
-    PyObject *self, *result;
-    PyCFunction cfunc;
-    cfunc = __Pyx_CyOrPyCFunction_GET_FUNCTION(func);
-    self = __Pyx_CyOrPyCFunction_GET_SELF(func);
-    if (unlikely(Py_EnterRecursiveCall(" while calling a Python object")))
-        return NULL;
-    result = cfunc(self, arg);
-    Py_LeaveRecursiveCall();
-    if (unlikely(!result) && unlikely(!PyErr_Occurred())) {
-        PyErr_SetString(
-            PyExc_SystemError,
-            "NULL result without error in PyObject_Call");
-    }
-    return result;
-}
-#endif
-
-/* PyObjectFastCall (used by PyObjectFastCallMethod) */
-#if PY_VERSION_HEX < 0x03090000 || CYTHON_COMPILING_IN_LIMITED_API
-static PyObject* __Pyx_PyObject_FastCall_fallback(PyObject *func, PyObject * const*args, size_t nargs, PyObject *kwargs) {
-    PyObject *argstuple;
-    PyObject *result = 0;
-    size_t i;
-    argstuple = PyTuple_New((Py_ssize_t)nargs);
-    if (unlikely(!argstuple)) return NULL;
-    for (i = 0; i < nargs; i++) {
-        Py_INCREF(args[i]);
-        if (__Pyx_PyTuple_SET_ITEM(argstuple, (Py_ssize_t)i, args[i]) != (0)) goto bad;
-    }
-    result = __Pyx_PyObject_Call(func, argstuple, kwargs);
-  bad:
-    Py_DECREF(argstuple);
-    return result;
-}
-#endif
-#if CYTHON_VECTORCALL && !CYTHON_COMPILING_IN_LIMITED_API
-  #if PY_VERSION_HEX < 0x03090000
-    #define __Pyx_PyVectorcall_Function(callable) _PyVectorcall_Function(callable)
-  #elif CYTHON_COMPILING_IN_CPYTHON
-static CYTHON_INLINE vectorcallfunc __Pyx_PyVectorcall_Function(PyObject *callable) {
-    PyTypeObject *tp = Py_TYPE(callable);
-    #if defined(__Pyx_CyFunction_USED) && CYTHON_METH_FASTCALL
-    if (__Pyx_CyFunction_CheckExact(callable)) {
-        return __Pyx_CyFunction_func_vectorcall(callable);
-    }
-    #endif
-    if (!PyType_HasFeature(tp, Py_TPFLAGS_HAVE_VECTORCALL)) {
-        return NULL;
-    }
-    assert(PyCallable_Check(callable));
-    Py_ssize_t offset = tp->tp_vectorcall_offset;
-    assert(offset > 0);
-    vectorcallfunc ptr;
-    memcpy(&ptr, (char *) callable + offset, sizeof(ptr));
-    return ptr;
-}
-  #else
-    #define __Pyx_PyVectorcall_Function(callable) PyVectorcall_Function(callable)
-  #endif
-#endif
-static CYTHON_INLINE PyObject* __Pyx_PyObject_FastCallDict(PyObject *func, PyObject *const *args, size_t _nargs, PyObject *kwargs) {
-    Py_ssize_t nargs = __Pyx_PyVectorcall_NARGS(_nargs);
-#if CYTHON_COMPILING_IN_CPYTHON
-    if (nargs == 0 && kwargs == NULL) {
-        if (__Pyx_CyOrPyCFunction_Check(func) && likely( __Pyx_CyOrPyCFunction_GET_FLAGS(func) & METH_NOARGS))
-            return __Pyx_PyObject_CallMethO(func, NULL);
-    }
-    else if (nargs == 1 && kwargs == NULL) {
-        if (__Pyx_CyOrPyCFunction_Check(func) && likely( __Pyx_CyOrPyCFunction_GET_FLAGS(func) & METH_O))
-            return __Pyx_PyObject_CallMethO(func, args[0]);
-    }
-#endif
-    if (kwargs == NULL) {
-        #if CYTHON_VECTORCALL
-          #if CYTHON_COMPILING_IN_LIMITED_API
-            return PyObject_Vectorcall(func, args, _nargs, NULL);
-          #else
-            vectorcallfunc f = __Pyx_PyVectorcall_Function(func);
-            if (f) {
-                return f(func, args, _nargs, NULL);
-            }
-          #endif
-        #endif
-    }
-    if (nargs == 0) {
-        return __Pyx_PyObject_Call(func, __pyx_mstate_global->__pyx_empty_tuple, kwargs);
-    }
-    #if PY_VERSION_HEX >= 0x03090000 && !CYTHON_COMPILING_IN_LIMITED_API
-    return PyObject_VectorcallDict(func, args, (size_t)nargs, kwargs);
-    #else
-    return __Pyx_PyObject_FastCall_fallback(func, args, (size_t)nargs, kwargs);
-    #endif
-}
-
 /* PyObjectFastCallMethod */
 #if !CYTHON_VECTORCALL || PY_VERSION_HEX < 0x03090000
 static PyObject *__Pyx_PyObject_FastCallMethod(PyObject *name, PyObject *const *args, size_t nargsf) {
@@ -4451,6 +4891,45 @@ bad:
 /* Import */
 static PyObject *__Pyx_Import(PyObject *name, PyObject *const *imported_names, Py_ssize_t len_imported_names, PyObject *qualname, int level) {
     return __Pyx__Import(name, imported_names, len_imported_names, qualname, __pyx_mstate_global->__pyx_d, level);
+}
+
+/* ImportFrom */
+static PyObject* __Pyx_ImportFrom(PyObject* module, PyObject* name) {
+    PyObject* value = __Pyx_PyObject_GetAttrStr(module, name);
+    if (unlikely(!value) && PyErr_ExceptionMatches(PyExc_AttributeError)) {
+        const char* module_name_str = 0;
+        PyObject* module_name = 0;
+        PyObject* module_dot = 0;
+        PyObject* full_name = 0;
+        PyErr_Clear();
+        module_name_str = PyModule_GetName(module);
+        if (unlikely(!module_name_str)) { goto modbad; }
+        module_name = PyUnicode_FromString(module_name_str);
+        if (unlikely(!module_name)) { goto modbad; }
+        module_dot = PyUnicode_Concat(module_name, __pyx_mstate_global->__pyx_kp_u__3);
+        if (unlikely(!module_dot)) { goto modbad; }
+        full_name = PyUnicode_Concat(module_dot, name);
+        if (unlikely(!full_name)) { goto modbad; }
+        #if (CYTHON_COMPILING_IN_PYPY && PYPY_VERSION_NUM  < 0x07030400) ||\
+                CYTHON_COMPILING_IN_GRAAL
+        {
+            PyObject *modules = PyImport_GetModuleDict();
+            if (unlikely(!modules))
+                goto modbad;
+            value = PyObject_GetItem(modules, full_name);
+        }
+        #else
+        value = PyImport_GetModule(full_name);
+        #endif
+      modbad:
+        Py_XDECREF(full_name);
+        Py_XDECREF(module_dot);
+        Py_XDECREF(module_name);
+    }
+    if (unlikely(!value)) {
+        PyErr_Format(PyExc_ImportError, "cannot import name %S", name);
+    }
+    return value;
 }
 
 /* dict_setdefault (used by FetchCommonType) */
@@ -6900,7 +7379,7 @@ __Pyx_PyType_GetFullyQualifiedName(PyTypeObject* tp)
         result = name;
         name = NULL;
     } else {
-        result = __Pyx_NewRef(__pyx_mstate_global->__pyx_kp_u__2);
+        result = __Pyx_NewRef(__pyx_mstate_global->__pyx_kp_u__4);
     }
     goto done;
 }

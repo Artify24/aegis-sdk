@@ -1832,14 +1832,6 @@ static CYTHON_INLINE int __Pyx_ParseKeywords(
 static void __Pyx_RaiseArgtupleInvalid(const char* func_name, int exact,
     Py_ssize_t num_min, Py_ssize_t num_max, Py_ssize_t num_found);
 
-/* ArgTypeTestFunc.export */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact);
-
-/* ArgTypeTest.proto */
-#define __Pyx_ArgTypeTest(obj, type, none_allowed, name, exact)\
-    ((likely(__Pyx_IS_TYPE(obj, type) | (none_allowed && (obj == Py_None)))) ? 1 :\
-        __Pyx__ArgTypeTest(obj, type, name, exact))
-
 /* PyObjectDelAttr.proto (used by PyObjectSetAttrStr) */
 #if CYTHON_COMPILING_IN_LIMITED_API && __PYX_LIMITED_VERSION_HEX < 0x030d0000
 #define __Pyx_PyObject_DelAttr(o, n) PyObject_SetAttr(o, n, NULL)
@@ -2608,7 +2600,7 @@ typedef struct {
   __Pyx_CachedCFunction __pyx_umethod_PyDict_Type_values;
   PyObject *__pyx_tuple[1];
   PyObject *__pyx_codeobj_tab[3];
-  PyObject *__pyx_string_tab[112];
+  PyObject *__pyx_string_tab[109];
   PyObject *__pyx_number_tab[2];
 /* #### Code section: module_state_contents ### */
 /* CommonTypesMetaclass.module_state_decls */
@@ -2671,116 +2663,113 @@ static __pyx_mstatetype * const __pyx_mstate_global = &__pyx_mstate_global_stati
 /* #### Code section: constant_name_defines ### */
 #define __pyx_kp_u_ __pyx_string_tab[0]
 #define __pyx_kp_u_Continuously_supervises_runtime __pyx_string_tab[1]
-#define __pyx_kp_u_Note_that_Cython_is_deliberately __pyx_string_tab[2]
-#define __pyx_kp_u_Original_Intent __pyx_string_tab[3]
-#define __pyx_kp_u_Planner_Decision __pyx_string_tab[4]
-#define __pyx_kp_u_Planner_Reasoning __pyx_string_tab[5]
-#define __pyx_kp_u_Supervisor_Explained_Decision __pyx_string_tab[6]
-#define __pyx_kp_u_Supervisor_Failed_to_supervise __pyx_string_tab[7]
-#define __pyx_kp_u_You_are_the_Execution_Supervisor __pyx_string_tab[8]
-#define __pyx_kp_u__2 __pyx_string_tab[9]
-#define __pyx_kp_u__3 __pyx_string_tab[10]
-#define __pyx_kp_u__4 __pyx_string_tab[11]
-#define __pyx_kp_u_add_note __pyx_string_tab[12]
-#define __pyx_kp_u_aegis_packages_context __pyx_string_tab[13]
-#define __pyx_kp_u_aegis_packages_layers_layer1_key __pyx_string_tab[14]
-#define __pyx_kp_u_aegis_packages_runtime_events_bu __pyx_string_tab[15]
-#define __pyx_kp_u_aegis_packages_runtime_events_mo __pyx_string_tab[16]
-#define __pyx_kp_u_aegis_packages_runtime_managers_2 __pyx_string_tab[17]
-#define __pyx_kp_u_disable __pyx_string_tab[18]
-#define __pyx_kp_u_enable __pyx_string_tab[19]
-#define __pyx_kp_u_gc __pyx_string_tab[20]
-#define __pyx_kp_u_isenabled __pyx_string_tab[21]
-#define __pyx_kp_u_llama_3_1_8b_instant __pyx_string_tab[22]
-#define __pyx_kp_u_think_think __pyx_string_tab[23]
-#define __pyx_n_u_ChatGroq __pyx_string_tab[24]
-#define __pyx_n_u_DOTALL __pyx_string_tab[25]
-#define __pyx_n_u_ExecutionContext __pyx_string_tab[26]
-#define __pyx_n_u_ExecutionSupervisor __pyx_string_tab[27]
-#define __pyx_n_u_ExecutionSupervisor___init __pyx_string_tab[28]
-#define __pyx_n_u_ExecutionSupervisor__supervise_p __pyx_string_tab[29]
-#define __pyx_n_u_ExecutionSupervisor_cleanup __pyx_string_tab[30]
-#define __pyx_n_u_HumanMessage __pyx_string_tab[31]
-#define __pyx_n_u_None __pyx_string_tab[32]
-#define __pyx_n_u_PlannerStepFinished __pyx_string_tab[33]
-#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[34]
-#define __pyx_n_u_RuntimeEventBus __pyx_string_tab[35]
-#define __pyx_n_u_SystemMessage __pyx_string_tab[36]
-#define __pyx_n_u_aegis_packages_runtime_managers __pyx_string_tab[37]
-#define __pyx_n_u_ainvoke __pyx_string_tab[38]
-#define __pyx_n_u_annotate __pyx_string_tab[39]
-#define __pyx_n_u_api_key __pyx_string_tab[40]
-#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[41]
-#define __pyx_n_u_await __pyx_string_tab[42]
-#define __pyx_n_u_clean_content __pyx_string_tab[43]
-#define __pyx_n_u_cleanup __pyx_string_tab[44]
-#define __pyx_n_u_cline_in_traceback __pyx_string_tab[45]
-#define __pyx_n_u_close __pyx_string_tab[46]
-#define __pyx_n_u_content __pyx_string_tab[47]
-#define __pyx_n_u_context __pyx_string_tab[48]
-#define __pyx_n_u_decision __pyx_string_tab[49]
-#define __pyx_n_u_doc __pyx_string_tab[50]
-#define __pyx_n_u_e __pyx_string_tab[51]
-#define __pyx_n_u_event __pyx_string_tab[52]
-#define __pyx_n_u_event_bus __pyx_string_tab[53]
-#define __pyx_n_u_events_bus __pyx_string_tab[54]
-#define __pyx_n_u_events_models __pyx_string_tab[55]
-#define __pyx_n_u_flags __pyx_string_tab[56]
-#define __pyx_n_u_func __pyx_string_tab[57]
-#define __pyx_n_u_getLogger __pyx_string_tab[58]
-#define __pyx_n_u_get_aegis_groq_keys __pyx_string_tab[59]
-#define __pyx_n_u_human_prompt __pyx_string_tab[60]
-#define __pyx_n_u_info __pyx_string_tab[61]
-#define __pyx_n_u_init __pyx_string_tab[62]
-#define __pyx_n_u_intent __pyx_string_tab[63]
-#define __pyx_n_u_is_coroutine __pyx_string_tab[64]
-#define __pyx_n_u_items __pyx_string_tab[65]
-#define __pyx_n_u_keys __pyx_string_tab[66]
-#define __pyx_n_u_langchain_core_messages __pyx_string_tab[67]
-#define __pyx_n_u_langchain_groq __pyx_string_tab[68]
-#define __pyx_n_u_layer1 __pyx_string_tab[69]
-#define __pyx_n_u_layers_layer1_keys __pyx_string_tab[70]
-#define __pyx_n_u_llm __pyx_string_tab[71]
-#define __pyx_n_u_logger __pyx_string_tab[72]
-#define __pyx_n_u_logging __pyx_string_tab[73]
-#define __pyx_n_u_main __pyx_string_tab[74]
-#define __pyx_n_u_max_tokens __pyx_string_tab[75]
-#define __pyx_n_u_metaclass __pyx_string_tab[76]
-#define __pyx_n_u_metadata __pyx_string_tab[77]
-#define __pyx_n_u_model __pyx_string_tab[78]
-#define __pyx_n_u_model_id __pyx_string_tab[79]
-#define __pyx_n_u_module __pyx_string_tab[80]
-#define __pyx_n_u_name __pyx_string_tab[81]
-#define __pyx_n_u_next __pyx_string_tab[82]
-#define __pyx_n_u_os __pyx_string_tab[83]
-#define __pyx_n_u_pop __pyx_string_tab[84]
-#define __pyx_n_u_prepare __pyx_string_tab[85]
-#define __pyx_n_u_qualname __pyx_string_tab[86]
-#define __pyx_n_u_re __pyx_string_tab[87]
-#define __pyx_n_u_reasoning __pyx_string_tab[88]
-#define __pyx_n_u_response __pyx_string_tab[89]
-#define __pyx_n_u_return __pyx_string_tab[90]
-#define __pyx_n_u_self __pyx_string_tab[91]
-#define __pyx_n_u_send __pyx_string_tab[92]
-#define __pyx_n_u_set_name __pyx_string_tab[93]
-#define __pyx_n_u_setdefault __pyx_string_tab[94]
-#define __pyx_n_u_str __pyx_string_tab[95]
-#define __pyx_n_u_strip __pyx_string_tab[96]
-#define __pyx_n_u_sub __pyx_string_tab[97]
-#define __pyx_n_u_subscribe __pyx_string_tab[98]
-#define __pyx_n_u_supervise_planner_step __pyx_string_tab[99]
-#define __pyx_n_u_supervisor_explanation __pyx_string_tab[100]
-#define __pyx_n_u_system_prompt __pyx_string_tab[101]
-#define __pyx_n_u_temperature __pyx_string_tab[102]
-#define __pyx_n_u_test __pyx_string_tab[103]
-#define __pyx_n_u_throw __pyx_string_tab[104]
-#define __pyx_n_u_unsubscribe __pyx_string_tab[105]
-#define __pyx_n_u_value __pyx_string_tab[106]
-#define __pyx_n_u_values __pyx_string_tab[107]
-#define __pyx_n_u_warning __pyx_string_tab[108]
-#define __pyx_kp_b_iso88591_33K1 __pyx_string_tab[109]
-#define __pyx_kp_b_iso88591_Jl_8_A __pyx_string_tab[110]
-#define __pyx_kp_b_iso88591_NjXY_M_Kq_L_1_xq_j_AT_UR_q_Jj_6 __pyx_string_tab[111]
+#define __pyx_kp_u_Original_Intent __pyx_string_tab[2]
+#define __pyx_kp_u_Planner_Decision __pyx_string_tab[3]
+#define __pyx_kp_u_Planner_Reasoning __pyx_string_tab[4]
+#define __pyx_kp_u_Supervisor_Explained_Decision __pyx_string_tab[5]
+#define __pyx_kp_u_Supervisor_Failed_to_supervise __pyx_string_tab[6]
+#define __pyx_kp_u_You_are_the_Execution_Supervisor __pyx_string_tab[7]
+#define __pyx_kp_u__2 __pyx_string_tab[8]
+#define __pyx_kp_u__3 __pyx_string_tab[9]
+#define __pyx_kp_u__4 __pyx_string_tab[10]
+#define __pyx_kp_u_aegis_packages_context __pyx_string_tab[11]
+#define __pyx_kp_u_aegis_packages_layers_layer1_key __pyx_string_tab[12]
+#define __pyx_kp_u_aegis_packages_runtime_events_bu __pyx_string_tab[13]
+#define __pyx_kp_u_aegis_packages_runtime_events_mo __pyx_string_tab[14]
+#define __pyx_kp_u_aegis_packages_runtime_managers_2 __pyx_string_tab[15]
+#define __pyx_kp_u_disable __pyx_string_tab[16]
+#define __pyx_kp_u_enable __pyx_string_tab[17]
+#define __pyx_kp_u_gc __pyx_string_tab[18]
+#define __pyx_kp_u_isenabled __pyx_string_tab[19]
+#define __pyx_kp_u_llama_3_3_70b_versatile __pyx_string_tab[20]
+#define __pyx_kp_u_think_think __pyx_string_tab[21]
+#define __pyx_n_u_ChatGroq __pyx_string_tab[22]
+#define __pyx_n_u_DOTALL __pyx_string_tab[23]
+#define __pyx_n_u_ExecutionContext __pyx_string_tab[24]
+#define __pyx_n_u_ExecutionSupervisor __pyx_string_tab[25]
+#define __pyx_n_u_ExecutionSupervisor___init __pyx_string_tab[26]
+#define __pyx_n_u_ExecutionSupervisor__supervise_p __pyx_string_tab[27]
+#define __pyx_n_u_ExecutionSupervisor_cleanup __pyx_string_tab[28]
+#define __pyx_n_u_HumanMessage __pyx_string_tab[29]
+#define __pyx_n_u_None __pyx_string_tab[30]
+#define __pyx_n_u_PlannerStepFinished __pyx_string_tab[31]
+#define __pyx_n_u_Pyx_PyDict_NextRef __pyx_string_tab[32]
+#define __pyx_n_u_RuntimeEventBus __pyx_string_tab[33]
+#define __pyx_n_u_SystemMessage __pyx_string_tab[34]
+#define __pyx_n_u_aegis_packages_runtime_managers __pyx_string_tab[35]
+#define __pyx_n_u_ainvoke __pyx_string_tab[36]
+#define __pyx_n_u_annotate __pyx_string_tab[37]
+#define __pyx_n_u_api_key __pyx_string_tab[38]
+#define __pyx_n_u_asyncio_coroutines __pyx_string_tab[39]
+#define __pyx_n_u_await __pyx_string_tab[40]
+#define __pyx_n_u_clean_content __pyx_string_tab[41]
+#define __pyx_n_u_cleanup __pyx_string_tab[42]
+#define __pyx_n_u_cline_in_traceback __pyx_string_tab[43]
+#define __pyx_n_u_close __pyx_string_tab[44]
+#define __pyx_n_u_content __pyx_string_tab[45]
+#define __pyx_n_u_context __pyx_string_tab[46]
+#define __pyx_n_u_debug __pyx_string_tab[47]
+#define __pyx_n_u_decision __pyx_string_tab[48]
+#define __pyx_n_u_doc __pyx_string_tab[49]
+#define __pyx_n_u_e __pyx_string_tab[50]
+#define __pyx_n_u_event __pyx_string_tab[51]
+#define __pyx_n_u_event_bus __pyx_string_tab[52]
+#define __pyx_n_u_events_bus __pyx_string_tab[53]
+#define __pyx_n_u_events_models __pyx_string_tab[54]
+#define __pyx_n_u_flags __pyx_string_tab[55]
+#define __pyx_n_u_func __pyx_string_tab[56]
+#define __pyx_n_u_getLogger __pyx_string_tab[57]
+#define __pyx_n_u_get_aegis_groq_keys __pyx_string_tab[58]
+#define __pyx_n_u_human_prompt __pyx_string_tab[59]
+#define __pyx_n_u_init __pyx_string_tab[60]
+#define __pyx_n_u_intent __pyx_string_tab[61]
+#define __pyx_n_u_is_coroutine __pyx_string_tab[62]
+#define __pyx_n_u_items __pyx_string_tab[63]
+#define __pyx_n_u_keys __pyx_string_tab[64]
+#define __pyx_n_u_langchain_core_messages __pyx_string_tab[65]
+#define __pyx_n_u_langchain_groq __pyx_string_tab[66]
+#define __pyx_n_u_layer1 __pyx_string_tab[67]
+#define __pyx_n_u_layers_layer1_keys __pyx_string_tab[68]
+#define __pyx_n_u_llm __pyx_string_tab[69]
+#define __pyx_n_u_logger __pyx_string_tab[70]
+#define __pyx_n_u_logging __pyx_string_tab[71]
+#define __pyx_n_u_main __pyx_string_tab[72]
+#define __pyx_n_u_max_tokens __pyx_string_tab[73]
+#define __pyx_n_u_metaclass __pyx_string_tab[74]
+#define __pyx_n_u_metadata __pyx_string_tab[75]
+#define __pyx_n_u_model __pyx_string_tab[76]
+#define __pyx_n_u_model_id __pyx_string_tab[77]
+#define __pyx_n_u_module __pyx_string_tab[78]
+#define __pyx_n_u_name __pyx_string_tab[79]
+#define __pyx_n_u_next __pyx_string_tab[80]
+#define __pyx_n_u_os __pyx_string_tab[81]
+#define __pyx_n_u_pop __pyx_string_tab[82]
+#define __pyx_n_u_prepare __pyx_string_tab[83]
+#define __pyx_n_u_qualname __pyx_string_tab[84]
+#define __pyx_n_u_re __pyx_string_tab[85]
+#define __pyx_n_u_reasoning __pyx_string_tab[86]
+#define __pyx_n_u_response __pyx_string_tab[87]
+#define __pyx_n_u_return __pyx_string_tab[88]
+#define __pyx_n_u_self __pyx_string_tab[89]
+#define __pyx_n_u_send __pyx_string_tab[90]
+#define __pyx_n_u_set_name __pyx_string_tab[91]
+#define __pyx_n_u_setdefault __pyx_string_tab[92]
+#define __pyx_n_u_str __pyx_string_tab[93]
+#define __pyx_n_u_strip __pyx_string_tab[94]
+#define __pyx_n_u_sub __pyx_string_tab[95]
+#define __pyx_n_u_subscribe __pyx_string_tab[96]
+#define __pyx_n_u_supervise_planner_step __pyx_string_tab[97]
+#define __pyx_n_u_supervisor_explanation __pyx_string_tab[98]
+#define __pyx_n_u_system_prompt __pyx_string_tab[99]
+#define __pyx_n_u_temperature __pyx_string_tab[100]
+#define __pyx_n_u_test __pyx_string_tab[101]
+#define __pyx_n_u_throw __pyx_string_tab[102]
+#define __pyx_n_u_unsubscribe __pyx_string_tab[103]
+#define __pyx_n_u_value __pyx_string_tab[104]
+#define __pyx_n_u_values __pyx_string_tab[105]
+#define __pyx_kp_b_iso88591_33K1 __pyx_string_tab[106]
+#define __pyx_kp_b_iso88591_Jl_8_A __pyx_string_tab[107]
+#define __pyx_kp_b_iso88591_NjXY_M_Kq_L_1_xq_j_AT_UR_q_Jj_6 __pyx_string_tab[108]
 #define __pyx_float_0_0 __pyx_number_tab[0]
 #define __pyx_int_200 __pyx_number_tab[1]
 /* #### Code section: module_state_clear ### */
@@ -2801,7 +2790,7 @@ static CYTHON_SMALL_CODE int __pyx_m_clear(PyObject *m) {
   Py_CLEAR(clear_module_state->__pyx_type_5aegis_8packages_7runtime_8managers_10supervisor___pyx_scope_struct___supervise_planner_step);
   for (int i=0; i<1; ++i) { Py_CLEAR(clear_module_state->__pyx_tuple[i]); }
   for (int i=0; i<3; ++i) { Py_CLEAR(clear_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<112; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<109; ++i) { Py_CLEAR(clear_module_state->__pyx_string_tab[i]); }
   for (int i=0; i<2; ++i) { Py_CLEAR(clear_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_clear_contents ### */
 /* CommonTypesMetaclass.module_state_clear */
@@ -2833,7 +2822,7 @@ static CYTHON_SMALL_CODE int __pyx_m_traverse(PyObject *m, visitproc visit, void
   Py_VISIT(traverse_module_state->__pyx_type_5aegis_8packages_7runtime_8managers_10supervisor___pyx_scope_struct___supervise_planner_step);
   for (int i=0; i<1; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_tuple[i]); }
   for (int i=0; i<3; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_codeobj_tab[i]); }
-  for (int i=0; i<112; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
+  for (int i=0; i<109; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_string_tab[i]); }
   for (int i=0; i<2; ++i) { __Pyx_VISIT_CONST(traverse_module_state->__pyx_number_tab[i]); }
 /* #### Code section: module_state_traverse_contents ### */
 /* CommonTypesMetaclass.module_state_traverse */
@@ -2855,7 +2844,7 @@ return 0;
 /* "aegis/packages/runtime/managers/supervisor.py":18
  *     Subscribes to Planner events.
  *     """
- *     def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.1-8b-instant"):             # <<<<<<<<<<<<<<
+ *     def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.3-70b-versatile"):             # <<<<<<<<<<<<<<
  *         self.event_bus = event_bus
  *         self.context = context
 */
@@ -2926,7 +2915,7 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
       }
       const Py_ssize_t kwd_pos_args = __pyx_nargs;
       if (__Pyx_ParseKeywords(__pyx_kwds, __pyx_kwvalues, __pyx_pyargnames, 0, values, kwd_pos_args, __pyx_kwds_len, "__init__", 0) < (0)) __PYX_ERR(0, 18, __pyx_L3_error)
-      if (!values[3]) values[3] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_kp_u_llama_3_1_8b_instant)));
+      if (!values[3]) values[3] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_kp_u_llama_3_3_70b_versatile)));
       for (Py_ssize_t i = __pyx_nargs; i < 3; i++) {
         if (unlikely(!values[i])) { __Pyx_RaiseArgtupleInvalid("__init__", 0, 3, 4, i); __PYX_ERR(0, 18, __pyx_L3_error) }
       }
@@ -2946,12 +2935,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
         break;
         default: goto __pyx_L5_argtuple_error;
       }
-      if (!values[3]) values[3] = __Pyx_NewRef(((PyObject*)((PyObject*)__pyx_mstate_global->__pyx_kp_u_llama_3_1_8b_instant)));
+      if (!values[3]) values[3] = __Pyx_NewRef(((PyObject *)((PyObject*)__pyx_mstate_global->__pyx_kp_u_llama_3_3_70b_versatile)));
     }
     __pyx_v_self = values[0];
     __pyx_v_event_bus = values[1];
     __pyx_v_context = values[2];
-    __pyx_v_model_id = ((PyObject*)values[3]);
+    __pyx_v_model_id = values[3];
   }
   goto __pyx_L6_skip;
   __pyx_L5_argtuple_error:;
@@ -2966,22 +2955,12 @@ PyObject *__pyx_args, PyObject *__pyx_kwds
   __Pyx_RefNannyFinishContext();
   return NULL;
   __pyx_L4_argument_unpacking_done:;
-  if (unlikely(!__Pyx_ArgTypeTest(((PyObject *)__pyx_v_model_id), (&PyUnicode_Type), 0, "model_id", 2))) __PYX_ERR(0, 18, __pyx_L1_error)
   __pyx_r = __pyx_pf_5aegis_8packages_7runtime_8managers_10supervisor_19ExecutionSupervisor___init__(__pyx_self, __pyx_v_self, __pyx_v_event_bus, __pyx_v_context, __pyx_v_model_id);
 
   /* function exit code */
-  goto __pyx_L0;
-  __pyx_L1_error:;
-  __pyx_r = NULL;
   for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
     Py_XDECREF(values[__pyx_temp]);
   }
-  goto __pyx_L7_cleaned_up;
-  __pyx_L0:;
-  for (Py_ssize_t __pyx_temp=0; __pyx_temp < (Py_ssize_t)(sizeof(values)/sizeof(values[0])); ++__pyx_temp) {
-    Py_XDECREF(values[__pyx_temp]);
-  }
-  __pyx_L7_cleaned_up:;
   __Pyx_RefNannyFinishContext();
   return __pyx_r;
 }
@@ -3007,7 +2986,7 @@ static PyObject *__pyx_pf_5aegis_8packages_7runtime_8managers_10supervisor_19Exe
 
   /* "aegis/packages/runtime/managers/supervisor.py":19
  *     """
- *     def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.1-8b-instant"):
+ *     def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.3-70b-versatile"):
  *         self.event_bus = event_bus             # <<<<<<<<<<<<<<
  *         self.context = context
  *         self.model_id = model_id
@@ -3015,7 +2994,7 @@ static PyObject *__pyx_pf_5aegis_8packages_7runtime_8managers_10supervisor_19Exe
   if (__Pyx_PyObject_SetAttrStr(__pyx_v_self, __pyx_mstate_global->__pyx_n_u_event_bus, __pyx_v_event_bus) < (0)) __PYX_ERR(0, 19, __pyx_L1_error)
 
   /* "aegis/packages/runtime/managers/supervisor.py":20
- *     def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.1-8b-instant"):
+ *     def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.3-70b-versatile"):
  *         self.event_bus = event_bus
  *         self.context = context             # <<<<<<<<<<<<<<
  *         self.model_id = model_id
@@ -3201,7 +3180,7 @@ static PyObject *__pyx_pf_5aegis_8packages_7runtime_8managers_10supervisor_19Exe
   /* "aegis/packages/runtime/managers/supervisor.py":18
  *     Subscribes to Planner events.
  *     """
- *     def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.1-8b-instant"):             # <<<<<<<<<<<<<<
+ *     def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.3-70b-versatile"):             # <<<<<<<<<<<<<<
  *         self.event_bus = event_bus
  *         self.context = context
 */
@@ -3729,7 +3708,7 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_10supervisor_19Exe
  *             clean_content = re.sub(r'<think>.*?</think>', '', response.content, flags=re.DOTALL).strip()
  * 
  *             event.metadata["supervisor_explanation"] = clean_content             # <<<<<<<<<<<<<<
- *             logger.info(f"[Supervisor] Explained Decision: {clean_content}")
+ *             logger.debug(f"[Supervisor] Explained Decision: {clean_content}")
  *         except Exception as e:
 */
       __pyx_t_1 = __Pyx_PyObject_GetAttrStr(__pyx_cur_scope->__pyx_v_event, __pyx_mstate_global->__pyx_n_u_metadata); if (unlikely(!__pyx_t_1)) __PYX_ERR(0, 56, __pyx_L5_error)
@@ -3740,14 +3719,14 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_10supervisor_19Exe
       /* "aegis/packages/runtime/managers/supervisor.py":57
  * 
  *             event.metadata["supervisor_explanation"] = clean_content
- *             logger.info(f"[Supervisor] Explained Decision: {clean_content}")             # <<<<<<<<<<<<<<
+ *             logger.debug(f"[Supervisor] Explained Decision: {clean_content}")             # <<<<<<<<<<<<<<
  *         except Exception as e:
- *             logger.warning(f"[Supervisor] Failed to supervise step: {e}")
+ *             logger.debug(f"[Supervisor] Failed to supervise step: {e}")
 */
       __pyx_t_11 = NULL;
       __Pyx_GetModuleGlobalName(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 57, __pyx_L5_error)
       __Pyx_GOTREF(__pyx_t_5);
-      __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_info); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 57, __pyx_L5_error)
+      __pyx_t_4 = __Pyx_PyObject_GetAttrStr(__pyx_t_5, __pyx_mstate_global->__pyx_n_u_debug); if (unlikely(!__pyx_t_4)) __PYX_ERR(0, 57, __pyx_L5_error)
       __Pyx_GOTREF(__pyx_t_4);
       __Pyx_DECREF(__pyx_t_5); __pyx_t_5 = 0;
       __pyx_t_5 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_clean_content, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_5)) __PYX_ERR(0, 57, __pyx_L5_error)
@@ -3802,9 +3781,9 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_10supervisor_19Exe
 
     /* "aegis/packages/runtime/managers/supervisor.py":58
  *             event.metadata["supervisor_explanation"] = clean_content
- *             logger.info(f"[Supervisor] Explained Decision: {clean_content}")
+ *             logger.debug(f"[Supervisor] Explained Decision: {clean_content}")
  *         except Exception as e:             # <<<<<<<<<<<<<<
- *             logger.warning(f"[Supervisor] Failed to supervise step: {e}")
+ *             logger.debug(f"[Supervisor] Failed to supervise step: {e}")
  * 
 */
     __pyx_t_17 = __Pyx_PyErr_ExceptionMatches(((PyObject *)(((PyTypeObject*)PyExc_Exception))));
@@ -3820,16 +3799,16 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_10supervisor_19Exe
       /*try:*/ {
 
         /* "aegis/packages/runtime/managers/supervisor.py":59
- *             logger.info(f"[Supervisor] Explained Decision: {clean_content}")
+ *             logger.debug(f"[Supervisor] Explained Decision: {clean_content}")
  *         except Exception as e:
- *             logger.warning(f"[Supervisor] Failed to supervise step: {e}")             # <<<<<<<<<<<<<<
+ *             logger.debug(f"[Supervisor] Failed to supervise step: {e}")             # <<<<<<<<<<<<<<
  * 
  *     def cleanup(self) -> None:
 */
         __pyx_t_5 = NULL;
         __Pyx_GetModuleGlobalName(__pyx_t_14, __pyx_mstate_global->__pyx_n_u_logger); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 59, __pyx_L17_error)
         __Pyx_GOTREF(__pyx_t_14);
-        __pyx_t_12 = __Pyx_PyObject_GetAttrStr(__pyx_t_14, __pyx_mstate_global->__pyx_n_u_warning); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 59, __pyx_L17_error)
+        __pyx_t_12 = __Pyx_PyObject_GetAttrStr(__pyx_t_14, __pyx_mstate_global->__pyx_n_u_debug); if (unlikely(!__pyx_t_12)) __PYX_ERR(0, 59, __pyx_L17_error)
         __Pyx_GOTREF(__pyx_t_12);
         __Pyx_DECREF(__pyx_t_14); __pyx_t_14 = 0;
         __pyx_t_14 = __Pyx_PyObject_FormatSimple(__pyx_cur_scope->__pyx_v_e, __pyx_mstate_global->__pyx_empty_unicode); if (unlikely(!__pyx_t_14)) __PYX_ERR(0, 59, __pyx_L17_error)
@@ -3863,9 +3842,9 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_10supervisor_19Exe
 
       /* "aegis/packages/runtime/managers/supervisor.py":58
  *             event.metadata["supervisor_explanation"] = clean_content
- *             logger.info(f"[Supervisor] Explained Decision: {clean_content}")
+ *             logger.debug(f"[Supervisor] Explained Decision: {clean_content}")
  *         except Exception as e:             # <<<<<<<<<<<<<<
- *             logger.warning(f"[Supervisor] Failed to supervise step: {e}")
+ *             logger.debug(f"[Supervisor] Failed to supervise step: {e}")
  * 
 */
       /*finally:*/ {
@@ -3975,7 +3954,7 @@ static PyObject *__pyx_gb_5aegis_8packages_7runtime_8managers_10supervisor_19Exe
 }
 
 /* "aegis/packages/runtime/managers/supervisor.py":61
- *             logger.warning(f"[Supervisor] Failed to supervise step: {e}")
+ *             logger.debug(f"[Supervisor] Failed to supervise step: {e}")
  * 
  *     def cleanup(self) -> None:             # <<<<<<<<<<<<<<
  *         """Unsubscribe from the event bus to prevent memory leaks."""
@@ -4109,7 +4088,7 @@ static PyObject *__pyx_pf_5aegis_8packages_7runtime_8managers_10supervisor_19Exe
   __Pyx_DECREF(__pyx_t_1); __pyx_t_1 = 0;
 
   /* "aegis/packages/runtime/managers/supervisor.py":61
- *             logger.warning(f"[Supervisor] Failed to supervise step: {e}")
+ *             logger.debug(f"[Supervisor] Failed to supervise step: {e}")
  * 
  *     def cleanup(self) -> None:             # <<<<<<<<<<<<<<
  *         """Unsubscribe from the event bus to prevent memory leaks."""
@@ -4897,7 +4876,7 @@ __Pyx_RefNannySetupContext("PyInit_supervisor", 0);
   /* "aegis/packages/runtime/managers/supervisor.py":18
  *     Subscribes to Planner events.
  *     """
- *     def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.1-8b-instant"):             # <<<<<<<<<<<<<<
+ *     def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.3-70b-versatile"):             # <<<<<<<<<<<<<<
  *         self.event_bus = event_bus
  *         self.context = context
 */
@@ -4939,7 +4918,7 @@ __Pyx_RefNannySetupContext("PyInit_supervisor", 0);
   __Pyx_DECREF(__pyx_t_6); __pyx_t_6 = 0;
 
   /* "aegis/packages/runtime/managers/supervisor.py":61
- *             logger.warning(f"[Supervisor] Failed to supervise step: {e}")
+ *             logger.debug(f"[Supervisor] Failed to supervise step: {e}")
  * 
  *     def cleanup(self) -> None:             # <<<<<<<<<<<<<<
  *         """Unsubscribe from the event bus to prevent memory leaks."""
@@ -5043,11 +5022,11 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
   /* "aegis/packages/runtime/managers/supervisor.py":18
  *     Subscribes to Planner events.
  *     """
- *     def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.1-8b-instant"):             # <<<<<<<<<<<<<<
+ *     def __init__(self, event_bus: RuntimeEventBus, context: ExecutionContext, model_id: str = "llama-3.3-70b-versatile"):             # <<<<<<<<<<<<<<
  *         self.event_bus = event_bus
  *         self.context = context
 */
-  __pyx_mstate_global->__pyx_tuple[0] = PyTuple_Pack(1, ((PyObject*)__pyx_mstate_global->__pyx_kp_u_llama_3_1_8b_instant)); if (unlikely(!__pyx_mstate_global->__pyx_tuple[0])) __PYX_ERR(0, 18, __pyx_L1_error)
+  __pyx_mstate_global->__pyx_tuple[0] = PyTuple_Pack(1, ((PyObject*)__pyx_mstate_global->__pyx_kp_u_llama_3_3_70b_versatile)); if (unlikely(!__pyx_mstate_global->__pyx_tuple[0])) __PYX_ERR(0, 18, __pyx_L1_error)
   __Pyx_GOTREF(__pyx_mstate_global->__pyx_tuple[0]);
   __Pyx_GIVEREF(__pyx_mstate_global->__pyx_tuple[0]);
   #if CYTHON_IMMORTAL_CONSTANTS
@@ -5084,34 +5063,34 @@ static int __Pyx_InitCachedConstants(__pyx_mstatetype *__pyx_mstate) {
 static int __Pyx_InitConstants(__pyx_mstatetype *__pyx_mstate) {
   CYTHON_UNUSED_VAR(__pyx_mstate);
   {
-    const struct { const unsigned int length: 8; } index[] = {{1},{181},{179},{17},{19},{20},{33},{39},{153},{1},{0},{1},{8},{22},{33},{33},{36},{45},{7},{6},{2},{9},{20},{18},{8},{6},{16},{19},{28},{43},{27},{12},{4},{19},{20},{15},{13},{42},{7},{12},{7},{18},{9},{13},{7},{18},{5},{7},{7},{8},{7},{1},{5},{9},{10},{13},{5},{8},{9},{19},{12},{4},{8},{6},{13},{5},{4},{23},{14},{6},{18},{3},{6},{7},{8},{10},{13},{8},{5},{8},{10},{8},{4},{2},{3},{11},{12},{2},{9},{8},{6},{4},{4},{12},{10},{3},{5},{3},{9},{23},{22},{13},{11},{8},{5},{11},{5},{6},{7},{8},{21},{110}};
-    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1161 bytes) */
-const char* const cstring = "BZh91AY&SYR\274\266\210\000\000R\377\377e\334\340$x\227\255U\277\377\336\353\277\377\377\340\000@@@@@@@@@@@@\000P\004\036\273e\242\201 \252`\324LML\3225\036\247\224\321\352z\201\223L\200\365\0004\304\320\000\323&\217S\312yM<\220p4h\304\0324\311\204\030\200\304bh\321\243@\032i\240\000\000\003@$\324\311\222'\251\351\352\233Sh\236Q\210hh\310\006\020d\030#FL\203\010p4h\304\0324\311\204\030\200\304bh\321\243@\032i\240\000\000\002H\2022\t\242=\ny\032\223Fh\215=C@\323OS\321\000\000\000i\232\231\251\210t\036_/\240\352!\346==c\003z;!cT\312StI\233\210{\215\036\233C\272\024\000\350\036\222J\\\000\315\371\010\326\332\210G\215\014\003J\305B/\014\3372\256\202\247{1G\205\240fd\257t\307E\016\244\374\250\354!(k\346%\367\022S\230k2b\310:\223\303\211/\347a\324\247\223\203\207\365\357jY\353~\237\217dH\214\333\240P\202q\222\213\003\262\351\313).\276\277\223>\367\222\032y\226\273\235V\313\353u\251\027\262\013\365\"\330\013\300\315\272\263\224\233z\372f\367\322\270\363H\014\224\030\322\005\214H\t]\217\023\245\r\316\262\251\265[\326\276\005h\024\245M!\001\2058]h\355\2010\263\034\026\227\n\306\026\230\241D\177\316\234\226]n\237\302\347\020h\216\236\2506\317\004\273\363\231K{L\354L\252f\231740E\333\206(\350\322R\nsp\222\356!\\\025\272\213\320 \3529E\320Z\364\217\035\016\264\007j\261C\234O\227\362\326\364\216a\327i\344\263\254\234V\026\323\006R\344\030F?=\223!-XE=\213\334\251\256\2316\017\315~<\365G\213\016#xt'\r[\352\317\303\022g\001\306\240\240\007!m\272s\337t\255\234\336\0047\254H\240\275\231\223\276w\252Q\233\027e\232fN\247\336\264hUj\203\006,\025U_m\240\230\307f\213Z\374\340\225\3440e\304\346X\305\030\341\3160\325\211\327\352\213\014s\273SE\263\302\370lJWF\366\014\221N8\335\027\343r#(8\234,m\224C\272u\236\351X\371\223\030q()<\0056\237Q\252\234\224\230\321\032q\244\360\333\311c6r\377\230\303J9<\365-\225p\331t@\236\303H\310#:\256\004\246\225-\260\265\371V'\231\205\203!\265\341\213\034\032\254W;@{\335\324\261-\204V\374}k\336\306;\2249Jx\341Xj})\220\314\303e\206\213\305kB\316\t\233\007\023""\210z\267\035l\177\327\354\366\346Q.\301\177+d\367\225\357f\2664\316\200vb\252\321\250\177\034,X\261\225As)\275u\354\311\233C\273\235\312T,\360 \\\333\360/s\254\300\020U;\nC(Y\326\r\222Fj\r\000S \210`\315\024(Q\350\2245\310\322\241\2109i{m\001\255d\2461%{\242\002$J\022,\233\302\217\022\306\027l\224H2\220\014\350\204\206\345\006\335\236h\303\237#\263m\230\224\3550\215\264\356\366\024NV\221\314\303B\325!\021,\243\227\335\254\271\276\355\272\356,l\302\032\367#|q\226\267q*mn\370Gy\3042\327J\027^\271?.\004\322\212\03132c7q\261f\321\014.m\270w$\266\252\370nx\275\327P\363\320\221\313`[z\322\265\304KvNO7#\006D\007h4\016A\tQ\022\264\252%\005lv\230\261\223\2051d\223:\305\223\032\340\023-\225X[\237\006\226jB#|\007L5\323*Tm\0319\242y\302cj\207\025i\221\242\001\205U-\260\273\r\000\311\341\257\007\014\352\346n+\224\201)t\234\353`+A\323\243T\244\006|f\2508\261+P\263K^\243b)Kt\322\335'5VLP\343\355\327\305\277w>\344\274\032\225\301x3&7\035X,\226b\3437\2367J\361+\264\335h|\311 \t\004\254\247\206\351\337H#/\346\204\000\341\355R\226\"\017a8\243\360p[\375\261r\303\330rbE\023v\356}\014?\016Qv\372:$\321\235\317\270\272r\273\211\031_\3573f:\277\277\305\334\221N\024$\024\257-\242\000";
-    PyObject *data = __Pyx_DecompressString(cstring, 1161, 2);
+    const struct { const unsigned int length: 8; } index[] = {{1},{181},{17},{19},{20},{33},{39},{153},{1},{0},{1},{22},{33},{33},{36},{45},{7},{6},{2},{9},{23},{18},{8},{6},{16},{19},{28},{43},{27},{12},{4},{19},{20},{15},{13},{42},{7},{12},{7},{18},{9},{13},{7},{18},{5},{7},{7},{5},{8},{7},{1},{5},{9},{10},{13},{5},{8},{9},{19},{12},{8},{6},{13},{5},{4},{23},{14},{6},{18},{3},{6},{7},{8},{10},{13},{8},{5},{8},{10},{8},{4},{2},{3},{11},{12},{2},{9},{8},{6},{4},{4},{12},{10},{3},{5},{3},{9},{23},{22},{13},{11},{8},{5},{11},{5},{6},{8},{21},{110}};
+    #if (CYTHON_COMPRESS_STRINGS) == 2 /* compression: bz2 (1044 bytes) */
+const char* const cstring = "BZh91AY&SY\344\344\236\030\000\000D\177\377e\334\340$x\027\351\325\277\377\336\353\277\377\377\340\000@@@@@@@@@@@@\000P\003\276\205\320\005\001L\032\200\224\332i\224?T\362\232y!\243\324\365\036\240\000\007\251\246\200\3204zG\243S\320'\243P\340h\321\2104i\223\0101\001\210\304\321\243F\2004\323@\000\000\006\211\246I'\246\0244\323A\240\000\000\310\001\240\000\000\000\03148\0324b\r\032d\302\014@b14h\321\240\r4\320\000\000\001$@F\246\232\032\t\210\232\231<\210\332@44\000\000\000\003OD\315L\341\360\036?\037\230\362\220\353<\375\203\003y\273AF\274\321)\272$\315\220\3661\363\324;\301@\r\2010\370\026\332\365\020\310#\226\220\226\372\354\221l7\320r\263H\333\313\234\247$\364\314IKQ\006\t\270\026^\273\325\306SB\361\252\355\261w\236\367\023D\306\345\205\214\020\nW\033\032\200\3440)\010\202\200b\222\307c\351%\024*&\366s\317\326\247\037|\335\313\252,b\3037_\025+1\321=RB\311\243w\251\266\022\027)\317\372\014p\3615\327\264\214\304\2659\230g[\335\247)\224\251X:p\3065RC a\020J\354\023-\372\017\376\261b?\347\275\241h\354t\376\0272\014c\247\313\006\352\211\351JEi\316\316\304\313\210\315\2038Ja\311\272\317&\263\220\204\020\336\r\260\334T\004\212\202fc\214\340\322\002\325\274\247S\324\233^\305\307|O\217\360\327{\343\230vT\370\273\tAa\\\031G\213\010\317\021\241\246\n>\0147]\242\330\364f\303\277d~\270p^%\220C\205\315\227\2139C\230q\250(\001Ji\331\276\371Rsx\020\311a\024\254\311\336\362\225\263>`\313m\331\243\366n\347\315\266\003\014b_\311\024\355\265\261\244#\2263P\225Nm7\\\273e0\314u\0145\321\364\005l\327b\306\253_\r\211R\027\262\320\034\320\331\007\311\310\214\240\342p\316\333j\206L\267\306o\221!\212@J;\"*5:\315W\361\221X\2158\326xn\343Fmr\3621\206\224T\235m\256\352%<\332\314FA*q\\\244\250\225\367P\257\025\375\342\214\354\233f\013\226\256J\254\003^\3129\215\020\221\277\016\333M\273\2259\212\275_C\342\231\014\233\013\2056\264\370\246k8\234C\334\332\247\370|\375R*\226\342\334[\027\261n\235\313cL\362\203\263\027\3043\017\203\006\252\223\261\n\212S\216y\026lZ\221*\210\330EM\341*\322a?\252N""\000b\242\257,F\004.\3163Pw\t2 \3543@q\317f\223\215\363\351\254`\345W \rFD\206\212d:\010\274\tY\352\320\003\254\224\0102\210\014\350\205\006\355\r\257Z:\263\234\363\345\300\250\215\333;\274\212'+H\351a\241E!\021)W-~\277\257]\304\233 \206\275\350\341\030\353\301\304\266\367\302\033\315#-u\251}\227\037\277\230\230\242\206L\314\230\311\335\260f\317\0146\341\321\025\265xn\276/uN\272\221;\323E,\264-\221\022\336\303I\230}\3039\261\016\240\356\370=\247\266k\267=\361U\356)\2065~\\a\r\205\345\360\263\013\203\347inR\021\033A\302E\345\306\0323\341\262s\033T2\264\3432\300DuI\204\016\222\300\0314'xG\275D\260`HVNT\002R\033s>\202\200\310f\023\314\216f\2514l\306\231\361\356\323;\0242\350\257\271\307\207\203z^\276\205`\314\014\311\216C\257\005\241p\026\243\207\221\322\372\260\022\315\252\247i\350\202\202\364m\267\324\216\372\013I\300Q\2234\204\026\307\360\237\000\344\213\024\024@\257\254Q\246|\0317e\021\310\254\226|\023ZggT\327\242\312\335\304\345z\321\363N\206(\377\027rE8P\220\344\344\236\030";
+    PyObject *data = __Pyx_DecompressString(cstring, 1044, 2);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (1014 bytes) */
-const char* const cstring = "x\332\205TMO\0357\024U$\324 \032)dY\251\013C\027\221\2420\010\021U\010\241F\t\037M\032B\020\244jQE-\277\231\373\346\031<\366`{\036o\376A\226,Y\262\3542K\226]\262\234%K~J\217\347\343=H\210\212\3006\366\275\3669\347\236\271\321\014\303\317\272\321^\352\302\024N\225\314\0259\331\241t\344\230-\260\237\021K(\226N\032\355\242:|s\224+!\265c\177\2749`~@\3438$\366\215\315(a$\342\001s\236r\326+\231\245\330\330D\352\224\355*\2415Y\266G\302\031\035v\204N\330\306\335\353\367\213\236\213\255\354\001\2007\343\024\032\222\366m\304\216\361\204\207\205g\353\245\037\030\315\244\003F\205\024+<\005\016\336\312\330#\013A\232\355n\356.\274XyQ\277e\351\210b\357\300\262\027+\341\002K\323g\275B*(\300|\231\223\213\330\333>+M\3014\201\t \344\210\273\235\000\312\2329\3625\367\247\200g\274\360\300\317\221\016NOY\"A\331\313!\205\354-\241\034E\037\254L\245\026\212\275\325\036DV\331LG\254c\177kk,\317*\373k\277-\207\261\207\235\360\224\334J\272\023\260%\244j0\217\253XWa\225\035\200\217\260TC\336\034Q\\\004\300l\222\033u\2273\374\032M,6:\256\323)\000\216\351\353b\267`3\2214\327\366\215R\3464\024\265\363\313s\226B\004]\237\232N\200mQ\"k\251\025\"\232y)\222\204CB\022\224J\027\345\">\026)\252\000\000\236F\376\213]\025\262\333i):\246\322}\021\320\302\213Z\277\364\212\377\t\310\014\234\323\304,v1\213m\314b&4\376\267n\321M\204\312\313D:\321SD:\214iP\251^%J\211L,,GK\013+\275\005|\037^h\277\346\007R\037\377\022={\271\266\330,\327\341\333_\2559\331\370\360\361\325\366\366\270\026\353\r\335\361\377\223\322\334\263\025q.\265\364\234\337{6\256=ok\304\203\007\356\013\215\025\t]\344o\n\020}O\316\201\354\016\212\337\372p\037Y[x\307\r(\341|\267\034\341o\003\337\025\337\001\320=\352\3575*m\006!_\027n\277\3043Y{\3157D\357\004\215&\202\302sCsL\234\267\037RX\345\222\243\264\302\225\360\240\201\023\254\001rM\016G\247\"\360\256\201\363\332\"\332\267,b\205\020\350\302\275\0251\365\360t\254\214\243.\250\321\267\263&\347\211\2119\247\332\005\365\300a\225\211i\356\270\243\257D\212\267\373\205FJJ~\333\244 \201\005\257i\362""\024\345\014\200\335 \010\311sk\262\034x\373\246+\223\254!p\204\216\271Hh\345B\016\264N\343\001T\010gP\250\321\357\326v\270\275\361\373\327\346W*S5\2300\342\323\343<\013)\030G\334CU\r\330\031yQ\267\256f\231\010/jZ\365\300%J\213U\241\240;\347Zd\2305\2042.79\007\027\312\3217\302\331I!Tsn\311v\035\312\022\342\264\303\206/,f\325\307\327\200+\321\036\333\313\260J\250/\n\345\321\225Cc\316\321J]\327\343\277a\326\211=8\205\276\244\353\006\353j\207\265\372b\225\207~_\004t\236\034d\366\003kN\013=\276|(T\321\014\356T\330\000\267\232Y\256\226\337]-US?\234?\271\231~\364\351\2673u1W\375\264r9u\371\252\232\232\257\346\327\252\265\235\253\243\352\317\203k\234\276?\177\022\246wg'a\332>\177p3=[\315>\373g\356z\372q\365x\376\002\363\367\237\226\256\037\315\236=<\033\235\237\\|wq\364y:\\u\371\361\337\037\257~\257\366\016\253\303\277o\352\343\223\346\265\243\213\007\325\334\317\237\223\313\271\377\000\006\265\347I";
-    PyObject *data = __Pyx_DecompressString(cstring, 1014, 1);
+    #elif (CYTHON_COMPRESS_STRINGS) != 0 /* compression: zlib (903 bytes) */
+const char* const cstring = "x\332\205T\315O\024I\024\217\tq\tk\"\0367\331C\2017\263\364HH\\C\310\032\005\324]G4\340\306%\033\254\274\351~\323SP]\325S\037\303\314\177\340\221#\3079z\364\310\321#\307>r\344O\361U\177\r(\306IOU\365{\277\367\365{\257+Z`\364\333\324\312\t\345\265\267r\302\254\317\321\214\204E\313\214'y\206,\301XX\241\225\215J\370\3668\227 \224e\357_\35637\300\026G\206}m2L\030B<`\326a\316z\023f0\326&\021*eo%(\205\206\355\"X\255\202\004T\302\266\256\273\337\363=\033\033\321\243\004\234nMp\204\312\325\2107F\244B\201d\177+G\322u\266\320\240\032WWDm\254u\366\377^]\2336\007M\025\230\\1\272\006x\016B\222\226rh))KZg\373\33230X\326\276=\306\330;\262f3\333\250q\316\350\321\nY\254U\\\232cH8\306\357\231\253\223\315 \251\334\366\265\224\37280\324\220\377\007K\005qPjuC@\027&d\265Z\023\021-<\001L\205\215r\210\217 E\033Q`\207c\367\215T\006\253z[\215\216pb\277\001\324iE5\351=\377\023@\246\023\224\025\246\323`:5\246\223\201\242wc;vFP>I\204\205\236DTaM\003;\345)\221\0222XY\213\326V\376|\330[\031\221\0358\352\303\206\033\010u\364W\364\340\311F\247:n\016\300\2750z\270\365\346\335\323n\267m\303fUq\373>\353\312\r\242\210s\241\204\343\374F]\333v^\267\207\207\366\337\004\215%\202\362\371KO\265\276Fk\251\336\035\352{=\202{d\365\234\342\330\001&\234\277\235\214\351\277%b\307w(\321]\354\357VDm\007.\237y\2737\2410Y\355\346\007\2747\234F3Ni\334F\372\0109\247\230\332\201\013\247\\p\352.\330\t\215\237\246a0\2322WhIu\014\241\3562q^N\211ru\025\261$\010\361\302\235\201\030{\024:\226\332b\003\252\370M\260\347\323f49Ot\3149\226\323P.\234Ff6<\327\246\244/!\245\004\372^\221I\212\256\253S\252\204\016\274\254\225\247\324\323\220\265\035\0046ynt\226\273\246O\242\314\201\023\254-F\020Y6\340\211\3544\036\020\rAG\024U\004^\021\007\317\325\314\177\377\001H\231\3112\221\260\322g\307y\026Lh\035sG\264*J9C\007\261\004[\037\023pP\226T.\\Po\351\344%\021\317\271\202\214vELi\233\353\234S\035\230\323\235\021tC\017\262\322\0334\315\355d\220p\312\222\300yC\273\354\323\027A.-\021S\201\351\224`\037\274t\326\031zDn\351\246l.\313\037L\353l>8""\206;IA\030][\216X\315-\235\010\003\024\226\2028\264D\263\033\030}\354U\353|\004\322W\213-\026\326\212\265W\347\253\305\334o\247\367.\347\357|\374\347DN\227\212\373\217\317\346\316\236\026s\313\305\362F\261\261s~X\374\267\177A\332\327\247\367\302\366\352d\030\266\356\351\255\313\371\305b\361\301\247\245\213\371\273\305\335\345)\355\277~\\\275\270\263x\362\313\311\370t8\275==\374<\037\\\235\275\373\362\373\371\277\305\356Aq\360\341\262T\017\253h\207\323[\305\322\243\317\311\331\322W\177?\241V";
+    PyObject *data = __Pyx_DecompressString(cstring, 903, 1);
     if (unlikely(!data)) __PYX_ERR(0, 1, __pyx_L1_error)
     const char* const bytes = __Pyx_PyBytes_AsString(data);
     #if !CYTHON_ASSUME_SAFE_MACROS
     if (likely(bytes)); else { Py_DECREF(data); __PYX_ERR(0, 1, __pyx_L1_error) }
     #endif
-    #else /* compression: none (1915 bytes) */
-const char* const bytes = ".\n    Continuously supervises runtime decisions.\n    Explains WHY the runtime performed each step by recording Planner Reasoning and Decisions.\n    Subscribes to Planner events.\n    Note that Cython is deliberately stricter than PEP-484 and rejects subclasses of builtin types. If you need to pass subclasses then set the 'annotation_typing' directive to False.Original Intent: \nPlanner Decision: \nPlanner Reasoning: [Supervisor] Explained Decision: [Supervisor] Failed to supervise step: You are the Execution Supervisor. Explain in one concise sentence WHY the runtime planner made the following decision, given the original Layer 1 Intent.\n?add_noteaegis.packages.contextaegis.packages.layers.layer1.keysaegis.packages.runtime.events.busaegis.packages.runtime.events.modelsaegis/packages/runtime/managers/supervisor.pydisableenablegcisenabledllama-3.1-8b-instant<think>.*?</think>ChatGroqDOTALLExecutionContextExecutionSupervisorExecutionSupervisor.__init__ExecutionSupervisor._supervise_planner_stepExecutionSupervisor.cleanupHumanMessageNonePlannerStepFinished__Pyx_PyDict_NextRefRuntimeEventBusSystemMessageaegis.packages.runtime.managers.supervisorainvoke__annotate__api_keyasyncio.coroutines__await__clean_contentcleanupcline_in_tracebackclosecontentcontextdecision__doc__eeventevent_busevents.busevents.modelsflags__func__getLoggerget_aegis_groq_keyshuman_promptinfo__init__intent_is_coroutineitemskeyslangchain_core.messageslangchain_groqlayer1layers.layer1.keysllmloggerlogging__main__max_tokens__metaclass__metadatamodelmodel_id__module____name__nextospop__prepare____qualname__rereasoningresponsereturnselfsend__set_name__setdefaultstrstripsubsubscribe_supervise_planner_stepsupervisor_explanationsystem_prompttemperature__test__throwunsubscribevaluevalueswarning\320\n3\3203K\3101\320\004\031\230\021\340\010\014\210J\220l\240!\320#8\270\004\270A\320\004\"\320\"<\320<N\310j\320XY\330\010\014\210M\230\021\330\010\014\210K\220q\330\010\014\210L\230\001\340\010\020\320\020*\250!""\330\010\017\320\017\"\240!\330\010\013\2101\330\014\020\220\007\220x\230q\240\006\240j\260\010\270\004\270A\270T\300\034\310U\320R]\320]^\340\014\020\220\007\220q\340\010\014\210J\220j\240\001\320!6\260d\270!";
+    #else /* compression: none (1725 bytes) */
+const char* const bytes = ".\n    Continuously supervises runtime decisions.\n    Explains WHY the runtime performed each step by recording Planner Reasoning and Decisions.\n    Subscribes to Planner events.\n    Original Intent: \nPlanner Decision: \nPlanner Reasoning: [Supervisor] Explained Decision: [Supervisor] Failed to supervise step: You are the Execution Supervisor. Explain in one concise sentence WHY the runtime planner made the following decision, given the original Layer 1 Intent.\n?aegis.packages.contextaegis.packages.layers.layer1.keysaegis.packages.runtime.events.busaegis.packages.runtime.events.modelsaegis/packages/runtime/managers/supervisor.pydisableenablegcisenabledllama-3.3-70b-versatile<think>.*?</think>ChatGroqDOTALLExecutionContextExecutionSupervisorExecutionSupervisor.__init__ExecutionSupervisor._supervise_planner_stepExecutionSupervisor.cleanupHumanMessageNonePlannerStepFinished__Pyx_PyDict_NextRefRuntimeEventBusSystemMessageaegis.packages.runtime.managers.supervisorainvoke__annotate__api_keyasyncio.coroutines__await__clean_contentcleanupcline_in_tracebackclosecontentcontextdebugdecision__doc__eeventevent_busevents.busevents.modelsflags__func__getLoggerget_aegis_groq_keyshuman_prompt__init__intent_is_coroutineitemskeyslangchain_core.messageslangchain_groqlayer1layers.layer1.keysllmloggerlogging__main__max_tokens__metaclass__metadatamodelmodel_id__module____name__nextospop__prepare____qualname__rereasoningresponsereturnselfsend__set_name__setdefaultstrstripsubsubscribe_supervise_planner_stepsupervisor_explanationsystem_prompttemperature__test__throwunsubscribevaluevalues\320\n3\3203K\3101\320\004\031\230\021\340\010\014\210J\220l\240!\320#8\270\004\270A\320\004\"\320\"<\320<N\310j\320XY\330\010\014\210M\230\021\330\010\014\210K\220q\330\010\014\210L\230\001\340\010\020\320\020*\250!\330\010\017\320\017\"\240!\330\010\013\2101\330\014\020\220\007\220x\230q\240\006\240j\260\010\270\004\270A\270T\300\034\310U\320R]\320]^\340\014\020\220\007\220q\340\010\014\210J\220j\240""\001\320!6\260d\270!";
     PyObject *data = NULL;
     CYTHON_UNUSED_VAR(__Pyx_DecompressString);
     #endif
     PyObject **stringtab = __pyx_mstate->__pyx_string_tab;
     Py_ssize_t pos = 0;
-    for (int i = 0; i < 109; i++) {
+    for (int i = 0; i < 106; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyUnicode_DecodeUTF8(bytes + pos, bytes_length, NULL);
-      if (likely(string) && i >= 24) PyUnicode_InternInPlace(&string);
+      if (likely(string) && i >= 22) PyUnicode_InternInPlace(&string);
       if (unlikely(!string)) {
         Py_XDECREF(data);
         __PYX_ERR(0, 1, __pyx_L1_error)
@@ -5119,7 +5098,7 @@ const char* const bytes = ".\n    Continuously supervises runtime decisions.\n  
       stringtab[i] = string;
       pos += bytes_length;
     }
-    for (int i = 109; i < 112; i++) {
+    for (int i = 106; i < 109; i++) {
       Py_ssize_t bytes_length = index[i].length;
       PyObject *string = PyBytes_FromStringAndSize(bytes + pos, bytes_length);
       stringtab[i] = string;
@@ -5130,14 +5109,14 @@ const char* const bytes = ".\n    Continuously supervises runtime decisions.\n  
       }
     }
     Py_XDECREF(data);
-    for (Py_ssize_t i = 0; i < 112; i++) {
+    for (Py_ssize_t i = 0; i < 109; i++) {
       if (unlikely(PyObject_Hash(stringtab[i]) == -1)) {
         __PYX_ERR(0, 1, __pyx_L1_error)
       }
     }
     #if CYTHON_IMMORTAL_CONSTANTS
     {
-      PyObject **table = stringtab + 109;
+      PyObject **table = stringtab + 106;
       for (Py_ssize_t i=0; i<3; ++i) {
         #if PY_VERSION_HEX >= 0x030F0000
         PyUnstable_SetImmortal(table[i]);
@@ -6373,54 +6352,6 @@ static void __Pyx_RaiseArgtupleInvalid(
                  "%.200s() takes %.8s %" CYTHON_FORMAT_SSIZE_T "d positional argument%.1s (%" CYTHON_FORMAT_SSIZE_T "d given)",
                  func_name, more_or_less, num_expected,
                  (num_expected == 1) ? "" : "s", num_found);
-}
-
-/* ArgTypeTestFunc (used by ArgTypeTest) */
-static int __Pyx__ArgTypeTest(PyObject *obj, PyTypeObject *type, const char *name, int exact)
-{
-    __Pyx_TypeName type_name;
-    __Pyx_TypeName obj_type_name;
-    PyObject *extra_info = __pyx_mstate_global->__pyx_empty_unicode;
-    int from_annotation_subclass = 0;
-    if (unlikely(!type)) {
-        PyErr_SetString(PyExc_SystemError, "Missing type object");
-        return 0;
-    }
-    else if (!exact) {
-        if (likely(__Pyx_TypeCheck(obj, type))) return 1;
-    } else if (exact == 2) {
-        if (__Pyx_TypeCheck(obj, type)) {
-            from_annotation_subclass = 1;
-            extra_info = __pyx_mstate_global->__pyx_kp_u_Note_that_Cython_is_deliberately;
-        }
-    }
-    type_name = __Pyx_PyType_GetFullyQualifiedName(type);
-    obj_type_name = __Pyx_PyType_GetFullyQualifiedName(Py_TYPE(obj));
-    PyErr_Format(PyExc_TypeError,
-        "Argument '%.200s' has incorrect type (expected " __Pyx_FMT_TYPENAME
-        ", got " __Pyx_FMT_TYPENAME ")"
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        "%s%U"
-#endif
-        , name, type_name, obj_type_name
-#if __PYX_LIMITED_VERSION_HEX < 0x030C0000
-        , (from_annotation_subclass ? ". " : ""), extra_info
-#endif
-        );
-#if __PYX_LIMITED_VERSION_HEX >= 0x030C0000
-    if (exact == 2 && from_annotation_subclass) {
-        PyObject *res;
-        PyObject *vargs[2];
-        vargs[0] = PyErr_GetRaisedException();
-        vargs[1] = extra_info;
-        res = PyObject_VectorcallMethod(__pyx_mstate_global->__pyx_kp_u_add_note, vargs, 2, NULL);
-        Py_XDECREF(res);
-        PyErr_SetRaisedException(vargs[0]);
-    }
-#endif
-    __Pyx_DECREF_TypeName(type_name);
-    __Pyx_DECREF_TypeName(obj_type_name);
-    return 0;
 }
 
 /* PyObjectSetAttrStr */

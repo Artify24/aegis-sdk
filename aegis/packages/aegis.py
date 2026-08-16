@@ -60,6 +60,7 @@ __all__ = [
 ]
 
 logger = logging.getLogger("aegis")
+logger.addHandler(logging.NullHandler())
 
 
 # ---------------------------------------------------------------------------
@@ -249,8 +250,7 @@ class Aegis:
         self._metadata: dict[str, Any] = metadata or {}
         self._metadata["mode"] = self._mode
 
-        if self._verbose:
-            logging.getLogger("aegis").setLevel(logging.DEBUG)
+        self._configure_logging(self._verbose)
 
         # Lifecycle
         self._state: AegisState = AegisState.CREATED
@@ -269,6 +269,7 @@ class Aegis:
         
         self._adapter_name: str | None = None
         self._framework_runtime: Any | None = None
+        self._session_state: dict[str, Any] = {}
 
         logger.debug("Aegis instance '%s' created (v%s, mode=%s).", name, version, self._mode)
 
@@ -320,9 +321,32 @@ class Aegis:
     def with_verbose(self, verbose: bool = True) -> Self:
         """Enable or disable verbose debug logging."""
         self._verbose = verbose
-        if verbose:
-            logging.getLogger("aegis").setLevel(logging.DEBUG)
+        self._configure_logging(verbose)
         return self
+
+    def _configure_logging(self, verbose: bool) -> None:
+        for _mod in ("httpx", "httpcore", "urllib3", "langchain", "langchain_core", "langchain_groq", "openai"):
+            _l = logging.getLogger(_mod)
+            _l.setLevel(logging.WARNING)
+            _l.propagate = False
+
+        root_aegis = logging.getLogger("aegis")
+        root_aegis.propagate = False
+        
+        # Remove existing non-Null handlers
+        for h in list(root_aegis.handlers):
+            if not isinstance(h, logging.NullHandler):
+                root_aegis.removeHandler(h)
+
+        if verbose:
+            root_aegis.setLevel(logging.DEBUG)
+            handler = logging.StreamHandler()
+            handler.setFormatter(logging.Formatter("[AEGIS] %(levelname)s: %(message)s"))
+            root_aegis.addHandler(handler)
+        else:
+            root_aegis.setLevel(logging.WARNING)
+            if not any(isinstance(h, logging.NullHandler) for h in root_aegis.handlers):
+                root_aegis.addHandler(logging.NullHandler())
 
     def with_config(self, config: ConfigProvider) -> Self:
 
@@ -573,7 +597,13 @@ class Aegis:
             #       packages.control.events when self._event_bus is None.
             
             if self._execution_store is None:
-                if os.getenv("AEGIS_PROJECT_KEY"):
+                has_cloud_key = (
+                    os.getenv("AEGIS_PROJECT_KEY")
+                    or os.getenv("AEGIS_API_KEY")
+                    or os.getenv("AEGIS_BACKEND_KEY")
+                    or os.getenv("AEGIS_KEY")
+                )
+                if has_cloud_key:
                     from .observability.store import AegisCloudExecutionStore
                     self._execution_store = AegisCloudExecutionStore()
                 else:
@@ -679,7 +709,8 @@ class Aegis:
             runtime_version="1.0.0",
             project_name=kwargs.get('project_name', 'aegis-default'),
             environment=kwargs.get('environment', 'development'),
-            metadata=metadata
+            metadata=metadata,
+            state=self._session_state
         )
         
         # Execute the runtime
