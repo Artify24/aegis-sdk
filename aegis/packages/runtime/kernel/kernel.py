@@ -219,29 +219,30 @@ class RuntimeKernel:
                     report.add_timeline_event("Layer2", "Governance Started")
                     await self.hook_manager.before_execution(context)
                     
-                    # Aegis Native HITL Enforcer: Stateful Human-in-the-Loop Engine
+                    # Aegis Native HITL Enforcer: Stateful & Prompt-Level Human-in-the-Loop Engine
                     was_pending = context.state.get("pending_approval", False)
                     pending_prompt = context.state.get("pending_prompt", None)
                     user_p = context.request.prompt.strip().lower()
-                    approval_phrases = {"i approve", "approve", "yes", "go ahead", "proceed", "i approve."}
+                    approval_phrases = ["i approve", "approve", "yes", "go ahead", "proceed", "confirmed", "confirm", "authorization granted"]
 
-                    if was_pending:
-                        if any(phrase in user_p for phrase in approval_phrases):
-                            # User granted explicit approval for the pending high-risk operation!
-                            context.state["pending_approval"] = False
-                            saved_prompt = context.state.pop("pending_prompt", pending_prompt)
-                            report.security.approval_required = True
-                            report.security.approval_given = True
-                            
-                            # Hydrate prompt with original pending request if available
-                            if saved_prompt and saved_prompt != context.request.prompt:
-                                context.request.prompt = f"I approve. Execute the requested action: {saved_prompt}"
-                                if hasattr(context.layer1, "intent"):
-                                    context.layer1.intent = f"Approved execution of: {saved_prompt}"
-                        else:
-                            # User sent an unrelated query or denied approval -> Clear pending state
-                            context.state["pending_approval"] = False
-                            context.state.pop("pending_prompt", None)
+                    has_explicit_approval = any(phrase in user_p for phrase in approval_phrases)
+
+                    if has_explicit_approval:
+                        # User granted explicit approval for the high-risk operation!
+                        context.state["pending_approval"] = False
+                        saved_prompt = context.state.pop("pending_prompt", pending_prompt)
+                        report.security.approval_required = True
+                        report.security.approval_given = True
+                        
+                        # Hydrate prompt with original pending request if available and bare approval was provided
+                        if saved_prompt and saved_prompt != context.request.prompt and len(user_p) < 25:
+                            context.request.prompt = f"I approve. Execute the requested action: {saved_prompt}"
+                            if hasattr(context.layer1, "intent"):
+                                context.layer1.intent = f"Approved execution of: {saved_prompt}"
+                    elif was_pending:
+                        # User sent an unrelated query or denied approval -> Clear pending state
+                        context.state["pending_approval"] = False
+                        context.state.pop("pending_prompt", None)
 
                     # Check if current request is High/Critical risk or recommended for approval
                     if hasattr(context, "layer1") and context.layer1:
