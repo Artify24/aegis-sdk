@@ -69,6 +69,11 @@ class Layer1Report:
     allowed_tools: List[str] = field(default_factory=list)
     risk_level: str = "UNKNOWN"
     risk_score: float = 0.0
+    # MicroBrain model-driven heads (5-head models):
+    #   tool_scope   -> least-privilege tool category predicted for the request
+    #   content_class-> policy compliance class (SAFE / PII_LEAK / ...)
+    tool_scope: Optional[str] = None
+    content_class: Optional[str] = None
 
 
 # ── §3 Planner Report ──────────────────────────────────────────────────────

@@ -2,6 +2,12 @@ from dataclasses import dataclass, field
 from typing import Any
 from uuid import uuid4
 
+try:
+    from importlib.metadata import version as _pkg_version
+    SDK_VERSION = _pkg_version("aegis-security-sdk")
+except Exception:
+    SDK_VERSION = "0.5.19"
+
 from .models import AgentRequest
 
 
@@ -18,6 +24,18 @@ class Layer1Context:
     risk_score: float = 0.0
     risk_factors: list[str] = field(default_factory=list)
     execution_recommendation: str | None = None
+    
+    # Neuro-Symbolic MicroBrain & Runtime Governance metadata
+    session_id: str = field(default_factory=lambda: str(uuid4()))
+    microbrain_result: dict[str, Any] = field(default_factory=dict)
+    is_approved: bool = False
+    hitl_approved_action_id: str | None = None
+    hitl_approved_args_hash: str | None = None
+    session_killed: bool = False
+
+    # MicroBrain model-driven heads (5-head models)
+    tool_scope: str | None = None
+    content_class: str | None = None
 
     def get(self, key: str, default: Any = None) -> Any:
         return getattr(self, key, default)
@@ -55,10 +73,10 @@ class ExecutionContext:
     execution_id: str = field(default_factory=lambda: str(uuid4()))
     correlation_id: str = field(default_factory=lambda: str(uuid4()))
     started_at: float = field(default_factory=lambda: 0.0)
-    sdk_version: str = "1.0.0"
+    sdk_version: str = field(default_factory=lambda: SDK_VERSION)
     runtime_version: str = "1.0.0"
     project_name: str = "aegis-default"
     environment: str = "development"
     layer1: Layer1Context = field(default_factory=Layer1Context)
     state: dict[str, Any] = field(default_factory=dict)
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)

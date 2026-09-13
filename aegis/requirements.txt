@@ -22,3 +22,8 @@ huggingface_hub
 
 build
 pyarmor
+
+numpy 
+onnxruntime 
+transformers 
+tokenizers

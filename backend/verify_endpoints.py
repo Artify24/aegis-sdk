@@ -11,7 +11,6 @@ BASE = "http://localhost:8000"
 RESULTS = []
 TOKEN = None
 PROJECT_ID = None
-SESSION_ID = None
 POLICY_ID = None
 
 def req(method, path, data=None, auth=False):
@@ -100,11 +99,6 @@ test("GET /api/auth/verify-token", "GET", "/api/auth/verify-token", auth=True)
 # Logout
 test("POST /api/auth/logout", "POST", "/api/auth/logout")
 
-# Forgot password
-test("POST /api/auth/forgot-password", "POST", "/api/auth/forgot-password", {
-    "email": "verifytest@guardian.io"
-})
-
 # ============================================================
 # 4. Project Endpoints
 # ============================================================
@@ -126,30 +120,10 @@ if PROJECT_ID:
     test(f"GET /api/projects/{{id}}", "GET", f"/api/projects/{PROJECT_ID}", auth=True)
 
 # ============================================================
-# 5. Session Endpoints
+# 5. Executions Endpoints (sessions were removed in favor of executions)
 # ============================================================
-print("\n=== SESSIONS ===")
-status, body = test("GET /api/sessions", "GET", "/api/sessions", auth=True)
-
-# Check if /api/sessions/simulate exists
-if PROJECT_ID:
-    status, body = test("POST /api/sessions/simulate", "POST", "/api/sessions/simulate", {
-        "project_id": PROJECT_ID
-    }, auth=True, expect_status=201)
-    if status in (200, 201):
-        SESSION_ID = body.get("session_id") or body.get("id") or body.get("_id")
-        print(f"    Session ID: {SESSION_ID}")
-
-# If no session from simulate, grab one from listing
-if not SESSION_ID:
-    s2, b2 = req("GET", "/api/sessions", auth=True)
-    if s2 == 200 and isinstance(b2, list) and len(b2) > 0:
-        SESSION_ID = b2[0].get("_id") or b2[0].get("id")
-        print(f"    Grabbed existing session: {SESSION_ID}")
-
-if SESSION_ID:
-    test(f"GET /api/sessions/{{id}}", "GET", f"/api/sessions/{SESSION_ID}", auth=True)
-    test(f"GET /api/sessions/{{id}}/events", "GET", f"/api/sessions/{SESSION_ID}/events", auth=True)
+print("\n=== EXECUTIONS ===")
+test("GET /api/executions", "GET", "/api/executions", auth=True)
 
 # ============================================================
 # 6. Policy Endpoints
@@ -174,10 +148,10 @@ print("\n=== LOGS ===")
 test("GET /api/logs", "GET", "/api/logs", auth=True)
 
 # ============================================================
-# 8. Risk Events Endpoints
+# 8. Risk Endpoints
 # ============================================================
-print("\n=== RISK EVENTS ===")
-test("GET /api/risk-events", "GET", "/api/risk-events", auth=True)
+print("\n=== RISK ===")
+test("GET /api/risk", "GET", "/api/risk", auth=True)
 
 # ============================================================
 # 9. Analytics Endpoints (actual routes from analytics.py)
@@ -185,7 +159,7 @@ test("GET /api/risk-events", "GET", "/api/risk-events", auth=True)
 print("\n=== ANALYTICS ===")
 test("GET /api/analytics/kpis", "GET", "/api/analytics/kpis", auth=True)
 test("GET /api/analytics/charts", "GET", "/api/analytics/charts", auth=True)
-test("GET /api/analytics/provider-mix", "GET", "/api/analytics/provider-mix", auth=True)
+test("GET /api/analytics/tool-mix", "GET", "/api/analytics/tool-mix", auth=True)
 
 # ============================================================
 # SUMMARY

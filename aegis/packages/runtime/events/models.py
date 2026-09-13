@@ -105,3 +105,10 @@ class TimeoutOccurred(RuntimeEvent):
 class KillSwitchActivated(RuntimeEvent):
     source: str = ""
     reason: str = ""
+
+@dataclass
+class SecurityAlertEvent(RuntimeEvent):
+    alert_type: str = ""
+    severity: str = "HIGH"
+    details: Dict[str, Any] = field(default_factory=dict)
+

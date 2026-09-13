@@ -162,6 +162,8 @@ class NormalizedExecutionResult:
     success: bool
     output: str
     metadata: ExecutionMetadata | None = None
+    truncated: bool = False
+
 
 
 @dataclass(slots=True)

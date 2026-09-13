@@ -4,10 +4,12 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/auth-context";
+import { useLiveExecutions, FeedStatus } from "@/hooks/use-live-executions";
 import { motion, AnimatePresence } from "motion/react";
 import { 
   Search, Terminal, Activity, ShieldAlert, CheckCircle2, XCircle, Clock, 
-  ChevronRight, ArrowRight, Layers, FileJson, Filter, SlidersHorizontal, AlertCircle
+  ChevronRight, ArrowRight, Layers, FileJson, Filter, SlidersHorizontal, AlertCircle,
+  Radio
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -95,12 +97,25 @@ export default function RequestsPage() {
         total: data.meta?.total || 0
       };
     },
-    enabled: !!selectedProjectId
+    enabled: !!selectedProjectId,
+    // Fallback polling keeps the explorer fresh even when the live
+    // WebSocket feed is unavailable (e.g. serverless deployments).
+    refetchInterval: 5000,
   });
 
   const requests = data?.data || [];
   const total = data?.total || 0;
   const totalPages = Math.ceil(total / limit);
+
+  const { status: feedStatus } = useLiveExecutions(selectedProjectId);
+
+  const liveBadges: Record<FeedStatus, { label: string; cls: string; dot: string }> = {
+    connecting: { label: "Connecting", cls: "text-slate-400 border-slate-700 bg-slate-800/40", dot: "bg-slate-400" },
+    live: { label: "Live", cls: "text-emerald-400 border-emerald-500/30 bg-emerald-500/10", dot: "bg-emerald-400 animate-pulse" },
+    polling: { label: "Polling", cls: "text-sky-400 border-sky-500/30 bg-sky-500/10", dot: "bg-sky-400 animate-pulse" },
+    offline: { label: "Offline", cls: "text-red-400 border-red-500/30 bg-red-500/10", dot: "bg-red-400" },
+  };
+  const badge = liveBadges[feedStatus] ?? liveBadges.offline;
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 pb-20">
@@ -112,6 +127,19 @@ export default function RequestsPage() {
           </h1>
           <p className="text-slate-400">Inspect and debug AI executions across your infrastructure.</p>
         </div>
+        {selectedProjectId && (
+          <span
+            title="Realtime feed status"
+            className={cn(
+              "px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 border",
+              badge.cls
+            )}
+          >
+            <Radio className="w-3.5 h-3.5" />
+            <span className={cn("w-1.5 h-1.5 rounded-full", badge.dot)} />
+            {badge.label}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4">

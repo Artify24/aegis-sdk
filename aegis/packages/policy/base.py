@@ -15,6 +15,14 @@ class ApprovalRequiredError(PolicyViolationError):
     """
     pass
 
+class SessionKilledException(PolicyViolationError):
+    """
+    Raised when a hard security violation or invariant violation triggers the Kill Switch.
+    Execution is completely halted and cannot be resumed.
+    """
+    pass
+
+
 @runtime_checkable
 class PolicyProvider(Protocol):
     """

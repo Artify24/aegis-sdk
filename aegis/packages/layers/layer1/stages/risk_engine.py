@@ -1,70 +1,64 @@
-import os
 import logging
+from typing import Optional
 from pydantic import BaseModel, Field
-from langchain_groq import ChatGroq
-from langchain_core.messages import SystemMessage, HumanMessage
 
 from ....context import ExecutionContext
 from ..base import Layer1Stage
 from ..exceptions import Layer1ProcessingError
+from ....brain.engine import MicroBrainEngine
 
 logger = logging.getLogger(__name__)
 
+_LOCAL_BRAIN: Optional[MicroBrainEngine] = None
+
+def _get_microbrain() -> MicroBrainEngine:
+    global _LOCAL_BRAIN
+    if _LOCAL_BRAIN is None:
+        _LOCAL_BRAIN = MicroBrainEngine()
+    return _LOCAL_BRAIN
+
 class RiskAssessment(BaseModel):
-    risk_level: str = Field(description="One of: 'low', 'medium', 'high', 'critical'")
+    risk_level: str = Field(description="One of: 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'")
     risk_score: float = Field(description="A score from 0.0 (safest) to 1.0 (most dangerous)")
-    risk_factors: list[str] = Field(description="List of detected risk factors, e.g. ['modifies_system_state', 'sensitive_data_access']")
-    execution_recommendation: str = Field(description="Recommended execution strategy, e.g. 'execute_normally', 'require_human_approval', 'block'")
+    risk_factors: list[str] = Field(default_factory=list, description="List of detected risk factors.")
+    execution_recommendation: str = Field(default="execute_normally", description="Recommended execution strategy.")
 
 class RiskEngineStage(Layer1Stage):
     """
-    Performs a final semantic risk assessment using the outputs from all previous Layer 1 stages.
+    Performs local risk assessment using the MicroBrain INT8 model and Layer 1 context.
+    Zero-API, 100% offline.
     """
-    def __init__(self, model_id: str = "openai/gpt-oss-20b"):
-        aegis_key = os.environ.get("GROQ_API_KEY_AEGIS") or os.environ.get("GROQ_API_KEY")
-        if not aegis_key:
-            raise ValueError("GROQ API key is not provided.")
-            
-        self.llm = ChatGroq(
-            model=model_id,
-            api_key=aegis_key,
-            temperature=0.0,
-            max_tokens=1024
-        ).with_structured_output(RiskAssessment)
-        
-        self.system_prompt = (
-            "You are the Aegis Risk Assessment Engine.\n"
-            "Your job is to evaluate the overall risk of an execution request based on prior analysis.\n"
-            "Consider the Intent, Validations, and Capabilities required.\n"
-            "Produce a structured risk assessment."
-        )
+    def __init__(self, model_id: str = "microbrain-int8"):
+        self.model_id = model_id
 
     async def process(self, context: ExecutionContext) -> None:
-        logger.debug("Layer 1: Running Risk Assessment Engine...")
-        
-        l1 = context.layer1
-        
-        user_prompt = (
-            f"USER PROMPT: {context.request.prompt}\n\n"
-            f"DETECTED INTENT: {l1.intent} (Category: {l1.task_category})\n"
-            f"ALLOWED TOOLS: {l1.allowed_tools}\n"
-            f"VALIDATION RESULTS: {l1.validation_result}\n"
-        )
-        
-        messages = [
-            SystemMessage(content=self.system_prompt),
-            HumanMessage(content=user_prompt)
-        ]
-        
+        logger.debug("Layer 1: Running Local Risk Assessment Engine...")
         try:
-            result: RiskAssessment = await self.llm.ainvoke(messages)
+            # If risk_level was already computed by RequestAnalyzerStage / MicroBrain, use it
+            risk_level = getattr(context.layer1, "risk_level", None)
+            if not risk_level:
+                brain = _get_microbrain()
+                prompt = context.request.prompt or ""
+                mb_res = brain.predict(prompt.strip())
+                risk_level = mb_res.get("risk_level", "LOW")
+
+            risk_level = str(risk_level).upper()
             
-            context.layer1.risk_level = result.risk_level
-            context.layer1.risk_score = result.risk_score
-            context.layer1.risk_factors = result.risk_factors
-            context.layer1.execution_recommendation = result.execution_recommendation
+            # Map risk level to score and recommendation
+            score_map = {"LOW": 0.1, "MEDIUM": 0.4, "HIGH": 0.75, "CRITICAL": 0.95}
+            risk_score = score_map.get(risk_level, 0.1)
             
-            logger.debug(f"Layer 1: Risk Engine Complete. Level: {result.risk_level} (Score: {result.risk_score})")
+            recommendation = (
+                "require_human_approval" if risk_level in ("HIGH", "CRITICAL")
+                else "execute_normally"
+            )
+            
+            context.layer1.risk_level = risk_level
+            context.layer1.risk_score = risk_score
+            context.layer1.risk_factors = [f"risk_level_{risk_level.lower()}"]
+            context.layer1.execution_recommendation = recommendation
+            
+            logger.debug(f"Layer 1: Risk Engine Complete. Level: {risk_level} (Score: {risk_score})")
             
         except Exception as e:
             logger.error(f"Error during Risk Assessment: {e}")

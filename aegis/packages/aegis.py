@@ -44,9 +44,13 @@ import os
 from typing import (
     Any,
     Protocol,
-    Self,
     runtime_checkable,
 )
+
+try:  # typing.Self is 3.11+; typing_extensions backports it for 3.10
+    from typing import Self
+except ImportError:  # pragma: no cover
+    from typing_extensions import Self
 from .context import ExecutionContext
 from .models import AgentRequest
 import uuid
@@ -271,6 +275,11 @@ class Aegis:
         self._framework_runtime: Any | None = None
         self._session_state: dict[str, Any] = {}
 
+        # Session budget limits (set via .with_budget)
+        self._budget_max_tool_calls: int | None = None
+        self._budget_max_total_tokens: int | None = None
+        self._budget_max_executions: int | None = None
+
         logger.debug("Aegis instance '%s' created (v%s, mode=%s).", name, version, self._mode)
 
 
@@ -482,11 +491,10 @@ class Aegis:
         # Register custom policies
         self._policies.extend(custom_policies)
         
-        # Bundle all string policies into a single NaturalLanguagePolicy to save LLM calls
+        # Register all string policies with NaturalLanguagePolicy (each rule compiled individually)
         if str_policies:
             from .policy.nl_policy import NaturalLanguagePolicy
-            combined_rules = "\n".join([f"- {rule}" for rule in str_policies])
-            self._policies.append(NaturalLanguagePolicy(rule=combined_rules))
+            self._policies.append(NaturalLanguagePolicy(rule=str_policies))
 
         logger.debug("Policy registered (total: %d).", len(self._policies))
         return self
@@ -551,6 +559,42 @@ class Aegis:
         logger.debug("Execution store registered.")
         return self
 
+    def with_budget(
+        self,
+        max_tool_calls: int | None = None,
+        max_total_tokens: int | None = None,
+        max_executions: int | None = None,
+    ) -> Self:
+        """Enforce per-session resource budgets.
+
+        Sessions are keyed by correlation id, so multi-turn conversations share
+        one budget. When a limit is exceeded, further tool calls/executions are
+        denied (fail-closed) and the kill switch fires with source ``Budget``.
+
+        Parameters
+        ----------
+        max_tool_calls:
+            Maximum tool invocations per session. ``None`` disables the check.
+        max_total_tokens:
+            Maximum cumulative planner tokens per session.
+        max_executions:
+            Maximum ``run()`` invocations per session.
+
+        Returns
+        -------
+        Self
+            The same ``Aegis`` instance, for method chaining.
+        """
+        self._assert_state(AegisState.CREATED, "with_budget")
+        self._budget_max_tool_calls = max_tool_calls
+        self._budget_max_total_tokens = max_total_tokens
+        self._budget_max_executions = max_executions
+        logger.debug(
+            "Budget registered (tool_calls=%s, tokens=%s, executions=%s).",
+            max_tool_calls, max_total_tokens, max_executions,
+        )
+        return self
+
     # ------------------------------------------------------------------ #
     # Lifecycle methods
     # ------------------------------------------------------------------ #
@@ -612,6 +656,20 @@ class Aegis:
 
             # --- Step 3: wire subsystems together ------------------------
             from .runtime.factory import RuntimeFactory
+            from .runtime.managers.budget import BudgetLimits
+
+            budget_limits = None
+            if any(v is not None for v in (
+                self._budget_max_tool_calls,
+                self._budget_max_total_tokens,
+                self._budget_max_executions,
+            )):
+                budget_limits = BudgetLimits(
+                    max_tool_calls=self._budget_max_tool_calls,
+                    max_total_tokens=self._budget_max_total_tokens,
+                    max_executions=self._budget_max_executions,
+                )
+
             self._runtime = RuntimeFactory.build(
                 provider=self._provider,
                 tools=self._tools,
@@ -620,7 +678,8 @@ class Aegis:
                 system_prompt=self._system_prompt,
                 execution_store=self._execution_store,
                 adapter_name=self._adapter_name,
-                framework_runtime=self._framework_runtime
+                framework_runtime=self._framework_runtime,
+                budget_limits=budget_limits,
             )
 
             self._transition_to(AegisState.INITIALIZED)
@@ -661,42 +720,32 @@ class Aegis:
         return self
 
     async def run(self, prompt: str, allowed_tools: list[str] | None = None, **kwargs: Any) -> Any:
-        """Submit a prompt to the agent and return the result.
+        """Submit a prompt to the agent and return the result."""
+        # H6 Fix: Type-safe input validation
+        if not isinstance(prompt, str):
+            raise TypeError(f"prompt must be a string, got {type(prompt).__name__}")
+        if not prompt or not prompt.strip():
+            raise ValueError("prompt must be a non-empty string")
 
-        This is the primary method that SDK consumers call after the
-        agent has been started.
-
-        Parameters
-        ----------
-        prompt:
-            The natural-language instruction or query.
-        allowed_tools:
-            Optional list of tool names to restrict tool execution for this specific call.
-        **kwargs:
-            Additional execution parameters forwarded to the runtime
-            (e.g. ``temperature``, ``max_tokens``, ``stream``).
-
-        Returns
-        -------
-        Any
-            The structured result from the runtime execution pipeline.
-
-        Raises
-        ------
-        AegisStateError
-            If the agent is not in ``RUNNING`` state.
-        NotImplementedError
-            Until the runtime pipeline is implemented.
-        """
         self._assert_state(AegisState.RUNNING, "run")
 
         # Create execution context
         import time
         execution_id = kwargs.get('execution_id', str(uuid.uuid4()))
-        correlation_id = kwargs.get('correlation_id', str(uuid.uuid4()))
+        # Stable session identity: correlation_id defaults to a per-instance
+        # session id so multi-turn runs share graph memory (LangGraph thread)
+        # and session budgets. Explicit kwargs always win.
+        correlation_id = kwargs.get('correlation_id')
+        if not correlation_id:
+            correlation_id = self._session_state.get("session_correlation_id")
+            if not correlation_id:
+                correlation_id = str(uuid.uuid4())
+                self._session_state["session_correlation_id"] = correlation_id
         request = AgentRequest(prompt=prompt, stream=kwargs.get('stream', False))
 
         metadata = dict(kwargs.get('metadata', {}))
+        if 'is_approved' in kwargs:
+            metadata['is_approved'] = kwargs['is_approved']
         if allowed_tools is not None:
             metadata['allowed_tools'] = allowed_tools
         
@@ -713,11 +762,41 @@ class Aegis:
             state=self._session_state
         )
         
-        # Execute the runtime
-        result = await self._runtime.execute(context)
-        
-        # TODO: Publish "aegis.run.completed" event.
-        return result
+        try:
+            # Execute the runtime
+            result = await self._runtime.execute(context)
+            return result
+        except Exception as e:
+            # H1 Fix: In 'monitoring' mode, security violations are logged as
+            # alerts rather than crashing. This spans ALL enforcement layers:
+            # Layer 2 policy/governance (PolicyViolationError), HITL parking
+            # (ApprovalRequiredError), Layer 1 threat filter
+            # (PromptValidationError) and Layer 3 memory guard
+            # (MemoryValidationError). The kill switch stays fatal.
+            from .policy.base import (
+                PolicyViolationError,
+                ApprovalRequiredError,
+                SessionKilledException,
+            )
+            from .layers.layer1.exceptions import PromptValidationError, MemoryValidationError
+
+            if self._mode == "monitoring" and not isinstance(e, SessionKilledException):
+                if isinstance(e, (PolicyViolationError, ApprovalRequiredError,
+                                  PromptValidationError, MemoryValidationError)):
+                    logger.warning(
+                        "[Monitoring Mode Alert] %s observed (NOT blocked): %s",
+                        type(e).__name__, e,
+                    )
+                    return {
+                        "status": "monitoring_alert",
+                        "mode": "monitoring",
+                        "violation_type": type(e).__name__,
+                        "violation": str(e),
+                        "prompt": prompt,
+                        "output": f"[MONITORING] {type(e).__name__} observed — logged, not blocked: {e}",
+                    }
+            raise
+
 
     async def shutdown(self) -> None:
         """Gracefully stop the agent and release all resources.
@@ -782,9 +861,107 @@ class Aegis:
     # Introspection helpers
     # ------------------------------------------------------------------ #
 
+    def register_tool(self, tool: Any, category: str | None = None,
+                      name: str | None = None, description: str | None = None) -> Self:
+        """Register a tool dynamically — at build time OR while running.
+
+        Unlike :meth:`with_tools` (builder-only), this works in every healthy
+        lifecycle state (CREATED / INITIALIZED / RUNNING). When the runtime is
+        already up, the tool is hot-plugged into Layer 1's CapabilityMatcher,
+        the LLM bindings, and the executor graph without a restart.
+
+        Parameters
+        ----------
+        tool:
+            An object satisfying the :class:`ToolProvider` protocol — a
+            LangChain ``@tool``, a plain function (identity taken from
+            ``__name__``/``__doc__``), or any object with
+            ``.name``/``.description``.
+        category:
+            Optional MicroBrain tool scope pin: ``EMAIL``, ``DATABASE``,
+            ``FILE``, ``WEB``, ``CODE``, ``FINANCE`` or ``SYSTEM``. Advanced
+            control only — selection is description-driven by default.
+            Explicit categories never overwrite developer metadata.
+        name:
+            Override the registered tool name. This is what prompts match
+            against and what Layer-1 allowlists contain.
+        description:
+            Override the tool description. **This drives semantic matching**:
+            describe what the tool does in the words users will use, e.g.
+            ``register_tool(fn, name="search_db",
+            description="this searches the customer database")`` so that
+            *"search the db"* binds exactly this tool.
+
+        Returns
+        -------
+        Self
+            The same ``Aegis`` instance, for chaining.
+        """
+        if self._state is AegisState.ERRORED:
+            raise AegisStateError("Cannot call 'register_tool()' in state 'errored'.")
+
+        # Explicit identity overrides (plain-callable friendly).
+        clean_name = (name or "").strip()
+        clean_desc = (description or "").strip()
+        if clean_name:
+            try:
+                setattr(tool, "__name__", clean_name)
+            except Exception:
+                pass
+            try:
+                setattr(tool, "name", clean_name)
+            except Exception:
+                pass
+        if clean_desc:
+            try:
+                setattr(tool, "__doc__", clean_desc)
+            except Exception:
+                pass
+            try:
+                setattr(tool, "description", clean_desc)
+            except Exception:
+                pass
+
+        from .brain.capability_matcher import apply_tool_category
+        apply_tool_category(tool, category)
+
+        existing = {getattr(t, "name", getattr(t, "__name__", None)) for t in self._tools}
+        tool_name = getattr(tool, "name", getattr(tool, "__name__", None))
+        if tool_name not in existing:
+            self._tools.append(tool)
+
+        if self._runtime is not None and hasattr(self._runtime, "register_tool"):
+            self._runtime.register_tool(tool, category=category)
+
+        logger.info("Tool '%s' registered (category=%s, state=%s).",
+                    tool_name or "unknown", category or "auto", self._state.value)
+        return self
+
+    def unregister_tool(self, tool_name: str) -> Self:
+        """Remove a previously registered tool by name, at any lifecycle stage."""
+        if self._state is AegisState.ERRORED:
+            raise AegisStateError("Cannot call 'unregister_tool()' in state 'errored'.")
+
+        before = len(self._tools)
+        self._tools = [
+            t for t in self._tools
+            if getattr(t, "name", getattr(t, "__name__", None)) != tool_name
+        ]
+        removed = len(self._tools) < before
+
+        if self._runtime is not None and hasattr(self._runtime, "unregister_tool"):
+            removed = self._runtime.unregister_tool(tool_name) or removed
+
+        if not removed:
+            logger.warning("unregister_tool('%s'): no such tool.", tool_name)
+        return self
+
     def get_registered_tools(self) -> list[str]:
         """Return the names of all registered tools."""
-        return [t.name for t in self._tools]
+        return [
+            getattr(t, "name", getattr(t, "__name__", str(t)))
+            for t in self._tools
+        ]
 
     def get_registered_policies(self) -> int:
         """Return the count of registered policies."""
@@ -841,23 +1018,43 @@ class Aegis:
 
 
 def protect(
-    agent: Any,
-    mode: str = "monitoring",
+    agent: Any = None,
+    mode: str = "enforce",
+    policy: Any = None,
     verbose: bool = False,
     name: str = "protected-agent",
     **kwargs: Any
 ) -> Any:
     """
-    1-Line Drop-In Wrapper for Beta Partners.
-    Wraps an existing LangGraph app, CrewAI crew, or custom agent with Aegis security.
-
-    Usage:
-        protected_app = aegis.protect(app, mode="monitoring")
+    1-Line Drop-In Wrapper & Decorator for Agents.
+    Supports both functional wrapping:
+        protected_app = aegis.protect(app, mode="enforce")
+    And decorator usage:
+        @aegis.protect(policy=["No PII leaks"])
+        def my_agent(prompt: str): ...
     """
+    # 1. Handle Decorator usage: @protect(policy=...)
+    if agent is None or isinstance(agent, (str, list)):
+        actual_policy = agent if isinstance(agent, (str, list)) else policy
+        def decorator(target_callable_or_agent: Any):
+            return protect(
+                agent=target_callable_or_agent,
+                mode=mode,
+                policy=actual_policy,
+                verbose=verbose,
+                name=name,
+                **kwargs
+            )
+        return decorator
+
+    # 2. Handle Aegis instance
     if isinstance(agent, Aegis):
-        return agent.with_mode(mode).with_verbose(verbose)
+        instance = agent.with_mode(mode).with_verbose(verbose)
+        if policy:
+            instance = instance.with_policy(policy)
+        return instance
     
-    # Check if agent is a LangGraph compiled graph or callable
+    # 3. Handle LangGraph or Callable framework
     if hasattr(agent, "nodes") or hasattr(agent, "get_graph"):
         try:
             from .adapters.langgraph import wrap_graph
@@ -865,6 +1062,9 @@ def protect(
         except Exception as e:
             logger.debug(f"LangGraph wrapper attempt: {e}")
 
-    # Default Aegis instance wrapper
+    # 4. Default Aegis generic wrapper
     aegis_instance = Aegis(name=name, mode=mode, verbose=verbose, **kwargs)
+    if policy:
+        aegis_instance.with_policy(policy)
     return aegis_instance.with_adapter("generic", agent)
+

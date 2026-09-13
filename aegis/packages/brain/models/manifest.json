@@ -1,0 +1,93 @@
+{
+  "files": {
+    "calibration.json": {
+      "sha256": "3a61cb84f59dc7a13c04b2b52f18b3164fd42743499a13d7dcb32c60050fc067",
+      "size": 193
+    },
+    "judge_nli_tokenizer_v2/special_tokens_map.json": {
+      "sha256": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
+      "size": 695
+    },
+    "judge_nli_tokenizer_v2/tokenizer.json": {
+      "sha256": "96fbaef82fcdd8c491e7079d25ab54e060d9fc1ae4ed4710809c6803fd426339",
+      "size": 711661
+    },
+    "judge_nli_tokenizer_v2/tokenizer_config.json": {
+      "sha256": "7b082b48a08a0b5c5939d99472e33addce3d96202155e33f7928cecd171186a0",
+      "size": 1272
+    },
+    "judge_nli_tokenizer_v2/vocab.txt": {
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+      "size": 231508
+    },
+    "judge_nli_v2_int8.onnx": {
+      "sha256": "3bf887c58147cb07d7b22811ed8da7d0712a08b48fa502686e2c5e0a5bf6ffa6",
+      "size": 23073731
+    },
+    "labels.json": {
+      "sha256": "536df441786bf6da4244bdc6e0d234b434fc9a38578dce769cbbd0edb6fcb0cf",
+      "size": 758
+    },
+    "manifest.json": {
+      "sha256": "50f1f9223b877a7ce0461b0bbe75f4eb1f622c8388e94e3d856fbbc2ee6213d0",
+      "size": 3488
+    },
+    "microbrain_int8.onnx": {
+      "sha256": "67634687c2e409e71882ae3cef8e9bedc99a6caf166d0c061be2482343453261",
+      "size": 33876239
+    },
+    "microbrain_tokenizer/special_tokens_map.json": {
+      "sha256": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
+      "size": 695
+    },
+    "microbrain_tokenizer/tokenizer.json": {
+      "sha256": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+      "size": 711661
+    },
+    "microbrain_tokenizer/tokenizer_config.json": {
+      "sha256": "649e41f8cf1cb1b67acc193795ccaef07bcaa3c4e0fc7d286ba8255fab79cffa",
+      "size": 443
+    },
+    "microbrain_tokenizer/vocab.txt": {
+      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+      "size": 231508
+    },
+    "policy_nli_int8.onnx": {
+      "sha256": "e3108a79d3cfaaed6415eeb2d56dd524eecc40b019bb78dae8d774d85ffff2d0",
+      "size": 87222219
+    },
+    "policy_nli_tokenizer/added_tokens.json": {
+      "sha256": "dc046d04c9b0ada7ae6f1dc89c465801799acdf0c9a6aab8c15a1b2d5ca4e91f",
+      "size": 23
+    },
+    "policy_nli_tokenizer/special_tokens_map.json": {
+      "sha256": "b2f1b2f15f29a6b6d9d6ea4eca1675d2c231a71477f151d48f79cc83a625ba21",
+      "size": 970
+    },
+    "policy_nli_tokenizer/spm.model": {
+      "sha256": "c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd",
+      "size": 2464616
+    },
+    "policy_nli_tokenizer/tokenizer.json": {
+      "sha256": "99fbb6e49549208b830616d6cad6b6ae99a16f48b34c9ceb8b24a940e0f01a8e",
+      "size": 8649129
+    },
+    "policy_nli_tokenizer/tokenizer_config.json": {
+      "sha256": "f88a516b0d225e564f8689068875d273684c6955d5f4869160a191c396745e5e",
+      "size": 1287
+    },
+    "router_embed_int8.onnx": {
+      "sha256": "f78a3e8f481c5afe18acf8b1315eca0957531e2489f5ffbec6646b6b4a47c56a",
+      "size": 33852324
+    },
+    "router_tokenizer/tokenizer.json": {
+      "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "size": 711396
+    },
+    "router_tokenizer/tokenizer_config.json": {
+      "sha256": "649e41f8cf1cb1b67acc193795ccaef07bcaa3c4e0fc7d286ba8255fab79cffa",
+      "size": 443
+    }
+  },
+  "version": "1.0.3"
+}

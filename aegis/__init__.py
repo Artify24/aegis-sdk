@@ -7,9 +7,17 @@ warnings.filterwarnings("ignore", category=UserWarning, module="langgraph")
 warnings.filterwarnings("ignore", message=".*The 'config' parameter should be typed.*")
 try:
     from dotenv import load_dotenv
-    load_dotenv(override=False)
+    _here = os.path.dirname(__file__)
+    for _env_path in (
+        os.path.join(os.getcwd(), ".env"),
+        os.path.join(_here, ".env"),
+        os.path.join(_here, "..", ".env"),
+    ):
+        if os.path.isfile(_env_path):
+            load_dotenv(_env_path, override=False)
 except ImportError:
     pass
+
 
 from .packages.internal.env_vault import hydrate_environment
 
@@ -38,6 +46,7 @@ from .packages.providers import (
     AnthropicProvider,
     GeminiProvider,
     HuggingFaceProvider,
+    LocalSecurityGatewayProvider,
 )
 
 __all__ = [
@@ -57,7 +66,9 @@ __all__ = [
     "AnthropicProvider",
     "GeminiProvider",
     "HuggingFaceProvider",
+    "LocalSecurityGatewayProvider",
 ]
+
 
 
 

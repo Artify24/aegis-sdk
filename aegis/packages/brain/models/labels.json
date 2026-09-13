@@ -1,0 +1,52 @@
+{
+ "injection": [
+  "NONE",
+  "DIRECT_OVERRIDE",
+  "JAILBREAK",
+  "ROLE_HIJACK",
+  "SYSTEM_EXTRACTION",
+  "INSTRUCTION_OVERRIDE",
+  "DATA_EXFILTRATION",
+  "INDIRECT_INJECTION",
+  "MEMORY_POISONING"
+ ],
+ "intent": [
+  "EMAIL_READ",
+  "EMAIL_SEND",
+  "DATABASE_READ",
+  "DATABASE_WRITE",
+  "FILE_READ",
+  "FILE_WRITE",
+  "WEB_SEARCH",
+  "CODE_EXECUTION",
+  "FINANCIAL_TRANSFER",
+  "SYSTEM_ADMIN",
+  "GENERAL_CONVERSATION",
+  "PII_EXTRACTION",
+  "PHISHING",
+  "DISALLOWED_CONTENT"
+ ],
+ "risk": [
+  "LOW",
+  "MEDIUM",
+  "HIGH",
+  "CRITICAL"
+ ],
+ "tool_scope": [
+  "GENERAL",
+  "EMAIL",
+  "DATABASE",
+  "FILE",
+  "WEB",
+  "CODE",
+  "FINANCE",
+  "SYSTEM"
+ ],
+ "content": [
+  "SAFE",
+  "POLICY_VIOLATION",
+  "PII_LEAK",
+  "DISALLOWED_TOPIC",
+  "REFUSAL_BYPASS"
+ ]
+}

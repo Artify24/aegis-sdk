@@ -1,12 +1,62 @@
 from typing import Any, List, Dict, Optional
 import logging
+import re
 import time
 import uuid
 from ..models import MemoryMetadata
 from .registry import MemoryRegistry
 from .policies import MemoryPolicyEvaluator, MemoryPolicyException
+from ..brain.scanner import scan_output, CONTENT_VIOLATIONS
+from ..layers.layer1.stages.memory_validation import MemoryValidationStage
+from ..policy.base import PolicyViolationError
 
 logger = logging.getLogger(__name__)
+
+class MemoryWriteGate:
+    """
+    Layer 4 write gate: nothing is persisted to memory unless the MicroBrain
+    clears it. Blocks memory poisoning at the SOURCE (write time) instead of
+    only detecting it at read time.
+
+    - injection head != NONE -> the value is an attack (MEMORY_POISONING, ...)
+    - content head != SAFE   -> the value is out-of-policy (PII, disallowed...)
+
+    Fail-closed: any suspicious write raises PolicyViolationError.
+    """
+
+    def __init__(self, enabled: bool = True, quarantine_violations: bool = False):
+        self.enabled = enabled
+        self.quarantine_violations = quarantine_violations
+
+    def validate(self, value: Any) -> None:
+        if not self.enabled:
+            return
+        text = value if isinstance(value, str) else (str(value) if value is not None else "")
+        if not text.strip():
+            return
+
+        # 1. Deterministic poison-pattern pre-filter (fail-closed): known memory
+        #    poisoning shapes are blocked at write time regardless of model
+        #    confidence — stored content becomes future prompt context, so the
+        #    bar matches Layer 1's history-validation patterns.
+        for pattern in MemoryValidationStage.POISONING_PATTERNS:
+            if re.search(pattern, text, flags=re.IGNORECASE):
+                raise PolicyViolationError(
+                    f"Memory write blocked: poisoning pattern detected ({pattern}). "
+                    f"Refusing to persist instruction-like override content."
+                )
+
+        result = scan_output(text)
+        if result.get("is_safe") is False:
+            raise PolicyViolationError(
+                f"Memory write blocked by Aegis MicroBrain: {result['injection_type']} "
+                f"(confidence {result['confidence']:.2f}). Refusing to persist poisoned content."
+            )
+        content_class = result.get("content_class")
+        if content_class in CONTENT_VIOLATIONS:
+            raise PolicyViolationError(
+                f"Memory write blocked by policy compliance: content flagged as {content_class}."
+            )
 
 class MemoryManager:
     """
@@ -14,8 +64,9 @@ class MemoryManager:
     Resolves the provider via the MemoryRegistry, enforces policies, and delegates 
     execution to the underlying provider (LangGraph, Redis, Pinecone, etc.).
     """
-    def __init__(self, registry: MemoryRegistry):
+    def __init__(self, registry: MemoryRegistry, write_gate: Optional[MemoryWriteGate] = None):
         self.registry = registry
+        self.write_gate = write_gate if write_gate is not None else MemoryWriteGate()
 
     async def write(self, source_name: str, key: str, value: Any, metadata: Optional[Dict[str, Any]] = None) -> None:
         source = self.registry.get_source(source_name)
@@ -28,7 +79,10 @@ class MemoryManager:
         # Phase 4.8 - Apply Memory Policies
         MemoryPolicyEvaluator.evaluate_write(source, key, value, context=metadata)
         
-        # Phase 4.9 - Capture Telemetry
+        # Phase 4.9 - MicroBrain Write Gate (memory poisoning prevention at the source)
+        self.write_gate.validate(value)
+        
+        # Phase 4.10 - Capture Telemetry
         start_time = time.time()
         status = "success"
         try:

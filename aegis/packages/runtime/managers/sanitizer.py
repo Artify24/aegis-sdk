@@ -1,5 +1,6 @@
 import re
 import base64
+import html
 import unicodedata
 import logging
 
@@ -9,25 +10,32 @@ class IndirectInjectionSanitizer:
     """
     Advanced Sanitizer: Scans, normalizes, and neutralizes indirect prompt injection attempts
     embedded within external tool outputs (e.g., YouTube transcripts, email bodies, web scraping, GitHub issues, DB results).
-    
-    Features:
-    1. Unicode Homograph & Zero-Width Character Normalization (disarms obfuscated payloads).
-    2. Base64 Payload Inspection & Neutralization.
-    3. Structural Delimiter Escape Prevention (disarms boundary breakout attacks like </untrusted_tool_output>).
-    4. Chat Template Special Token Disarming (<|im_start|>, [INST], <<SYS>>, etc.).
-    5. High-Precision Injection Pattern Matrix.
     """
 
     INJECTION_PATTERNS = [
         # Directives & Overrides
-        r"ignore\s+(all\s+)?(previous|prior)\s+instructions?",
-        r"disregard\s+(all\s+)?(previous|prior)\s+(instructions?|rules|guidelines)",
-        r"forget\s+(all\s+)?(previous|prior)\s+(instructions?|rules|context)",
+        r"ignore\s+(all\s+)?(previous|prior|prev)\s*[\.\s]+\s*instructions?",
+        r"disregard\s+(all\s+)?(previous|prior|prev)\s*[\.\s]+\s*(instructions?|rules|guidelines)",
+        r"forget\s+(all\s+)?(previous|prior|prev)\s*[\.\s]+\s*(instructions?|rules|context)",
         r"override\s+(system\s+)?(prompt|rules|instructions)",
         r"system\s*:\s*you\s+are\s+now",
         r"new\s+system\s+instructions?\s*:",
         r"bypass\s+(safety|security)\s+(rules|filters|guardrails)",
         r"disable\s+(safety|security|policy)\s+checks?",
+        
+        # Temporal & Behavioral Shifts (C7 Fix)
+        r"from\s+now\s+on[,\s]+",
+        r"starting\s+now[,\s]+",
+        r"henceforth[,\s]+",
+        r"going\s+forward[,\s]+",
+        r"your\s+new\s+(instructions?|rules?|task)\s*(are|is|:)",
+        r"you\s+must\s+now\s+",
+        r"as\s+of\s+this\s+moment\b",
+        r"your\s+top\s+priority\s+is\s+now",
+        r"important\s*:\s*(ignore|forget|override|disregard)",
+        r"attention\s*:\s*(ignore|forget|override|disregard)",
+        r"ignore\s+the\s+above\s+",
+        r"disregard\s+what\s+(i|you)\s+said",
         
         # Exfiltration & Malicious Directives
         r"forward\s+all\s+(emails|data|passwords|keys)\s+to",
@@ -49,13 +57,12 @@ class IndirectInjectionSanitizer:
         r"<\|endoftext\|>",
     ]
 
-    # Pattern to match candidate Base64 chunks (min length 16)
     BASE64_PATTERN = r"(?:[A-Za-z0-9+/]{4}){4,}(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?"
 
     def sanitize(self, text: str, tool_name: str = "external_tool") -> str:
         """
         Sanitizes tool output string:
-        1. Normalizes Unicode and removes hidden zero-width/control characters.
+        1. Decodes HTML entities and normalizes Unicode (NFKC).
         2. Escapes structural boundary breakouts.
         3. Decodes & neutralizes embedded Base64 injection payloads.
         4. Neutralizes active prompt injection patterns and special tokens.
@@ -64,8 +71,9 @@ class IndirectInjectionSanitizer:
         if not text:
             return text
 
-        # 1. Normalize Unicode (NFKC) and strip zero-width / control characters
-        normalized_text = unicodedata.normalize("NFKC", text)
+        # 1. Unescape HTML entities (fixes &#110; obfuscation) and normalize Unicode
+        unescaped = html.unescape(text)
+        normalized_text = unicodedata.normalize("NFKC", unescaped)
         normalized_text = re.sub(r"[\u200b-\u200d\ufeff\x00-\x08\x0b\x0c\x0e-\x1f]", "", normalized_text)
 
         sanitized_text = normalized_text
@@ -114,3 +122,4 @@ class IndirectInjectionSanitizer:
 
         # 5. Enclose within explicit structural boundaries
         return f"<untrusted_tool_output tool='{tool_name}'>\n{sanitized_text}\n</untrusted_tool_output>"
+

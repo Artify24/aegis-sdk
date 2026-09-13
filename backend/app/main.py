@@ -67,6 +67,7 @@ app.include_router(executions_sdk_router)
 app.include_router(executions.router)
 app.include_router(policies.router)
 app.include_router(risk.router)
+app.include_router(logs.router)
 app.include_router(analytics.router)
 app.include_router(websocket.router)
 

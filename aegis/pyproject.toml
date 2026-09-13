@@ -1,17 +1,20 @@
 [project]
 name = "aegis-security-sdk"
-version = "0.5.19"
-description = "Aegis AI Security & Governance SDK"
+version = "1.0.3"
+description = "Aegis AI Security & Governance SDK — local MicroBrain defense-in-depth for AI agents"
 readme = "README.md"
-requires-python = ">=3.11, <3.15"
+license = { text = "MIT" }
+requires-python = ">=3.10, <3.15"
+keywords = ["ai", "security", "llm", "agents", "guardrails", "prompt-injection", "governance"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
     "Operating System :: OS Independent",
     "Topic :: Security",
     "Topic :: Software Development :: Libraries :: Python Modules",
@@ -23,7 +26,15 @@ dependencies = [
     "pydantic>=2.0.0",
     "python-dotenv>=1.0.0",
     "httpx>=0.27.0",
+    "numpy>=1.24.0",
+    "onnxruntime>=1.16.0",
+    "tokenizers>=0.14.0",
+    "typing-extensions>=4.5.0; python_version < '3.11'",
+    "aegis-brain-models==1.0.3",
+    "aegis-policy-nli==1.0.3",
 ]
+
+
 
 
 
@@ -34,6 +45,12 @@ google = ["langchain-google-genai>=2.0.0"]
 nvidia = ["langchain-nvidia-ai-endpoints>=0.3.0"]
 huggingface = ["langchain-huggingface>=0.1.0", "huggingface_hub>=0.20.0"]
 crewai = ["crewai>=0.80.0", "crewai-tools>=0.14.0"]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+    "ruff>=0.5",
+    "typing-extensions>=4.5.0; python_version < '3.11'",
+]
 all = [
     "aegis-security-sdk[openai]",
     "aegis-security-sdk[anthropic]",
@@ -43,13 +60,31 @@ all = [
     "aegis-security-sdk[crewai]",
 ]
 
+[project.scripts]
+aegis-download-models = "aegis.packages.brain.model_store:cli_download"
+
 [build-system]
-requires = ["setuptools>=61.0", "cython>=3.0.0"]
+requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["aegis", "aegis.*"]
+
+[tool.setuptools.package-data]
+"aegis.packages.brain" = ["manifest.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".."]
+markers = [
+    "slow: long-running tests (full red-team corpus)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+exclude = [".venv", "build_obf", "dist", "__pycache__"]
 
 

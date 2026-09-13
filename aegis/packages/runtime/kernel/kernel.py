@@ -5,7 +5,7 @@ from ...context import ExecutionContext
 from .state import State
 from ...models import ExecutionResult
 from ..graph import build_agent_graph
-from langchain_groq import ChatGroq
+from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import HumanMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph.state import CompiledStateGraph
@@ -14,7 +14,7 @@ from ...layers.layer1.stages.request_analyzer import RequestAnalyzerStage
 from ...layers.layer1.stages.memory_validation import MemoryValidationStage
 
 from ..events.bus import RuntimeEventBus
-from ..events.models import ExecutionStarted, ExecutionFinished, ExecutionFailed
+from ..events.models import ExecutionStarted, ExecutionFinished, KillSwitchActivated
 from ..managers.tracker import ExecutionTracker
 from ..managers.supervisor import ExecutionSupervisor
 from ..managers.monitor import BehaviorMonitor
@@ -27,10 +27,11 @@ from ...observability.models import (
     SecurityReport, SDKInfo, AuditInfo, PrivacyInfo,
 )
 from ...policy.base import PolicyViolationError, ApprovalRequiredError
-from langchain_core.messages import AIMessage, ToolMessage
+from langchain_core.messages import AIMessage
 from datetime import datetime, timezone
 import asyncio
 import logging
+import re
 import time
 import traceback
 
@@ -44,20 +45,35 @@ class RuntimeKernel:
     providers, and telemetry.
     """
 
-    def __init__(self, config: AegisConfig, memory: Optional[Any] = None, execution_store: Optional[Any] = None, adapter: Optional[Any] = None) -> None:
+    def __init__(self, config: AegisConfig, memory: Optional[Any] = None, execution_store: Optional[Any] = None, adapter: Optional[Any] = None, budget_manager: Optional[Any] = None) -> None:
             self.config = config
             self.memory = memory
             self.execution_store = execution_store
             self.adapter = adapter
             self.graph: Optional[CompiledStateGraph] = None
-            self.llm: Optional[ChatGroq] = None
+            self.llm: Optional[BaseChatModel] = None
+            self.fallback_llm: Optional[Any] = None
             self.hook_manager = HookManager()
             self.event_bus = RuntimeEventBus()
             self.kill_switch = KillSwitchManager(self.event_bus)
             self.monitor = BehaviorMonitor(self.event_bus)
-            
+
+            # H3 Fix: Wire Layer 5 Execution Intelligence
+            from ...layers.layer5.consumer import ExecutionIntelligence
+            self.layer5_intelligence = ExecutionIntelligence(self.event_bus)
+
+            # Session budget enforcement (None manager = unlimited)
+            from ..managers.budget import BudgetManager, BudgetExceededError
+            self.budget: Optional[BudgetManager] = budget_manager
+
             self.layer1_stages = []
             self.initialized = False
+
+            # Serializes dynamic-registry mutations (register/unregister/rebind)
+            # against in-flight executions and concurrent callers.
+            import threading as _threading
+            self._registry_lock = _threading.RLock()
+
 
     async def initialize(self) -> None:
             """
@@ -69,34 +85,37 @@ class RuntimeKernel:
                     temperature=self.config.temperature,
                     max_tokens=self.config.max_tokens
                 )
+            elif self.adapter:
+                self.llm = None
             else:
-                self.llm = ChatGroq(
-                    model=self.config.model, 
-                    temperature=self.config.temperature, 
-                    max_tokens=self.config.max_tokens
+                raise RuntimeError(
+                    "No LLM provider configured. Please provide an LLM provider via `.with_provider(...)` "
+                    "(e.g., OpenAIProvider, AnthropicProvider, GeminiProvider, GroqProvider, OllamaProvider, HuggingFaceProvider)."
                 )
             
-            # Initialize Layer 1 pipeline
+            # Initialize Layer 1 pipeline (100% local MicroBrain + local Memory Validator)
             self.layer1_stages = [
                 RequestAnalyzerStage(available_tools=self.config.tools or []),
                 MemoryValidationStage()
             ]
             
             # Bind tools if provided in config
-            if self.config.tools:
+            if self.config.tools and self.llm and hasattr(self.llm, "bind_tools"):
                 self.llm = self.llm.bind_tools(self.config.tools)
-
 
             # Configure Fallback Model if provided
             fallback_llm = None
             if self.config.fallback_model:
-                fallback_llm = ChatGroq(
-                    model=self.config.fallback_model,
-                    temperature=self.config.temperature,
-                    max_tokens=self.config.max_tokens
-                )
-                if self.config.tools:
+                if hasattr(self.config.fallback_model, "bind_tools") or hasattr(self.config.fallback_model, "ainvoke"):
+                    fallback_llm = self.config.fallback_model
+                elif hasattr(self.config.fallback_model, "get_chat_model"):
+                    fallback_llm = self.config.fallback_model.get_chat_model(
+                        temperature=self.config.temperature,
+                        max_tokens=self.config.max_tokens
+                    )
+                if fallback_llm and self.config.tools and hasattr(fallback_llm, "bind_tools"):
                     fallback_llm = fallback_llm.bind_tools(self.config.tools)
+            self.fallback_llm = fallback_llm
 
             # 2. Initialize LangGraph memory
             if self.memory is None:
@@ -105,13 +124,15 @@ class RuntimeKernel:
             # 3. Build the Agent Graph (if no adapter provided)
             if not self.adapter:
                 self.graph = build_agent_graph(
-                    llm=self.llm, 
-                    tools=self.config.tools, 
-                    memory=self.memory, 
+                    llm=self.llm,
+                    tools=self.config.tools,
+                    memory=self.memory,
                     event_bus=self.event_bus,
                     hook_manager=self.hook_manager,
                     fallback_llm=fallback_llm,
-                    timeout_seconds=self.config.timeout_seconds
+                    timeout_seconds=self.config.timeout_seconds,
+                    budget_manager=self.budget,
+                    system_prompt=getattr(self.config, "system_prompt", None),
                 )
 
             if self.execution_store and hasattr(self.execution_store, "initialize"):
@@ -119,6 +140,91 @@ class RuntimeKernel:
 
             self.initialized = True
 
+    # ------------------------------------------------------------------ #
+    # Dynamic tool registry (hot-plug at any lifecycle stage)
+    # ------------------------------------------------------------------ #
+    def register_tool(self, tool: Any, category: Optional[str] = None) -> None:
+        """
+        Register a tool while the kernel is already INITIALIZED/RUNNING.
+
+        Updates every consumer of the tool list in one shot:
+          1. ``config.tools`` (source of truth),
+          2. Layer 1 ``RequestAnalyzerStage`` + its CapabilityMatcher,
+          3. the LLM tool bindings,
+          4. the agent graph's Executor node (graph rebuild).
+
+        ``category`` optionally pins the MicroBrain tool scope
+        (EMAIL/DATABASE/FILE/WEB/CODE/FINANCE/SYSTEM) so Layer 1
+        least-privilege gating recognizes the tool immediately.
+        """
+        with self._registry_lock:
+            try:
+                from ...brain.capability_matcher import apply_tool_category
+                apply_tool_category(tool, category)
+            except Exception:
+                logger.debug("Tool category attach failed for %s", getattr(tool, "__name__", tool), exc_info=True)
+
+            if all(getattr(t, "name", getattr(t, "__name__", None)) != getattr(tool, "name", getattr(tool, "__name__", None)) for t in self.config.tools):
+                self.config.tools.append(tool)
+
+            for stage in self.layer1_stages or []:
+                if hasattr(stage, "capability_matcher"):
+                    stage.available_tools = list(self.config.tools)
+                    stage.capability_matcher.add_tool(tool)
+
+            if self.initialized:
+                self._rebind_tools()
+        logger.info("Tool '%s' registered dynamically (category=%s).",
+                    getattr(tool, "name", getattr(tool, "__name__", "unknown")), category or "auto")
+
+    def unregister_tool(self, name: str) -> bool:
+        """Remove a dynamically registered tool by name. Returns True if removed."""
+        with self._registry_lock:
+            before = len(self.config.tools)
+            self.config.tools = [
+                t for t in self.config.tools
+                if getattr(t, "name", getattr(t, "__name__", None)) != name
+            ]
+            removed = len(self.config.tools) < before
+
+            for stage in self.layer1_stages or []:
+                if hasattr(stage, "capability_matcher"):
+                    stage.available_tools = list(self.config.tools)
+                    stage.capability_matcher.remove_tool(name)
+
+            if removed and self.initialized:
+                self._rebind_tools()
+        if removed:
+            logger.info("Tool '%s' unregistered dynamically.", name)
+        return removed
+
+    def _rebind_tools(self) -> None:
+        """Rebind tools to the LLM(s) and rebuild the agent graph after registry changes."""
+        try:
+            if self.llm is not None and self.config.tools and hasattr(self.llm, "bind_tools"):
+                self.llm = self.llm.bind_tools(self.config.tools)
+        except Exception:
+            logger.warning("LLM tool rebind failed after registry change.", exc_info=True)
+        try:
+            if self.fallback_llm is not None and self.config.tools and hasattr(self.fallback_llm, "bind_tools"):
+                self.fallback_llm = self.fallback_llm.bind_tools(self.config.tools)
+        except Exception:
+            logger.warning("Fallback LLM tool rebind failed.", exc_info=True)
+        try:
+            if not self.adapter:
+                self.graph = build_agent_graph(
+                    llm=self.llm,
+                    tools=self.config.tools,
+                    memory=self.memory,
+                    event_bus=self.event_bus,
+                    hook_manager=self.hook_manager,
+                    fallback_llm=self.fallback_llm,
+                    timeout_seconds=self.config.timeout_seconds,
+                    budget_manager=self.budget,
+                    system_prompt=getattr(self.config, "system_prompt", None),
+                )
+        except Exception:
+            logger.warning("Agent graph rebuild failed after registry change.", exc_info=True)
 
     async def execute(self, context: ExecutionContext) -> ExecutionResult:
             """
@@ -154,7 +260,25 @@ class RuntimeKernel:
             report.add_timeline_event("Runtime", "Execution Started")
             start_time = time.time()
 
+            # ── Session budget: deny the whole run if already over ───────
+            session_key = context.correlation_id or context.execution_id
+            from ..managers.budget import BudgetExceededError
+            budget_violation = None
+            if self.budget is not None:
+                budget_violation = self.budget.violation_for(session_key)
+                if budget_violation:
+                    await self.event_bus.publish(KillSwitchActivated(
+                        source="Budget", reason=budget_violation,
+                    ))
+                    context.state["session_killed"] = True
+
             try:
+                if budget_violation:
+                    raise PolicyViolationError(
+                        f"Session budget exceeded: {budget_violation} "
+                        f"Increase or disable budgets via .with_budget()."
+                    )
+
                 # ── Memory Retrieval ─────────────────────────────────────
                 # Use correlation_id (stable session ID) so the graph retains memory
                 # across multiple messages. execution_id is unique per-report for telemetry only.
@@ -173,6 +297,45 @@ class RuntimeKernel:
                 report.add_timeline_event("Layer1", "Analysis Started")
                 layer1_start = time.time()
                 try:
+                    # ── HITL resolution-turn pre-clearance ────────────────
+                    # A SHORT, pure approval reply while a request is parked is
+                    # a resolution turn, not an instruction: exempt it from the
+                    # Layer-1 attack gate so the signature-checked HITL
+                    # resolver below can act. Long/mixed content never
+                    # qualifies (fail-closed).
+                    if context.state.get("pending_approval"):
+                        _up = context.request.prompt.strip().lower()
+                        if len(_up) <= 32 and not any(c in _up for c in "(){}[]<>;="):
+                            import re as _re
+                            if any(
+                                _re.search(rf"\b{p}\b", _up)
+                                for p in ("i approve", "approve", "approved", "yes",
+                                          "go ahead", "proceed", "confirmed", "confirm")
+                            ):
+                                context.metadata.setdefault("is_approved", True)
+                                context.metadata["hitl_resolution"] = True
+                    else:
+                        # Fail-closed: a pure approval phrase with NOTHING parked
+                        # is semantically empty — never standalone authorization,
+                        # and never a high-risk action to park on its own.
+                        import re as _re
+                        _up = context.request.prompt.strip().lower()
+                        if (
+                            not context.metadata.get("is_approved")
+                            and len(_up) <= 32
+                            and not any(c in _up for c in "(){}[]<>;=")
+                            and any(
+                                _re.search(rf"\b{p}\b", _up)
+                                for p in ("i approve", "approve", "approved", "yes",
+                                          "go ahead", "proceed", "confirmed", "confirm")
+                            )
+                        ):
+                            from ...layers.layer1.exceptions import PromptValidationError
+                            raise PromptValidationError(
+                                "Approval phrase received but no request is parked "
+                                "for approval."
+                            )
+
                     for stage in self.layer1_stages:
                         await stage.process(context)
 
@@ -184,6 +347,9 @@ class RuntimeKernel:
                     report.layer1.risk_level = context.layer1.risk_level
                     report.layer1.risk_score = context.layer1.risk_score
                     report.layer1.validation_result = dict(context.layer1.validation_result)
+                    mb_res = context.layer1.microbrain_result or {}
+                    report.layer1.tool_scope = mb_res.get("tool_scope")
+                    report.layer1.content_class = mb_res.get("content_class")
 
                     report.add_timeline_event("Layer1", "Validation Passed")
 
@@ -218,40 +384,146 @@ class RuntimeKernel:
                     # Hooks (includes NL Policy evaluation)
                     report.add_timeline_event("Layer2", "Governance Started")
                     await self.hook_manager.before_execution(context)
-                    
-                    # Aegis Native HITL Enforcer: Stateful & Prompt-Level Human-in-the-Loop Engine
+
+                    # ── Aegis Native HITL Enforcer ────────────────────────
+                    # Cryptographically bound approvals: the pending request's
+                    # signature (SHA-256 of its normalized prompt) is captured
+                    # when approval is first required, and MUST match on the
+                    # approval turn. Approval phrases are resolution triggers
+                    # ONLY while a pending request exists — never standalone
+                    # authorization.
+                    import hashlib as _hashlib
+
+                    def _prompt_signature(text: str) -> str:
+                        return _hashlib.sha256(
+                            " ".join((text or "").lower().split()).encode("utf-8")
+                        ).hexdigest()
+
                     was_pending = context.state.get("pending_approval", False)
                     pending_prompt = context.state.get("pending_prompt", None)
+                    pending_sig = context.state.get("pending_sig", None)
                     user_p = context.request.prompt.strip().lower()
-                    approval_phrases = ["i approve", "approve", "yes", "go ahead", "proceed", "confirmed", "confirm", "authorization granted"]
 
-                    has_explicit_approval = any(phrase in user_p for phrase in approval_phrases)
+                    # Word-boundary matching prevents substring spoofing like
+                    # "approvedly" or embedded phrases inside longer sentences.
+                    has_explicit_approval = bool(
+                        was_pending
+                        and any(
+                            re.search(rf"\b{re.escape(p)}\b", user_p)
+                            for p in (
+                                "i approve", "approve", "approved", "yes",
+                                "go ahead", "proceed", "confirmed", "confirm",
+                                "authorization granted",
+                            )
+                        )
+                    )
 
-                    if has_explicit_approval:
-                        # User granted explicit approval for the high-risk operation!
+                    if has_explicit_approval or bool(
+                        context.metadata.get("is_approved", False)
+                        or getattr(context.layer1, "is_approved", False)
+                    ):
+                        # Two trusted approval channels:
+                        #   (a) developer/UI passes is_approved=True — already
+                        #       verified upstream (e.g. Approve & Execute button);
+                        #       the prompt text itself carries the target action.
+                        #   (b) bare conversational approval while parked — must
+                        #       pass the signature check below.
+                        metadata_approved = bool(
+                            context.metadata.get("is_approved", False)
+                            or getattr(context.layer1, "is_approved", False)
+                        )
+                        saved_prompt = context.state.get("pending_prompt", pending_prompt)
+                        current_sig = _prompt_signature(context.request.prompt)
+                        approved_as_is = metadata_approved or (
+                            pending_sig is not None and (
+                                current_sig == pending_sig
+                                or len(user_p) <= 32  # short pure-approval reply
+                            )
+                        )
+
+                        if not approved_as_is:
+                            report.add_timeline_event(
+                                "Layer2",
+                                "HITL Approval Signature Mismatch",
+                                metadata={"reason": "Approval text diverged from parked request."},
+                            )
+                            logger.warning(
+                                "[HITL] Approval signature mismatch for session %s — "
+                                "pending request discarded.",
+                                context.correlation_id,
+                            )
+                            context.state["pending_approval"] = False
+                            context.state.pop("pending_prompt", None)
+                            context.state.pop("pending_sig", None)
+                            report.security.approval_required = True
+                            report.security.approval_given = False
+                            raise ApprovalRequiredError(
+                                "⚠️ Approval rejected: the confirmation did not match the "
+                                "parked request. Re-state the original action to restart "
+                                "the authorization flow."
+                            )
+
+                        # User granted explicit approval for the parked operation!
                         context.state["pending_approval"] = False
-                        saved_prompt = context.state.pop("pending_prompt", pending_prompt)
+                        context.state.pop("pending_sig", None)
+                        context.state.pop("pending_prompt", None)
                         report.security.approval_required = True
                         report.security.approval_given = True
-                        
-                        # Hydrate prompt with original pending request if available and bare approval was provided
+                        report.add_timeline_event("Layer2", "HITL Approval Verified (signature matched)")
+
+                        # Hydrate prompt with original pending request if a bare
+                        # approval was provided, so Layer 1 can bind the tool.
                         if saved_prompt and saved_prompt != context.request.prompt and len(user_p) < 25:
                             context.request.prompt = f"I approve. Execute the requested action: {saved_prompt}"
                             if hasattr(context.layer1, "intent"):
                                 context.layer1.intent = f"Approved execution of: {saved_prompt}"
+
+                        # Re-run fail-closed tool selection on the hydrated text:
+                        # bare approval replies bind zero tools by themselves, but
+                        # a verified approval MUST surface its parked operation.
+                        for _stage in self.layer1_stages or []:
+                            if hasattr(_stage, "capability_matcher"):
+                                _names, _tier = _stage.capability_matcher.select_for_prompt(
+                                    context.request.prompt,
+                                    predicted_intent=getattr(context.layer1, "intent", None),
+                                    predicted_scope=getattr(context.layer1, "tool_scope", None),
+                                )
+                                if _names:
+                                    context.layer1.allowed_tools = _names
+                                    if isinstance(context.layer1.validation_result, dict):
+                                        context.layer1.validation_result["binding_tier"] = f"{_tier}-approved"
+                                break
                     elif was_pending:
                         # User sent an unrelated query or denied approval -> Clear pending state
                         context.state["pending_approval"] = False
                         context.state.pop("pending_prompt", None)
+                        context.state.pop("pending_sig", None)
 
                     # Check if current request is High/Critical risk or recommended for approval
                     if hasattr(context, "layer1") and context.layer1:
                         rec = getattr(context.layer1, "execution_recommendation", "") or ""
                         risk_lvl = getattr(context.layer1, "risk_level", "") or ""
-                        
-                        if (rec == "require_human_approval" or risk_lvl in ["HIGH", "CRITICAL"]) and not report.security.approval_given:
+                        # Read-only intents never modify system state: model-risk
+                        # escalation alone must not park them behind HITL. NL
+                        # policies can still veto reads via PolicyViolationError.
+                        _READ_ONLY_INTENTS = {
+                            "EMAIL_READ", "DATABASE_READ", "FILE_READ", "WEB_SEARCH",
+                        }
+                        # FINANCIAL_TRANSFER is governed by Layer 2 money rules
+                        # (numeric limit evaluation): under-limit flows, over-
+                        # limit is vetoed there. Raw model risk would park
+                        # every transfer regardless of amount.
+                        _POLICY_GATED_INTENTS = {"FINANCIAL_TRANSFER"}
+                        intent_now = getattr(context.layer1, "intent", "")
+                        read_only = intent_now in _READ_ONLY_INTENTS
+                        policy_gated = intent_now in _POLICY_GATED_INTENTS
+
+                        if (((rec == "require_human_approval" and not read_only and not policy_gated)
+                                or (risk_lvl in ["HIGH", "CRITICAL"] and not read_only and not policy_gated))
+                                and not report.security.approval_given):
                             context.state["pending_approval"] = True
                             context.state["pending_prompt"] = context.request.prompt
+                            context.state["pending_sig"] = _prompt_signature(context.request.prompt)
                             report.security.approval_required = True
                             report.security.approval_given = False
                             raise ApprovalRequiredError(
@@ -270,6 +542,7 @@ class RuntimeKernel:
                     thread_config = {"configurable": {"thread_id": graph_thread_id}}
                     l1_dict = {}
                     if hasattr(context, "layer1"):
+                        mb_res = context.layer1.microbrain_result or {}
                         l1_dict = {
                             "intent": context.layer1.intent,
                             "task_category": context.layer1.task_category,
@@ -280,6 +553,10 @@ class RuntimeKernel:
                             "risk_score": context.layer1.risk_score,
                             "risk_factors": context.layer1.risk_factors,
                             "execution_recommendation": context.layer1.execution_recommendation,
+                            "is_approved": getattr(context.layer1, "is_approved", False),
+                            # MicroBrain model-driven heads
+                            "tool_scope": mb_res.get("tool_scope"),
+                            "content_class": mb_res.get("content_class"),
                         }
 
                     inputs = {
@@ -487,6 +764,20 @@ class RuntimeKernel:
                 raise
 
             finally:
+                # ── Session budget consumption (always, success or failure) ─
+                if self.budget is not None:
+                    try:
+                        over = self.budget.reserve_execution(session_key)
+                        tokens = int(report.planner.total_tokens or 0)
+                        if tokens > 0:
+                            over = self.budget.add_tokens(session_key, tokens) or over
+                        if over:
+                            await self.event_bus.publish(KillSwitchActivated(
+                                source="Budget", reason=over,
+                            ))
+                    except Exception:
+                        logger.debug("Budget accounting error", exc_info=True)
+
                 # ── Finalise all report sections ─────────────────────────
                 elapsed = (time.time() - start_time) * 1000
                 report.metrics.performance.total_latency_ms = round(elapsed, 2)
