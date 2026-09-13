@@ -55,6 +55,8 @@ Thumbs.db
 # ===== Aegis Specific =====
 reports/
 uv.lock
+aegis_audit/
+*.tsbuildinfo
 
 # Sensitive & Local Testing Files
 creds
