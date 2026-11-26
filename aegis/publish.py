@@ -24,7 +24,7 @@ BUILD_DIR = ROOT_DIR / "build_obf"
 DIST_DIR = ROOT_DIR / "dist"
 
 # Version must match pyproject.toml
-VERSION = "1.0.3"
+VERSION = "1.0.5"
 
 EXCLUDE = {
     ".venv", "__pycache__", "dist", "build", "build_obf", "wheel_build",

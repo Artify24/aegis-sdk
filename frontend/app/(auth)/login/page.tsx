@@ -138,10 +138,6 @@ export default function LoginPage() {
           </Link>
         </CardFooter>
       </Card>
-      
-      <div className="mt-8 text-center text-xs font-mono text-slate-500/70 bg-slate-900/40 py-2 rounded-lg border border-white/5 backdrop-blur-sm">
-        Demo credentials: demo@aegis.cloud / password123
-      </div>
     </motion.div>
   );
 }

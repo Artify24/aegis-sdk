@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 @theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, Menlo, Monaco, Consolas, monospace;
   --color-background: #020617;
   --color-foreground: #f8fafc;
   --color-primary: #0ea5e9;
@@ -9,6 +12,18 @@
   --color-muted-foreground: #94a3b8;
   --color-border: #1e293b;
   --color-ring: #38bdf8;
+}
+
+.font-display {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+}
+
+.font-mono {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+}
+
+.font-sans {
+  font-family: var(--font-sans, 'Inter', sans-serif);
 }
 
 @layer base {

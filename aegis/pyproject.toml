@@ -1,6 +1,6 @@
 [project]
 name = "aegis-security-sdk"
-version = "1.0.3"
+version = "1.0.5"
 description = "Aegis AI Security & Governance SDK — local MicroBrain defense-in-depth for AI agents"
 readme = "README.md"
 license = { text = "MIT" }
@@ -30,8 +30,8 @@ dependencies = [
     "onnxruntime>=1.16.0",
     "tokenizers>=0.14.0",
     "typing-extensions>=4.5.0; python_version < '3.11'",
-    "aegis-brain-models==1.0.3",
-    "aegis-policy-nli==1.0.3",
+    "aegis-brain-models==1.0.5",
+    "aegis-policy-nli==1.0.5",
 ]
 
 

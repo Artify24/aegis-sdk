@@ -25,7 +25,7 @@ from typing import List, Optional, Sequence
 logger = logging.getLogger(__name__)
 
 # ── Model version (must track pyproject.toml version) ──────────────────
-MODELS_VERSION = os.getenv("AEGIS_MODELS_VERSION", "1.0.3")
+MODELS_VERSION = os.getenv("AEGIS_MODELS_VERSION", "1.0.5")
 
 # ── Core artifact names (needed by engine / embedder / judge v2) ───────
 _CORE_MARKER = "microbrain_int8.onnx"

@@ -19,12 +19,26 @@ import { cn } from "@/lib/utils";
 
 export default function RequestsPage() {
   const { activeWorkspace } = useAuth();
-  const [selectedProjectId, setSelectedProjectId] = useState<string>("");
+  const [selectedProjectId, setSelectedProjectId] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("aegis_selected_project_id") || "";
+    }
+    return "";
+  });
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [page, setPage] = useState(1);
   const limit = 10;
   const offset = (page - 1) * limit;
+
+  // Debounce search input to eliminate spamming network requests
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [search]);
 
   // Load projects to filter by
   const { data: projects = [] } = useQuery<Project[]>({
@@ -41,15 +55,25 @@ export default function RequestsPage() {
     enabled: !!activeWorkspace?.workspace_id
   });
 
-  // Set default selected project ID
+  // Set default selected project ID if none or if existing is invalid
   useEffect(() => {
-    if (projects.length > 0 && !selectedProjectId) {
-      setSelectedProjectId(projects[0].id);
+    if (projects.length > 0) {
+      const match = projects.find(p => p.id === selectedProjectId);
+      if (!match) {
+        setSelectedProjectId(projects[0].id);
+        localStorage.setItem("aegis_selected_project_id", projects[0].id);
+      }
     }
   }, [projects, selectedProjectId]);
 
+  const handleSelectProject = (id: string) => {
+    setSelectedProjectId(id);
+    localStorage.setItem("aegis_selected_project_id", id);
+    setPage(1);
+  };
+
   const { data, isLoading } = useQuery<{data: ExecutionRequest[], total: number}>({
-    queryKey: ["requests", selectedProjectId, search, statusFilter, page],
+    queryKey: ["requests", selectedProjectId, debouncedSearch, statusFilter, page],
     queryFn: async () => {
       if (!selectedProjectId) return { data: [], total: 0 };
       
@@ -57,6 +81,9 @@ export default function RequestsPage() {
       params.append("project_id", selectedProjectId);
       params.append("page", page.toString());
       params.append("limit", limit.toString());
+      if (debouncedSearch.trim()) {
+        params.append("search", debouncedSearch.trim());
+      }
       
       if (statusFilter !== "all") {
         // Map UI filter to backend status (lowercase to uppercase)
@@ -98,9 +125,10 @@ export default function RequestsPage() {
       };
     },
     enabled: !!selectedProjectId,
+    placeholderData: (previousData) => previousData,
     // Fallback polling keeps the explorer fresh even when the live
     // WebSocket feed is unavailable (e.g. serverless deployments).
-    refetchInterval: 5000,
+    refetchInterval: 10000,
   });
 
   const requests = data?.data || [];
@@ -148,7 +176,7 @@ export default function RequestsPage() {
             <span className="text-xs text-slate-400 mr-2 font-medium">Project:</span>
             <select
               value={selectedProjectId}
-              onChange={(e) => { setSelectedProjectId(e.target.value); setPage(1); }}
+              onChange={(e) => handleSelectProject(e.target.value)}
               className="bg-transparent text-sm text-slate-200 border-none outline-none focus:ring-0 cursor-pointer"
             >
               {projects.map((p) => (

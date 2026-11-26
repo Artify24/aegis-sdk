@@ -61,6 +61,13 @@ aegis_audit/
 # Sensitive & Local Testing Files
 creds
 creds*
+*creds*
+.env*
+*.env
+*.pem
+*.key
+Aegis_Architecture_Specification.pdf
+generate_architecture_pdf.py
 redteam_results.json
 testPrompts
 

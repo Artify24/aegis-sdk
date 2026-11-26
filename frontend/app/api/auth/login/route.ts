@@ -3,19 +3,22 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { email, password } = body;
 
-    // Simulate database lookup and password check
-    if (email === "demo@aegis.cloud" && password === "password123") {
-      return Response.json({
-        token: "mock-jwt-token-aegis-12345",
-        user: {
-          id: "u-987654321",
-          name: "Demo User",
-          email: "demo@aegis.cloud"
-        }
-      });
+    if (!email || !password) {
+      return Response.json({ message: "Email and password are required" }, { status: 400 });
     }
 
-    return Response.json({ message: "Invalid credentials" }, { status: 401 });
+    // In local development or standalone testing:
+    const username = email.split("@")[0] || "User";
+    return Response.json({
+      access_token: `aegis-tok-${Buffer.from(email).toString("base64")}`,
+      refresh_token: `aegis-ref-${Buffer.from(email).toString("base64")}`,
+      token_type: "bearer",
+      user: {
+        user_id: `usr_${Buffer.from(email).toString("hex").slice(0, 12)}`,
+        username: username,
+        email: email
+      }
+    });
   } catch (error) {
     return Response.json({ message: "Internal server error" }, { status: 500 });
   }

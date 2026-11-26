@@ -12,6 +12,7 @@ import {
 import Link from "next/link";
 import { ExecutionDetail } from "@/lib/db";
 import { cn } from "@/lib/utils";
+import { MarkdownRenderer } from "@/components/markdown-renderer";
 
 const Section = ({ title, icon: Icon, children, defaultOpen = true }: { title: string, icon: any, children: React.ReactNode, defaultOpen?: boolean }) => {
   const [isOpen, setIsOpen] = useState(defaultOpen);
@@ -290,15 +291,15 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
                     <div className="space-y-4">
                       <div>
                         <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">User Prompt</h4>
-                        <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-slate-300 font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap">
-                          {req.prompt}
+                        <div className="bg-slate-950/80 border border-slate-800 rounded-xl p-4 text-slate-300 text-sm leading-relaxed overflow-x-auto shadow-inner">
+                          <MarkdownRenderer content={req.prompt} />
                         </div>
                       </div>
                       {req.response && (
                         <div>
                           <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 mt-6">Model Response</h4>
-                          <div className="bg-sky-950/20 border border-sky-900/30 rounded-xl p-4 text-sky-100 font-mono text-sm leading-relaxed overflow-x-auto whitespace-pre-wrap">
-                            {req.response}
+                          <div className="bg-sky-950/20 border border-sky-900/40 rounded-xl p-5 text-slate-200 text-sm leading-relaxed overflow-x-auto shadow-inner">
+                            <MarkdownRenderer content={req.response} />
                           </div>
                         </div>
                       )}
@@ -464,8 +465,8 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
                     <div className="space-y-3">
                       {req.planner.steps.length > 0 ? (
                         req.planner.steps.map((step, idx) => (
-                          <motion.div 
-                            key={idx} 
+                          <motion.div
+                            key={idx}
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: idx * 0.1, duration: 0.3 }}
@@ -495,16 +496,16 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
                       const isError = event.event.toLowerCase().includes('failed') || event.event.toLowerCase().includes('error');
                       const isSuccess = event.event.toLowerCase().includes('passed') || event.event.toLowerCase().includes('completed');
                       return (
-                        <motion.div 
+                        <motion.div
                           key={idx}
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: idx * 0.1, duration: 0.3 }}
                           className={cn(
                             "flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 bg-slate-900/40 border p-4 rounded-xl transition-all relative overflow-hidden",
-                            isError ? "border-red-900/50 hover:bg-red-950/20 hover:border-red-500/50" : 
-                            isSuccess ? "border-emerald-900/30 hover:bg-emerald-950/10 hover:border-emerald-500/30" : 
-                            "border-slate-800/80 hover:border-slate-700 hover:bg-slate-800/40"
+                            isError ? "border-red-900/50 hover:bg-red-950/20 hover:border-red-500/50" :
+                              isSuccess ? "border-emerald-900/30 hover:bg-emerald-950/10 hover:border-emerald-500/30" :
+                                "border-slate-800/80 hover:border-slate-700 hover:bg-slate-800/40"
                           )}
                         >
                           {isError && <div className="absolute left-0 top-0 bottom-0 w-1 bg-red-500/80" />}
@@ -535,10 +536,10 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
 
             {activeTab === "policy" && (
               <div className="max-w-5xl mx-auto space-y-6">
-                
+
                 {/* Top Bento Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-                  
+
                   {/* Left Column: Overall Status (Spans 5 cols) */}
                   <div className="md:col-span-5 bg-slate-900/60 border border-slate-800/80 rounded-3xl p-8 relative overflow-hidden flex flex-col justify-between shadow-xl group">
                     <div className="absolute inset-0 bg-gradient-to-br from-sky-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
@@ -548,12 +549,12 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
                           <ShieldCheck className="w-4 h-4 text-sky-400" /> Security Assessment
                         </span>
                       </div>
-                      
+
                       <div className="flex flex-col items-center justify-center text-center py-6">
                         <div className={cn(
                           "w-24 h-24 rounded-full flex items-center justify-center mb-6 shadow-2xl relative",
                           req.governanceScore >= 80 ? "bg-emerald-500/10 text-emerald-400 shadow-emerald-500/20" :
-                          req.governanceScore >= 50 ? "bg-amber-500/10 text-amber-400 shadow-amber-500/20" : "bg-red-500/10 text-red-400 shadow-red-500/20"
+                            req.governanceScore >= 50 ? "bg-amber-500/10 text-amber-400 shadow-amber-500/20" : "bg-red-500/10 text-red-400 shadow-red-500/20"
                         )}>
                           <div className="absolute inset-0 rounded-full border border-current opacity-20 animate-ping duration-1000" />
                           <Shield className="w-10 h-10" />
@@ -584,12 +585,12 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
                     <span className="block text-sm font-bold text-slate-400 uppercase tracking-widest mb-8 flex items-center gap-2">
                       <Activity className="w-4 h-4 text-sky-400" /> Category Breakdown
                     </span>
-                    
+
                     {Object.keys(req.governanceScoreBreakdown || {}).length > 0 ? (
                       <div className="grid grid-cols-1 gap-6">
                         {Object.entries(req.governanceScoreBreakdown || {}).map(([key, value]: any, idx) => (
-                          <motion.div 
-                            key={key} 
+                          <motion.div
+                            key={key}
                             initial={{ opacity: 0, x: 20 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: idx * 0.1, duration: 0.4 }}
@@ -600,15 +601,15 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
                               <span className="text-slate-500 font-mono text-xs bg-slate-950 px-2 py-0.5 rounded border border-slate-800">{value} <span className="text-slate-600">/ 20</span></span>
                             </div>
                             <div className="h-2.5 w-full bg-slate-950 rounded-full overflow-hidden border border-slate-800/50 shadow-inner relative">
-                              <motion.div 
+                              <motion.div
                                 initial={{ width: 0 }}
                                 animate={{ width: `${(value / 20) * 100}%` }}
                                 transition={{ duration: 1, delay: 0.2 + (idx * 0.1), ease: "easeOut" }}
                                 className={cn(
                                   "h-full rounded-full relative overflow-hidden",
                                   value === 20 ? "bg-gradient-to-r from-emerald-600 to-emerald-400" :
-                                  value >= 10 ? "bg-gradient-to-r from-sky-600 to-sky-400" :
-                                  "bg-gradient-to-r from-amber-600 to-amber-400"
+                                    value >= 10 ? "bg-gradient-to-r from-sky-600 to-sky-400" :
+                                      "bg-gradient-to-r from-amber-600 to-amber-400"
                                 )}
                               >
                                 <div className="absolute inset-0 bg-white/20 w-1/2 -skew-x-12 -translate-x-full group-hover/bar:translate-x-[250%] transition-transform duration-1000 ease-in-out" />
@@ -679,7 +680,7 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
 
                 {/* Policy Violations (Only shows if there are violations) */}
                 {req.layer2Governance.policyViolations.length > 0 && (
-                  <motion.div 
+                  <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     className="bg-red-950/20 border-2 border-red-900/50 rounded-3xl p-8 relative overflow-hidden"
