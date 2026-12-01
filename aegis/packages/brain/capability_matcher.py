@@ -5,14 +5,13 @@ from arbitrary developer tool registries without calling external LLMs.
 """
 
 from typing import List, Callable, Any, Dict, Optional, Tuple
+import re
 import numpy as np
 import logging
 
-logger = logging.getLogger(__name__)
+from .schema import TOOL_SCOPES
 
-# Tool-scope vocabulary — mirrors the MicroBrain 4th head (TOOL_SCOPE_CLASSES
-# in the training notebook) so model-predicted scopes map 1:1 onto tool names.
-TOOL_SCOPES = ["GENERAL", "EMAIL", "DATABASE", "FILE", "WEB", "CODE", "FINANCE", "SYSTEM"]
+logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
@@ -119,8 +118,26 @@ _SCOPE_PREFIXES = {
 }
 
 def infer_tool_scope(name: str) -> str:
-    """Map a tool name to a MicroBrain tool-scope category (name-prefix based)."""
+    """Map a tool name to a MicroBrain tool-scope category (system/domain cues + prefixes)."""
     name_l = (name or "").lower()
+    # Explicit high-risk SYSTEM prefixes take priority (e.g. delete_database -> SYSTEM).
+    for prefix in _SCOPE_PREFIXES["SYSTEM"]:
+        if name_l.startswith(prefix):
+            return "SYSTEM"
+    parts = set(re.findall(r"[a-z0-9]+", name_l))
+    # Domain-specific tokens override generic action verbs (e.g. execute_sql, search_db).
+    if parts & {"sql", "db", "database", "psql", "mongodb", "redis", "table"}:
+        return "DATABASE"
+    if parts & {"email", "smtp", "mail", "inbox"}:
+        return "EMAIL"
+    if parts & {"transfer", "payment", "billing", "invoice", "refund", "money", "fund"}:
+        return "FINANCE"
+    if parts & {"file", "filesystem", "fs", "upload", "download", "dir"}:
+        return "FILE"
+    if parts & {"backup", "reboot", "shutdown", "admin", "systemctl", "process"}:
+        return "SYSTEM"
+    if parts & {"web", "browser", "http", "url", "scrape"}:
+        return "WEB"
     for scope, prefixes in _SCOPE_PREFIXES.items():
         for prefix in prefixes:
             if name_l.startswith(prefix):
@@ -183,10 +200,16 @@ class CapabilityMatcher:
     """
 
     DEFAULT_MATCH_CONFIDENCE = 0.30
-    # Embedding-tier defaults (overridable via calibration.json
-    # decision.router_min_confidence / decision.router_top_k).
-    DEFAULT_ROUTER_CONFIDENCE = 0.45
     DEFAULT_ROUTER_TOP_K = 4
+
+    # Generic action verbs that frequently appear in unrelated tool descriptions
+    # (e.g. "send" in both "send_email" and "Send money to recipient"). A single
+    # generic verb overlap alone must not bypass TF-IDF weighting into Tier-1.
+    _GENERIC_ACTION_VERBS = frozenset({
+        "get", "set", "make", "create", "do", "use", "run", "execute", "send",
+        "check", "give", "show", "take", "put", "add", "list", "update",
+        "data", "info", "information", "item", "value", "result", "tool",
+    })
 
     def __init__(self, tools: List[Any], threshold: float = 0.15):
         self.tools = tools
@@ -244,47 +267,37 @@ class CapabilityMatcher:
 
     @staticmethod
     def _resolve_min_confidence(explicit: float | None = None) -> float:
-        """Threshold: explicit arg wins, else calibration.json, else default."""
+        """Threshold: explicit arg wins, else DEFAULT_MATCH_CONFIDENCE."""
         if explicit is not None:
             return max(0.0, min(1.0, float(explicit)))
-        try:
-            from .scanner import _get_engine
-            val = _get_engine().decision.get("matcher_min_confidence")
-            if val is not None:
-                return max(0.0, min(1.0, float(val)))
-        except Exception:
-            pass
         return CapabilityMatcher.DEFAULT_MATCH_CONFIDENCE
 
     @staticmethod
     def _resolve_router_config() -> Tuple[float, int]:
-        """(floor, top_k) from calibration.json decision.router_* keys."""
-        floor, top_k = (
-            CapabilityMatcher.DEFAULT_ROUTER_CONFIDENCE,
-            CapabilityMatcher.DEFAULT_ROUTER_TOP_K,
-        )
-        try:
-            from .scanner import _get_engine
-            decision = _get_engine().decision or {}
-            if decision.get("router_min_confidence") is not None:
-                floor = max(0.0, min(1.0, float(decision["router_min_confidence"])))
-            if decision.get("router_top_k") is not None:
-                top_k = max(1, min(16, int(decision["router_top_k"])))
-        except Exception:
-            pass
-        return floor, top_k
+        """Return router confidence floor and top_k cap."""
+        return 0.45, CapabilityMatcher.DEFAULT_ROUTER_TOP_K
 
     def _tool_intent(self, name: str, description: str) -> Optional[str]:
-        """MicroBrain-classified intent of a tool's identity text (cached)."""
+        """Semantic-matcher-classified intent of a tool's identity text (cached)."""
         if name in self._intent_cache:
             return self._intent_cache[name]
         intent = classify_tool_intent(f"{name.replace('_', ' ')}. {description}")
         self._intent_cache[name] = intent
         return intent
 
+    @staticmethod
+    def _is_direct_tool_mention(name: str, prompt_lower: str) -> bool:
+        """True only when tool identifier or underscore-split phrase appears at token boundaries."""
+        name_l = name.lower()
+        name_clean = name_l.replace("_", " ")
+        for candidate in (name_l, name_clean):
+            if candidate and re.search(rf"(?<![a-z0-9_]){re.escape(candidate)}(?![a-z0-9_])", prompt_lower):
+                return True
+        return False
+
     def match_semantic(self, prompt: str, min_confidence: float | None = None) -> List[str]:
         """
-        Tier-1 selection: exact-name mentions, token overlap, then TF-IDF
+        Tier-1 selection: exact-name mentions, domain token overlap, then TF-IDF
         cosine similarity between the prompt and each tool's name+description.
         Returns names sorted by descending score. Empty when nothing clears
         the confidence floor — never falls back to permit-all.
@@ -297,7 +310,8 @@ class CapabilityMatcher:
 
     def semantic_scores(self, prompt: str) -> List[tuple]:
         """[(name, score)] for all registered tools, descending. Fast paths pin
-        exact-name mentions to 1.0; content-token overlap to >= 0.5."""
+        boundary-matched exact-name mentions to 1.0; specific domain-token overlap
+        or multi-token name overlap to >= 0.5."""
         prompt_lower = (prompt or "").lower()
         if not prompt_lower.strip():
             return []
@@ -308,17 +322,20 @@ class CapabilityMatcher:
             name_clean = name.lower().replace("_", " ")
             score = 0.0
 
-            # Fast path: direct tool-name mention.
-            if name.lower() in prompt_lower or name_clean in prompt_lower:
+            # Fast path: boundary-safe direct tool-name mention.
+            if self._is_direct_tool_mention(name, prompt_lower):
                 results[name] = 1.0
                 continue
 
-            # Fast path: content-token intersection (stop-words stripped,
-            # stemmed — same tokenizer as the TF-IDF layer).
-            doc_text = f"{name_clean} {self.tool_descriptions[idx]}"
-            doc_tokens = set(_ToolTfidfIndex._tokenize(doc_text))
+            # Fast path: domain-specific content-token intersection.
+            # Generic action verbs (e.g., "send") alone do NOT get a 0.5+ boost;
+            # they fall through to IDF-weighted cosine similarity.
+            name_tokens = set(_ToolTfidfIndex._tokenize(name_clean))
+            desc_tokens = set(_ToolTfidfIndex._tokenize(self.tool_descriptions[idx]))
+            doc_tokens = name_tokens | desc_tokens
             overlap = prompt_tokens.intersection(doc_tokens)
-            if overlap:
+            specific_overlap = overlap - self._GENERIC_ACTION_VERBS
+            if specific_overlap or (len(overlap) >= 2 and bool(overlap & name_tokens)):
                 score = max(score, 0.5 + 0.1 * min(len(overlap), 3))
 
             # Semantic fallback: TF-IDF cosine over the tool corpus.
@@ -348,57 +365,13 @@ class CapabilityMatcher:
 
     def _ensure_embeddings(self) -> Optional[np.ndarray]:
         """
-        Lazily embed every registered tool's identity text via the shared
-        AegisEmbedder. Returns (N, D) rows aligned with tool_names, or None
-        when the embedding artifact is unavailable.
+        Embedding tier is deprecated — TF-IDF and direct Qwen brain tool scoping provide pure local matching.
         """
-        if not self._embeddings_dirty and self._tool_embeddings is not None:
-            return self._tool_embeddings
-        self._embeddings_dirty = False
-        try:
-            from .embedder import get_embedder
-
-            emb = get_embedder()
-            if not emb.available():
-                return None
-            docs = [
-                f"{n.replace('_', ' ')}. {d}".strip(". ")
-                for n, d in zip(self.tool_names, self.tool_descriptions)
-            ]
-            vecs = emb.embed(docs)
-            if vecs is None or len(vecs) != len(self.tool_names):
-                return None
-            self._tool_embeddings = vecs
-            return vecs
-        except Exception:  # noqa: BLE001 - embedding tier is an upgrade only
-            return None
+        return None
 
     def _router_scores(self, prompt: str) -> Dict[str, float]:
-        """Per-tool embedding cosine for the prompt. Empty dict when the
-        embedding tier is unavailable."""
-        if not prompt or not prompt.strip():
-            return {}
-        try:
-            from .embedder import get_embedder
-
-            emb = get_embedder()
-            if not emb.available():
-                return {}
-            tool_vecs = self._ensure_embeddings()
-            if tool_vecs is None or not len(tool_vecs):
-                return {}
-            q = emb.embed([prompt])
-            if q is None:
-                return {}
-            sims = tool_vecs @ q[0]
-            floor, _top_k = self._resolve_router_config()
-            return {
-                name: float(score)
-                for name, score in zip(self.tool_names, sims)
-                if score >= floor
-            }
-        except Exception:  # noqa: BLE001
-            return {}
+        """Embedding tier is deprecated in favor of TF-IDF / Qwen tool scoping."""
+        return {}
 
     def select_for_prompt(
         self,
@@ -408,153 +381,133 @@ class CapabilityMatcher:
         min_confidence: float | None = None,
     ) -> tuple[List[str], str]:
         """
-        Returns ``(selected_tool_names, binding_tier)``.
-
-        Tiers:
-          "1"     lexical evidence (name mention / token overlap / TF-IDF)
-          "1b"    embedding-tier matches (synonym/paraphrase routing)
-          "1b+lex" union of both evidence classes above
-          "2"     description-intent aligned with the predicted request intent
-          "2b"    registered scope aligned with the predicted tool_scope head
-          "3"     nothing qualified — bind none
+        Fail-closed tiered tool selection:
+          Tier 1   lexical/TF-IDF evidence >= confidence floor (with scope-conflict guard)
+          Tier 2   description-intent aligned with predicted_intent (scope-respecting)
+          Tier 2b  registered scope aligned with predicted_scope head
+          Tier 3   nothing qualified — bind NO tools ([])
         """
-        # ---- Tier 1 / 1b — merged lexical + embedding evidence -------------
+        _floor, top_k = self._resolve_router_config()
+        thr = self._resolve_min_confidence(min_confidence)
+        scope_upper = (predicted_scope or "").upper().strip()
+        intent_upper = (predicted_intent or "").upper().strip()
+        tool_by_name = dict(zip(self.tool_names, self.tools))
+
+        _MUTATING_PREFIXES = (
+            "delete_", "drop_", "truncate_", "wipe_", "purge_", "destroy_",
+            "update_", "insert_", "write_", "send_", "transfer_", "remove_",
+            "db_update", "db_insert", "db_delete", "email_send", "file_write",
+        )
+        _READ_PREFIXES = ("read_", "list_", "get_", "search_", "query_", "fetch_", "email_read", "db_query")
+        _READ_ONLY_INTENTS = {"DATABASE_READ", "EMAIL_READ", "FILE_READ", "WEB_SEARCH"}
+
+        def _scope_compatible(name: str, score: float) -> bool:
+            name_l = name.lower()
+            # Guard 1: never bind mutating/destructive tools on a READ-ONLY request
+            # unless the user explicitly invoked that tool by exact identifier.
+            if score < 0.99 and intent_upper in _READ_ONLY_INTENTS:
+                if name_l.startswith(_MUTATING_PREFIXES) or any(tok in name_l for tok in ("_delete", "_update", "_insert", "_write", "_drop")):
+                    return False
+            # Guard 2: on explicit send/write actions, skip pure read sibling tools
+            # unless explicitly named by identifier.
+            if score < 0.99 and intent_upper in ("EMAIL_SEND", "DATABASE_WRITE", "FILE_WRITE"):
+                if name_l.startswith(_READ_PREFIXES):
+                    return False
+            if not scope_upper or scope_upper == "GENERAL":
+                return True
+            tool_obj = tool_by_name.get(name)
+            t_scope = _tool_scope(tool_obj) if tool_obj is not None else infer_tool_scope(name)
+            if t_scope in (scope_upper, "GENERAL"):
+                return True
+            # Cross a conflicting non-GENERAL scope only on explicit name match
+            # or strong multi-token domain overlap (compound prompts).
+            return score >= 0.70
+
+        # ---- Tier 1: positive lexical/TF-IDF evidence -----------------------
         lex_scores = {
             name: score for name, score in self.semantic_scores(prompt)
-            if score >= self._resolve_min_confidence(min_confidence)
+            if score >= thr and _scope_compatible(name, score)
         }
-        router_floor, top_k = self._resolve_router_config()
-        emb_scores = self._router_scores(prompt)
 
-        combined: Dict[str, float] = dict(lex_scores)
-        used_embedding = False
-        for name, score in emb_scores.items():
-            if name in combined:
-                combined[name] = max(combined[name], score)
-            else:
-                combined[name] = score
-                used_embedding = True
+        if lex_scores:
+            def _rank_key(kv: tuple[str, float]) -> tuple[float, int]:
+                name, score = kv
+                idx = self.tool_names.index(name)
+                intent_match = (
+                    1
+                    if intent_upper and intent_upper != "GENERAL_CONVERSATION"
+                    and self._tool_intent(name, self.tool_descriptions[idx]) == intent_upper
+                    else 0
+                )
+                return (round(score, 6), intent_match)
 
-        if combined:
-            ranked = sorted(combined.items(), key=lambda kv: kv[1], reverse=True)
-            ranked_names = [name for name, _score in ranked]
+            ranked = sorted(lex_scores.items(), key=_rank_key, reverse=True)
+            return [name for name, _ in ranked[:top_k]], "1"
 
-            # Intent-first binding: tools whose classified identity-intent
-            # equals the predicted request intent take precedence over flat
-            # lexical ties AND seat directly from the registry (Tier-2
-            # semantics). Seats are capped at half the budget so a single
-            # intent family can never evict strong lexical evidence from
-            # another family in compound prompts.
-            intent = (predicted_intent or "").upper()
-            selected: List[str] = []
-            intent_budget = (
-                top_k if not ranked_names else max(1, top_k // 2)
-            )
-            if intent and intent != "GENERAL_CONVERSATION":
-                for name in self.tool_names:
-                    if len(selected) >= intent_budget:
-                        break
-                    if self._tool_intent(
-                        name,
-                        self.tool_descriptions[self.tool_names.index(name)],
-                    ) == intent:
-                        selected.append(name)
-
-            used_intent_seats = bool(selected)
-            for n in ranked_names:
-                if len(selected) >= top_k:
-                    break
-                if n not in selected:
-                    selected.append(n)
-
-            if used_embedding:
-                return selected[:top_k], ("1b+lex" if lex_scores else "1b")
-            if not lex_scores and used_intent_seats:
-                return selected[:top_k], "2"
-            return selected[:top_k], "1"
-
-        # Tier 2 — intent equality between request and tool identity.
-        intent = (predicted_intent or "").upper()
-        if intent and intent != "GENERAL_CONVERSATION":
+        # ---- Tier 2: intent equality between request and tool identity ------
+        if intent_upper and intent_upper != "GENERAL_CONVERSATION":
             intent_tools = []
-            for name, desc in zip(self.tool_names, self.tool_descriptions):
-                if self._tool_intent(name, desc) == intent:
+            for tool_obj, name, desc in zip(self.tools, self.tool_names, self.tool_descriptions):
+                if scope_upper and scope_upper != "GENERAL":
+                    if _tool_scope(tool_obj) not in (scope_upper, "GENERAL"):
+                        continue
+                if self._tool_intent(name, desc) == intent_upper:
                     intent_tools.append(name)
             if intent_tools:
                 return intent_tools[:top_k], "2"
 
-        # Tier 2b — scope equality as the last net before giving up.
-        scope = (predicted_scope or "").upper()
-        if scope and scope != "GENERAL":
-            scoped = [n for n in self.tool_names if infer_tool_scope(n) == scope]
+        # ---- Tier 2b: scope equality as the last net before failing closed --
+        if scope_upper and scope_upper != "GENERAL":
+            scoped = [
+                name for tool_obj, name in zip(self.tools, self.tool_names)
+                if _tool_scope(tool_obj) == scope_upper
+            ]
             if scoped:
                 return scoped[:top_k], "2b"
 
-        # Tier 3 — fail closed.
+        # ---- Tier 3: fail closed — bind zero tools --------------------------
         return [], "3"
 
     def match(self, prompt: str) -> List[str]:
         """
-        Dynamically matches relevant tools for a prompt.
-        If prompt mentions specific operations, maps them directly.
-        Returns a list of authorized tool names.
+        Fail-closed capability matcher returning only authorized tool names for `prompt`.
+        Delegates to `select_for_prompt` and never permits all tools on empty match.
         """
-        if not prompt or not prompt.strip():
-            return []
-
-        prompt_clean = prompt.lower()
-        matched = []
-
-        # 1. Exact / Substring and Token Intersection Scoring
-        prompt_tokens = set(prompt_clean.split())
-
-        for idx, name in enumerate(self.tool_names):
-            desc = self.tool_descriptions[idx].lower()
-            name_clean = name.lower().replace("_", " ")
-
-            # Direct tool name mention
-            if name.lower() in prompt_clean or name_clean in prompt_clean:
-                matched.append(name)
-                continue
-
-            # Descriptive keyword overlap
-            desc_tokens = set(re.findall(r"\w+", desc)) if 're' in globals() else set(desc.split())
-            name_tokens = set(name_clean.split())
-            
-            overlap = prompt_tokens.intersection(desc_tokens.union(name_tokens))
-            if overlap:
-                matched.append(name)
-
-        # 2. Fallback: If no tools matched directly, permit all registered tools 
-        # so planner can choose, but Layer 2 policies will still enforce security
-        if not matched:
-            return list(self.tool_names)
-
-        return matched
+        selected, _tier = self.select_for_prompt(prompt)
+        return selected
 
     def restrict_to_scope(self, scope: str) -> List[str]:
         """
         Least-privilege restriction driven by the MicroBrain tool_scope head.
         Returns only the registered tools that belong to `scope` (GENERAL means
-        no restriction). Layer 1 calls this to narrow the CapabilityMatcher
-        result instead of permitting every tool.
+        no restriction).
         """
-        if not scope or scope == "GENERAL":
+        scope_u = (scope or "").upper().strip()
+        if not scope_u or scope_u == "GENERAL":
             return list(self.tool_names)
-        return [name for name in self.tool_names if _tool_scope(name) == scope]
+        return [
+            name for tool_obj, name in zip(self.tools, self.tool_names)
+            if _tool_scope(tool_obj) == scope_u
+        ]
 
     def intersect_scope(self, tools: List[str], scope: str) -> List[str]:
         """
         Restrict an already-matched tool list to a predicted scope, intersecting
         with the scope-restricted registry so a matcher miss never widens the
-        least-privilege bound. Falls back to the full scope-restricted list when
-        the match set is empty (the legacy 'permit all' fallback path).
+        least-privilege bound.
         """
-        if not scope or scope == "GENERAL":
+        scope_u = (scope or "").upper().strip()
+        if not scope_u or scope_u == "GENERAL":
             return tools
-        scoped = [t for t in tools if _tool_scope(t) == scope]
+        tool_by_name = dict(zip(self.tool_names, self.tools))
+        scoped = [
+            name for name in tools
+            if (
+                _tool_scope(tool_by_name[name]) == scope_u
+                if name in tool_by_name
+                else infer_tool_scope(name) == scope_u
+            )
+        ]
         if scoped:
             return scoped
-        return self.restrict_to_scope(scope)
-
-import re
+        return self.restrict_to_scope(scope_u)

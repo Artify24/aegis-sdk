@@ -57,6 +57,7 @@ reports/
 uv.lock
 aegis_audit/
 *.tsbuildinfo
+*.gguf
 
 # Sensitive & Local Testing Files
 creds

@@ -43,6 +43,7 @@ import logging
 import os
 from typing import (
     Any,
+    Optional,
     Protocol,
     runtime_checkable,
 )
@@ -157,9 +158,11 @@ class MemoryProvider(Protocol):
 
 @runtime_checkable
 class PolicyProvider(Protocol):
-    """Evaluates policies / guardrails before and after each action."""
+    """Evaluates policies / guardrails on inputs, outputs, and tool invocations."""
 
-    async def evaluate(self, action: str, context: dict[str, Any]) -> bool: ...
+    async def evaluate_input(self, state: Any) -> None: ...
+    async def evaluate_output(self, response: Any) -> None: ...
+    async def evaluate_tool(self, tool_call: dict[str, Any]) -> None: ...
 
 
 @runtime_checkable
@@ -236,6 +239,15 @@ class Aegis:
     # Construction
     # ------------------------------------------------------------------ #
 
+    @staticmethod
+    def _normalize_mode(mode: str) -> str:
+        m = str(mode or "enforce").strip().lower()
+        if m in ("monitor", "monitoring"):
+            return "monitor"
+        if m == "enforce":
+            return "enforce"
+        raise ValueError(f"Unsupported Aegis mode {mode!r}. Supported modes: 'enforce', 'monitor'.")
+
     def __init__(
         self,
         name: str = "aegis",
@@ -245,14 +257,28 @@ class Aegis:
         verbose: bool = False,
         config: ConfigProvider | None = None,
         metadata: dict[str, Any] | None = None,
+        api_key: Optional[str] = None,
+        backend_url: Optional[str] = None,
+        **kwargs: Any,
     ) -> None:
         # Identity & Mode
         self._name: str = name
         self._version: str = version
-        self._mode: str = mode.lower()  # "monitoring" or "enforce"
+        self._mode: str = self._normalize_mode(mode)  # "monitor" or "enforce"
         self._verbose: bool = verbose
         self._metadata: dict[str, Any] = metadata or {}
         self._metadata["mode"] = self._mode
+        self._api_key: Optional[str] = (
+            api_key
+            or os.getenv("AEGIS_PROJECT_KEY")
+            or os.getenv("AEGIS_API_KEY")
+            or os.getenv("AEGIS_BACKEND_KEY")
+            or os.getenv("AEGIS_KEY")
+        )
+        self._backend_url: Optional[str] = (
+            backend_url
+            or os.getenv("AEGIS_BACKEND_URL")
+        )
 
         self._configure_logging(self._verbose)
 
@@ -270,9 +296,6 @@ class Aegis:
         self._auth: AuthProvider | None = None
         self._system_prompt: str | None = None
         self._execution_store: Any | None = None
-        
-        self._adapter_name: str | None = None
-        self._framework_runtime: Any | None = None
         self._session_state: dict[str, Any] = {}
 
         # Session budget limits (set via .with_budget)
@@ -322,8 +345,8 @@ class Aegis:
     # ------------------------------------------------------------------ #
 
     def with_mode(self, mode: str) -> Self:
-        """Set the security enforcement mode ('monitoring' or 'enforce')."""
-        self._mode = mode.lower()
+        """Set the security enforcement mode ('monitor' or 'enforce')."""
+        self._mode = self._normalize_mode(mode)
         self._metadata["mode"] = self._mode
         return self
 
@@ -405,27 +428,6 @@ class Aegis:
         self._assert_state(AegisState.CREATED, "with_runtime")
         self._runtime = runtime
         logger.debug("Runtime provider registered.")
-        return self
-
-    def with_adapter(self, adapter_name: str, framework_runtime: Any) -> Self:
-        """Attach a framework adapter for existing frameworks like LangGraph.
-        
-        Parameters
-        ----------
-        adapter_name:
-            The name of the framework adapter (e.g., 'langgraph').
-        framework_runtime:
-            The initialized graph or runtime for the framework.
-
-        Returns
-        -------
-        Self
-            The same ``Aegis`` instance, for method chaining.
-        """
-        self._assert_state(AegisState.CREATED, "with_adapter")
-        self._adapter_name = adapter_name
-        self._framework_runtime = framework_runtime
-        logger.debug(f"Adapter '{adapter_name}' registered.")
         return self
 
     def with_memory(self, memory: MemoryProvider | Any) -> Self:
@@ -546,6 +548,28 @@ class Aegis:
         logger.debug("Auth provider registered.")
         return self
 
+    def with_cloud(self, api_key: Optional[str] = None, backend_url: Optional[str] = None) -> Self:
+        """Configure Aegis Cloud telemetry streaming.
+
+        Parameters
+        ----------
+        api_key : str, optional
+            Aegis project API key. Defaults to AEGIS_PROJECT_KEY or AEGIS_API_KEY env.
+        backend_url : str, optional
+            Aegis Cloud backend URL. Defaults to AEGIS_BACKEND_URL or production.
+
+        Returns
+        -------
+        Self
+            The same ``Aegis`` instance, for method chaining.
+        """
+        self._assert_state(AegisState.CREATED, "with_cloud")
+        if api_key:
+            self._api_key = api_key
+        if backend_url:
+            self._backend_url = backend_url
+        return self
+
     def with_execution_store(self, store: Any) -> Self:
         """Attach an ExecutionStore implementation for observability.
 
@@ -641,18 +665,24 @@ class Aegis:
             #       packages.control.events when self._event_bus is None.
             
             if self._execution_store is None:
-                has_cloud_key = (
-                    os.getenv("AEGIS_PROJECT_KEY")
+                has_cloud_key = bool(
+                    self._api_key
+                    or os.getenv("AEGIS_PROJECT_KEY")
                     or os.getenv("AEGIS_API_KEY")
                     or os.getenv("AEGIS_BACKEND_KEY")
                     or os.getenv("AEGIS_KEY")
                 )
+                from .observability.store import JsonExecutionStore
+                local_store = JsonExecutionStore()
                 if has_cloud_key:
-                    from .observability.store import AegisCloudExecutionStore
-                    self._execution_store = AegisCloudExecutionStore()
+                    from .observability.store import AegisCloudExecutionStore, CompositeExecutionStore
+                    cloud_store = AegisCloudExecutionStore(
+                        api_key=self._api_key,
+                        base_url=self._backend_url,
+                    )
+                    self._execution_store = CompositeExecutionStore([local_store, cloud_store])
                 else:
-                    from .observability.store import JsonExecutionStore
-                    self._execution_store = JsonExecutionStore()
+                    self._execution_store = local_store
 
             # --- Step 3: wire subsystems together ------------------------
             from .runtime.factory import RuntimeFactory
@@ -670,16 +700,25 @@ class Aegis:
                     max_executions=self._budget_max_executions,
                 )
 
+            # Policy precedence: enforce developer-supplied policies when given;
+            # inject built-in DEFAULT_GENERIC_POLICIES only when none are provided.
+            effective_policies = list(self._policies)
+            if not effective_policies:
+                from .policy.nl_policy import DEFAULT_GENERIC_POLICIES, NaturalLanguagePolicy
+                effective_policies = [NaturalLanguagePolicy(rule=DEFAULT_GENERIC_POLICIES)]
+                logger.info("Aegis '%s': no developer policies given — using default generic policy.", self._name)
+            else:
+                logger.info("Aegis '%s': enforcing %d developer-supplied policy provider(s).", self._name, len(effective_policies))
+
             self._runtime = RuntimeFactory.build(
                 provider=self._provider,
                 tools=self._tools,
-                policies=self._policies,
+                policies=effective_policies,
                 memory=self._memory,
                 system_prompt=self._system_prompt,
                 execution_store=self._execution_store,
-                adapter_name=self._adapter_name,
-                framework_runtime=self._framework_runtime,
                 budget_limits=budget_limits,
+                mode=self._mode,
             )
 
             self._transition_to(AegisState.INITIALIZED)
@@ -744,13 +783,14 @@ class Aegis:
         request = AgentRequest(prompt=prompt, stream=kwargs.get('stream', False))
 
         metadata = dict(kwargs.get('metadata', {}))
+        metadata['aegis_mode'] = self._mode
         if 'is_approved' in kwargs:
             metadata['is_approved'] = kwargs['is_approved']
         if allowed_tools is not None:
             metadata['allowed_tools'] = allowed_tools
-        
+
         context = ExecutionContext(
-            request=request, 
+            request=request,
             execution_id=execution_id,
             correlation_id=correlation_id,
             started_at=time.time(),
@@ -761,41 +801,23 @@ class Aegis:
             metadata=metadata,
             state=self._session_state
         )
-        
-        try:
-            # Execute the runtime
-            result = await self._runtime.execute(context)
-            return result
-        except Exception as e:
-            # H1 Fix: In 'monitoring' mode, security violations are logged as
-            # alerts rather than crashing. This spans ALL enforcement layers:
-            # Layer 2 policy/governance (PolicyViolationError), HITL parking
-            # (ApprovalRequiredError), Layer 1 threat filter
-            # (PromptValidationError) and Layer 3 memory guard
-            # (MemoryValidationError). The kill switch stays fatal.
-            from .policy.base import (
-                PolicyViolationError,
-                ApprovalRequiredError,
-                SessionKilledException,
-            )
-            from .layers.layer1.exceptions import PromptValidationError, MemoryValidationError
 
-            if self._mode == "monitoring" and not isinstance(e, SessionKilledException):
-                if isinstance(e, (PolicyViolationError, ApprovalRequiredError,
-                                  PromptValidationError, MemoryValidationError)):
-                    logger.warning(
-                        "[Monitoring Mode Alert] %s observed (NOT blocked): %s",
-                        type(e).__name__, e,
-                    )
-                    return {
-                        "status": "monitoring_alert",
-                        "mode": "monitoring",
-                        "violation_type": type(e).__name__,
-                        "violation": str(e),
-                        "prompt": prompt,
-                        "output": f"[MONITORING] {type(e).__name__} observed — logged, not blocked: {e}",
-                    }
-            raise
+        # Kernel handles non-blocking 'monitor' mode inside Layer 1, PolicyHook,
+        # Governance, and ExecutionReport while keeping SessionKilledException fatal.
+        return await self._runtime.execute(context)
+
+    async def kill(self, reason: str = "Manual kill switch activated", session_id: str | None = None) -> None:
+        """Immediately activate the Aegis kill switch to halt current and future execution."""
+        target_session = session_id or self._session_state.get("session_correlation_id")
+        if session_id is None:
+            self._session_state["session_killed"] = True
+        if self._runtime is not None and hasattr(self._runtime, "kill_switch"):
+            await self._runtime.kill_switch.trigger(
+                source="DeveloperAPI",
+                reason=reason,
+                session_id=target_session,
+                global_kill=(session_id is None and target_session is None),
+            )
 
 
     async def shutdown(self) -> None:
@@ -1017,6 +1039,129 @@ class Aegis:
         return f"<Aegis '{self._name}' [{self._state.value}]>"
 
 
+class _ProtectedAgent:
+    """Lightweight standalone security wrapper returned by ``protect(callable, ...)``."""
+
+    def __init__(
+        self,
+        target: Any,
+        *,
+        mode: str = "enforce",
+        policy: Any = None,
+        name: str = "protected-agent",
+    ) -> None:
+        self.target = target
+        self.name = name
+        self.mode = Aegis._normalize_mode(mode)
+        self._killed = False
+        self._kill_reason: str | None = None
+        self.last_alerts: list[dict[str, Any]] = []
+
+        from .policy.nl_policy import DEFAULT_GENERIC_POLICIES, NaturalLanguagePolicy
+        from .policy.compliance import ResponseComplianceValidator
+        from .layers.layer1.stages.request_analyzer import RequestAnalyzerStage
+
+        if policy:
+            if isinstance(policy, (str, list)):
+                self._policies: list[Any] = [NaturalLanguagePolicy(rule=policy)]
+            else:
+                self._policies = [policy]
+        else:
+            self._policies = [NaturalLanguagePolicy(rule=DEFAULT_GENERIC_POLICIES)]
+        self._compliance = ResponseComplianceValidator()
+        self._l1 = RequestAnalyzerStage(available_tools=[])
+
+    def kill(self, reason: str = "Manual kill switch activated") -> None:
+        self._killed = True
+        self._kill_reason = reason
+
+    async def arun(self, prompt: str, *args: Any, **kwargs: Any) -> Any:
+        from .policy.base import SessionKilledException, PolicyViolationError, ApprovalRequiredError
+        from .layers.layer1.exceptions import PromptValidationError
+        from .runtime.kernel.state import State
+        from langchain_core.messages import HumanMessage
+
+        if self._killed:
+            raise SessionKilledException(self._kill_reason or "Protected agent session killed.")
+
+        is_monitor = (self.mode == "monitor")
+        self.last_alerts = []
+        ctx = ExecutionContext(
+            request=AgentRequest(prompt=prompt),
+            metadata={"aegis_mode": self.mode, "is_approved": bool(kwargs.get("is_approved", False))},
+            state={},
+        )
+
+        # Layer 1 check
+        try:
+            await self._l1.process(ctx)
+        except PromptValidationError as exc:
+            alert = {"layer": "layer1", "type": "PromptValidationError", "reason": str(exc)}
+            self.last_alerts.append(alert)
+            if not is_monitor:
+                raise
+        for al in ctx.state.get("monitoring_alerts", []):
+            if al not in self.last_alerts:
+                self.last_alerts.append(al)
+
+        # Layer 2 input policy check
+        st = State(
+            messages=[HumanMessage(content=prompt)],
+            layer1_context={
+                "intent": ctx.layer1.intent,
+                "risk_level": ctx.layer1.risk_level,
+                "allowed_tools": ctx.layer1.allowed_tools,
+                "validation_result": ctx.layer1.validation_result,
+                "is_approved": ctx.layer1.is_approved,
+                "aegis_mode": self.mode,
+            },
+            is_approved=bool(ctx.layer1.is_approved),
+            aegis_mode=self.mode,
+        )
+        for p in self._policies:
+            if hasattr(p, "evaluate_input"):
+                try:
+                    await p.evaluate_input(st)
+                except (PolicyViolationError, ApprovalRequiredError) as exc:
+                    self.last_alerts.append({"layer": "layer2_input", "type": type(exc).__name__, "reason": str(exc)})
+                    if not is_monitor:
+                        raise
+        for al in st.layer1_context.get("monitoring_alerts", []) + list(st.monitoring_alerts):
+            if al not in self.last_alerts:
+                self.last_alerts.append(al)
+
+        # Invoke wrapped callable / runnable
+        if hasattr(self.target, "ainvoke"):
+            out = await self.target.ainvoke(prompt, *args, **kwargs)
+        elif hasattr(self.target, "invoke"):
+            out = self.target.invoke(prompt, *args, **kwargs)
+        elif callable(self.target):
+            out = self.target(prompt, *args, **kwargs)
+            if hasattr(out, "__await__"):
+                out = await out
+        else:
+            raise TypeError(f"Protected target {self.target!r} is not callable.")
+
+        # Layer 2 output check
+        for p in [self._compliance] + list(self._policies):
+            if hasattr(p, "evaluate_output"):
+                try:
+                    await p.evaluate_output(out)
+                except (PolicyViolationError, ApprovalRequiredError) as exc:
+                    self.last_alerts.append({"layer": "layer2_output", "type": type(exc).__name__, "reason": str(exc)})
+                    if not is_monitor:
+                        raise
+        return out
+
+    def __call__(self, prompt: str, *args: Any, **kwargs: Any) -> Any:
+        import asyncio
+        try:
+            asyncio.get_running_loop()
+            return self.arun(prompt, *args, **kwargs)
+        except RuntimeError:
+            return asyncio.run(self.arun(prompt, *args, **kwargs))
+
+
 def protect(
     agent: Any = None,
     mode: str = "enforce",
@@ -1026,14 +1171,13 @@ def protect(
     **kwargs: Any
 ) -> Any:
     """
-    1-Line Drop-In Wrapper & Decorator for Agents.
-    Supports both functional wrapping:
-        protected_app = aegis.protect(app, mode="enforce")
-    And decorator usage:
-        @aegis.protect(policy=["No PII leaks"])
-        def my_agent(prompt: str): ...
+    1-Line Drop-In Wrapper & Decorator for Aegis Agents and Python Callables.
+
+    Usage:
+        guarded = protect(my_fn, policy=["Never leak secrets"], mode="enforce")
+        @protect(policy=["Block transfers exceeding $1,000"])
+        async def my_agent(prompt: str): ...
     """
-    # 1. Handle Decorator usage: @protect(policy=...)
     if agent is None or isinstance(agent, (str, list)):
         actual_policy = agent if isinstance(agent, (str, list)) else policy
         def decorator(target_callable_or_agent: Any):
@@ -1043,28 +1187,15 @@ def protect(
                 policy=actual_policy,
                 verbose=verbose,
                 name=name,
-                **kwargs
+                **kwargs,
             )
         return decorator
 
-    # 2. Handle Aegis instance
     if isinstance(agent, Aegis):
         instance = agent.with_mode(mode).with_verbose(verbose)
         if policy:
             instance = instance.with_policy(policy)
         return instance
-    
-    # 3. Handle LangGraph or Callable framework
-    if hasattr(agent, "nodes") or hasattr(agent, "get_graph"):
-        try:
-            from .adapters.langgraph import wrap_graph
-            return wrap_graph(agent, mode=mode, **kwargs)
-        except Exception as e:
-            logger.debug(f"LangGraph wrapper attempt: {e}")
 
-    # 4. Default Aegis generic wrapper
-    aegis_instance = Aegis(name=name, mode=mode, verbose=verbose, **kwargs)
-    if policy:
-        aegis_instance.with_policy(policy)
-    return aegis_instance.with_adapter("generic", agent)
+    return _ProtectedAgent(agent, mode=mode, policy=policy, name=name)
 

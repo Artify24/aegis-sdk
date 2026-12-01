@@ -22,12 +22,15 @@ async def upload_execution_report(report: dict, sdk_context: dict = Depends(get_
     execution_id = await store_report(report, workspace_id, key_id)
     
     # Broadcast to dashboard via websocket (Phase 9 integration)
-    from app.routers.websocket import manager
-    summary = get_report_summary(report)
-    await manager.broadcast_to_project(project_id, {
-        "type": "new_execution",
-        "execution": summary
-    })
+    try:
+        from app.routers.websocket import manager
+        summary = get_report_summary(report)
+        await manager.broadcast_to_project(project_id, {
+            "type": "new_execution",
+            "execution": summary
+        })
+    except Exception:
+        pass
     
     return {"execution_id": execution_id, "stored_at": datetime.now(timezone.utc).isoformat() + "Z"}
 

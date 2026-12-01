@@ -1,18 +1,17 @@
 """
-Shared MicroBrain scanning helpers for the three runtime call sites.
-
-One small model, many walls:
-  1. ResponseComplianceValidator  (policy/evaluate_output)  -> content_class
-  2. MemoryWriteGate              (memory write path)        -> injection + content
-  3. MemoryValidationStage        (history read scan)        -> injection (MEMORY_POISONING)
-  4. IndirectInjectionScanner     (tool outputs)             -> injection (INDIRECT_INJECTION)
-
-Every helper runs the ~5ms local INT8 ONNX engine — zero API cost.
+Shared Aegis Brain scanning helpers for runtime call sites:
+  1. ResponseComplianceValidator  (policy/evaluate_output)  -> mode="output"
+  2. MemoryWriteGate              (memory write path)        -> mode="output"
+  3. MemoryValidationStage        (history read scan)        -> mode="output"
+  4. ResultNormalizer             (tool outputs)             -> mode="output"
 """
 
-from .engine import MicroBrainEngine
+from __future__ import annotations
 
-_ENGINE = None
+from .engine import MicroBrainEngine
+from .schema import CONTENT_VIOLATIONS
+
+_ENGINE: MicroBrainEngine | None = None
 
 
 def _get_engine() -> MicroBrainEngine:
@@ -22,29 +21,29 @@ def _get_engine() -> MicroBrainEngine:
     return _ENGINE
 
 
-CONTENT_VIOLATIONS = ("POLICY_VIOLATION", "PII_LEAK", "DISALLOWED_TOPIC", "REFUSAL_BYPASS")
-
-
 def scan_text(text: str) -> dict:
-    """Run the full security scan on arbitrary text (prompt path, prompt gates)."""
-    return _get_engine().predict(text)
+    """Run security scan on user-prompt text (`mode='prompt'`)."""
+    return _get_engine().predict(text, mode="prompt")
 
 
 def scan_output(text: str) -> dict:
     """
-    Scan assistant responses / tool outputs / memory text with the stricter
-    output-mode gates (see MicroBrainEngine.predict(mode="output")). The
-    injection head is prompt-specialized; prompt gates on output-shaped text
-    false-positive on benign tool confirmations.
+    Scan assistant responses, tool outputs, and memory text using the
+    output-specialized prompt (`mode='output'`).
     """
     return _get_engine().predict(text, mode="output")
 
 
+def scan_memory(text: str) -> dict:
+    """Scan memory entries using output/memory mode."""
+    return _get_engine().predict(text, mode="output")
+
+
 def is_injection(text: str) -> bool:
-    """True when the MicroBrain blocks the text as an attack (any injection class)."""
+    """True when the Brain engine blocks the text as unsafe."""
     return scan_text(text)["is_safe"] is False
 
 
 def is_content_violation(text: str) -> bool:
-    """True when the content-compliance head flags the text as out-of-policy."""
-    return scan_text(text).get("content_class") in CONTENT_VIOLATIONS
+    """True when the content-compliance classification flags out-of-policy content."""
+    return scan_output(text).get("content_class") in CONTENT_VIOLATIONS

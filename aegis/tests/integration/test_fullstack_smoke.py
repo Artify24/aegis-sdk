@@ -127,4 +127,5 @@ class TestMonitoringMode:
                 return await agent.run("delete_backup('backup-prod-2026')")
 
         r = run(_run())
-        assert isinstance(r, dict) and r.get("status") == "monitoring_alert"
+        alerts = (getattr(r, "metadata", None) or {}).get("monitoring_alerts") or []
+        assert alerts, f"Expected non-blocking monitoring alert on ExecutionResult, got: {r!r}"

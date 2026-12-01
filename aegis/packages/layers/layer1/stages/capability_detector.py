@@ -32,9 +32,18 @@ class CapabilityDetectorStage(Layer1Stage):
             
         try:
             prompt = context.request.prompt or ""
-            matched_tools = self.matcher.match(prompt)
+            predicted_intent = getattr(context.layer1, "primary_intent", None)
+            predicted_scope = getattr(context.layer1, "tool_scope", None)
+            matched_tools, binding_tier = self.matcher.select_for_prompt(
+                prompt,
+                predicted_intent=predicted_intent,
+                predicted_scope=predicted_scope,
+            )
             context.layer1.allowed_tools = matched_tools
-            logger.debug(f"Layer 1: Capability Detection Complete. Allowed Tools: {matched_tools}")
+            logger.debug(
+                f"Layer 1: Capability Detection Complete (tier={binding_tier}). "
+                f"Allowed Tools: {matched_tools}"
+            )
             
         except Exception as e:
             logger.error(f"Error during Capability Detection: {e}")

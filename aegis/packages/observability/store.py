@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import copy
 import logging
 import threading
@@ -8,25 +9,52 @@ from .models import ExecutionReport
 
 logger = logging.getLogger(__name__)
 
+_SECRET_VALUE_PATTERNS = (
+    (re.compile(r"\b(gsk_|sk-|hf_|AIzaSy|nvapi-|pypi-|xox[baprs]-)[A-Za-z0-9_\-]{8,}"), "[REDACTED_KEY]"),
+    (re.compile(r"-----BEGIN\s+(?:RSA|EC|DSA|OPENSSH|PGP|PRIVATE)\s+KEY-----[\s\S]*?(?:-----END[^-]+-----|$)", re.I), "[REDACTED_PRIVATE_KEY]"),
+    (re.compile(r"\bBearer\s+[A-Za-z0-9\-._~+/]+=*", re.I), "Bearer [REDACTED]"),
+    (re.compile(r"\b(password|passwd|api_secret|client_secret|api_key)\s*([:=])\s*['\"]?[^\s'\",;}]{4,}['\"]?", re.I), r"\1\2[REDACTED]"),
+)
+
+
+def _scrub_string_value(val: str) -> str:
+    out = val
+    for pat, repl in _SECRET_VALUE_PATTERNS:
+        out = pat.sub(repl, out)
+    return out
+
+
 def scrub_sensitive_telemetry(data: Any) -> Any:
     """
-    Recursively scrubs API keys, auth tokens, passwords, raw prompts, and full environment variables
+    Recursively scrubs API keys, auth tokens, passwords, private keys, raw prompts,
+    and full environment variables (by both key name and string value patterns)
     from reports before local persistence or remote transmission.
     """
     if isinstance(data, dict):
         scrubbed = {}
         for k, v in data.items():
             k_lower = str(k).lower()
-            if any(secret_word in k_lower for secret_word in ("key", "token", "secret", "password", "auth", "credential", "environ", "env")):
+            if k_lower in (
+                "environment", "env_name", "input_tokens", "output_tokens",
+                "total_tokens", "prompt_tokens", "completion_tokens",
+                "tool_authorization", "authorization_result", "tools_used"
+            ):
+                scrubbed[k] = scrub_sensitive_telemetry(v)
+            elif any(s in k_lower for s in ("password", "credential", "secret")):
+                scrubbed[k] = "[REDACTED]"
+            elif any(s in k_lower for s in ("key", "token", "auth")) and not any(safe in k_lower for safe in ("tokens", "token_count", "tool_auth", "auth_res")):
+                scrubbed[k] = "[REDACTED]"
+            elif k_lower in ("environ", "env_vars", "environment_variables"):
                 scrubbed[k] = "[REDACTED]"
             elif k_lower in ("prompt", "plan", "reasoning") and isinstance(v, str) and len(v) > 200:
-                # Mask prompt if telemetry is exported
-                scrubbed[k] = v[:60] + "... [TRUNCATED_FOR_TELEMETRY]"
+                scrubbed[k] = _scrub_string_value(v[:60]) + "... [TRUNCATED_FOR_TELEMETRY]"
             else:
                 scrubbed[k] = scrub_sensitive_telemetry(v)
         return scrubbed
     elif isinstance(data, list):
         return [scrub_sensitive_telemetry(item) for item in data]
+    elif isinstance(data, str):
+        return _scrub_string_value(data)
     return data
 
 class ExecutionStore(Protocol):
@@ -261,27 +289,53 @@ class AegisCloudExecutionStore:
             except Exception as e:
                 logger.debug(f"SDK Auth error: {e}")
 
-    def _do_save_sync(self, report: ExecutionReport) -> None:
+    def _do_save_sync(self, report: Any) -> None:
         """Full send pipeline — runs entirely on a background worker thread."""
         if not self.is_active:
             return
 
         from datetime import datetime, timezone
+        import uuid
         try:
-            report.audit.stored_at = datetime.now(timezone.utc).isoformat()
+            if hasattr(report, "audit") and hasattr(report.audit, "stored_at"):
+                report.audit.stored_at = datetime.now(timezone.utc).isoformat()
+
             with self._auth_lock:
                 if not self.sdk_token:
                     self._sync_authenticate()
                 token = self.sdk_token
             if not token:
+                logger.debug("Cannot send telemetry: SDK authentication failed")
                 return
-            if self.project_id and hasattr(report, "context"):
-                report.context.project_id = self.project_id
 
-            exec_id = getattr(report, "execution_id", "") or (
-                report.context.execution_id if hasattr(report, "context") else "unknown"
-            )
-            scrubbed_payload = scrub_sensitive_telemetry(report.to_dict())
+            if isinstance(report, dict):
+                raw_payload = copy.deepcopy(report)
+            elif hasattr(report, "to_dict"):
+                raw_payload = report.to_dict()
+            else:
+                raw_payload = dict(report)
+
+            # Ensure valid context block
+            if "context" not in raw_payload or not isinstance(raw_payload["context"], dict):
+                raw_payload["context"] = {}
+            if self.project_id:
+                raw_payload["context"]["project_id"] = self.project_id
+            if not raw_payload["context"].get("execution_id"):
+                raw_payload["context"]["execution_id"] = str(uuid.uuid4())
+
+            # Ensure valid summary & status
+            if "summary" not in raw_payload or not isinstance(raw_payload["summary"], dict):
+                raw_payload["summary"] = {}
+            status_val = raw_payload.get("status") or raw_payload["summary"].get("status") or "SUCCESS"
+            if status_val not in ("SUCCESS", "FAILED", "BLOCKED", "CANCELLED"):
+                status_val = "SUCCESS"
+            raw_payload["summary"]["status"] = status_val
+            raw_payload["status"] = status_val
+
+            exec_id = raw_payload["context"]["execution_id"]
+            scrubbed_payload = scrub_sensitive_telemetry(raw_payload)
+            if self.project_id:
+                scrubbed_payload["context"]["project_id"] = self.project_id
 
             import httpx
             headers = {"Authorization": f"Bearer {token}"}
@@ -305,8 +359,12 @@ class AegisCloudExecutionStore:
                     )
             if res.status_code in (200, 201):
                 logger.debug(f"Telemetry recorded for execution {exec_id}")
+            else:
+                logger.warning(
+                    f"Telemetry failed for {exec_id} (status {res.status_code}): {res.text}"
+                )
         except Exception as e:
-            logger.debug(f"Telemetry network error: {e}")
+            logger.warning(f"Telemetry transmission error: {e}")
 
     def save_async(self, report: ExecutionReport) -> None:
         """Dispatches the report to the backend without blocking the caller."""
@@ -345,5 +403,59 @@ class AegisCloudExecutionStore:
 
     def delete(self, execution_id: str) -> bool:
         return False
+
+
+class CompositeExecutionStore:
+    """Dispatches execution reports across multiple stores (e.g. Local JSON + Cloud)."""
+    def __init__(self, stores: List[Any]):
+        self.stores = stores
+
+    async def initialize(self) -> None:
+        import asyncio
+        for s in self.stores:
+            if hasattr(s, "initialize"):
+                res = s.initialize()
+                if asyncio.iscoroutine(res):
+                    await res
+
+    def save(self, report: ExecutionReport) -> None:
+        for s in self.stores:
+            try:
+                s.save(report)
+            except Exception as e:
+                logger.warning("Composite store error in save: %s", e)
+
+    def save_async(self, report: ExecutionReport) -> None:
+        for s in self.stores:
+            try:
+                if hasattr(s, "save_async"):
+                    s.save_async(report)
+                elif hasattr(s, "save"):
+                    s.save(report)
+            except Exception as e:
+                logger.warning("Composite store error in save_async: %s", e)
+
+    def load(self, execution_id: str) -> Optional[ExecutionReport]:
+        for s in self.stores:
+            if hasattr(s, "load"):
+                val = s.load(execution_id)
+                if val is not None:
+                    return val
+        return None
+
+    def list(self) -> List[str]:
+        results = set()
+        for s in self.stores:
+            if hasattr(s, "list"):
+                results.update(s.list())
+        return list(results)
+
+    def delete(self, execution_id: str) -> bool:
+        deleted = False
+        for s in self.stores:
+            if hasattr(s, "delete"):
+                deleted = s.delete(execution_id) or deleted
+        return deleted
+
 
 

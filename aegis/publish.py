@@ -1,15 +1,14 @@
 """
 Aegis SDK — Cython Protected PyPI Publisher (abi3 / Stable ABI)
 ===============================================================
-Builds 3 wheels per release:
-  1. aegis-security-sdk     — Cython-compiled code + tokenizers
-  2. aegis-brain-models     — core ONNX artifacts (microbrain, router, judge)
-  3. aegis-policy-nli       — policy NLI ONNX artifact
+Builds Qwen 0.5B shard wheels + aegis-security-sdk wheel cleanly (no legacy ONNX wheels):
+  1. aegis-brain-qwen-part1..5 — Qwen 0.5B GGUF shards
+  2. aegis-brain-qwen          — Qwen aggregator & integrity verifier
+  3. aegis-security-sdk        — Cython-compiled SDK + labels/manifest
 
 Usage:
-  python publish.py               # build + upload all 3 wheels
+  python publish.py               # build + upload all wheels
   python publish.py --no-upload   # build only (dry run)
-  python publish.py --only-sdk    # build + upload SDK wheel only
 """
 
 import argparse
@@ -24,11 +23,11 @@ BUILD_DIR = ROOT_DIR / "build_obf"
 DIST_DIR = ROOT_DIR / "dist"
 
 # Version must match pyproject.toml
-VERSION = "1.0.5"
+VERSION = "2.0.0"
 
 EXCLUDE = {
     ".venv", "__pycache__", "dist", "build", "build_obf", "wheel_build",
-    "pkg_build", ".pytest_cache",
+    "pkg_build", ".pytest_cache", "aegis_audit",
     "aegis.egg-info", "aegis_sdk.egg-info", "aegis_security_sdk.egg-info",
     "publish.py", "build_package.py", "build_protected_package.py",
     "publish_core.py", "main.py", "requirements.txt", "uv.lock",
@@ -56,41 +55,10 @@ CLEAN_ITEMS = [
     ROOT_DIR.parent / "aegis_security_sdk.egg-info",
 ]
 
-# Patterns to skip when staging the SDK (model artifacts belong in model wheels)
+# Patterns to skip when staging the SDK (GGUF weights belong in Qwen shard wheels)
 _MODEL_SKIP = shutil.ignore_patterns(
     "__pycache__", "*.pyc", "*.pyo",
-    "*.onnx",
-    "labels.json", "calibration.json", "judge_v2_config.json",
-    "microbrain_tokenizer", "router_tokenizer",
-    "judge_nli_tokenizer_v2", "policy_nli_tokenizer",
-    "manifest.json",
-)
-
-# Files to include in aegis-brain-models
-_BRAIN_MODEL_FILES = (
-    "microbrain_int8.onnx",
-    "router_embed_int8.onnx",
-    "judge_nli_v2_int8.onnx",
-)
-
-_BRAIN_TOKENIZER_DIRS = (
-    "microbrain_tokenizer",
-    "router_tokenizer",
-    "judge_nli_tokenizer_v2",
-)
-
-_BRAIN_CONFIG_FILES = (
-    "labels.json",
-    "calibration.json",
-)
-
-# Files to include in aegis-policy-nli
-_POLICY_NLI_FILES = (
-    "policy_nli_int8.onnx",
-)
-
-_POLICY_NLI_TOKENIZER_DIRS = (
-    "policy_nli_tokenizer",
+    "*.onnx", "*.gguf", "*.bin",
 )
 
 
@@ -130,7 +98,7 @@ def stage_sdk():
             continue
         dest = pkg_dir / item.name
         if item.is_dir():
-            shutil.copytree(item, dest, ignore=_MODEL_SKIP)
+            shutil.copytree(item, dest, ignore=_MODEL_SKIP, dirs_exist_ok=True)
         else:
             shutil.copy2(item, dest)
 
@@ -167,7 +135,7 @@ setup(
     name="aegis-security-sdk",
     ext_modules=ext_modules,
     packages=find_packages(),
-    package_data={'aegis.packages.brain': ['manifest.json']},
+    package_data={'aegis.packages.brain.models': ['manifest.json', 'labels.json']},
     include_package_data=True,
     cmdclass={
         'build_py': build_py_exclude_sources,
@@ -179,80 +147,176 @@ setup(
     print("SDK staged.\n")
 
 
-# ═══════════════════════════════════════════════════════════════════════
-#  Model wheels (pure data, no Cython)
-# ═══════════════════════════════════════════════════════════════════════
-
 def _models_src() -> Path:
     return ROOT_DIR / "packages" / "brain" / "models"
 
 
-def _stage_model_wheel(
-    wheel_name: str,
-    pkg_name: str,
-    onnx_files: tuple[str, ...],
-    tokenizer_dirs: tuple[str, ...],
-    config_files: tuple[str, ...],
-):
-    """Stage a single model wheel into build_obf/<wheel_name>/."""
-    print(f"  Staging {wheel_name}...")
-    stage_dir = BUILD_DIR / wheel_name
-    pkg_dir = stage_dir / pkg_name
-    pkg_dir.mkdir(parents=True, exist_ok=True)
-
+def stage_qwen_wheels():
+    """Split Qwen GGUF into 5 sub-100MB chunk wheels and aggregator package."""
     src = _models_src()
+    qwen_gguf = src / "aegis-brain-qwen-0.5b-q4_k_m.gguf"
+    if not qwen_gguf.exists():
+        print("  Qwen GGUF not found, skipping Qwen wheels.")
+        return
 
-    for name in onnx_files:
-        f = src / name
-        if f.exists():
-            shutil.copy2(f, pkg_dir / name)
+    print("  Staging Qwen 0.5B sub-100MB model wheels (parts 1-5)...")
+    chunk_size = 80_000_000
+    file_size = qwen_gguf.stat().st_size
+    import hashlib
+    hasher = hashlib.sha256()
+    with open(qwen_gguf, "rb") as f:
+        while block := f.read(4 * 1024 * 1024):
+            hasher.update(block)
+    expected_sha256 = hasher.hexdigest()
 
-    for name in tokenizer_dirs:
-        d = src / name
-        if d.is_dir():
-            shutil.copytree(d, pkg_dir / name)
+    # Stage parts 1-5
+    with open(qwen_gguf, "rb") as src_f:
+        for i in range(1, 6):
+            wheel_name = f"aegis-brain-qwen-part{i}"
+            pkg_name = f"aegis_brain_qwen_part{i}"
+            pkg_dir = BUILD_DIR / wheel_name / pkg_name
+            pkg_dir.mkdir(parents=True, exist_ok=True)
 
-    for name in config_files:
-        f = src / name
-        if f.exists():
-            shutil.copy2(f, pkg_dir / name)
+            chunk_data = src_f.read(chunk_size)
+            (pkg_dir / "chunk.bin").write_bytes(chunk_data)
+            (pkg_dir / "__init__.py").write_text(f'"""Aegis Brain Qwen Model Shard Part {i}"""\n__version__ = "{VERSION}"\n')
 
-    # __init__.py for the package
-    (pkg_dir / "__init__.py").write_text("")
-
-    # Minimal setup.py
-    setup_py = f"""from setuptools import setup
+            setup_py = f"""from setuptools import setup
 setup(
     name="{wheel_name}",
     version="{VERSION}",
+    description="Aegis AI Security - Qwen 0.5B Model Shard {i}/5",
     packages=["{pkg_name}"],
-    package_data={{"{pkg_name}": ["*.onnx", "*.json", "*.txt", "*.model", "**/*"]}},
+    package_data={{"{pkg_name}": ["chunk.bin"]}},
     include_package_data=True,
+    python_requires=">=3.8",
 )
 """
-    (stage_dir / "setup.py").write_text(setup_py)
-    return stage_dir
+            (BUILD_DIR / wheel_name / "setup.py").write_text(setup_py)
+
+    # Master aggregator package
+    master_wheel = "aegis-brain-qwen"
+    master_pkg = "aegis_brain_qwen"
+    master_dir = BUILD_DIR / master_wheel / master_pkg
+    master_dir.mkdir(parents=True, exist_ok=True)
+
+    labels_file = src / "labels.json"
+    if labels_file.exists():
+        shutil.copy2(labels_file, master_dir / "labels.json")
+
+    master_init = f'''"""
+Aegis Brain Qwen 0.5B Neural Security Model
+Auto-assembles sharded model weights seamlessly on first access.
+"""
+import os
+import sys
+import hashlib
+import importlib
+from pathlib import Path
+
+__version__ = "{VERSION}"
+MODEL_FILENAME = "aegis-brain-qwen-0.5b-q4_k_m.gguf"
+EXPECTED_SHA256 = "{expected_sha256}"
+EXPECTED_SIZE = {file_size}
+
+def _get_cache_dir() -> Path:
+    cache_base = os.getenv("AEGIS_CACHE_DIR")
+    if cache_base:
+        p = Path(cache_base)
+    elif os.name == "nt":
+        p = Path(os.getenv("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "aegis" / "models"
+    else:
+        p = Path.home() / ".cache" / "aegis" / "models"
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+def get_qwen_labels_path() -> str:
+    path = Path(__file__).parent / "labels.json"
+    if path.exists():
+        return str(path)
+    return ""
+
+def _verify_file_sha256(path: Path, expected: str) -> bool:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        while block := f.read(4 * 1024 * 1024):
+            h.update(block)
+    return h.hexdigest() == expected
+
+
+def get_qwen_model_path() -> str:
+    cache_dir = _get_cache_dir()
+    target_path = cache_dir / MODEL_FILENAME
+    if target_path.exists() and target_path.stat().st_size == EXPECTED_SIZE:
+        if _verify_file_sha256(target_path, EXPECTED_SHA256):
+            return str(target_path)
+        target_path.unlink()
+
+    part_modules = [
+        "aegis_brain_qwen_part1",
+        "aegis_brain_qwen_part2",
+        "aegis_brain_qwen_part3",
+        "aegis_brain_qwen_part4",
+        "aegis_brain_qwen_part5",
+    ]
+    chunk_paths = []
+    for mod_name in part_modules:
+        try:
+            mod = importlib.import_module(mod_name)
+        except ImportError as e:
+            raise ImportError(f"Missing required model shard package: {{mod_name}}. Please run: pip install {{mod_name}}") from e
+        chunk_file = Path(mod.__file__).parent / "chunk.bin"
+        if not chunk_file.exists():
+            raise FileNotFoundError(f"Model chunk binary missing in package {{mod_name}} at {{chunk_file}}")
+        chunk_paths.append(chunk_file)
+
+    temp_target = target_path.with_suffix(".tmp")
+    hasher = hashlib.sha256()
+    with open(temp_target, "wb") as outfile:
+        for chunk_path in chunk_paths:
+            with open(chunk_path, "rb") as infile:
+                while block := infile.read(4 * 1024 * 1024):
+                    hasher.update(block)
+                    outfile.write(block)
+
+    computed_hash = hasher.hexdigest()
+    if computed_hash != EXPECTED_SHA256:
+        if temp_target.exists():
+            temp_target.unlink()
+        raise ValueError(
+            f"Model integrity verification failed: expected {{EXPECTED_SHA256}}, got {{computed_hash}}"
+        )
+
+    temp_target.replace(target_path)
+    return str(target_path)
+'''
+    (master_dir / "__init__.py").write_text(master_init)
+
+    master_setup = f'''from setuptools import setup
+
+setup(
+    name="{master_wheel}",
+    version="{VERSION}",
+    description="Aegis AI Security - Qwen 0.5B Fine-Tuned MicroBrain Neural Engine",
+    packages=["{master_pkg}"],
+    package_data={{"{master_pkg}": ["labels.json"]}},
+    include_package_data=True,
+    python_requires=">=3.8",
+    install_requires=[
+        "aegis-brain-qwen-part1=={VERSION}",
+        "aegis-brain-qwen-part2=={VERSION}",
+        "aegis-brain-qwen-part3=={VERSION}",
+        "aegis-brain-qwen-part4=={VERSION}",
+        "aegis-brain-qwen-part5=={VERSION}",
+    ],
+)
+'''
+    (BUILD_DIR / master_wheel / "setup.py").write_text(master_setup)
 
 
 def stage_model_wheels():
-    print("Step 2b: Staging model wheels...")
-
-    _stage_model_wheel(
-        wheel_name="aegis-brain-models",
-        pkg_name="aegis_brain_models",
-        onnx_files=_BRAIN_MODEL_FILES,
-        tokenizer_dirs=_BRAIN_TOKENIZER_DIRS,
-        config_files=_BRAIN_CONFIG_FILES,
-    )
-
-    _stage_model_wheel(
-        wheel_name="aegis-policy-nli",
-        pkg_name="aegis_policy_nli",
-        onnx_files=_POLICY_NLI_FILES,
-        tokenizer_dirs=_POLICY_NLI_TOKENIZER_DIRS,
-        config_files=(),
-    )
-
+    print("Step 2b: Staging Qwen 0.5B model wheels...")
+    stage_qwen_wheels()
     print("Model wheels staged.\n")
 
 
@@ -262,25 +326,15 @@ def stage_model_wheels():
 
 def generate_manifests():
     print("Step 3: Generating checksum manifests...")
-    # Add the workspace root so model_store can be imported as aegis.packages.brain.model_store
     workspace = ROOT_DIR.parent
     if str(workspace) not in sys.path:
         sys.path.insert(0, str(workspace))
     from aegis.packages.brain.model_store import write_manifest
 
-    for wheel_name, pkg_name in [
-        ("aegis-brain-models", "aegis_brain_models"),
-        ("aegis-policy-nli", "aegis_policy_nli"),
-    ]:
-        pkg_dir = BUILD_DIR / wheel_name / pkg_name
-        if pkg_dir.is_dir():
-            dest = write_manifest(str(pkg_dir), VERSION)
-            print(f"  Manifest written: {dest}")
-
-    # Also write manifest for dev mode (brain/models/)
     dev_models = _models_src()
     if dev_models.is_dir():
-        write_manifest(str(dev_models), VERSION)
+        dest = write_manifest(str(dev_models), VERSION)
+        print(f"  Manifest written: {dest}")
 
     print("Manifests done.\n")
 
@@ -319,9 +373,11 @@ def build_model_wheel(wheel_name: str):
 
 
 def build_all():
+    # Build order: parts 1-5, master qwen aggregator, then SDK
+    for i in range(1, 6):
+        build_model_wheel(f"aegis-brain-qwen-part{i}")
+    build_model_wheel("aegis-brain-qwen")
     build_sdk()
-    build_model_wheel("aegis-brain-models")
-    build_model_wheel("aegis-policy-nli")
 
     wheels = list(DIST_DIR.glob("*.whl"))
     if not wheels:
@@ -335,7 +391,16 @@ def build_all():
         if size_mb > 95:
             print(f"  WARNING: {f.name} is {size_mb:.1f} MB — approaching 100 MiB PyPI limit!")
 
-    return wheels
+    def _order_key(p: Path) -> int:
+        name = p.name.lower()
+        if "part" in name:
+            return 1
+        elif "brain_qwen" in name:
+            return 2
+        else:
+            return 3
+
+    return sorted(wheels, key=_order_key)
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -350,6 +415,12 @@ def upload(files):
         or os.getenv("UV_PUBLISH_TOKEN")
         or ""
     ).strip()
+    if not token and (ROOT_DIR.parent / "creds").exists():
+        for line in (ROOT_DIR.parent / "creds").read_text().splitlines():
+            line = line.strip()
+            if line.startswith("pypi-"):
+                token = line
+                break
     if not token:
         print("PYPI_TOKEN env var not set. Set it before uploading.")
         print("  $env:PYPI_TOKEN = 'pypi-...'   (PowerShell)")
@@ -359,14 +430,14 @@ def upload(files):
     uv = shutil.which("uv")
     if uv:
         result = subprocess.run(
-            [uv, "publish", "--token", token] + [str(f) for f in files],
+            [uv, "publish", "--token", token, "--check-url", "https://pypi.org/simple/"] + [str(f) for f in files],
         )
     else:
         twine = shutil.which("twine")
         cmd = (
-            [twine, "upload", "-u", "__token__", "-p", token]
+            [twine, "upload", "-u", "__token__", "-p", token, "--skip-existing"]
             if twine else
-            [sys.executable, "-m", "twine", "upload", "-u", "__token__", "-p", token]
+            [sys.executable, "-m", "twine", "upload", "-u", "__token__", "-p", token, "--skip-existing"]
         ) + [str(f) for f in files]
         result = subprocess.run(cmd)
 
@@ -386,7 +457,26 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build + publish Aegis SDK wheels")
     parser.add_argument("--no-upload", action="store_true", help="Build only, skip upload")
     parser.add_argument("--no-clean", action="store_true", help="Skip clean step")
+    parser.add_argument("--upload-only", action="store_true", help="Upload existing wheels in dist/ without rebuilding")
     args = parser.parse_args()
+
+    if args.upload_only:
+        def _order_key(p: Path) -> int:
+            name = p.name.lower()
+            if "part" in name:
+                return 1
+            elif "brain_qwen" in name:
+                return 2
+            elif "brain_models" in name or "policy_nli" in name:
+                return 3
+            else:
+                return 4
+        wheels = sorted(list(DIST_DIR.glob("*.whl")), key=_order_key)
+        if not wheels:
+            print("No wheels found in dist/ to upload!")
+            sys.exit(1)
+        upload(wheels)
+        sys.exit(0)
 
     if not args.no_clean:
         clean()

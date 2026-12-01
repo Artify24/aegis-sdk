@@ -23,7 +23,7 @@ jobs:
           pip install -e ".[dev]" || pip install -e .
           pip install pytest pytest-cov ruff
       - name: Lint (ruff)
-        run: ruff check packages scripts tests --exit-zero
+        run: ruff check packages scripts tests
       - name: Unit + integration tests
         run: pytest tests -m "not slow" --cov=packages --cov-report=term -q
       - name: Red-team regression gate

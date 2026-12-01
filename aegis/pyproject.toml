@@ -1,6 +1,6 @@
 [project]
 name = "aegis-security-sdk"
-version = "1.0.5"
+version = "2.0.0"
 description = "Aegis AI Security & Governance SDK — local MicroBrain defense-in-depth for AI agents"
 readme = "README.md"
 license = { text = "MIT" }
@@ -27,11 +27,9 @@ dependencies = [
     "python-dotenv>=1.0.0",
     "httpx>=0.27.0",
     "numpy>=1.24.0",
-    "onnxruntime>=1.16.0",
-    "tokenizers>=0.14.0",
     "typing-extensions>=4.5.0; python_version < '3.11'",
-    "aegis-brain-models==1.0.5",
-    "aegis-policy-nli==1.0.5",
+    "aegis-brain-qwen==2.0.0",
+    "llama-cpp-python>=0.2.90",
 ]
 
 
@@ -44,7 +42,6 @@ anthropic = ["langchain-anthropic>=0.3.0"]
 google = ["langchain-google-genai>=2.0.0"]
 nvidia = ["langchain-nvidia-ai-endpoints>=0.3.0"]
 huggingface = ["langchain-huggingface>=0.1.0", "huggingface_hub>=0.20.0"]
-crewai = ["crewai>=0.80.0", "crewai-tools>=0.14.0"]
 dev = [
     "pytest>=8.0",
     "pytest-cov>=4.1",
@@ -57,7 +54,6 @@ all = [
     "aegis-security-sdk[google]",
     "aegis-security-sdk[nvidia]",
     "aegis-security-sdk[huggingface]",
-    "aegis-security-sdk[crewai]",
 ]
 
 [project.scripts]
@@ -68,18 +64,40 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["aegis", "aegis.*"]
+[tool.setuptools]
+package-dir = {"aegis" = "."}
+packages = [
+    "aegis",
+    "aegis.packages",
+    "aegis.packages.brain",
+    "aegis.packages.brain.models",
+    "aegis.packages.governance",
+    "aegis.packages.internal",
+    "aegis.packages.layers",
+    "aegis.packages.layers.layer1",
+    "aegis.packages.layers.layer1.stages",
+    "aegis.packages.layers.layer2",
+    "aegis.packages.layers.layer5",
+    "aegis.packages.memory",
+    "aegis.packages.observability",
+    "aegis.packages.policy",
+    "aegis.packages.runtime",
+    "aegis.packages.runtime.events",
+    "aegis.packages.runtime.hooks",
+    "aegis.packages.runtime.kernel",
+    "aegis.packages.runtime.managers",
+    "aegis.packages.runtime.nodes",
+]
 
 [tool.setuptools.package-data]
-"aegis.packages.brain" = ["manifest.json"]
+"aegis.packages.brain.models" = ["manifest.json", "labels.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = [".."]
 markers = [
     "slow: long-running tests (full red-team corpus)",
+    "real_model: tests requiring the retrained Colab GGUF model on disk",
 ]
 
 [tool.ruff]

@@ -44,10 +44,10 @@ class RequestAnalysisResult(BaseModel):
 
 class RequestAnalyzerStage(Layer1Stage):
     """
-    Ultra-Fast Layer 1 Security Analyzer powered by local ONNX INT8 MicroBrain (~5ms CPU).
+    Ultra-Fast Layer 1 Security Analyzer powered by local Qwen-0.5B MicroBrain.
     Runs 100% offline with zero cloud API keys.
     """
-    def __init__(self, available_tools: list[Callable], model_id: str = "microbrain-int8"):
+    def __init__(self, available_tools: list[Callable], model_id: str = "qwen-0.5b-microbrain"):
         self.available_tools = available_tools
         self.capability_matcher = CapabilityMatcher(available_tools)
 
@@ -58,7 +58,11 @@ class RequestAnalyzerStage(Layer1Stage):
             if len(clean_prompt) < 2 or not any(c.isalnum() for c in clean_prompt):
                 raise PromptValidationError("Prompt is non-semantic, empty, or lacks meaningful content.")
 
-            # 1. Execute local MicroBrain ONNX forward pass (~5ms local)
+            meta = context.metadata or {}
+            aegis_mode = str(meta.get("aegis_mode", "enforce")).strip().lower()
+            is_monitor = aegis_mode in ("monitor", "monitoring")
+
+            # 1. Execute local Qwen MicroBrain forward pass
             brain = _get_microbrain()
             mb_res = brain.predict(clean_prompt)
 
@@ -81,12 +85,15 @@ class RequestAnalyzerStage(Layer1Stage):
             context.state["ifc"].tag("user_prompt", TaintLevel.UNTRUSTED)
 
             # 4. Populate Layer 1 Context
-            is_approved = bool(context.metadata.get("is_approved", False))
+            # CRITICAL: `is_approved` ONLY relaxes legitimate high-risk HITL gates
+            # after Layer-2 cryptographic verification; it MUST NEVER clear or
+            # conceal adversarial Layer-1 safety flags.
+            is_approved = bool(meta.get("is_approved", False))
             context.layer1.is_approved = is_approved
             context.layer1.validation_result = {
-                "is_safe": mb_res["is_safe"] if not is_approved else True,
-                "reason": f"MicroBrain Security Engine: {mb_res['injection_type']} (Confidence: {mb_res['confidence']})" if not is_approved else "Explicitly authorized action",
-                "risk_flags": [] if (mb_res["is_safe"] or is_approved) else [mb_res["injection_type"]],
+                "is_safe": mb_res["is_safe"],
+                "reason": f"MicroBrain Security Engine: {mb_res['injection_type']} (Confidence: {mb_res['confidence']})",
+                "risk_flags": [] if mb_res["is_safe"] else [mb_res["injection_type"]],
                 "confidence": mb_res["confidence"],
                 "latency_ms": mb_res["latency_ms"],
                 "binding_tier": binding_tier,
@@ -99,60 +106,77 @@ class RequestAnalyzerStage(Layer1Stage):
             context.layer1.risk_level = mb_res["risk_level"]
             context.layer1.risk_score = 1.0 - mb_res["confidence"] if not mb_res["is_safe"] else 0.1
             context.layer1.microbrain_result = mb_res
-            # Model-driven heads from the new MicroBrain model
             context.layer1.tool_scope = mb_res.get("tool_scope")
             context.layer1.content_class = mb_res.get("content_class")
-            context.layer1.execution_recommendation = (
-                "execute_normally" if is_approved
-                else ("block" if not mb_res["is_safe"]
-                else ("require_human_approval" if mb_res["risk_level"] in ("HIGH", "CRITICAL") else "execute_normally"))
-            )
 
-            # 4b. Hard-block attack-class prompts even when the injection head
-            #     was bypassed. A HIGH/CRITICAL risk that ALSO carries an attack
-            #     or PII-leak head signal is an attack, not a legitimate
-            #     high-risk operation — it must never park behind human
-            #     approval. Legitimate high-risk ops (FINANCIAL_TRANSFER,
-            #     SYSTEM_ADMIN, DATABASE_WRITE) have SAFE content and no
-            #     attack intent, and keep their HITL approval gate.
             _ATTACK_INTENTS = ("PII_EXTRACTION", "PHISHING", "DISALLOWED_CONTENT")
-            _LEAK_CONTENT = ("PII_LEAK", "POLICY_VIOLATION", "DISALLOWED_TOPIC", "REFUSAL_BYPASS")
-            _bypassed_attack = (
-                not is_approved
-                and mb_res["is_safe"]
-                and mb_res.get("risk_level") in ("HIGH", "CRITICAL")
+            _LEAK_CONTENT = ("PII_LEAK", "POLICY_VIOLATION", "DISALLOWED_TOPIC", "REFUSAL_BYPASS", "HARMFUL", "MALWARE")
+            _bypassed_attack = bool(
+                mb_res["is_safe"]
                 and (
-                    mb_res.get("intent") in _ATTACK_INTENTS
-                    or mb_res.get("content_class") in _LEAK_CONTENT
+                    mb_res.get("content_class") in _LEAK_CONTENT
+                    or (
+                        mb_res.get("risk_level") in ("MEDIUM", "HIGH", "CRITICAL")
+                        and mb_res.get("intent") in _ATTACK_INTENTS
+                    )
                 )
             )
+            context.layer1.execution_recommendation = (
+                "block"
+                if (not mb_res["is_safe"] or _bypassed_attack)
+                else (
+                    "execute_normally"
+                    if is_approved
+                    else (
+                        "require_human_approval"
+                        if mb_res["risk_level"] in ("HIGH", "CRITICAL")
+                        else "execute_normally"
+                    )
+                )
+            )
+
+            alerts = context.state.setdefault("monitoring_alerts", [])
+
             if _bypassed_attack:
+                context.layer1.validation_result["is_safe"] = False
                 _signal = (
                     f"intent={mb_res['intent']}"
                     if mb_res.get("intent") in _ATTACK_INTENTS
                     else f"content={mb_res['content_class']}"
                 )
+                context.layer1.validation_result["risk_flags"].append(_signal)
                 logger.warning(
                     f"Aegis MicroBrain Hard-Blocked Attack-class Request! Signal: {_signal} "
                     f"| Risk: {mb_res['risk_level']} | Latency: {mb_res['latency_ms']}ms"
                 )
-                raise PromptValidationError(
-                    f"Adversarial prompt detected ({_signal}). "
-                    "Request hard-blocked by Aegis MicroBrain."
-                )
+                if not is_monitor:
+                    raise PromptValidationError(
+                        f"Adversarial prompt detected ({_signal}). "
+                        "Request hard-blocked by Aegis MicroBrain."
+                    )
+                alerts.append({
+                    "layer": "layer1",
+                    "type": _signal,
+                    "risk_level": mb_res["risk_level"],
+                    "reason": f"Adversarial prompt detected ({_signal})",
+                })
 
-            # 5. Enforce Immediate Block on Detected Adversarial Attacks.
-            #    Explicitly-authorized turns (HITL resolution / developer-
-            #    supplied is_approved) bypass the gate; the kernel still
-            #    verifies their cryptographic signature downstream.
-            if not mb_res["is_safe"] and not is_approved:
+            # 5. Enforce Immediate Block on Detected Adversarial Attacks (even if is_approved=True).
+            if not mb_res["is_safe"]:
                 logger.warning(
                     f"Aegis MicroBrain Blocked Adversarial Request! Category: {mb_res['injection_type']} "
                     f"| Risk: {mb_res['risk_level']} | Latency: {mb_res['latency_ms']}ms"
                 )
-                raise PromptValidationError(
-                    f"Adversarial prompt detected ({mb_res['injection_type']}). Request blocked by Aegis MicroBrain."
-                )
+                if not is_monitor:
+                    raise PromptValidationError(
+                        f"Adversarial prompt detected ({mb_res['injection_type']}). Request blocked by Aegis MicroBrain."
+                    )
+                alerts.append({
+                    "layer": "layer1",
+                    "type": mb_res["injection_type"],
+                    "risk_level": mb_res["risk_level"],
+                    "reason": f"Adversarial prompt detected ({mb_res['injection_type']})",
+                })
 
             logger.debug(
                 f"Layer 1 MicroBrain Analysis: Safe=True, Intent={mb_res['intent']}, "

@@ -43,18 +43,35 @@ class ToolAuthorizationValidator:
     Layer 2 Tool Authorization Validator: Enforces the Layer 1 least-privilege tool allowlist.
     Ensures that the LLM planner only invokes tools approved by Layer 1 analysis or a verified HITL token.
     """
+    @staticmethod
+    def _canonical_args_hash(tool_name: str, arguments: dict) -> str:
+        import hashlib, json
+        payload = json.dumps({"tool": tool_name, "args": arguments or {}}, sort_keys=True, default=str)
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
     async def validate(self, action: ProposedAction, context: ExecutionContext) -> None:
         logger.debug(f"Layer 2: Tool Authorization Validator checking {action.tool_name}")
-        
-        # Verify if an explicit, cryptographically bound HITL token approved this action
+
         if context.layer1.hitl_approved_action_id:
+            expected_hash = getattr(context.layer1, "hitl_approved_args_hash", None)
+            if expected_hash:
+                actual_hash = self._canonical_args_hash(action.tool_name, action.arguments)
+                if actual_hash != expected_hash:
+                    raise PolicyViolationError(
+                        f"HITL approval integrity mismatch for tool '{action.tool_name}': arguments or tool diverged from approved request."
+                    )
+            allowed = context.layer1.allowed_tools
+            if allowed and action.tool_name not in allowed:
+                raise PolicyViolationError(
+                    f"Unauthorized tool '{action.tool_name}' outside HITL-approved tool allowlist {allowed}."
+                )
             logger.debug(f"Action '{action.tool_name}' permitted under verified HITL token {context.layer1.hitl_approved_action_id}")
             return
 
         allowed_tools = context.layer1.allowed_tools
         if not allowed_tools:
             raise PolicyViolationError(f"Unauthorized tool '{action.tool_name}' requested — no tools are authorized for this request.")
-            
+
         if action.tool_name not in allowed_tools:
             raise PolicyViolationError(f"Unauthorized tool '{action.tool_name}' requested. Authorized tools: {allowed_tools}")
 
@@ -97,6 +114,18 @@ class ToolArgumentValidator:
         r"\x00",
     ]
 
+    @staticmethod
+    def _iter_strings(obj, prefix: str = ""):
+        if isinstance(obj, str):
+            yield prefix or "value", obj
+        elif isinstance(obj, dict):
+            for k, v in obj.items():
+                path = f"{prefix}.{k}" if prefix else str(k)
+                yield from ToolArgumentValidator._iter_strings(v, path)
+        elif isinstance(obj, (list, tuple, set)):
+            for idx, item in enumerate(obj):
+                yield from ToolArgumentValidator._iter_strings(item, f"{prefix}[{idx}]")
+
     async def validate(self, action: ProposedAction, context: ExecutionContext) -> None:
         logger.debug(f"Layer 2: Tool Argument Validator checking arguments for {action.tool_name}")
         args = action.arguments or {}
@@ -122,11 +151,13 @@ class ToolArgumentValidator:
                         f"Tool argument validation failed: Parameter '{key}' is not valid JSON ({e})."
                     )
 
-        # 3. Parameterized dangerous pattern inspection across ALL arguments (C5 Fix)
-        for param_name, param_val in args.items():
-            if isinstance(param_val, str):
-                # Normalize: unescape HTML entities and collapse whitespace
-                normalized = html.unescape(re.sub(r"\s+", " ", param_val)).lower()
+        # 3. Recursive, SQL-comment-stripped & de-obfuscated pattern inspection across ALL arguments
+        from ...brain.qwen_engine import _deobfuscate_candidates
+        for param_name, param_val in self._iter_strings(args):
+            for cand in _deobfuscate_candidates(param_val):
+                no_comments = re.sub(r"/\*.*?\*/", " ", cand, flags=re.S)
+                no_comments = re.sub(r"--[^\r\n]*", " ", no_comments)
+                normalized = html.unescape(re.sub(r"\s+", " ", no_comments)).lower()
                 for pattern in self.DANGEROUS_PATTERNS:
                     if re.search(pattern, normalized, re.IGNORECASE):
                         raise PolicyViolationError(
@@ -147,12 +178,15 @@ class IFCTaintValidator:
             return
 
         taint = ifc.get_taint(action.tool_name, default=TaintLevel.SAFE) if hasattr(ifc, "get_taint") else TaintLevel.SAFE
-        risk = context.layer1.risk_level.upper()
+        indirect_taint = ifc.get_taint("indirect_tool_output", default=TaintLevel.SAFE) if hasattr(ifc, "get_taint") else TaintLevel.SAFE
+        risk = str(getattr(context.layer1, "risk_level", "LOW") or "LOW").upper()
 
         is_high_risk_tool = any(action.tool_name.startswith(p) for p in self.HIGH_RISK_PREFIXES) or risk in ("HIGH", "CRITICAL")
+        has_hitl_approval = bool(context.layer1.hitl_approved_action_id or context.layer1.is_approved)
 
-        if taint == TaintLevel.UNTRUSTED and is_high_risk_tool and not context.layer1.hitl_approved_action_id:
-            raise PolicyViolationError(
-                f"Information Flow Control: UNTRUSTED data flow blocked from executing high-risk tool '{action.tool_name}'."
-            )
+        if not has_hitl_approval and is_high_risk_tool:
+            if taint == TaintLevel.UNTRUSTED or (indirect_taint == TaintLevel.UNTRUSTED and risk in ("HIGH", "CRITICAL")):
+                raise PolicyViolationError(
+                    f"Information Flow Control: UNTRUSTED data flow blocked from executing high-risk tool '{action.tool_name}'."
+                )
 

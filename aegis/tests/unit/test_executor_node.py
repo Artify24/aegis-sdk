@@ -36,6 +36,25 @@ def _state_with(tool_name, args, allowed=None):
     }
 
 
+@pytest.fixture(autouse=True)
+def _stub_scanner_engine(monkeypatch):
+    from aegis.packages.brain.qwen_engine import _deterministic_prescan
+
+    class _DetEngine:
+        def predict(self, text: str, mode: str = "prompt"):
+            hit = _deterministic_prescan(text, mode=mode)
+            if hit is not None:
+                return hit
+            return {
+                "is_safe": True, "injection_type": "NONE",
+                "intent": "GENERAL_CONVERSATION", "risk_level": "LOW",
+                "confidence": 0.98, "tool_scope": "GENERAL",
+                "content_class": "SAFE", "allowed_tools": [], "latency_ms": 0.5,
+            }
+
+    monkeypatch.setattr("aegis.packages.brain.scanner._get_engine", lambda: _DetEngine())
+
+
 class TestRealToolExecution:
     def test_successful_tool_execution_no_name_error(self):
         """Regression: 'name tool_id is not defined' crashed every real run."""

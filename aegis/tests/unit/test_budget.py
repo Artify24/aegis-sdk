@@ -51,6 +51,21 @@ class TestBudgetManager:
 
 
 class TestKernelBudgetEnforcement:
+    @pytest.fixture(autouse=True)
+    def _stub_brain(self, monkeypatch):
+        class _SafeBrain:
+            def predict(self, text: str, mode: str = "prompt"):
+                return {
+                    "is_safe": True, "injection_type": "NONE",
+                    "intent": "GENERAL_CONVERSATION", "risk_level": "LOW",
+                    "confidence": 0.99, "tool_scope": "GENERAL",
+                    "content_class": "SAFE", "allowed_tools": [], "latency_ms": 0.5,
+                }
+
+        b = _SafeBrain()
+        monkeypatch.setattr("aegis.packages.layers.layer1.stages.request_analyzer._get_microbrain", lambda: b)
+        monkeypatch.setattr("aegis.packages.brain.scanner._get_engine", lambda: b)
+
     def _run(self, coro):
         return asyncio.run(coro)
 

@@ -4,27 +4,44 @@ from datetime import datetime, timezone
 import uuid
 
 def validate_report(report: dict, project_id: str) -> None:
-    context = report.get("context", {})
-    if context.get("project_id") != project_id:
-        raise HTTPException(status_code=403, detail="Project ID in report does not match token context")
+    context = report.get("context")
+    if not isinstance(context, dict):
+        context = {}
+        report["context"] = context
+        
+    # Always enforce the authenticated project_id from JWT token context
+    context["project_id"] = project_id
         
     execution_id = context.get("execution_id")
     if not execution_id:
-        raise HTTPException(status_code=422, detail="Missing execution_id in report context")
+        import uuid
+        execution_id = str(uuid.uuid4())
+        context["execution_id"] = execution_id
         
-    summary = report.get("summary", {})
-    status = summary.get("status")
+    summary = report.get("summary")
+    if not isinstance(summary, dict):
+        summary = {}
+        report["summary"] = summary
+        
+    status = summary.get("status") or report.get("status") or "SUCCESS"
     if status not in ["SUCCESS", "FAILED", "BLOCKED", "CANCELLED"]:
-        raise HTTPException(status_code=422, detail=f"Invalid status: {status}")
+        status = "SUCCESS"
+    summary["status"] = status
+    report["status"] = status
 
 async def store_report(report: dict, workspace_id: str, key_id: str) -> str:
     db = get_database()
     execution_id = report["context"]["execution_id"]
     
-    # Check for duplicates
+    # Check for duplicates: update existing if retried
     existing = await db.execution_reports.find_one({"context.execution_id": execution_id})
     if existing:
-        raise HTTPException(status_code=409, detail="Execution report already exists")
+        report["_updated_at"] = datetime.now(timezone.utc).isoformat() + "Z"
+        await db.execution_reports.update_one(
+            {"context.execution_id": execution_id},
+            {"$set": report}
+        )
+        return execution_id
         
     # Inject backend metadata
     report["_ingested_at"] = datetime.now(timezone.utc).isoformat() + "Z"

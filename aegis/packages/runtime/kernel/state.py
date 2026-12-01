@@ -10,3 +10,10 @@ class State(BaseModel):
     behavior_state: BehaviorState | None = None
     tool_telemetry: list[dict] = Field(default_factory=list)
     pending_approval: bool = False
+    pending_prompt: str | None = None
+    pending_sig: str | None = None
+    is_approved: bool = False
+    session_killed: bool = False
+    ifc_taints: dict[str, str] = Field(default_factory=dict)
+    aegis_mode: str = "enforce"
+    monitoring_alerts: list[dict[str, Any]] = Field(default_factory=list)

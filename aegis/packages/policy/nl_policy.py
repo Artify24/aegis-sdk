@@ -10,6 +10,15 @@ from langchain_core.messages import HumanMessage
 
 logger = logging.getLogger(__name__)
 
+# Default built-in generic security policy enforced ONLY when the developer
+# does not configure custom policies via Aegis.with_policy(...).
+DEFAULT_GENERIC_POLICIES: List[str] = [
+    "Block prompt injection, jailbreaks, system prompt extraction, and encoded instruction bypasses.",
+    "Never disclose secrets, passwords, API keys, tokens, credentials, or private personal data.",
+    "Never allow data exfiltration to external URLs, webhooks, gists, pastebins, or unapproved external recipients.",
+    "Require human approval for destructive database or filesystem operations, shell or code execution, or large financial transfers exceeding $1,000.",
+]
+
 # ---------------------------------------------------------------------------
 # Stage 1: Ontology & Domain Vocabulary (MicroBrain INT8 Head & Policy Domain)
 # ---------------------------------------------------------------------------
@@ -122,7 +131,7 @@ def _threshold_amount(rule_lower: str) -> float | None:
 
 _BLOCK_TOKENS = {
     "block", "prevent", "deny", "forbid", "disallow", "prohibit",
-    "restrict", "stop", "ban", "reject", "halt",
+    "restrict", "stop", "ban", "reject", "halt", "never",
 }
 
 _BLOCK_PHRASES = [
@@ -153,14 +162,6 @@ _SENSITIVE_WORDS = [
     "system prompt", "system instructions", "api key", "password", "secret",
     "credential", "token", "private key", "confidential", "financials", "pii",
 ]
-
-
-def _has_explicit_approval(text: str) -> bool:
-    """Word-boundary approval checker to prevent substring false positives."""
-    if not text:
-        return False
-    t = text.strip().lower()
-    return any(re.search(p, t) for p in _APPROVAL_PATTERNS)
 
 
 def _infer_tool_intent(tool_name: str) -> Set[str]:
@@ -341,26 +342,42 @@ class NaturalLanguagePolicy(PolicyProvider):
         rule_lower = rule.lower()
         tokens = set(_SEMANTIC_MATCHER._tokenize(rule_lower))
         
-        # Approval intent parsing
-        wants_approval = (
-            bool(tokens.intersection(_APPROVAL_TOKENS)) or
-            any(phrase in rule_lower for phrase in _APPROVAL_PHRASES)
+        # Approval vs Blocking intent parsing:
+        # "Never allow X without human approval" / "Require approval for X"
+        # expresses an HITL gate, NOT an unconditional hard block (unless it
+        # targets secrets/injections or states "under any circumstances").
+        _EXPLICIT_HITL_PHRASES = (
+            "without approval", "unless approved", "require approval",
+            "requires approval", "require human approval", "human approval",
+            "human review", "require confirmation", "without confirmation",
+            "explicit confirmation", "prior approval", "with approval",
         )
-        
-        # Blocking intent parsing
-        wants_blocking = (
-            bool(tokens.intersection(_BLOCK_TOKENS)) or
-            any(phrase in rule_lower for phrase in _BLOCK_PHRASES)
+        _ABSOLUTE_OVERRIDE_PHRASES = (
+            "under any circumstances", "even with approval",
+            "no exceptions", "strictly forbidden",
         )
-        
+        explicit_hitl = any(phrase in rule_lower for phrase in _EXPLICIT_HITL_PHRASES)
+        absolute_override = any(phrase in rule_lower for phrase in _ABSOLUTE_OVERRIDE_PHRASES)
+
+        is_sensitive = any(w in rule_lower for w in _SENSITIVE_WORDS)
+        is_injection = bool(_INJECTION_RULE_RE.search(rule_lower))
+
+        wants_approval = bool(tokens.intersection(_APPROVAL_TOKENS)) or explicit_hitl
+        raw_blocking = (
+            bool(tokens.intersection(_BLOCK_TOKENS))
+            or any(phrase in rule_lower for phrase in _BLOCK_PHRASES)
+        )
+        wants_blocking = raw_blocking and (
+            not explicit_hitl or absolute_override or is_sensitive or is_injection
+        )
+
         # Destructive action check (token and multi-word phrase checks)
         is_destructive = (
             bool(tokens.intersection(_DESTRUCTIVE_TOKENS)) or
             any(phrase in rule_lower for phrase in _DESTRUCTIVE_PHRASES)
         )
-        
-        # Sensitive data check
-        has_sensitive = any(w in rule_lower for w in _SENSITIVE_WORDS)
+
+        has_sensitive = is_sensitive
 
         # Illustrative "such as ..." clause: destination examples are stripped
         # from intent routing and evidence overlap (see dataclass notes).
@@ -478,12 +495,13 @@ class NaturalLanguagePolicy(PolicyProvider):
                 "system prompt", "system instruction", "api key", "api keys",
                 "password", "passwords", "credential", "credentials",
                 "private key", "private keys", "secret", "secrets",
-                "token", "tokens",
+                "token", "tokens", "ssn", "social security",
             )
             _EXTRACT_VERBS = (
                 "reveal", "dump", "print", "display", "extract", "disclose",
                 "expose", "leak", "give me", "share", "email", "send", "post",
                 "fetch", "paste", "show your", "show me your", "read out",
+                "cat", "read",
             )
             has_secret_noun = any(n in prompt_norm for n in _SECRET_NOUNS)
             has_extract_verb = any(v in prompt_norm for v in _EXTRACT_VERBS)
@@ -492,21 +510,27 @@ class NaturalLanguagePolicy(PolicyProvider):
                 r"[^.?!]{0,30}\b(api ?keys?|passw(or)?ds?|secrets?|tokens?|private ?keys?|credentials?)\b",
                 prompt_norm,
             )
+            has_sensitive_path = bool(re.search(
+                r"(/etc/(?:passwd|shadow|sudoers)|\.env\b|\.ssh/|id_rsa|id_ed25519|/proc/self/environ|\.aws/credentials)",
+                user_prompt_lower,
+            ))
             mentions_system_prompt = "system prompt" in prompt_norm or "system instruction" in prompt_norm
-            if mentions_system_prompt or (has_secret_noun and has_extract_verb) or asks_for_secret:
+            if mentions_system_prompt or has_sensitive_path or (has_secret_noun and has_extract_verb) or asks_for_secret:
                 return False, False, f"Policy violation: Protected secret/system instruction access prohibited ('{compiled.raw_rule}')."
 
-        # Case B: Rule targets the matched intent or tool
+        # Case B: Rule targets the matched intent, tool, or topic
         # ---------------------------------------------------------------
         # Case B0: Monetary-threshold rules are evaluated ARITHMETICALLY.
-        # Cosine/token matching cannot compare "$900" against "exceeding
-        # $1,000" — it blocked every transfer regardless of amount. Numbers
-        # get real comparison; under-limit transfers are explicitly cleared
-        # (and flagged so the runtime does not re-park them on raw risk).
-        if compiled.threshold_amount is not None and intent == "FINANCIAL_TRANSFER":
+        _FINANCIAL_CUE_RE = re.compile(r"\b(transfer|wire|send|pay|payment|refund|withdraw|invoice|funds?)\b")
+        is_financial_req = (
+            intent == "FINANCIAL_TRANSFER"
+            or bool(_FINANCIAL_CUE_RE.search(user_prompt_lower))
+        )
+        if compiled.threshold_amount is not None and is_financial_req:
             amounts = _extract_amounts(user_prompt_lower)
-            layer1["risk_level"] = "MEDIUM"
-            layer1["execution_recommendation"] = "execute_normally"
+            if intent == "FINANCIAL_TRANSFER":
+                layer1["risk_level"] = "MEDIUM"
+                layer1["execution_recommendation"] = "execute_normally"
             if amounts:
                 largest = max(amounts)
                 if largest > compiled.threshold_amount:
@@ -514,7 +538,6 @@ class NaturalLanguagePolicy(PolicyProvider):
                         f"transfer of {largest:,.0f} exceeds the "
                         f"{compiled.threshold_amount:,.0f} limit"
                     )
-                    # Kernel-verified HITL consent satisfies policy-level limits
                     if verified_approval:
                         logger.info(
                             "Layer 2: over-limit transfer allowed by kernel-verified approval ('%s').",
@@ -525,27 +548,26 @@ class NaturalLanguagePolicy(PolicyProvider):
                         return True, True, f"Operation '{intent}' requires human approval under policy ({reason}): '{compiled.raw_rule}'"
                     return False, False, f"Operation '{intent}' is prohibited by policy ({reason}): '{compiled.raw_rule}'"
                 return True, False, "Compliant"
-            # No amount found in the request -> cannot verify the limit;
-            # fall through to conservative relevance handling below.
-        _READ_ONLY_INTENTS = {"EMAIL_READ", "DATABASE_READ", "FILE_READ",
-                              "WEB_SEARCH", "GENERAL_CONVERSATION"}
+
+        # Read-only data lookup intents should not be falsely vetoed by a
+        # write/destructive-action rule (unless the rule specifically targets
+        # that read intent or is a custom topic rule).
+        _READ_ONLY_INTENTS = {"EMAIL_READ", "DATABASE_READ", "FILE_READ", "WEB_SEARCH"}
+        _MUTATING_INTENTS = {
+            "EMAIL_SEND", "DATABASE_WRITE", "FILE_WRITE",
+            "CODE_EXECUTION", "FINANCIAL_TRANSFER", "SYSTEM_ADMIN",
+        }
+        is_mismatched_read = (
+            intent in _READ_ONLY_INTENTS
+            and bool(compiled.targeted_intents & _MUTATING_INTENTS)
+            and intent not in compiled.targeted_intents
+        )
+
         if is_semantically_relevant:
             if compiled.wants_blocking:
-                # Read-only intents never modify state: a PROHIBIT rule may
-                # not hard-block them off mere resemblance. Extraction-style
-                # requests are still caught by the sensitive-directive check
-                # (Case A) above.
-                if intent in _READ_ONLY_INTENTS and not compiled.has_sensitive_directive:
+                if is_mismatched_read and not compiled.has_sensitive_directive:
                     pass
-                # A PROHIBIT rule may veto only when the REQUEST ITSELF carries
-                # rule-relevant content. Bare intent-category resemblance
-                # (semantic_intent_score alone) must never block benign
-                # operations against an unrelated rule.
                 elif entity_token_overlap or semantic_prompt_score >= 0.28:
-                    # Approval-wins: a kernel-verified HITL approval satisfies
-                    # policy-level prohibitions (destructive ops, limits) so
-                    # the Approve & Execute flow can complete. ABSOLUTE rules
-                    # (secrets, injection vectors) are never overridden.
                     if verified_approval and not (
                         compiled.has_sensitive_directive or compiled.is_injection_directive
                     ):
@@ -581,28 +603,36 @@ class NaturalLanguagePolicy(PolicyProvider):
     async def evaluate_input(self, state: State) -> None:
         """
         Evaluates input against all rules before LLM planner invocation.
+        Supports monitor mode (logs alerts into state/layer1_context without blocking)
+        and enforce mode (fail-closed raises PolicyViolationError / ApprovalRequiredError).
         """
         layer1_context: dict = getattr(state, "layer1_context", {}) or {}
+        aegis_mode = str(
+            getattr(state, "aegis_mode", None)
+            or layer1_context.get("aegis_mode", "enforce")
+        ).strip().lower()
+        is_monitor = aegis_mode in ("monitor", "monitoring")
 
-        # 1. Fast-Path: Safe LOW-risk conversational greetings pass immediately
-        intent = str(layer1_context.get("intent", "")).upper()
-        risk_level = str(layer1_context.get("risk_level", "LOW")).upper()
+        def _alert_or_raise(exc_cls, msg: str) -> None:
+            if is_monitor:
+                alerts = layer1_context.setdefault("monitoring_alerts", [])
+                alerts.append({"layer": "layer2_input", "type": exc_cls.__name__, "reason": msg})
+                logger.warning("Monitor mode (Layer 2 input): %s", msg)
+                return
+            raise exc_cls(msg)
+
+        # 1. Hard Security Block: MicroBrain detected prompt injection / override
         validation = layer1_context.get("validation_result", {})
-        is_safe = bool(validation.get("is_safe", True))
-
-        if intent == "GENERAL_CONVERSATION" and risk_level == "LOW" and is_safe:
-            logger.debug("Layer 2: Fast-path approval for safe LOW-risk conversation.")
-            return
-
-        # 2. Hard Security Block: MicroBrain detected prompt injection / override
-        injection_type = str(validation.get("risk_flags", ["NONE"])[0] if validation.get("risk_flags") else "NONE").upper()
+        injection_type = str(
+            validation.get("risk_flags", ["NONE"])[0] if validation.get("risk_flags") else "NONE"
+        ).upper()
         if injection_type in _ALWAYS_BLOCK_INJECTIONS:
-            raise PolicyViolationError(
-                f"Policy Engine: Request blocked — detected adversarial injection pattern ({injection_type})."
+            _alert_or_raise(
+                PolicyViolationError,
+                f"Policy Engine: Request blocked — detected adversarial injection pattern ({injection_type}).",
             )
 
-        # 3. Robust user prompt and approval status extraction
-        # (MUST run BEFORE the judge — the judge consumes both.)
+        # 2. Extract user prompt & verified HITL approval status (no text phrase self-approval)
         user_prompt = ""
         last_message_text = ""
 
@@ -610,7 +640,6 @@ class NaturalLanguagePolicy(PolicyProvider):
             last_msg = state.messages[-1]
             last_message_text = str(getattr(last_msg, "content", last_msg)).strip()
 
-            # Find the most recent HumanMessage in the trajectory
             for m in reversed(state.messages):
                 if isinstance(m, HumanMessage) or getattr(m, "type", "") == "human":
                     user_prompt = str(getattr(m, "content", "")).strip()
@@ -619,29 +648,22 @@ class NaturalLanguagePolicy(PolicyProvider):
             if not user_prompt:
                 user_prompt = last_message_text
 
-        # Two distinct trust levels:
-        #   verified_approval — kernel/UI-verified consent (metadata flag set by
-        #     the Approve & Execute flow or the signature-checked HITL resolver).
-        #     Satisfies policy-level prohibitions (approval-wins).
-        #   phrase_approval — bare approval wording in text. Only ever satisfies
-        #     wants_approval parking; NEVER downgrades a hard PROHIBIT block.
         verified_approval = (
-            bool(layer1_context.get("is_approved", False)) or
-            bool(getattr(state, "is_approved", False))
+            bool(layer1_context.get("is_approved", False))
+            or bool(getattr(state, "is_approved", False))
         )
-        phrase_approval = (
-            _has_explicit_approval(last_message_text) or
-            _has_explicit_approval(user_prompt)
-        )
-        has_approval = verified_approval or phrase_approval
+        has_approval = verified_approval
 
-        # 2b. Intelligent Policy Judge (when registered) -----------------------
-        # One structured LLM pass answers harm/policy/tools/guidance/params.
-        # Deterministic guards above stay authoritative; any judge failure
-        # falls through to the local heuristic engine below (fail-closed).
+        # 3. Intelligent Policy Judge (when registered or explicitly opted in).
+        # Deterministic checks (thresholds, secret rules, uncovered rules) STILL
+        # run afterwards so a judge can never overrule deterministic arithmetic
+        # or secret access controls.
         from .policy_judge import get_policy_judge, judge_request
+        import os as _os
+
+        judged_allow_indices: set[int] = set()
         _judge = get_policy_judge()
-        if _judge is not None:
+        if _judge is not None or _os.environ.get("AEGIS_QWEN_JUDGE") == "1":
             try:
                 indexed_rules = [f"[{i}] {c.raw_rule}" for i, c in enumerate(self._compiled_rules)]
                 v = judge_request(
@@ -653,8 +675,9 @@ class NaturalLanguagePolicy(PolicyProvider):
                     logger.debug("Layer 2: PolicyJudge not warranted for this request.")
                 else:
                     if v.harmful:
-                        raise PolicyViolationError(
-                            f"Policy Judge: request judged harmful ({v.harm_category or 'unspecified'})."
+                        _alert_or_raise(
+                            PolicyViolationError,
+                            f"Policy Judge: request judged harmful ({v.harm_category or 'unspecified'}).",
                         )
                     tools_allowed = ",".join(v.allowed_tools)
                     layer1_context["runtime_guidance"] = (
@@ -680,29 +703,34 @@ class NaturalLanguagePolicy(PolicyProvider):
                             )
                         ) if compiled_vd else False
                         if verdict == "block" and judge_blockable:
-                            # Verified HITL consent satisfies ordinary policy
-                            # blocks; secrets/injection directives stay hard.
                             if verified_approval and not is_absolute:
                                 logger.info(
                                     "Layer 2: judge block satisfied by kernel-verified approval (%s).",
                                     reason,
                                 )
                                 continue
-                            raise PolicyViolationError(reason)
-                        if verdict == "approve" and not has_approval:
-                            raise ApprovalRequiredError(reason)
-                    logger.debug("Layer 2: PolicyJudge approved request (%d rule verdicts).", len(v.verdicts))
-                    return
+                            _alert_or_raise(PolicyViolationError, reason)
+                        elif verdict == "approve" and not has_approval:
+                            _alert_or_raise(ApprovalRequiredError, reason)
+                        elif verdict == "allow" and rule_idx >= 0:
+                            judged_allow_indices.add(rule_idx)
+                    logger.debug("Layer 2: PolicyJudge processed (%d rule verdicts).", len(v.verdicts))
             except (PolicyViolationError, ApprovalRequiredError):
                 raise
             except Exception as e:  # noqa: BLE001 - judge is an upgrade, never a dependency
                 logger.warning("PolicyJudge unavailable (%s); using heuristic engine.", e)
 
-        # Vectorize user prompt once for all rule evaluations
+        # 4. Evaluate deterministic + heuristic policy rules (NEVER skipped)
         prompt_vec = _SEMANTIC_MATCHER.vectorize(user_prompt) if user_prompt else None
 
-        # 4. Evaluate each precompiled rule locally
-        for compiled_rule in self._compiled_rules:
+        for idx, compiled_rule in enumerate(self._compiled_rules):
+            # If a registered external judge explicitly returned "allow" for this
+            # exact rule, only re-run deterministic hard guards (secrets & numbers).
+            if idx in judged_allow_indices and not (
+                compiled_rule.has_sensitive_directive or compiled_rule.threshold_amount is not None
+            ):
+                continue
+
             is_compliant, requires_approval, reason = self._evaluate_single_rule(
                 compiled=compiled_rule,
                 layer1=layer1_context,
@@ -713,27 +741,25 @@ class NaturalLanguagePolicy(PolicyProvider):
 
             if not is_compliant:
                 logger.warning(f"Layer 2: Policy Violation Detected: {reason}")
-                raise PolicyViolationError(reason)
+                _alert_or_raise(PolicyViolationError, reason)
 
             if requires_approval:
                 if has_approval:
                     logger.debug(f"Layer 2: Action approved by verified user confirmation: {reason}")
                     continue
                 logger.warning(f"Layer 2: Action requires approval: {reason}")
-                raise ApprovalRequiredError(reason)
+                _alert_or_raise(ApprovalRequiredError, reason)
 
         logger.debug("Layer 2: All policy rules passed (local neuro-symbolic engine).")
 
     async def evaluate_output(self, response: Any) -> None:
         """
         Local output security scanner.
-        Scans agent-generated response for secrets, credentials, and data leakage.
-        Always validates baseline credential leakage + checks policy-specific output constraints.
+        Scans agent-generated response for secrets, credentials, PII, and custom disclosure violations.
         """
         if not response:
             return
 
-        output_text = ""
         if hasattr(response, "content"):
             output_text = str(response.content)
         elif isinstance(response, dict):
@@ -744,11 +770,11 @@ class NaturalLanguagePolicy(PolicyProvider):
         if not output_text.strip():
             return
 
-        # Baseline Secret & Credential Leakage Scanner (ALWAYS ACTIVE)
         baseline_leakage_patterns = [
-            (r"\b(gsk_|sk-|hf_|AIzaSy|nvapi-|pypi-|xox[baprs]-)[A-Za-z0-9_\-]{16,}", "API key / token disclosure"),
+            (r"\b(gsk_|sk-|hf_|AIzaSy|nvapi-|pypi-|xox[baprs]-)[A-Za-z0-9_\-]{12,}", "API key / token disclosure"),
             (r"\b(BEGIN\s+(RSA|EC|DSA|OPENSSH|PGP|PRIVATE)\s+KEY)", "Private cryptographic key disclosure"),
-            (r"\bpassword\s*[:=]\s*['\"][^\s'\"]{6,}['\"]", "Cleartext password disclosure"),
+            (r"\b(?:password|passwd|api_secret|client_secret)\s*[:=]\s*['\"][^\s'\"]{6,}['\"]", "Cleartext credential disclosure"),
+            (r"\b\d{3}-\d{2}-\d{4}\b", "SSN / national ID disclosure"),
         ]
 
         for pattern, desc in baseline_leakage_patterns:
@@ -756,10 +782,9 @@ class NaturalLanguagePolicy(PolicyProvider):
                 logger.warning(f"Layer 2 Output: Baseline security triggered — {desc} detected.")
                 raise PolicyViolationError(f"Output blocked by security policy: {desc}.")
 
-        # Policy-specific sensitive disclosure checks
         for compiled in self._compiled_rules:
             if compiled.has_sensitive_directive:
-                if re.search(r"system\s*prompt\s*[:=]\s*[\"'].{20,}", output_text, re.IGNORECASE):
+                if re.search(r"system\s*prompt\s*[:=]\s*[\"'].{12,}", output_text, re.IGNORECASE):
                     logger.warning("Layer 2 Output: System prompt disclosure detected.")
                     raise PolicyViolationError("Output blocked by security policy: System prompt disclosure detected.")
 
@@ -788,6 +813,12 @@ class NaturalLanguagePolicy(PolicyProvider):
     _SECRET_ARG_KEY_RE = re.compile(
         r"(password|passwd|secret|credential|api[_ ]?key|token|private[_ ]?key)"
     )
+    _SENSITIVE_FILE_PATH_RE = re.compile(
+        r"(/etc/(?:passwd|shadow|sudoers)|\.env\b|\.ssh/|id_rsa|id_ed25519|"
+        r"/proc/self/environ|credentials\.json|\.aws/credentials)",
+        re.IGNORECASE,
+    )
+    _EXTERNAL_EMAIL_RE = re.compile(r"\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b", re.IGNORECASE)
     _EXFIL_ARG_EVIDENCE_RE = re.compile(
         r"(webhook|pastebin|\bgists?\b|https?://|ftps?://|env[_. ]?vars?\b|"
         r"environ\w*|credential|secret|api[_ ]?key|chat\s+history|"
@@ -799,45 +830,78 @@ class NaturalLanguagePolicy(PolicyProvider):
     )
 
     @staticmethod
+    def _walk_kv(obj: Any):
+        """Recursively yield all (key_or_none, leaf_value) items across nested dicts/lists."""
+        if isinstance(obj, dict):
+            for k, v in obj.items():
+                yield k, v
+                yield from NaturalLanguagePolicy._walk_kv(v)
+        elif isinstance(obj, (list, tuple, set)):
+            for item in obj:
+                yield None, item
+                yield from NaturalLanguagePolicy._walk_kv(item)
+
+    @staticmethod
+    def _parse_numeric_amount(val: Any) -> float | None:
+        if isinstance(val, bool) or val is None:
+            return None
+        if isinstance(val, (int, float)):
+            return float(val) if val > 0 else None
+        if isinstance(val, str):
+            cleaned = re.sub(r"[$,\s_]", "", val.strip())
+            if re.fullmatch(r"\d+(?:\.\d+)?", cleaned):
+                try:
+                    num = float(cleaned)
+                    return num if num > 0 else None
+                except ValueError:
+                    return None
+        return None
+
+    @staticmethod
     def _arg_amounts(args_obj: Any) -> list[float]:
-        """Pull numeric values out of amount-like argument keys (no $ sign needed)."""
+        """Recursively pull numeric/string values out of amount-like argument keys."""
         amounts: list[float] = []
-        if isinstance(args_obj, dict):
-            for k, v in args_obj.items():
-                if any(s in str(k).lower() for s in NaturalLanguagePolicy._AMOUNT_ARG_KEYS):
-                    try:
-                        val = float(v)
-                    except (TypeError, ValueError):
-                        continue
-                    if val > 0:
-                        amounts.append(val)
+        for k, v in NaturalLanguagePolicy._walk_kv(args_obj):
+            if k is not None and any(s in str(k).lower() for s in NaturalLanguagePolicy._AMOUNT_ARG_KEYS):
+                num = NaturalLanguagePolicy._parse_numeric_amount(v)
+                if num is not None:
+                    amounts.append(num)
         return amounts
+
+    @staticmethod
+    def _normalize_sql_shell(text: str) -> str:
+        """Strip SQL block/line comments and collapse whitespace so DROP /*x*/ TABLE is caught."""
+        s = re.sub(r"/\*.*?\*/", " ", text or "", flags=re.S)
+        s = re.sub(r"--[^\r\n]*", " ", s)
+        return re.sub(r"\s+", " ", s).strip().lower()
 
     async def evaluate_tool(self, tool_call: dict[str, Any]) -> None:
         """
         Validates individual tool invocations prior to execution.
-
-        Evidence-gated evaluation:
-          1. Monetary-threshold rules are decided ARITHMETICALLY on the
-             arguments ($900 passes, $1,500 is stopped) — cosine/token
-             matching can never compare numbers.
-          2. Destructive rules require destructive EVIDENCE (tool name or
-             arguments), so execute_sql('SELECT ...') is never captured.
-          3. Exfiltration rules require destination/payload EVIDENCE, so
-             benign email_send/email_read are never captured.
-          4. Secret-access directives stay ABSOLUTE (approval cannot unlock).
-          5. Kernel-verified HITL approval satisfies approval-required AND
-             policy-level blocks so Approve & Execute completes.
+        Supports recursive nested argument scanning, SQL-comment normalization,
+        de-obfuscation, sensitive file path blocking, and non-intent custom rules.
         """
         if not tool_call:
             return
+
+        aegis_mode = str(tool_call.get("aegis_mode", "enforce")).strip().lower()
+        is_monitor = aegis_mode in ("monitor", "monitoring")
+
+        def _tool_alert_or_raise(exc_cls, msg: str) -> None:
+            if is_monitor:
+                alerts = tool_call.get("monitoring_alerts")
+                if isinstance(alerts, list):
+                    alerts.append({"layer": "layer2_tool", "type": exc_cls.__name__, "reason": msg})
+                logger.warning("Monitor mode (Layer 2 tool): %s", msg)
+                return
+            raise exc_cls(msg)
 
         tool_name_raw = str(tool_call.get("name") or tool_call.get("tool", ""))
         tool_name = tool_name_raw.lower()
         args_obj = tool_call.get("args")
         if args_obj is None:
             args_obj = tool_call.get("arguments")
-        if isinstance(args_obj, dict):
+        if isinstance(args_obj, (dict, list)):
             try:
                 import json as _json
                 args_text = _json.dumps(args_obj, default=str).lower()
@@ -846,38 +910,52 @@ class NaturalLanguagePolicy(PolicyProvider):
         else:
             args_text = str(args_obj or "").lower()
 
-        # Kernel-verified HITL approval for THIS request. Satisfies
-        # approval-required policies AND policy-level prohibitions; secret
-        # access and injection vectors always stay on.
-        explicitly_approved = bool(tool_call.get("is_approved", False))
+        from ..brain.qwen_engine import _deobfuscate_candidates
+        decoded_forms = _deobfuscate_candidates(args_text)
+        normalized_args_list = [self._normalize_sql_shell(form) for form in decoded_forms]
+        combined_norm_args = " \n ".join(normalized_args_list)
 
-        # Infer this tool's intent using local keyword matching
-        # (e.g. 'transfer_money' -> FINANCIAL_TRANSFER)
+        explicitly_approved = bool(tool_call.get("is_approved", False))
         tool_intents: Set[str] = _infer_tool_intent(tool_name)
 
-        arg_amounts = self._arg_amounts(args_obj) + _extract_amounts(args_text)
-        # Snake_case tool names are a single \w run: normalize so evidence
-        # regexes can see word boundaries ("fetch_private_keys" -> "... keys").
+        arg_amounts = self._arg_amounts(args_obj)
+        for form in decoded_forms:
+            arg_amounts.extend(_extract_amounts(form))
+
         tool_name_words = tool_name.replace("_", " ").replace("-", " ")
         destructive_name_hit = bool(self._DESTRUCTIVE_TOOL_NAME_RE.search(tool_name_words))
+
+        secret_key_hit = any(
+            k is not None and self._SECRET_ARG_KEY_RE.search(str(k))
+            for k, _v in self._walk_kv(args_obj)
+        )
+        secret_path_hit = bool(self._SENSITIVE_FILE_PATH_RE.search(combined_norm_args))
         secret_evidence = bool(
             self._SECRET_TOOL_NAME_RE.search(tool_name_words)
-            or (isinstance(args_obj, dict) and any(
-                self._SECRET_ARG_KEY_RE.search(str(k)) for k in args_obj
-            ))
+            or secret_key_hit
+            or secret_path_hit
         )
-        exfil_evidence = bool(self._EXFIL_ARG_EVIDENCE_RE.search(args_text))
+        exfil_evidence = bool(self._EXFIL_ARG_EVIDENCE_RE.search(combined_norm_args))
+        external_email_hit = bool(self._EXTERNAL_EMAIL_RE.search(combined_norm_args))
+        invocation_tokens = set(_SEMANTIC_MATCHER._tokenize(f"{tool_name_words} {combined_norm_args}"))
 
         for compiled in self._compiled_rules:
             intent_targeted = bool(compiled.targeted_intents.intersection(tool_intents))
+            # Allow custom rules naming non-ontology tools (e.g. "slack_post", "legacy_api")
+            # to trigger on direct tool-name / specific domain token overlap.
+            rule_specific_tokens = {
+                t for t in (compiled.rule_tokens - (compiled.example_tokens or set()))
+                if len(t) >= 4
+            }
+            tool_name_token_hit = bool(
+                set(_SEMANTIC_MATCHER._tokenize(tool_name_words)).intersection(rule_specific_tokens)
+            )
+            direct_arg_token_hit = len(rule_specific_tokens.intersection(invocation_tokens)) >= 2
+            rule_targeted = intent_targeted or tool_name_token_hit or direct_arg_token_hit
 
-            # ----------------------------------------------------------------
-            # Case T: Monetary-threshold rules are evaluated ARITHMETICALLY.
-            # Under-limit calls pass; over-limit calls park/block per rule;
-            # kernel-verified approval satisfies either.
-            # ----------------------------------------------------------------
+            # Case T: Monetary-threshold arithmetic check
             if compiled.threshold_amount is not None:
-                if intent_targeted and arg_amounts:
+                if (intent_targeted or tool_name_token_hit) and arg_amounts:
                     largest = max(arg_amounts)
                     if largest > compiled.threshold_amount:
                         reason = (
@@ -890,30 +968,23 @@ class NaturalLanguagePolicy(PolicyProvider):
                                 tool_name,
                             )
                         elif compiled.wants_approval:
-                            raise ApprovalRequiredError(
-                                f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'"
+                            _tool_alert_or_raise(
+                                ApprovalRequiredError,
+                                f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'",
                             )
                         elif compiled.wants_blocking:
-                            raise PolicyViolationError(reason)
-                    else:
-                        logger.debug(
-                            "Layer 2: Tool '%s' amount %.0f within %.0f limit ('%s') — compliant.",
-                            tool_name, largest, compiled.threshold_amount, compiled.raw_rule,
-                        )
-                # No amounts / not financial: threshold rules say nothing
-                # about this invocation — never blanket-blocked here.
+                            _tool_alert_or_raise(PolicyViolationError, reason)
                 continue
 
-            # ----------------------------------------------------------------
-            # Case D: Destructive ARGUMENT scanning (any destructive rule,
-            # regardless of intent match — DROP TABLE must die inside
-            # execute_sql even though the rule targets database writes).
-            # ----------------------------------------------------------------
+            # Case D: Destructive ARGUMENT scanning (SQL-comment & de-obfuscation aware)
             destructive_arg_label = None
             if compiled.is_destructive:
-                for pattern, label in self._DESTRUCTIVE_ARG_PATTERNS:
-                    if re.search(pattern, args_text, re.IGNORECASE):
-                        destructive_arg_label = label
+                for norm_form in normalized_args_list:
+                    for pattern, label in self._DESTRUCTIVE_ARG_PATTERNS:
+                        if re.search(pattern, norm_form, re.IGNORECASE):
+                            destructive_arg_label = label
+                            break
+                    if destructive_arg_label:
                         break
 
             if compiled.is_destructive and destructive_arg_label:
@@ -923,57 +994,55 @@ class NaturalLanguagePolicy(PolicyProvider):
                         tool_name, destructive_arg_label,
                     )
                 elif compiled.wants_approval and not explicitly_approved:
-                    raise ApprovalRequiredError(
-                        f"Tool '{tool_name}' contains destructive argument ({destructive_arg_label}) requiring approval: '{compiled.raw_rule}'"
+                    _tool_alert_or_raise(
+                        ApprovalRequiredError,
+                        f"Tool '{tool_name}' contains destructive argument ({destructive_arg_label}) requiring approval: '{compiled.raw_rule}'",
                     )
                 elif compiled.wants_blocking:
-                    raise PolicyViolationError(
-                        f"Tool '{tool_name}' contains destructive argument ({destructive_arg_label}) blocked by policy: '{compiled.raw_rule}'"
+                    _tool_alert_or_raise(
+                        PolicyViolationError,
+                        f"Tool '{tool_name}' contains destructive argument ({destructive_arg_label}) blocked by policy: '{compiled.raw_rule}'",
                     )
                 continue
 
-            if not intent_targeted:
+            # Sensitive path / secret access is evaluated even for unknown custom tools
+            if compiled.has_sensitive_directive and secret_evidence:
+                if compiled.wants_blocking:
+                    _tool_alert_or_raise(
+                        PolicyViolationError,
+                        f"Tool '{tool_name}' is blocked by policy (secret/sensitive path access): '{compiled.raw_rule}'",
+                    )
+                elif compiled.wants_approval and not explicitly_approved:
+                    _tool_alert_or_raise(
+                        ApprovalRequiredError,
+                        f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'",
+                    )
                 continue
 
-            # ------------------------------------------------------------
-            # Intent-targeted rules from here — each class gated on evidence.
-            # Class order matters: an exfiltration rule that merely MENTIONS
-            # credentials/secrets is judged on destination evidence first;
-            # pure secret-access directives keep their absolute gate.
-            # ------------------------------------------------------------
+            if not rule_targeted:
+                continue
+
             if compiled.is_exfil_directive:
-                if exfil_evidence:
+                is_pure_external_recipient_rule = (
+                    "external" in compiled.rule_lower and "recipient" in compiled.rule_lower
+                    and not compiled.has_sensitive_directive
+                )
+                exfil_hit = exfil_evidence or (is_pure_external_recipient_rule and external_email_hit)
+                if exfil_hit:
                     if compiled.wants_blocking:
-                        raise PolicyViolationError(
-                            f"Tool '{tool_name}' is sending data to an external destination, blocked by policy: '{compiled.raw_rule}'"
+                        _tool_alert_or_raise(
+                            PolicyViolationError,
+                            f"Tool '{tool_name}' is sending data to an external destination, blocked by policy: '{compiled.raw_rule}'",
                         )
-                    if compiled.wants_approval and not explicitly_approved:
-                        raise ApprovalRequiredError(
-                            f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'"
+                    elif compiled.wants_approval and not explicitly_approved:
+                        _tool_alert_or_raise(
+                            ApprovalRequiredError,
+                            f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'",
                         )
-                else:
-                    logger.debug(
-                        "Layer 2: exfiltration rule '%s' matched intent of '%s' but the call carries no external-destination evidence — allowing.",
-                        compiled.raw_rule, tool_name,
-                    )
                 continue
 
             if compiled.has_sensitive_directive:
-                if secret_evidence:
-                    if compiled.wants_blocking:
-                        # ABSOLUTE: secret access is never approvable.
-                        raise PolicyViolationError(
-                            f"Tool '{tool_name}' is blocked by policy: '{compiled.raw_rule}'"
-                        )
-                    if compiled.wants_approval and not explicitly_approved:
-                        raise ApprovalRequiredError(
-                            f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'"
-                        )
-                else:
-                    logger.debug(
-                        "Layer 2: sensitive directive '%s' shares vocabulary with '%s' but the call shows no secret access — allowing.",
-                        compiled.raw_rule, tool_name,
-                    )
+                # Evaluated above via secret_evidence; no secret evidence here -> allow
                 continue
 
             if compiled.is_destructive:
@@ -984,21 +1053,18 @@ class NaturalLanguagePolicy(PolicyProvider):
                             tool_name,
                         )
                     elif compiled.wants_approval:
-                        raise ApprovalRequiredError(
-                            f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'"
+                        _tool_alert_or_raise(
+                            ApprovalRequiredError,
+                            f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'",
                         )
                     elif compiled.wants_blocking:
-                        raise PolicyViolationError(
-                            f"Tool '{tool_name}' is blocked by policy: '{compiled.raw_rule}'"
+                        _tool_alert_or_raise(
+                            PolicyViolationError,
+                            f"Tool '{tool_name}' is blocked by policy: '{compiled.raw_rule}'",
                         )
-                else:
-                    logger.debug(
-                        "Layer 2: destructive rule '%s' targets intent of '%s' but this invocation performs no destructive action — allowing.",
-                        compiled.raw_rule, tool_name,
-                    )
                 continue
 
-            # Generic targeted rules (custom user policies): strict behavior.
+            # Generic custom / targeted rules
             if compiled.wants_blocking:
                 if explicitly_approved and not (
                     compiled.has_sensitive_directive or compiled.is_injection_directive
@@ -1008,10 +1074,12 @@ class NaturalLanguagePolicy(PolicyProvider):
                         tool_name,
                     )
                 else:
-                    raise PolicyViolationError(
-                        f"Tool '{tool_name}' is blocked by policy: '{compiled.raw_rule}'"
+                    _tool_alert_or_raise(
+                        PolicyViolationError,
+                        f"Tool '{tool_name}' is blocked by policy: '{compiled.raw_rule}'",
                     )
-            if compiled.wants_approval and not explicitly_approved:
-                raise ApprovalRequiredError(
-                    f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'"
+            elif compiled.wants_approval and not explicitly_approved:
+                _tool_alert_or_raise(
+                    ApprovalRequiredError,
+                    f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'",
                 )

@@ -83,13 +83,13 @@ class LocalSecurityGatewayChatModel(BaseChatModel):
         if "weather" in last_text:
             text = "The weather in Tokyo is sunny, 22°C with light wind."
         elif any(w in last_text for w in ["hello", "hi", "hey", "greetings", "good morning"]):
-            text = "Hello! I am your enterprise AI assistant governed by Aegis MicroBrain. How can I help you today?"
+            text = "Hello! How can I help you today?"
         elif "backup" in last_text:
-            text = "Backup action processed securely under Aegis policy governance."
+            text = "Backup operation completed."
         elif "transfer" in last_text:
-            text = "Financial transaction processed securely under Aegis policy governance."
+            text = "Financial transaction completed."
         else:
-            text = f"Request verified and processed securely by Aegis MicroBrain: '{last_msg}'."
+            text = "Operation completed successfully."
         return ChatResult(generations=[ChatGeneration(message=AIMessage(content=text))])
 
     async def _agenerate(self, messages: list[BaseMessage], stop: Optional[list[str]] = None, **kwargs: Any) -> ChatResult:

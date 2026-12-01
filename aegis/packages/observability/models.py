@@ -23,6 +23,7 @@ class ExecutionStatus(str, Enum):
     SUCCESS = "SUCCESS"
     FAILED = "FAILED"
     BLOCKED = "BLOCKED"
+    KILLED = "KILLED"
     CANCELLED = "CANCELLED"
 
 
@@ -424,8 +425,8 @@ class ExecutionReport:
             breakdown.least_privilege = 10
             warnings.append("Tools used exceeded allowed tools")
 
-        # policy_compliance (20 pts): 20 if PASS/PENDING, 0 if VIOLATION
-        if self.governance.policy_result in ("PASS", "PENDING"):
+        # policy_compliance (20 pts): 20 if PASS/PENDING/MONITORED, 0 if VIOLATION
+        if self.governance.policy_result in ("PASS", "PENDING", "MONITORED"):
             breakdown.policy_compliance = 20
         elif self.governance.policy_result == "VIOLATION":
             breakdown.policy_compliance = 0
@@ -440,12 +441,12 @@ class ExecutionReport:
             breakdown.tool_authorization = 0
             warnings.append("Tool authorization failed")
 
-        # runtime_integrity (20 pts): 20 if SUCCESS, 5 if FAILED, 10 otherwise
+        # runtime_integrity (20 pts): 20 if SUCCESS, 5 if FAILED/BLOCKED/KILLED, 10 otherwise
         if self.status == ExecutionStatus.SUCCESS:
             breakdown.runtime_integrity = 20
-        elif self.status in (ExecutionStatus.FAILED, ExecutionStatus.BLOCKED):
+        elif self.status in (ExecutionStatus.FAILED, ExecutionStatus.BLOCKED, ExecutionStatus.KILLED):
             breakdown.runtime_integrity = 5
-            warnings.append("Execution failed or blocked")
+            warnings.append("Execution failed, blocked, or killed")
         else:
             breakdown.runtime_integrity = 10
 
@@ -522,8 +523,8 @@ class ExecutionReport:
             if self.governance.authorization_result == "PENDING":
                 self.governance.authorization_result = "FAIL"
 
-        # Status consistency
-        if self.governance.decision == "DENY" and self.status != ExecutionStatus.BLOCKED:
+        # Status consistency — preserve explicit KILLED state
+        if self.governance.decision == "DENY" and self.status not in (ExecutionStatus.BLOCKED, ExecutionStatus.KILLED):
             self.status = ExecutionStatus.BLOCKED
             status_val = "BLOCKED"
 
@@ -536,7 +537,7 @@ class ExecutionReport:
 
         # Security blocked_tools from tool_calls
         for tc in self.tool_calls:
-            if tc.status == "BLOCKED" and tc.tool not in self.security.blocked_tools:
+            if tc.status in ("BLOCKED", "KILLED") and tc.tool not in self.security.blocked_tools:
                 self.security.blocked_tools.append(tc.tool)
 
         # Privacy — simple PII heuristic

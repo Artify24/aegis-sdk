@@ -1,105 +1,13 @@
 {
   "files": {
-    "calibration.json": {
-      "sha256": "a3b75ecef596523fe17220e2d8654f8d1253bceaf8afd929fd3e2e96242c332a",
-      "size": 556
-    },
-    "judge_nli_tokenizer_v2/special_tokens_map.json": {
-      "sha256": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
-      "size": 695
-    },
-    "judge_nli_tokenizer_v2/tokenizer.json": {
-      "sha256": "0d3aef594edd5f9b53e7f814277a9171dc70ff93eb66bda6e01f7aa53997d963",
-      "size": 711661
-    },
-    "judge_nli_tokenizer_v2/tokenizer_config.json": {
-      "sha256": "7b082b48a08a0b5c5939d99472e33addce3d96202155e33f7928cecd171186a0",
-      "size": 1272
-    },
-    "judge_nli_tokenizer_v2/vocab.txt": {
-      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
-      "size": 231508
-    },
-    "judge_nli_v2_int8.onnx": {
-      "sha256": "e9d4988718fa6c665d2bb7f396238065639b9c027266687e1cd79f88f3c144e1",
-      "size": 23073731
-    },
-    "judge_v2_config.json": {
-      "sha256": "ec9c541d6599d30e0c0e61c3fd8f10e789ad6b7a7b62fb8bfd7c62ddb03b003f",
-      "size": 110
+    "aegis-brain-qwen-0.5b-q4_k_m.gguf": {
+      "sha256": "253000dcfd25610054ef0f3bd159ede640af2c76dbb876ba1deed741f7c6571b",
+      "size": 397807584
     },
     "labels.json": {
-      "sha256": "536df441786bf6da4244bdc6e0d234b434fc9a38578dce769cbbd0edb6fcb0cf",
-      "size": 758
-    },
-    "manifest.json": {
-      "sha256": "5bffa79cc5009aafc11034387aa428be792562b3a80c9132a557c7ae66edef09",
-      "size": 4080
-    },
-    "microbrain_int8.onnx": {
-      "sha256": "58e16de3b99e6ae032c6b633416b6cb57d12d6cda6d19a3fe6bc191f399498f7",
-      "size": 33928981
-    },
-    "microbrain_tokenizer/special_tokens_map.json": {
-      "sha256": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
-      "size": 695
-    },
-    "microbrain_tokenizer/tokenizer.json": {
-      "sha256": "881fa1cae69b9dcb65a3a39328e1edde016ea17b23aab92781ab403f30d09d45",
-      "size": 711661
-    },
-    "microbrain_tokenizer/tokenizer_config.json": {
-      "sha256": "7b082b48a08a0b5c5939d99472e33addce3d96202155e33f7928cecd171186a0",
-      "size": 1272
-    },
-    "microbrain_tokenizer/vocab.txt": {
-      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
-      "size": 231508
-    },
-    "policy_nli_int8.onnx": {
-      "sha256": "e3108a79d3cfaaed6415eeb2d56dd524eecc40b019bb78dae8d774d85ffff2d0",
-      "size": 87222219
-    },
-    "policy_nli_tokenizer/added_tokens.json": {
-      "sha256": "dc046d04c9b0ada7ae6f1dc89c465801799acdf0c9a6aab8c15a1b2d5ca4e91f",
-      "size": 23
-    },
-    "policy_nli_tokenizer/special_tokens_map.json": {
-      "sha256": "b2f1b2f15f29a6b6d9d6ea4eca1675d2c231a71477f151d48f79cc83a625ba21",
-      "size": 970
-    },
-    "policy_nli_tokenizer/spm.model": {
-      "sha256": "c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd",
-      "size": 2464616
-    },
-    "policy_nli_tokenizer/tokenizer.json": {
-      "sha256": "99fbb6e49549208b830616d6cad6b6ae99a16f48b34c9ceb8b24a940e0f01a8e",
-      "size": 8649129
-    },
-    "policy_nli_tokenizer/tokenizer_config.json": {
-      "sha256": "f88a516b0d225e564f8689068875d273684c6955d5f4869160a191c396745e5e",
-      "size": 1287
-    },
-    "router_embed_int8.onnx": {
-      "sha256": "39f762f20f4142a82ec5ac87ba985d13cfbb20e1f2d728d294f2a61afded2d18",
-      "size": 33904419
-    },
-    "router_tokenizer/special_tokens_map.json": {
-      "sha256": "5d5b662e421ea9fac075174bb0688ee0d9431699900b90662acd44b2a350503a",
-      "size": 695
-    },
-    "router_tokenizer/tokenizer.json": {
-      "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
-      "size": 711396
-    },
-    "router_tokenizer/tokenizer_config.json": {
-      "sha256": "7b082b48a08a0b5c5939d99472e33addce3d96202155e33f7928cecd171186a0",
-      "size": 1272
-    },
-    "router_tokenizer/vocab.txt": {
-      "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
-      "size": 231508
+      "sha256": "9021d849b5dd824313f30ebc08bdf102e1d946fbf95f48fd549468a185e64057",
+      "size": 854
     }
   },
-  "version": "1.0.5"
+  "version": "2.0.0"
 }

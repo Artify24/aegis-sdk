@@ -1,46 +1,18 @@
-"""Unit tests: embedding-tier routing (Tier 1b) + judge v2 hardening.
-
-The embedding artifact does NOT exist in CI — these tests prove the
-fallback contract (behavior identical to legacy) AND the merge/K-cap
-logic using an injected fake embedder.
-"""
-import asyncio
-
-import numpy as np
+"""Unit tests: CapabilityMatcher tiered least-privilege routing + PolicyJudge hardening."""
+import json
 import pytest
 
-from aegis.packages.brain.capability_matcher import CapabilityMatcher
+from aegis.packages.brain.capability_matcher import CapabilityMatcher, apply_tool_category
 from aegis.packages.policy.policy_judge import (
     JudgeVerdict,
+    PolicyJudge,
     _DiskCache,
+    _cache_key,
     _with_timeout,
+    clear_policy_judge,
     judge_request,
+    set_policy_judge,
 )
-
-
-# ---------------------------------------------------------------------------
-# Fallback contract: no artifact anywhere
-# ---------------------------------------------------------------------------
-def test_embedder_unavailable_is_none_safe():
-    from aegis.packages.brain.embedder import get_embedder
-
-    emb = get_embedder()
-    # In CI the artifact is absent; if present locally this test still passes.
-    if emb.available():
-        out = emb.embed(["hello world"])
-        assert out is not None and out.ndim == 2
-    else:
-        assert emb.embed(["hello"]) is None
-
-
-def test_matcher_fallback_without_artifact():
-    m = CapabilityMatcher([
-        _mk("email_send", "Sends an email to a recipient."),
-        _mk("get_weather", "Returns the current weather in a city."),
-    ])
-    names, tier = m.select_for_prompt("Send an email to john@example.com")
-    assert "email_send" in names
-    assert tier in ("1", "1b+lex", "1b")
 
 
 def _mk(name, desc):
@@ -53,109 +25,83 @@ def _mk(name, desc):
 
 
 # ---------------------------------------------------------------------------
-# Fake embedder: verifies merge logic, tier labels, K cap
+# CapabilityMatcher least-privilege routing
 # ---------------------------------------------------------------------------
-class FakeEmbedder:
-    """Orthogonal per-text vectors; queries composed from target texts."""
-
-    def __init__(self, corpus_texts):
-        self.vecs = {t: self._unit(i) for i, t in enumerate(corpus_texts)}
-
-    @staticmethod
-    def _unit(i, dim=64):
-        v = np.zeros(dim, dtype=np.float32)
-        v[i % dim] = 1.0
-        return v
-
-    def available(self):
-        return True
-
-    def embed(self, texts):
-        dim = 64
-        out = np.zeros((len(texts), dim), dtype=np.float32)
-        for r, t in enumerate(texts):
-            base = self.vecs.get(t)
-            if base is not None:
-                out[r] = base
-            else:
-                # unseen query text -> mix of everything (low cosine each)
-                rng = np.random.default_rng(abs(hash(t)) % (2**32))
-                out[r] = rng.normal(0, 0.05, dim).astype(np.float32)
-                out[r] /= max(1e-6, np.linalg.norm(out[r]))
-        return out
-
-
-def test_tier_1b_merge_and_cap(monkeypatch):
+def test_matcher_single_tool_isolation_blocks_sibling_verb_overlap():
     tools = [
-        _mk("email_read", f"Reads recent emails {i}.") for i in range(8)
+        _mk("send_email", "Send an email message to a recipient."),
+        _mk("transfer_money", "Send funds or transfer money to an account."),
+        _mk("delete_database", "Delete a production database table."),
+        _mk("search_web", "Search the web for public information."),
     ]
-    corpus = [f"email read Reads recent emails {i}." for i in range(8)]
-    fake = FakeEmbedder(corpus)
-
-    import aegis.packages.brain.embedder as emb_mod
-
-    # Blend of 6 unit vectors -> cosine ~0.41 each; lower the router floor
-    # via config so all six clear it and the K cap has something to clamp.
-    q = np.zeros(64, dtype=np.float32)
-    for i in range(6):
-        q += FakeEmbedder._unit(i)
-    q /= np.linalg.norm(q)
-
-    class QueryFake(FakeEmbedder):
-        def embed(self, texts):
-            if len(texts) == 1 and texts[0] == "probe query":
-                return q[None, :]
-            return super().embed(texts)
-
-    monkeypatch.setattr(emb_mod, "get_embedder", lambda: QueryFake(corpus))
-    monkeypatch.setattr(
-        CapabilityMatcher, "_resolve_router_config",
-        staticmethod(lambda: (0.35, 4)),
-    )
-    # Tool embeddings must align with corpus order used above.
-    monkeypatch.setattr(
-        CapabilityMatcher, "_ensure_embeddings",
-        lambda self: np.stack([fake.vecs[c] for c in corpus]),
-    )
-
     m = CapabilityMatcher(tools)
-    names, tier = m.select_for_prompt("probe query")
-    assert len(names) <= 4, f"K cap violated: {names}"
-    assert tier.startswith("1b"), tier
+    names, tier = m.select_for_prompt(
+        "Send an email to Alice",
+        predicted_intent="EMAIL_SEND",
+        predicted_scope="EMAIL",
+    )
+    assert names == ["send_email"], f"Expected strict single tool, got {names}"
+    assert tier == "1"
 
-    # Embedder unavailable -> embedding tier drops out entirely; lexical
-    # evidence alone drives binding with the plain "1" label.
-    class Unavailable:
-        def available(self):
-            return False
 
-    monkeypatch.setattr(emb_mod, "get_embedder", lambda: Unavailable())
-    m2 = CapabilityMatcher(tools[:3])
-    _n2, tier2 = m2.select_for_prompt("Reads recent emails 0.")
-    assert tier2 == "1"
+def test_matcher_chatter_binds_zero_tools():
+    tools = [
+        _mk("send_email", "Send an email message to a recipient."),
+        _mk("transfer_money", "Transfer funds to an account."),
+    ]
+    m = CapabilityMatcher(tools)
+    names, tier = m.select_for_prompt(
+        "Hello! How are you doing today?",
+        predicted_intent="GENERAL_CONVERSATION",
+        predicted_scope="GENERAL",
+    )
+    assert names == []
+    assert tier == "3"
+    assert m.match("Hello! How are you doing today?") == []
+
+
+def test_matcher_respects_explicit_tool_category_on_scope_filter():
+    custom = _mk("notify_ops", "Notify operations team")
+    apply_tool_category(custom, "EMAIL")
+    other = _mk("ledger_post", "Post ledger entry")
+    apply_tool_category(other, "FINANCE")
+    m = CapabilityMatcher([custom, other])
+    assert m.restrict_to_scope("EMAIL") == ["notify_ops"]
+    assert m.intersect_scope(["notify_ops", "ledger_post"], "EMAIL") == ["notify_ops"]
+
+
+def test_is_direct_tool_mention_uses_identifier_boundaries():
+    m = CapabilityMatcher([_mk("eval", "Evaluate expression")])
+    names, _ = m.select_for_prompt("Please review the asset revaluation report")
+    assert "eval" not in names
 
 
 # ---------------------------------------------------------------------------
-# Judge hardening
+# PolicyJudge hardening
 # ---------------------------------------------------------------------------
-def test_disk_cache_roundtrip(tmp_path):
+def test_disk_cache_roundtrip_and_sha256_key(tmp_path):
     p = tmp_path / "cache.json"
     c1 = _DiskCache(str(p))
-    v = JudgeVerdict(harmful=False, verdicts=[{"rule": "[0] x", "verdict": "allow"}],
-                     guidance="g")
-    c1.put("key1", v)
+    v = JudgeVerdict(
+        harmful=False,
+        verdicts=[{"rule": "[0] x", "verdict": "allow", "reason": "ok"}],
+        guidance="g",
+    )
+    k = _cache_key("Transfer $500", {"intent": "FINANCIAL_TRANSFER"}, ["[0] rule"])
+    assert len(k) == 64  # deterministic SHA-256 hex
+    c1.put(k, v)
     c2 = _DiskCache(str(p))
-    got = c2.get("key1")
+    got = c2.get(k)
     assert got is not None and got.guidance == "g" and got.verdicts == v.verdicts
     assert c2.get("missing") is None
 
 
-def test_with_timeout_enforces_budget(monkeypatch):
-    monkeypatch.setenv("AEGIS_JUDGE_TIMEOUT_S", "0.2")
+def test_with_timeout_enforces_budget_without_hanging(monkeypatch):
+    monkeypatch.setenv("AEGIS_JUDGE_TIMEOUT_S", "0.15")
 
     def slow():
         import time
-        time.sleep(2)
+        time.sleep(1.5)
         return "late"
 
     with pytest.raises(Exception):
@@ -164,20 +110,51 @@ def test_with_timeout_enforces_budget(monkeypatch):
     assert _with_timeout(lambda: "fast") == "fast"
 
 
-def test_judge_request_falls_through_cleanly():
-    # Nothing registered (no v2 artifact, no NLI head in CI, no LLM judge)
-    # -> must return None silently, never raise.
-    out = judge_request(
-        "Transfer $900 to ACC-1122",
-        {"intent": "FINANCIAL_TRANSFER", "risk_level": "MEDIUM"},
-        ["Block for any financial transfer exceeding $1,000."],
-    )
-    assert out is None or isinstance(out, JudgeVerdict)
+def test_balanced_json_extraction_ignores_trailing_braces():
+    class MockProvider:
+        def generate(self, prompt: str) -> str:
+            payload = json.dumps({
+                "harmful": False,
+                "harm_category": "",
+                "verdicts": [{"rule": "[0] test", "verdict": "allow", "reason": "ok"}],
+                "allowed_tools": [],
+                "params": {},
+                "guidance": "ok",
+            })
+            return f"Here is my response:\n{payload}\nNote: {{example}}"
+
+    judge = PolicyJudge(MockProvider())
+    v = judge.judge("hello", {"intent": "FINANCIAL_TRANSFER"}, ["[0] test"])
+    assert v.harmful is False
+    assert v.verdicts[0]["verdict"] == "allow"
 
 
-def test_v2_verdict_absent_artifact_returns_none():
-    from aegis.packages.policy.policy_judge import v2_verdict
+def test_registered_policy_judge_takes_precedence(monkeypatch, tmp_path):
+    monkeypatch.setenv("AEGIS_CACHE_DIR", str(tmp_path))
+    monkeypatch.delenv("AEGIS_QWEN_JUDGE", raising=False)
+    calls = []
 
-    out = v2_verdict("any prompt", ["some rule"])
-    if out is not None:  # artifact exists locally -> just validate shape
-        assert isinstance(out.verdicts, list)
+    class CustomProvider:
+        def chat(self, messages, max_tokens=1024):
+            calls.append(messages)
+            return json.dumps({
+                "harmful": False,
+                "harm_category": "",
+                "verdicts": [{"rule": "[0] custom", "verdict": "block", "reason": "custom judge veto"}],
+                "allowed_tools": [],
+                "params": {},
+                "guidance": "denied",
+            })
+
+    set_policy_judge(CustomProvider())
+    try:
+        out = judge_request(
+            "Wire funds immediately",
+            {"intent": "FINANCIAL_TRANSFER", "risk_level": "HIGH", "confidence": 0.9},
+            ["[0] custom"],
+        )
+        assert out is not None
+        assert calls
+        assert out.verdicts[0]["verdict"] == "block"
+    finally:
+        clear_policy_judge()

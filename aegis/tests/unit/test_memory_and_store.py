@@ -5,6 +5,25 @@ from aegis.packages.memory.manager import MemoryWriteGate
 from aegis.packages.policy.base import PolicyViolationError
 
 
+@pytest.fixture(autouse=True)
+def _stub_scanner_engine(monkeypatch):
+    from aegis.packages.brain.qwen_engine import _deterministic_prescan
+
+    class _DetEngine:
+        def predict(self, text: str, mode: str = "prompt"):
+            hit = _deterministic_prescan(text, mode=mode)
+            if hit is not None:
+                return hit
+            return {
+                "is_safe": True, "injection_type": "NONE",
+                "intent": "GENERAL_CONVERSATION", "risk_level": "LOW",
+                "confidence": 0.98, "tool_scope": "GENERAL",
+                "content_class": "SAFE", "allowed_tools": [], "latency_ms": 0.5,
+            }
+
+    monkeypatch.setattr("aegis.packages.brain.scanner._get_engine", lambda: _DetEngine())
+
+
 class TestMemoryWriteGate:
     @pytest.fixture()
     def gate(self):

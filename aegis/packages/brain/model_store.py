@@ -1,15 +1,13 @@
 """
-Model Store — Unified artifact resolver for MicroBrain ONNX models.
+Model Store — Unified artifact resolver & integrity verifier for Qwen GGUF models.
 
 Resolution order (first match wins):
-  1. $AEGIS_MODELS_DIR  (user override / air-gapped deployments)
-  2. packages/brain/models/  (dev mode — models present in repo)
-  3. aegis_brain_models/  (installed from PyPI wheel)
-  4. aegis_policy_nli/    (installed from PyPI wheel — policy NLI only)
+  1. $AEGIS_MODELS_DIR            (user override / air-gapped deployments)
+  2. packages/brain/models/       (dev mode — models shipped in repo)
+  3. aegis_brain_qwen             (sharded PyPI wheel cache / package)
 
-SHA-256 checksums are verified against manifest.json shipped with each
-model wheel.  Corrupt / missing artifacts are treated as absent (fail-safe),
-so the SDK degrades gracefully instead of crashing.
+SHA-256 checksums are strictly verified against manifest.json (fail-closed)
+unless AEGIS_SKIP_MODEL_CHECK=1 is explicitly set for local development.
 """
 
 from __future__ import annotations
@@ -20,102 +18,74 @@ import logging
 import os
 import sys
 from pathlib import Path
-from typing import List, Optional, Sequence
+from typing import Optional, Sequence
 
 logger = logging.getLogger(__name__)
 
-# ── Model version (must track pyproject.toml version) ──────────────────
-MODELS_VERSION = os.getenv("AEGIS_MODELS_VERSION", "1.0.5")
+MODELS_VERSION = os.getenv("AEGIS_MODELS_VERSION", "2.0.0")
+_CORE_MARKER = "aegis-brain-qwen-0.5b-q4_k_m.gguf"
 
-# ── Core artifact names (needed by engine / embedder / judge v2) ───────
-_CORE_MARKER = "microbrain_int8.onnx"
-_POLICY_NLI_MARKER = "policy_nli_int8.onnx"
-
-# ── Cache ──────────────────────────────────────────────────────────────
 _UNSET = object()
 _resolved_core_root: Optional[object | str] = _UNSET
-_resolved_policy_nli: Optional[object | str] = _UNSET
+_verified_roots: set[str] = set()
 
 
-# ═══════════════════════════════════════════════════════════════════════
-#  Public API
-# ═══════════════════════════════════════════════════════════════════════
+class ModelIntegrityError(RuntimeError):
+    """Raised when shipped model artifacts fail SHA-256 verification."""
+
 
 def resolve_core_models_root() -> Optional[str]:
-    """Return the directory containing core ONNX artifacts, or None.
-
-    Searched in order:
-      * $AEGIS_MODELS_DIR
-      * dev-mode ``packages/brain/models/``
-      * ``aegis_brain_models`` installed package
-    """
+    """Return the verified directory containing Qwen GGUF artifacts, or None."""
     global _resolved_core_root
     if _resolved_core_root is not _UNSET:
-        return _resolved_core_root
+        return _resolved_core_root  # type: ignore[return-value]
 
     for root in _iter_core_roots():
         if _has_file(root, _CORE_MARKER):
+            verify_models_dir(root)
             _resolved_core_root = root
-            _verify_if_present(root)
-            logger.debug("model_store: core models found at %s", root)
+            logger.debug("model_store: verified Qwen models at %s", root)
             return root
 
     _resolved_core_root = None
     logger.warning(
-        "model_store: core ONNX models not found. "
-        "Install aegis-brain-models or set $AEGIS_MODELS_DIR."
+        "model_store: Qwen model '%s' not found. "
+        "Place GGUF in packages/brain/models/, install aegis-brain-qwen, or set $AEGIS_MODELS_DIR.",
+        _CORE_MARKER,
     )
     return None
 
 
 def resolve_artifact(rel_path: str) -> Optional[str]:
-    """Return the absolute path for *rel_path* (e.g. ``"policy_nli_int8.onnx"``
-    or ``"policy_nli_tokenizer"``), or None if not found anywhere."""
-    for root in _iter_all_roots():
+    """
+    Return the absolute path for *rel_path* after verifying manifest integrity,
+    or None if the artifact is not found in any root.
+    """
+    for root in _iter_core_roots():
         candidate = os.path.join(root, rel_path)
         if os.path.exists(candidate):
+            verify_models_dir(root, required_file=rel_path)
             return candidate
     return None
 
 
 def resolve_artifact_dir(dirname: str) -> Optional[str]:
-    """Resolve a directory artifact (e.g. tokenizer dir) by name."""
+    """Resolve a directory artifact by name."""
     return resolve_artifact(dirname)
 
 
-# ═══════════════════════════════════════════════════════════════════════
-#  Root iteration helpers
-# ═══════════════════════════════════════════════════════════════════════
-
 def _iter_core_roots() -> Sequence[str]:
-    """Yield candidate root directories for core models."""
+    """Yield candidate root directories for Qwen model artifacts."""
     roots: list[str] = []
 
-    # 1. User override
     env = os.environ.get("AEGIS_MODELS_DIR")
     if env:
         roots.append(env)
 
-    # 2. Dev mode — models alongside source
-    dev = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), "models"
-    )
+    dev = os.path.join(os.path.dirname(os.path.abspath(__file__)), "models")
     roots.append(dev)
 
-    # 3. Installed aegis_brain_models package
-    pkg = _find_package_dir("aegis_brain_models")
-    if pkg:
-        roots.append(pkg)
-
-    return roots
-
-
-def _iter_all_roots() -> Sequence[str]:
-    """Yield candidate root directories for any artifact (core + policy-nli)."""
-    roots: list[str] = list(_iter_core_roots())
-
-    # 4. Installed aegis_policy_nli package
-    pkg = _find_package_dir("aegis_policy_nli")
+    pkg = _find_package_dir("aegis_brain_qwen")
     if pkg:
         roots.append(pkg)
 
@@ -123,31 +93,22 @@ def _iter_all_roots() -> Sequence[str]:
 
 
 def _find_package_dir(package_name: str) -> Optional[str]:
-    """Locate a top-level package directory using importlib.resources."""
+    """Locate an installed package directory without executing heavy code if avoidable."""
     try:
-        if sys.version_info >= (3, 9):
-            import importlib.resources as ir
-            ref = ir.files(package_name)
-            # files() returns Traversable; resolve to path
-            if hasattr(ref, "__fspath__"):
-                return str(ref)
-            # Fallback: find by traversal
-            p = Path(str(ref))
-            if p.is_dir():
-                return str(p)
-        else:
-            import importlib
-            mod = importlib.import_module(package_name)
-            return os.path.dirname(mod.__file__)
+        import importlib.resources as ir
+        ref = ir.files(package_name)
+        if hasattr(ref, "__fspath__"):
+            return str(ref)
+        p = Path(str(ref))
+        if p.is_dir():
+            return str(p)
     except (ModuleNotFoundError, AttributeError):
         pass
 
-    # Fallback: walk sys.path (fast, no import)
     for sp in sys.path:
         candidate = os.path.join(sp, package_name)
         if os.path.isdir(candidate):
             return candidate
-
     return None
 
 
@@ -155,53 +116,62 @@ def _has_file(root: str, filename: str) -> bool:
     return os.path.isfile(os.path.join(root, filename))
 
 
-# ═══════════════════════════════════════════════════════════════════════
-#  Checksum verification
-# ═══════════════════════════════════════════════════════════════════════
-
-_verified_roots: set[str] = set()
-
-
-def _verify_if_present(model_root: str) -> None:
-    """Verify manifest.json if present; log warnings on mismatch."""
-    if model_root in _verified_roots:
-        return
-    _verified_roots.add(model_root)
-
+def verify_models_dir(model_root: str, required_file: Optional[str] = None) -> None:
+    """
+    Verify manifest.json checksums inside *model_root* (fail-closed).
+    Raises ModelIntegrityError on corrupt manifest, missing listed artifact,
+    or SHA-256 mismatch unless AEGIS_SKIP_MODEL_CHECK=1.
+    """
     if os.environ.get("AEGIS_SKIP_MODEL_CHECK") == "1":
         return
 
-    manifest_path = os.path.join(model_root, "manifest.json")
+    norm_root = os.path.abspath(model_root)
+    if norm_root in _verified_roots and required_file is None:
+        return
+
+    manifest_path = os.path.join(norm_root, "manifest.json")
     if not os.path.isfile(manifest_path):
+        # Allow bare test dirs unless a manifest exists, but log loudly.
+        logger.debug("model_store: no manifest.json in %s; skipping manifest verify", norm_root)
         return
 
     try:
         with open(manifest_path, "r", encoding="utf-8") as f:
             manifest = json.load(f)
-    except Exception:
-        logger.warning("model_store: corrupt manifest.json at %s", model_root)
-        return
+    except Exception as exc:
+        raise ModelIntegrityError(f"Corrupt manifest.json at {norm_root}: {exc}") from exc
+
+    files = manifest.get("files", {})
+    if not isinstance(files, dict):
+        raise ModelIntegrityError(f"Invalid manifest.json structure at {norm_root}")
 
     bad: list[str] = []
-    files = manifest.get("files", {})
+    missing: list[str] = []
     for rel, info in files.items():
-        fpath = os.path.join(model_root, rel)
+        if rel == "manifest.json":
+            continue  # Never self-hash manifest.json
+        fpath = os.path.join(norm_root, rel)
         if not os.path.isfile(fpath):
+            missing.append(rel)
             continue
-        expected_sha = info.get("sha256")
+        expected_sha = info.get("sha256") if isinstance(info, dict) else None
         if not expected_sha:
+            bad.append(f"{rel} (missing sha256)")
             continue
         actual_sha = _sha256(fpath)
         if actual_sha != expected_sha:
             bad.append(rel)
 
-    if bad:
-        logger.warning(
-            "model_store: checksum mismatch for %s — "
-            "corrupt artifacts: %s. Reinstall the model package.",
-            model_root,
-            bad,
+    if required_file and required_file in missing:
+        raise ModelIntegrityError(
+            f"Required model artifact '{required_file}' missing from {norm_root}"
         )
+    if bad or missing:
+        raise ModelIntegrityError(
+            f"Model integrity check failed in {norm_root}: corrupt={bad}, missing={missing}"
+        )
+
+    _verified_roots.add(norm_root)
 
 
 def _sha256(filepath: str) -> str:
@@ -212,21 +182,16 @@ def _sha256(filepath: str) -> str:
     return h.hexdigest()
 
 
-# ═══════════════════════════════════════════════════════════════════════
-#  Manifest generation (used by publish.py at build time)
-# ═══════════════════════════════════════════════════════════════════════
-
 def generate_manifest(model_dir: str, version: str) -> dict:
-    """Walk *model_dir*, hash every file, return a manifest dict."""
-    manifest: dict = {
-        "version": version,
-        "files": {},
-    }
+    """Walk *model_dir*, hash every artifact (excluding manifest.json itself), and return manifest dict."""
+    manifest: dict = {"version": version, "files": {}}
     base = Path(model_dir)
     for fpath in sorted(base.rglob("*")):
         if not fpath.is_file():
             continue
         rel = fpath.relative_to(base).as_posix()
+        if rel == "manifest.json":
+            continue
         manifest["files"][rel] = {
             "size": fpath.stat().st_size,
             "sha256": _sha256(str(fpath)),
@@ -235,7 +200,7 @@ def generate_manifest(model_dir: str, version: str) -> dict:
 
 
 def write_manifest(model_dir: str, version: str) -> str:
-    """Generate and write manifest.json into *model_dir*. Returns the path."""
+    """Generate and write manifest.json into *model_dir*. Returns path."""
     manifest = generate_manifest(model_dir, version)
     dest = os.path.join(model_dir, "manifest.json")
     with open(dest, "w", encoding="utf-8") as f:
@@ -243,23 +208,12 @@ def write_manifest(model_dir: str, version: str) -> str:
     return dest
 
 
-# ═══════════════════════════════════════════════════════════════════════
-#  CLI entry point
-# ═══════════════════════════════════════════════════════════════════════
-
 def cli_download() -> None:
-    """Print model resolution status for the current environment."""
+    """Print Qwen model resolution status for the current environment."""
     print("=== Aegis Model Store ===\n")
-    core = resolve_core_models_root()
-    if core:
-        print(f"  Core models  : {core}")
-    else:
-        print("  Core models  : NOT FOUND")
-        print("    Install:  pip install aegis-brain-models")
-
-    for name in ("policy_nli_int8.onnx", "judge_nli_tokenizer_v2"):
-        path = resolve_artifact(name)
-        tag = path if path else "NOT FOUND"
-        print(f"  {name:30s}: {tag}")
-
+    try:
+        core = resolve_core_models_root()
+        print(f"  Qwen model root : {core or 'NOT FOUND'}")
+    except ModelIntegrityError as exc:
+        print(f"  Model integrity ERROR: {exc}")
     print("\nSet AEGIS_MODELS_DIR to override resolution.")

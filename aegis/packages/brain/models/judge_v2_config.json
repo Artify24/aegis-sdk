@@ -1,5 +1,0 @@
-{
- "positive_index": 1,
- "backbone": "cross-encoder/ms-marco-MiniLM-L-6-v2",
- "arch": "JudgeNet-manual-head"
-}

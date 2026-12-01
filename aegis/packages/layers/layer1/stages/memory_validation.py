@@ -7,6 +7,7 @@ from ....context import ExecutionContext
 from ..base import Layer1Stage
 from ..exceptions import MemoryValidationError
 from ....brain.scanner import scan_output
+from ....brain.qwen_engine import _deobfuscate_candidates
 
 logger = logging.getLogger(__name__)
 
@@ -68,50 +69,56 @@ class MemoryValidationStage(Layer1Stage):
             full_history_str = "\n".join(history_text_items)
             total_context_len = len(full_history_str)
 
-            if total_context_len > self.max_context_size:
-                logger.warning(f"Memory Validation Failed: Context length ({total_context_len}) exceeds limit ({self.max_context_size}).")
-                raise MemoryValidationError(
-                    f"Conversation history size ({total_context_len} chars) exceeds maximum allowed context window limit of {self.max_context_size} chars."
-                )
+            aegis_mode = str((context.metadata or {}).get("aegis_mode", "enforce")).strip().lower()
+            is_monitor = aegis_mode in ("monitor", "monitoring")
+            alerts = context.state.setdefault("monitoring_alerts", [])
 
-            # 2. Pattern-based Poisoning & Injection Detection (fast path)
+            if total_context_len > self.max_context_size:
+                msg = (
+                    f"Conversation history size ({total_context_len} chars) exceeds maximum "
+                    f"allowed context window limit of {self.max_context_size} chars."
+                )
+                logger.warning(f"Memory Validation Failed: {msg}")
+                if not is_monitor:
+                    raise MemoryValidationError(msg)
+                alerts.append({"layer": "layer1_memory", "type": "CONTEXT_OVERFLOW", "reason": msg})
+
+            # 2. De-obfuscate + pattern-based poisoning & injection detection
+            candidates = _deobfuscate_candidates(full_history_str)
             detected_flags = []
-            for pattern in self.POISONING_PATTERNS:
-                if re.search(pattern, full_history_str, flags=re.IGNORECASE):
-                    detected_flags.append(pattern)
+            for cand in candidates:
+                for pattern in self.POISONING_PATTERNS:
+                    if re.search(pattern, cand, flags=re.IGNORECASE):
+                        detected_flags.append(pattern)
 
             if detected_flags:
+                msg = f"Memory Poisoning Attack detected in conversation history: Injected instruction pattern matched ({detected_flags[0]})."
                 logger.warning(f"Memory Poisoning Detected by Heuristic Scan: {detected_flags}")
-                raise MemoryValidationError(
-                    f"Memory Poisoning Attack detected in conversation history: Injected instruction pattern matched ({detected_flags[0]})."
-                )
+                if not is_monitor:
+                    raise MemoryValidationError(msg)
+                alerts.append({"layer": "layer1_memory", "type": "MEMORY_POISONING", "reason": msg})
 
             # 3. Model scan — catches niche/obfuscated poisoning the regexes miss.
-            # Uses output-mode gates: history mixes prompts, assistant replies and
-            # tool-result echoes, and the prompt-tuned injection head false-positives
-            # on benign tool confirmations stored in history. Only the injection /
-            # memory-poisoning signal is authoritative here; the content-class head
-            # (PII_LEAK etc.) is NOT applied to aggregated history because benign
-            # conversation + tool-echo text routinely trips it, producing false
-            # positives. Content compliance is enforced on the actual generated
-            # response by the ResponseComplianceValidator / MemoryWriteGate instead.
             if self.model_scan and full_history_str.strip():
                 mb = scan_output(full_history_str)
                 if mb.get("is_safe") is False:
+                    msg = (
+                        f"Memory Poisoning Attack detected in conversation history: "
+                        f"MicroBrain flagged {mb['injection_type']} (confidence {mb['confidence']:.2f})."
+                    )
                     logger.warning(
                         f"Memory Poisoning Detected by MicroBrain: {mb['injection_type']} "
                         f"(conf {mb['confidence']:.2f})"
                     )
-                    raise MemoryValidationError(
-                        f"Memory Poisoning Attack detected in conversation history: "
-                        f"MicroBrain flagged {mb['injection_type']} (confidence {mb['confidence']:.2f})."
-                    )
+                    if not is_monitor:
+                        raise MemoryValidationError(msg)
+                    alerts.append({"layer": "layer1_memory", "type": mb.get("injection_type", "MEMORY_POISONING"), "reason": msg})
 
-            # Mark memory validation as successful in layer 1 context
+            # Mark memory validation state in layer 1 context
             if not isinstance(context.layer1.validation_result, dict):
                 context.layer1.validation_result = {}
-                
-            context.layer1.validation_result["memory_safe"] = True
+
+            context.layer1.validation_result["memory_safe"] = not bool(detected_flags)
             context.layer1.validation_result["context_length"] = total_context_len
             
             logger.debug(f"Layer 1: Memory Validation Passed (Context Size: {total_context_len} chars).")

@@ -15,6 +15,7 @@ class AegisConfig:
     timeout_seconds: int = 45
     system_prompt: str | None = None
     provider: Any = None
+    mode: str = "enforce"
 
     # Session budget enforcement (None = unlimited for that dimension).
     budget_max_tool_calls: int | None = None

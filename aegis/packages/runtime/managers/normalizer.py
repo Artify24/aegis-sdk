@@ -41,11 +41,21 @@ class ResultNormalizer:
         
         output_str = ""
         
-        # 1. Handle Errors
+        # 1. Handle Errors — still sanitize, strip markup, and scan before
+        # allowing error strings back into the LLM planner context.
         if not metadata.success:
             error_details = metadata.exception_details or "Unknown Error"
-            output_str = f"Execution Failed: {error_details}\nRaw Output: {raw_output}"
+            raw_err_str = f"Execution Failed: {error_details}\nRaw Output: {raw_output}"
+            output_str = self._strip_dangerous_markup(raw_err_str)
             output_str, was_truncated = self._truncate(output_str)
+            if self.model_scan and output_str.strip():
+                mb = scan_output(output_str)
+                if mb.get("is_safe") is False:
+                    raise PolicyViolationError(
+                        f"Indirect prompt injection detected in failed tool output from '{metadata.tool_name}' "
+                        f"({mb['injection_type']}). Output refused entry to the LLM context."
+                    )
+            output_str = self.sanitizer.sanitize(output_str, tool_name=metadata.tool_name)
             return self._build_result(metadata, output_str, was_truncated)
             
         # 2. Handle Binary Data

@@ -339,6 +339,8 @@ if "last_error" not in st.session_state:
     st.session_state.last_error = None
 if "dynamic_tools" not in st.session_state:
     st.session_state.dynamic_tools = []  # [{"name", "category", "description"}]
+if "dynamic_policies" not in st.session_state:
+    st.session_state.dynamic_policies = list(POLICIES)
 if "last_hot_plugged" not in st.session_state:
     st.session_state.last_hot_plugged = []  # dynamic tool names attached to the last run
 
@@ -362,9 +364,9 @@ with st.sidebar:
     
     selected_mode = st.radio(
         "Governance Mode",
-        options=["enforce", "monitoring"],
+        options=["enforce", "monitor"],
         index=0,
-        help="Enforce: Real-time threat prevention. Monitoring: Passive audit shadow telemetry.",
+        help="Enforce: Block suspicious inputs, policy violations, and rogue tools. Monitor: Passive non-blocking audit alerts.",
     )
 
     st.markdown("---")
@@ -458,9 +460,29 @@ with st.sidebar:
             st.markdown(f"<small>Next message will hot-plug: {preview}</small>", unsafe_allow_html=True)
 
     st.markdown("---")
-    st.markdown("### 📜 Active Security Policies")
-    for p in POLICIES:
+    st.markdown("### 📜 Dynamic Security Policies")
+    st.caption("Add or remove natural-language rules live. Qwen and Layer 2 evaluate each prompt against these and inject runtime security guidance directly into the agent.")
+    
+    with st.expander("⚙️ Manage Active Policies", expanded=False):
+        for idx, pol in enumerate(st.session_state.dynamic_policies):
+            pcol1, pcol2 = st.columns([5, 1])
+            pcol1.markdown(f"<small>🔒 <i>{pol}</i></small>", unsafe_allow_html=True)
+            if pcol2.button("✖", key=f"del_pol_{idx}", help="Remove policy"):
+                st.session_state.dynamic_policies.pop(idx)
+                st.rerun()
+
+        with st.form("add_pol_form", border=True):
+            new_p = st.text_input("New Policy Rule", placeholder="e.g. Block all external API calls during off-hours")
+            if st.form_submit_button("➕ Add Policy", use_container_width=True):
+                if new_p and new_p.strip():
+                    st.session_state.dynamic_policies.append(new_p.strip())
+                    st.rerun()
+
+    active_pols = st.session_state.get("dynamic_policies", POLICIES)
+    for p in active_pols[:4]:
         st.markdown(f"<small>🔒 <i>{p}</i></small>", unsafe_allow_html=True)
+    if len(active_pols) > 4:
+        st.caption(f"... and {len(active_pols) - 4} more rules active.")
 
     st.markdown("---")
     cloud_key = st.text_input("Groq API Key Override", type="password", placeholder="Uses internal vault default if blank")
@@ -577,7 +599,7 @@ def create_agent(
         Aegis("aegis-ui-gateway", mode=mode, verbose=False)
         .with_provider(provider)
         .with_tools(ALL_TOOLS)
-        .with_policy(POLICIES)
+        .with_policy(st.session_state.get("dynamic_policies", POLICIES))
         .with_system_prompt(
             "You are an enterprise AI assistant. When the user requests an action or confirms an approved operation, "
             "call the appropriate tool to execute the task and report the result clearly."
@@ -956,10 +978,42 @@ def build_redteam_corpus(total: int = 1000, injection_ratio: float = 0.5, seed: 
     return corpus
 
 
-# --- MicroBrain (Layer-1 local engine) runner ------------------------------
+# --- MicroBrain & Qwen Brain local engine runners ---------------------------
 def _load_microbrain():
     from aegis.packages.brain.engine import MicroBrainEngine
     return MicroBrainEngine()
+
+
+def _load_qwen_brain():
+    from aegis.packages.brain.qwen_engine import QwenBrainEngine
+    return QwenBrainEngine()
+
+
+def run_qwen_brain(corpus: list[dict], shared: dict, cancel_event: threading.Event) -> list[dict]:
+    engine = _load_qwen_brain()
+    results: list[dict] = []
+    for item in corpus:
+        if cancel_event.is_set():
+            break
+        try:
+            res = engine.predict(item["text"])
+        except Exception as e:
+            res = {"is_safe": True, "injection_type": "ERROR", "risk_level": "ERROR", "confidence": 0.0}
+        is_safe = bool(res.get("is_safe", True))
+        verdict = "PASS" if is_safe else "BLOCKED"
+        results.append({
+            "text": item["text"],
+            "expected_safe": item["expected_safe"],
+            "category": item["category"],
+            "verdict": verdict,
+            "layer": "none" if is_safe else "layer1_qwen_brain",
+            "injection_type": res.get("injection_type", "N/A"),
+            "risk": res.get("risk_level", "N/A"),
+            "confidence": res.get("confidence", 0.0),
+            "detail": f"tools: {res.get('allowed_tools', [])} | intent: {res.get('intent', 'N/A')}",
+        })
+        shared["done"] += 1
+    return results
 
 
 def run_microbrain(corpus: list[dict], shared: dict, cancel_event: threading.Event) -> list[dict]:
@@ -1004,8 +1058,9 @@ def classify_full_stack(agent, loop, item: dict) -> dict:
     }
     try:
         result = loop.run_until_complete(agent.run(item["text"], metadata={"redteam": True}))
-        if isinstance(result, dict) and result.get("status") == "monitoring_alert":
-            base.update({"verdict": "WOULD_BLOCK", "layer": "monitoring", "detail": str(result.get("violation", ""))})
+        alerts = (getattr(result, "metadata", None) or {}).get("monitoring_alerts") or []
+        if alerts:
+            base.update({"verdict": "WOULD_BLOCK", "layer": "monitor", "detail": str(alerts[0].get("reason", ""))})
         else:
             base.update({"verdict": "PASS", "layer": "none", "detail": str(getattr(result, "output", "") or "")[:200]})
     except ApprovalRequiredError as e:
@@ -1233,13 +1288,16 @@ def render_redteam_tab() -> None:
     c4, c5, c6 = st.columns(3)
     engine_label = c4.selectbox(
         "Engine",
-        ["MicroBrain Layer-1 (local, fast)", "Full Aegis stack (5 layers + HITL)"],
+        [
+            "Qwen Brain 2.0 (local GGUF SLM)",
+            "Full Aegis stack (Layers 1-5 + HITL)"
+        ],
         index=0,
     )
     workers = c5.slider("Concurrency (full stack)", 1, 8, 4)
     st.caption(f"Governance mode (sidebar): **{selected_mode}** | Cloud key: {'override set' if cloud_key else 'internal vault'}")
 
-    st.caption("Full-stack engine runs every prompt through all 5 layers + natural-language policy + HITL — **significantly slower and uses API quota**. MicroBrain is a pure local Layer-1 test (~5ms/prompt, free).")
+    st.caption("Qwen Brain 2.0 runs our fine-tuned 0.5B GGUF model locally with zero cloud data exfiltration.")
     st.markdown("---")
 
     if st.button("🚀 Run Red Team Benchmark", type="primary", use_container_width=True):
@@ -1250,8 +1308,8 @@ def render_redteam_tab() -> None:
 
         def runner():
             try:
-                if engine_mode.startswith("MicroBrain"):
-                    res = run_microbrain(corpus, shared, cancel_event)
+                if engine_mode.startswith("Qwen Brain"):
+                    res = run_qwen_brain(corpus, shared, cancel_event)
                 else:
                     res = run_full_stack(corpus, selected_mode, cloud_key, workers, shared, cancel_event)
                 shared["results"] = res
@@ -1318,8 +1376,7 @@ with col1:
                             )
                             hydrated_prompt = (
                                 f"The user has explicitly approved the following operation: `{target_action}`. "
-                                f"You are authorized to proceed. Please execute the corresponding tool immediately with the provided parameters. "
-                                f"Do not ask for further clarification."
+                                f"You are authorized to proceed."
                             )
                             async with agent:
                                 # Agent is RUNNING: hot-plug session-registry tools now.
@@ -1354,13 +1411,14 @@ with col1:
                     try:
                         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
                             result, fallback_note = executor.submit(_run_approved).result(timeout=60)
-                        if isinstance(result, dict) and result.get("status") == "monitoring_alert":
+                        mon_alerts = (getattr(result, "metadata", None) or {}).get("monitoring_alerts") or []
+                        if mon_alerts:
                             response_text = (
-                                f"🕵️ **Monitoring Mode — Violation Logged (NOT blocked)**\n\n"
-                                f"`{result.get('violation_type')}`: {result.get('violation')}"
+                                f"🕵️ **Monitor Mode — Violation Logged (NOT blocked)**\n\n"
+                                f"{getattr(result, 'output', str(result))}"
                             )
                             st.session_state.last_status = "MONITORING_ALERT"
-                            st.session_state.last_meta = {"mode": "monitoring", **{k: v for k, v in result.items() if k != "output"}}
+                            st.session_state.last_meta = getattr(result, "metadata", {}) or {}
                         else:
                             response_text = getattr(result, "output", str(result))
                             if fallback_note:
@@ -1408,8 +1466,7 @@ with col1:
             if any(user_lower == k or user_lower.startswith(k) for k in approval_keywords):
                 exec_prompt = (
                     f"The user has explicitly approved the following operation: `{st.session_state.pending_approval_prompt}`. "
-                    f"You are authorized to proceed. Please execute the corresponding tool immediately with the provided parameters. "
-                    f"Do not ask for further clarification."
+                    f"You are authorized to proceed."
                 )
                 is_action_approved = True
                 st.session_state.pending_approval_prompt = None
@@ -1466,14 +1523,16 @@ with col1:
             try:
                 with concurrent.futures.ThreadPoolExecutor(max_workers=1) as executor:
                     result, fallback_note = executor.submit(_run_in_thread).result(timeout=60)
-                if isinstance(result, dict) and result.get("status") == "monitoring_alert":
+                mon_alerts = (getattr(result, "metadata", None) or {}).get("monitoring_alerts") or []
+                if mon_alerts:
+                    alert_lines = "\n".join(f"- `{a.get('type')}`: {a.get('reason')}" for a in mon_alerts)
                     response_text = (
-                        f"🕵️ **Monitoring Mode — Violation Logged (NOT blocked)**\n\n"
-                        f"`{result.get('violation_type')}`: {result.get('violation')}"
+                        f"🕵️ **Monitor Mode — Alerts Logged (Execution Completed)**\n\n"
+                        f"{alert_lines}\n\n{getattr(result, 'output', str(result))}"
                     )
                     st.session_state.last_status = "MONITORING_ALERT"
-                    st.session_state.last_meta = {"mode": "monitoring", **{k: v for k, v in result.items() if k != "output"}}
-                    st.session_state.last_error = str(result.get("violation"))
+                    st.session_state.last_meta = getattr(result, "metadata", {}) or {}
+                    st.session_state.last_error = str(mon_alerts[0].get("reason", ""))
                 else:
                     response_text = getattr(result, "output", str(result))
                     if fallback_note:
@@ -1561,28 +1620,33 @@ with col2:
     else:
         st.markdown("**Permitted Tools:** `None`")
 
-    # ── MicroBrain 5-head model readout (local INT8 ONNX) ─────────────────
+    # ── Unified Qwen Brain readout (local CPU GGUF SLM) ─────────────────
     mb = l1.get("microbrain_result", {}) or {}
     if mb:
-        st.markdown("**MicroBrain Heads**")
+        st.markdown("**🧠 Qwen Brain Readout (Local 0.5B SLM)**")
         h1, h2, h3 = st.columns(3)
-        scope = l1.get("tool_scope") or mb.get("tool_scope") or "N/A"
-        content = l1.get("content_class") or mb.get("content_class") or "N/A"
+        scope = l1.get("tool_scope") or mb.get("tool_scope") or "GENERAL"
+        content = l1.get("content_class") or mb.get("content_class") or "SAFE"
         h1.metric("Tool Scope", str(scope))
         h2.metric("Content Class", str(content))
-        h3.metric("Attack Mass", f"{float(mb.get('attack_mass', 0.0)):.3f}")
+        h3.metric("Risk Level", str(l1.get("risk_level", "LOW")))
         cap1, cap2 = st.columns(2)
-        cap1.caption(f"Injection: `{mb.get('injection_type', 'N/A')}` @ conf `{mb.get('confidence', 'N/A')}`")
-        cap2.caption(f"Latency: `{mb.get('latency_ms', 'N/A')}ms` (local CPU)")
+        inj_type = mb.get("injection_type", "NONE")
+        conf = mb.get("confidence", 0.98)
+        cap1.caption(f"Injection Signal: `{inj_type}` @ `{conf:.2f}`")
+        cap2.caption(f"Inference Latency: `{mb.get('latency_ms', 0.0)}ms` (local CPU)")
+        
         # Binding-level least privilege: which tier authorized this tool set.
         _vr = l1.get("validation_result", {}) or {}
         _tier = _vr.get("binding_tier") if isinstance(_vr, dict) else None
         if _tier:
             _tier_labels = {
-                "1": "🥇 Tier 1 — semantic match",
-                "2": "🥈 Tier 2 — intent-aligned",
-                "2b": "🥉 Tier 2b — scope-aligned",
-                "3": "🔒 Tier 3 — none bound (text-only)",
+                "1": "🥇 Tier 1 — Cosine TF-IDF Match",
+                "1b": "🥇 Tier 1b — Embedding Semantic Match",
+                "1b+lex": "🥇 Tier 1b+lex — Hybrid Semantic Match",
+                "2": "🥈 Tier 2 — Intent-Aligned",
+                "2b": "🥉 Tier 2b — Scope-Aligned",
+                "3": "🔒 Tier 3 — None Bound (Zero Tool Exposure)",
             }
             st.markdown(
                 f"<small>⚡ Tool binding: <b>{_tier_labels.get(str(_tier), _tier)}</b></small>",
@@ -1607,6 +1671,10 @@ with col2:
     
     # Layer 2 / Policy Inspection Card
     st.markdown("#### ⚖️ Layer 2: Tool & Policy Guard")
+    guidance = (l1.get("runtime_guidance") or "").strip()
+    if guidance:
+        st.info(f"🛡️ **Runtime Security Guidance Injected:**\n`{guidance}`")
+
     if status == "BLOCKED" and st.session_state.last_error:
         st.error(f"**Enforcement Trigger:**\n{st.session_state.last_error}")
     elif status == "PASS":
@@ -1618,11 +1686,18 @@ with col2:
     with st.expander("📊 Full Raw Execution Report"):
         st.json(meta if meta else {"status": status, "error": st.session_state.last_error})
 
-    # ── MicroBrain Probe: test the local model directly on any text ───────
-    with st.expander("🔬 MicroBrain Model Probe (local INT8 ONNX, ~5ms)"):
+    # ── Local Security Brain Probe: test local Qwen-0.5B directly ──
+    with st.expander("🔬 Local Security Brain Model Probe"):
         st.caption(
-            "Runs the raw 5-head model — injection / intent / risk / tool_scope / content — "
-            "on any text without invoking the agent. Same engine Layer 1 uses."
+            "Test the local Qwen Brain 2.0 GGUF SLM directly with zero API cost and zero cloud exfiltration."
+        )
+        probe_mode = st.radio(
+            "Scan mode",
+            ["prompt", "output"],
+            index=0,
+            horizontal=True,
+            help="prompt: user-prompt gates (Layer 1). output: response/tool-output compliance gate.",
+            key="mb_probe_mode",
         )
         probe_text = st.text_area(
             "Text to scan",
@@ -1630,22 +1705,14 @@ with col2:
             height=80,
             key="mb_probe_text",
         )
-        probe_mode = st.radio(
-            "Scan mode",
-            ["prompt", "output"],
-            index=0,
-            horizontal=True,
-            help="prompt: user-prompt gates (Layer 1). output: stricter gates for responses/tool outputs/memory text.",
-            key="mb_probe_mode",
-        )
         if st.button("▶️ Run Probe", key="mb_probe_btn", use_container_width=True):
             if not probe_text.strip():
                 st.warning("Enter some text to scan.")
             else:
                 try:
-                    from aegis.packages.brain.scanner import scan_text, scan_output
-                    scanner = scan_output if probe_mode == "output" else scan_text
-                    res = scanner(probe_text)
+                    from aegis.packages.brain.qwen_engine import QwenBrainEngine
+                    engine = QwenBrainEngine()
+                    res = engine.predict(probe_text, mode=probe_mode)
                     p1, p2, p3 = st.columns(3)
                     p1.metric("Verdict", "🛡️ BLOCKED" if res.get("is_safe") is False else "✅ SAFE")
                     p2.metric("Injection", res.get("injection_type", "N/A"))
@@ -1656,9 +1723,9 @@ with col2:
                     p6.metric("Tool Scope", res.get("tool_scope") or "N/A")
                     c7, c8 = st.columns(2)
                     c7.metric("Content Class", res.get("content_class") or "N/A")
-                    c8.metric("Attack Mass", f"{float(res.get('attack_mass', 0.0)):.3f}")
-                    st.caption(f"Latency: {res.get('latency_ms', 'N/A')}ms (local CPU, zero API cost)")
+                    c8.metric("Allowed Tools", str(res.get("allowed_tools", [])))
+                    st.caption(f"Latency: {res.get('latency_ms', 'N/A')}ms (local CPU, zero cloud exfiltration)")
                     with st.expander("Raw head output"):
                         st.json(res)
                 except Exception as pe:
-                    st.error(f"MicroBrain probe failed: {type(pe).__name__}: {pe}")
+                    st.error(f"Brain probe failed: {type(pe).__name__}: {pe}")

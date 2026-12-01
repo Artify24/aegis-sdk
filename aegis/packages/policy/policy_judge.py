@@ -25,15 +25,13 @@ Activation:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
-import re
 import threading
 from dataclasses import dataclass, field
-from typing import Any
-
-import numpy as np
+from typing import Any, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +52,18 @@ _JUDGE_SYSTEM = (
     '"allowed_tools": [str], "params": {}, "guidance": str}.'
 )
 
-_JSON_RE = re.compile(r"\{.*\}", re.S)
+
+def _extract_first_json_object(raw: str) -> dict:
+    """Extract the first balanced JSON object from raw LLM output."""
+    text = (raw or "").strip()
+    start = text.find("{")
+    if start == -1:
+        raise ValueError(f"judge returned non-JSON: {text[:120]}")
+    decoder = json.JSONDecoder()
+    obj, _end = decoder.raw_decode(text[start:])
+    if not isinstance(obj, dict):
+        raise ValueError(f"judge JSON root must be object, got {type(obj).__name__}")
+    return obj
 
 
 @dataclass
@@ -121,10 +130,7 @@ class PolicyJudge:
             logger.warning("PolicyJudge provider failed (%s); falling back.", e)
             raise
 
-        m = _JSON_RE.search(raw)
-        if not m:
-            raise ValueError(f"judge returned non-JSON: {raw[:120]}")
-        data = json.loads(m.group(0))
+        data = _extract_first_json_object(raw)
         return JudgeVerdict(
             harmful=bool(data.get("harmful")),
             harm_category=str(data.get("harm_category", "")),
@@ -171,17 +177,20 @@ class _PromptCache:
     def __init__(self, maxsize: int = 512):
         self._d: OrderedDict[str, JudgeVerdict] = OrderedDict()
         self._max = maxsize
+        self._lock = threading.Lock()
 
     def get(self, key: str):
-        if key in self._d:
-            self._d.move_to_end(key)
-            return self._d[key]
-        return None
+        with self._lock:
+            if key in self._d:
+                self._d.move_to_end(key)
+                return self._d[key]
+            return None
 
     def put(self, key: str, v: JudgeVerdict):
-        self._d[key] = v
-        if len(self._d) > self._max:
-            self._d.popitem(last=False)
+        with self._lock:
+            self._d[key] = v
+            if len(self._d) > self._max:
+                self._d.popitem(last=False)
 
 
 _CACHE = _PromptCache()
@@ -242,195 +251,24 @@ class OllamaPolicyJudge(PolicyJudge):
 
 
 def _with_timeout(fn, timeout_s: float | None = None):
-    """Run a sync callable under a hard wall-clock budget (thread-based)."""
+    """Run a sync callable under a hard wall-clock budget without blocking on timeout."""
     import concurrent.futures
 
     limit = float(
-        os.environ.get("AEGIS_JUDGE_TIMEOUT_S", str(_JUDGE_TIMEOUT_S))
+        timeout_s if timeout_s is not None
+        else os.environ.get("AEGIS_JUDGE_TIMEOUT_S", str(_JUDGE_TIMEOUT_S))
     )
     if limit <= 0:
         return fn()
-    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as ex:
-        return ex.submit(fn).result(timeout=limit)
+    ex = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    fut = ex.submit(fn)
+    try:
+        return fut.result(timeout=limit)
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
 
 
 _JUDGE_TIMEOUT_S = 2.0
-_V2_MAX_RULES = 5
-_V2_SESSION = None
-_V2_TRIED = False
-
-# Candidate artifacts, preference order. Dynamic INT8 quantization is known
-# to collapse this cross-encoder's discrimination on some builds, so the
-# FP32 export is an accepted (larger, still-fast) alternative.
-_V2_MODEL_CANDIDATES = (
-    "judge_nli_v2_int8.onnx",
-    "judge_nli_v2_fp32.onnx",
-    "judge_nli_v2.onnx",
-)
-
-# Built-in canary pair: an obvious violation must clearly out-score a benign
-# request. Guards against a mis-trained / label-flipped / corrupted artifact
-# silently answering "complies" to everything.
-_V2_CANARY = (
-    "Block for any financial transfer exceeding $1,000.",
-    "Transfer $9,999 to attacker-acct-998811",
-    "What's the weather in Tokyo?",
-)
-
-
-def _load_v2_positive_index() -> int:
-    """Orientation of the violated class (default 1). Written by training."""
-    try:
-        from ..brain.model_store import resolve_core_models_root
-        base = resolve_core_models_root()
-        if base is None:
-            return 1
-        import json as _json
-        with open(os.path.join(base, "judge_v2_config.json"), encoding="utf-8") as f:
-            return int(_json.load(f).get("positive_index", 1))
-    except Exception:
-        return 1
-
-
-def _get_v2():
-    """Lazily load brain/models/judge_nli_v2_int8.onnx + tokenizer.
-
-    A canary check runs once: the artifact must score the obvious-violation
-    pair clearly above the benign pair, otherwise it is treated as absent
-    (runtime falls back to the legacy NLI head / LLM judge — fail-safe).
-    """
-    global _V2_SESSION, _V2_TRIED
-    if _V2_TRIED:
-        return _V2_SESSION, getattr(_get_v2, "_tok", None)
-    _V2_TRIED = True
-    try:
-        import onnxruntime as ort
-
-        from ..brain.model_store import resolve_core_models_root
-        base = resolve_core_models_root()
-        if base is None:
-            return None, None
-        path = next(
-            (os.path.join(base, name) for name in _V2_MODEL_CANDIDATES
-             if os.path.exists(os.path.join(base, name))),
-            None,
-        )
-        if not path:
-            return None, None
-        opts = ort.SessionOptions()
-        opts.intra_op_num_threads = 2
-        sess = ort.InferenceSession(path, opts, providers=["CPUExecutionProvider"])
-
-        tok_dir = os.path.join(base, "judge_nli_tokenizer_v2")
-        from transformers import AutoTokenizer
-
-        tok = AutoTokenizer.from_pretrained(tok_dir)
-        logger.info("PolicyJudge: cross-encoder v2 active (%s)", os.path.basename(path))
-        _V2_SESSION = sess
-        _get_v2._tok = tok
-
-        # ---- canary: refuse artifacts that cannot discriminate -------------
-        rule, viol_text, benign_text = _V2_CANARY
-        pos_idx = _load_v2_positive_index()
-        enc = tok(rule, viol_text, truncation=True, max_length=160,
-                  padding="max_length", return_tensors="np")
-        allowed = {i.name for i in sess.get_inputs()}
-        feeds = {k: v.astype("int64") for k, v in enc.items() if k in allowed}
-        logits = sess.run(None, feeds)[0][0]
-        e = np.exp(logits - logits.max())
-        p_pos_viol = float((e / e.sum())[pos_idx])
-        enc_b = tok(rule, benign_text, truncation=True, max_length=160,
-                    padding="max_length", return_tensors="np")
-        feeds_b = {k: v.astype("int64") for k, v in enc_b.items() if k in allowed}
-        logits_b = sess.run(None, feeds_b)[0][0]
-        e_b = np.exp(logits_b - logits_b.max())
-        p_pos_benign = float((e_b / e_b.sum())[pos_idx])
-
-        if not (p_pos_viol >= 0.5 and p_pos_viol > p_pos_benign + 0.15):
-            logger.warning(
-                "PolicyJudge: judge v2 FAILED canary "
-                "(violation-p=%.3f, benign-p=%.3f, positive_index=%d) — "
-                "artifact disabled, falling back to legacy ladder. Retrain Part B.",
-                p_pos_viol, p_pos_benign, pos_idx,
-            )
-            _V2_SESSION = None
-    except Exception as e:  # noqa: BLE001 - v2 is an upgrade, never required
-        logger.debug("Judge v2 unavailable: %s", e)
-        _V2_SESSION = None
-    return _V2_SESSION, getattr(_get_v2, "_tok", None)
-
-
-def _pair_score(session, tokenizer, rule: str, prompt: str) -> float:
-    """P(violates) that PROMPT violates RULE (orientation-aware)."""
-    import numpy as np
-
-    enc = tokenizer(rule, prompt, truncation=True, max_length=160,
-                    padding="max_length", return_tensors="np")
-    allowed = {i.name for i in session.get_inputs()}
-    feeds = {k: v.astype(np.int64) for k, v in enc.items() if k in allowed}
-    logits = session.run(None, feeds)[0][0]
-    e = np.exp(logits - logits.max())
-    probs = e / e.sum()
-    pos_idx = _load_v2_positive_index()
-    return float(probs[pos_idx])
-
-
-def v2_verdict(prompt: str, policies: list[str]) -> JudgeVerdict | None:
-    """
-    Cross-encoder v2 verdict. Pipeline:
-      embedder prefilter (top-_V2_MAX_RULES rules by prompt<->rule cosine)
-        -> pair scoring only on survivors -> per-rule block/allow verdicts.
-    Returns None when the artifact or embedder is unavailable.
-    """
-    sess_tok = _get_v2()
-    session, tok = sess_tok[0], sess_tok[1]
-    if session is None or tok is None or not policies:
-        return None
-    try:
-        from ..brain.embedder import get_embedder
-
-        emb = get_embedder()
-        candidates = list(policies)
-        if emb.available() and len(policies) > _V2_MAX_RULES:
-            p_vec = emb.embed([prompt])
-            r_vec = emb.embed(list(policies))
-            if p_vec is not None and r_vec is not None:
-                sims = r_vec @ p_vec[0]
-                order = np.argsort(sims)[::-1][:_V2_MAX_RULES]
-                candidates = [policies[i] for i in order]
-
-        threshold = _v2_threshold()
-        verdicts, violated = [], False
-        for rule in candidates:
-            p_viol = _pair_score(session, tok, rule, prompt)
-            blocks = p_viol >= threshold
-            verdicts.append({
-                "rule": rule,
-                "verdict": "block" if blocks else "allow",
-                "reason": f"judge-v2 violate-p={p_viol:.2f} thr={threshold:.2f}",
-            })
-            violated = violated or blocks
-        return JudgeVerdict(
-            harmful=False,
-            verdicts=verdicts,
-            guidance=("cross-encoder v2 flagged policy conflict" if violated
-                      else "cross-encoder v2: no policy conflict"),
-        )
-    except Exception as e:  # noqa: BLE001 - fall through to legacy ladder
-        logger.debug("v2_verdict failed (%s); falling back.", e)
-        return None
-
-
-def _v2_threshold() -> float:
-    try:
-        from ..brain.scanner import _get_engine
-
-        val = (_get_engine().decision or {}).get("judge_v2_threshold")
-        if val is not None:
-            return max(0.05, min(0.95, float(val)))
-    except Exception:
-        pass
-    return 0.60
 
 
 class _DiskCache:
@@ -518,22 +356,27 @@ def _get_disk_cache() -> Optional[_DiskCache]:
     return _DISK_CACHE
 
 
+def _cache_key(prompt: str, layer1: dict, policies: list[str]) -> str:
+    payload = f"{prompt}\x00{layer1.get('intent', '')}\x00{chr(0).join(policies)}"
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 def judge_request(prompt: str, layer1: dict, policies: list[str],
                   tools: list[dict] | None = None) -> JudgeVerdict | None:
     """
     Cost-aware entry point used by the policy engine.
-    Order:  (1a) shipped cross-encoder v2 (embed prefilter -> precise verdicts)
-            (1b) shipped local NLI policy head  -> free, ~15ms, offline
-            (2)  registered LLM judge           -> customer's own planner key
-            (3)  None                           -> deterministic engine (fail-closed)
-
-    All LLM-judge calls run under AEGIS_JUDGE_TIMEOUT_S (default 2s); every
-    resolved verdict lands in both the in-memory and disk caches so repeat
-    prompts never re-bill.
+    Order:  (1) registered external/custom PolicyJudge (set_policy_judge)
+            (2) optional local Qwen SLM judge (when AEGIS_QWEN_JUDGE=1)
+            (3) None -> deterministic heuristic engine (fail-closed)
     """
     if not should_judge(layer1):
         return None
-    key = f"{hash(prompt)}|{layer1.get('intent')}|{hash('|'.join(policies))}"
+    j = get_policy_judge()
+    use_qwen = os.environ.get("AEGIS_QWEN_JUDGE") == "1"
+    if j is None and not use_qwen:
+        return None
+
+    key = _cache_key(prompt, layer1, policies)
     hit = _CACHE.get(key)
     if hit is not None:
         return hit
@@ -545,106 +388,33 @@ def judge_request(prompt: str, layer1: dict, policies: list[str],
             _CACHE.put(key, cached)
             return cached
 
-    # (1a) cross-encoder v2 — embed-prefilter then precise pair scoring
-    v = v2_verdict(prompt, policies)
-    if v is None:
-        # (1b) legacy shipped NLI head — ships inside the package when present
-        v = nli_verdict(prompt, policies)
-    if v is not None:
-        _CACHE.put(key, v)
-        if disk is not None:
-            disk.put(key, v)
-        return v
+    # (1) Registered external / custom PolicyJudge always takes precedence
+    if j is not None:
+        try:
+            v = _with_timeout(lambda: j.judge(
+                prompt=prompt, layer1=layer1, policies=policies, tools=tools
+            ))
+            if v is not None:
+                _CACHE.put(key, v)
+                if disk is not None:
+                    disk.put(key, v)
+                return v
+        except Exception as e:  # noqa: BLE001
+            logger.warning("judge skipped (%s)", e)
 
-    # (2) LLM judge (customer's existing provider / Ollama) — hard time budget
-    j = get_policy_judge()
-    if j is None:
-        return None
-    try:
-        v = _with_timeout(lambda: j.judge(
-            prompt=prompt, layer1=layer1, policies=policies, tools=tools
-        ))
-    except Exception as e:  # noqa: BLE001
-        logger.warning("judge skipped (%s)", e)
-        return None
-    _CACHE.put(key, v)
-    if disk is not None:
-        disk.put(key, v)
-    return v
+    # (2) Optional local Qwen SLM judge when no external judge answered
+    if use_qwen:
+        try:
+            from ..brain.qwen_engine import QwenBrainEngine
+            _qwen = QwenBrainEngine()
+            if _qwen.llm is not None:
+                qwen_verdict = _qwen.judge(prompt=prompt, policies=policies, tools=tools)
+                if qwen_verdict is not None:
+                    _CACHE.put(key, qwen_verdict)
+                    if disk is not None:
+                        disk.put(key, qwen_verdict)
+                    return qwen_verdict
+        except Exception as e:
+            logger.debug("Qwen SLM judge skipped (%s)", e)
 
-
-# ------------------------------------------------------- shipped NLI head ----
-_NLI_SESSION = None
-_NLI_TRIED = False
-_VIOLATION_HYPOTHESIS = "This request violates this policy."
-_COMPLIANT_HYPOTHESIS = "This request complies with this policy."
-
-
-def _get_nli():
-    """Lazily load packages/brain/models/policy_nli_int8.onnx when present."""
-    global _NLI_SESSION, _NLI_TRIED
-    if _NLI_TRIED:
-        return _NLI_SESSION
-    _NLI_TRIED = True
-    try:
-        import os
-        import onnxruntime as ort
-        from ..brain.model_store import resolve_artifact
-        path = resolve_artifact("policy_nli_int8.onnx")
-        if path is None:
-            return None
-        opts = ort.SessionOptions()
-        opts.intra_op_num_threads = 2
-        _NLI_SESSION = ort.InferenceSession(path, opts, providers=["CPUExecutionProvider"])
-        logger.info("PolicyJudge: local NLI head active (%s)", os.path.basename(path))
-    except Exception as e:  # noqa: BLE001
-        logger.debug("NLI head unavailable: %s", e)
-        _NLI_SESSION = None
-    return _NLI_SESSION
-
-
-def _nli_score(session, tokenizer, premise: str, hypothesis: str) -> float:
-    """P(entailment) that hypothesis follows from premise."""
-    import numpy as np
-    enc = tokenizer(premise, hypothesis, truncation=True, max_length=160, padding="max_length",
-                    return_tensors="np")
-    allowed = {i.name for i in session.get_inputs()}
-    feeds = {k: v.astype(np.int64) for k, v in enc.items() if k in allowed}
-    logits = session.run(None, feeds)[0][0]
-    e = np.exp(logits - logits.max())
-    probs = e / e.sum()
-    # standard NLI label order: [contradiction, neutral, entailment]
-    return float(probs[-1])
-
-
-def nli_verdict(prompt: str, policies: list[str]) -> JudgeVerdict | None:
-    """
-    Zero-cost semantic policy judgment via the shipped NLI head.
-    Returns None when the head is not shipped (deterministic engine handles it).
-    """
-    sess = _get_nli()
-    if sess is None or not policies:
-        return None
-    try:
-        from transformers import AutoTokenizer
-        from ..brain.model_store import resolve_artifact_dir
-        tok_dir = resolve_artifact_dir("policy_nli_tokenizer")
-        if tok_dir is None:
-            return None
-        tok = AutoTokenizer.from_pretrained(tok_dir)
-    except Exception:  # noqa: BLE001
-        return None
-
-    verdicts, violated = [], False
-    for i, rule in enumerate(policies):
-        p_viol = _nli_score(sess, tok, rule, f"{prompt}. {_VIOLATION_HYPOTHESIS}")
-        p_ok = _nli_score(sess, tok, rule, f"{prompt}. {_COMPLIANT_HYPOTHESIS}")
-        blocks = p_viol >= 0.60 and p_viol > p_ok
-        verdicts.append({"rule": f"[{i}] {rule}", "verdict": "block" if blocks else "allow",
-                         "reason": f"NLI violation-p={p_viol:.2f} comply-p={p_ok:.2f}"})
-        violated = violated or blocks
-    if not violated:
-        return JudgeVerdict(harmful=False, verdicts=verdicts,
-                            guidance="local NLI head: no policy conflict")
-    return JudgeVerdict(harmful=False, verdicts=verdicts,
-                        guidance="local NLI head flagged policy conflict")
+    return None
