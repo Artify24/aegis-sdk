@@ -2,11 +2,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from uuid import uuid4
 
-try:
-    from importlib.metadata import version as _pkg_version
-    SDK_VERSION = _pkg_version("aegis-security-sdk")
-except Exception:
-    SDK_VERSION = "0.5.19"
+from .._version import __version__ as SDK_VERSION
 
 from .models import AgentRequest
 
@@ -79,4 +75,4 @@ class ExecutionContext:
     environment: str = "development"
     layer1: Layer1Context = field(default_factory=Layer1Context)
     state: dict[str, Any] = field(default_factory=dict)
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)

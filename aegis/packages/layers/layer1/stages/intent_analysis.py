@@ -9,13 +9,9 @@ from ....brain.engine import MicroBrainEngine
 
 logger = logging.getLogger(__name__)
 
-_LOCAL_BRAIN: Optional[MicroBrainEngine] = None
 
 def _get_microbrain() -> MicroBrainEngine:
-    global _LOCAL_BRAIN
-    if _LOCAL_BRAIN is None:
-        _LOCAL_BRAIN = MicroBrainEngine()
-    return _LOCAL_BRAIN
+    return MicroBrainEngine()
 
 class IntentResult(BaseModel):
     primary_intent: str = Field(description="The primary intent of the user (e.g. 'EMAIL_READ', 'DATABASE_READ').")

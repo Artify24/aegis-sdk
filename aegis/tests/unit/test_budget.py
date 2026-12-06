@@ -54,6 +54,9 @@ class TestKernelBudgetEnforcement:
     @pytest.fixture(autouse=True)
     def _stub_brain(self, monkeypatch):
         class _SafeBrain:
+            def ensure_ready(self, **kwargs):
+                return self
+
             def predict(self, text: str, mode: str = "prompt"):
                 return {
                     "is_safe": True, "injection_type": "NONE",
@@ -63,6 +66,7 @@ class TestKernelBudgetEnforcement:
                 }
 
         b = _SafeBrain()
+        monkeypatch.setattr("aegis.packages.brain.engine.MicroBrainEngine", lambda *a, **kw: b)
         monkeypatch.setattr("aegis.packages.layers.layer1.stages.request_analyzer._get_microbrain", lambda: b)
         monkeypatch.setattr("aegis.packages.brain.scanner._get_engine", lambda: b)
 

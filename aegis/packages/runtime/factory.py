@@ -43,6 +43,7 @@ class RuntimeFactory:
         execution_store: Optional[Any] = None,
         budget_limits: Optional[BudgetLimits] = None,
         mode: str = "enforce",
+        brain: Optional[Any] = None,
     ) -> RuntimeKernel:
         model_id = getattr(provider, "model_id", "llama3-8b-8192")
         raw_mode = str(mode or "enforce").strip().lower()
@@ -70,6 +71,7 @@ class RuntimeFactory:
             memory=memory,
             execution_store=execution_store,
             budget_manager=budget_manager,
+            brain=brain,
         )
 
         adapted_policies: list[Any] = []

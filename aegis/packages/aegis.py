@@ -38,6 +38,7 @@ Typical usage::
 
 from __future__ import annotations
 
+import asyncio
 import enum
 import logging
 import os
@@ -52,6 +53,8 @@ try:  # typing.Self is 3.11+; typing_extensions backports it for 3.10
     from typing import Self
 except ImportError:  # pragma: no cover
     from typing_extensions import Self
+from .._version import __version__ as _AEGIS_VERSION
+from .brain.errors import BrainError
 from .context import ExecutionContext
 from .models import AgentRequest
 import uuid
@@ -252,7 +255,7 @@ class Aegis:
         self,
         name: str = "aegis",
         *,
-        version: str = "0.1.0",
+        version: str = _AEGIS_VERSION,
         mode: str = "enforce",
         verbose: bool = False,
         config: ConfigProvider | None = None,
@@ -296,6 +299,7 @@ class Aegis:
         self._auth: AuthProvider | None = None
         self._system_prompt: str | None = None
         self._execution_store: Any | None = None
+        self._brain: Any | None = None
         self._session_state: dict[str, Any] = {}
 
         # Session budget limits (set via .with_budget)
@@ -357,15 +361,10 @@ class Aegis:
         return self
 
     def _configure_logging(self, verbose: bool) -> None:
-        for _mod in ("httpx", "httpcore", "urllib3", "langchain", "langchain_core", "langchain_groq", "openai"):
-            _l = logging.getLogger(_mod)
-            _l.setLevel(logging.WARNING)
-            _l.propagate = False
-
         root_aegis = logging.getLogger("aegis")
         root_aegis.propagate = False
-        
-        # Remove existing non-Null handlers
+
+        # Remove existing non-Null handlers on the Aegis namespace only.
         for h in list(root_aegis.handlers):
             if not isinstance(h, logging.NullHandler):
                 root_aegis.removeHandler(h)
@@ -583,6 +582,12 @@ class Aegis:
         logger.debug("Execution store registered.")
         return self
 
+    def with_brain(self, brain: Any) -> Self:
+        """Attach a custom/pre-configured local brain engine instance."""
+        self._assert_state(AegisState.CREATED, "with_brain")
+        self._brain = brain
+        return self
+
     def with_budget(
         self,
         max_tool_calls: int | None = None,
@@ -658,6 +663,18 @@ class Aegis:
                     "able to generate responses until one is attached."
                 )
 
+            # Verify local Qwen GGUF runtime & weights upfront (fail at initialize, never per prompt).
+            brain = self._brain
+            if brain is None:
+                from .brain.engine import MicroBrainEngine
+                brain = MicroBrainEngine(defer_load=True)
+            if hasattr(brain, "ensure_ready"):
+                await asyncio.to_thread(brain.ensure_ready)
+            self._brain = brain
+            if type(brain).__name__ == "MicroBrainEngine":
+                from .brain.scanner import set_shared_engine
+                set_shared_engine(brain)
+
             # --- Step 2: create defaults for optional subsystems ---------
             # TODO: Instantiate default ConfigProvider from
             #       packages.config when self._config is None.
@@ -719,11 +736,15 @@ class Aegis:
                 execution_store=self._execution_store,
                 budget_limits=budget_limits,
                 mode=self._mode,
+                brain=self._brain,
             )
 
             self._transition_to(AegisState.INITIALIZED)
             logger.info("Aegis '%s' initialized.", self._name)
 
+        except BrainError:
+            self._transition_to(AegisState.ERRORED)
+            raise
         except Exception as exc:
             self._transition_to(AegisState.ERRORED)
             raise AegisError(f"Initialization failed: {exc}") from exc
@@ -752,6 +773,9 @@ class Aegis:
             self._transition_to(AegisState.RUNNING)
             logger.info("Aegis '%s' is now running.", self._name)
 
+        except BrainError:
+            self._transition_to(AegisState.ERRORED)
+            raise
         except Exception as exc:
             self._transition_to(AegisState.ERRORED)
             raise AegisError(f"Start failed: {exc}") from exc

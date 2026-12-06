@@ -21,7 +21,7 @@
 12. [Cloud Backend Telemetry Store](#12-cloud-backend-telemetry-store)
 13. [Governance Scoring](#13-governance-scoring)
 14. [Event Bus & Kill Switch](#14-event-bus--kill-switch)
-15. [Framework Adapters (LangGraph / CrewAI)](#15-framework-adapters-langgraph--crewai)
+15. [LangGraph Orchestration & Integration API](#15-langgraph-orchestration--integration-api)
 16. [Cloud Backend & Dashboard](#16-cloud-backend--dashboard)
 17. [Data Flow — End-to-End Execution Trace](#17-data-flow--end-to-end-execution-trace)
 18. [Known Limitations & Open Attack Surfaces](#18-known-limitations--open-attack-surfaces)
@@ -147,27 +147,55 @@ Final Response + ExecutionReport (telemetry)
 
 ```
 aegis/
+├── _version.py                      # Single package version source (2.0.2)
+├── __init__.py                      # Side-effect-free public exports + NullHandler
 └── packages/
-    ├── aegis.py                     # Public SDK facade (Aegis class)
-    ├── context.py                   # ExecutionContext, Layer1Context
+    ├── aegis.py                     # Public SDK facade (Aegis class, protect decorator)
+    ├── providers.py                 # Planner LLM provider adapters (Groq, OpenAI, Anthropic, Gemini, etc.)
+    ├── context.py                   # ExecutionContext, Layer1Context, ReportContext
     ├── models.py                    # ProposedAction, AgentRequest, GovernanceResult
-    ├── config.py                    # AegisConfig
+    ├── config.py                    # AegisConfig, ConfigProvider
+    │
+    ├── brain/
+    │   ├── errors.py                # Typed BrainError hierarchy (no rules-only fallback)
+    │   ├── engine.py                # MicroBrainEngine unified local classifier wrapper
+    │   ├── qwen_engine.py           # Qwen2.5-0.5B GGUF engine + GBNF JSON + de-obfuscation
+    │   ├── model_store.py           # Pinned HF downloader, cache locking & SHA-256 verifier
+    │   ├── capability_matcher.py    # Least-privilege tool subset selector
+    │   ├── scanner.py               # Output/memory compliance scanning helpers
+    │   └── schema.py                # Structured output constants & normalization
+    │
+    ├── governance/
+    │   └── ifc.py                   # Information Flow Control / taint tracking
+    │
+    ├── internal/
+    │   └── env.py                   # Explicit env getter helper (no side effects)
     │
     ├── layers/
     │   ├── layer1/
     │   │   ├── base.py              # Layer1Stage protocol
     │   │   ├── exceptions.py        # PromptValidationError, MemoryValidationError, Layer1ProcessingError
+    │   │   ├── keys.py              # API key resolution helpers
     │   │   └── stages/
-    │   │       ├── request_analyzer.py    # Unified LLM security analyzer [ACTIVE]
-    │   │       └── memory_validation.py  # Context overflow + poisoning scanner [ACTIVE]
-    │   └── layer2/
-    │       ├── engine.py            # GovernanceEngine — runs all validators in sequence
-    │       └── validators.py        # IdentityValidator, PermissionValidator,
-    │                                #   ToolAuthorizationValidator, ToolArgumentValidator [ALL ACTIVE]
+    │   │       ├── request_analyzer.py    # Local MicroBrain safety, intent & tool allowlist [ACTIVE]
+    │   │       ├── memory_validation.py   # Context overflow + poisoning scanner [ACTIVE]
+    │   │       ├── intent_analysis.py
+    │   │       ├── request_validation.py
+    │   │       ├── capability_detector.py
+    │   │       └── risk_engine.py
+    │   ├── layer2/
+    │   │   ├── engine.py            # GovernanceEngine — runs all validators in sequence
+    │   │   ├── validators.py        # IdentityValidator, PermissionValidator,
+    │   │   │                        #   ToolAuthorizationValidator, ToolArgumentValidator [ALL ACTIVE]
+    │   │   └── audit.py
+    │   └── layer5/
+    │       └── consumer.py          # Layer 5 tool-output consumption helpers
     │
     ├── policy/
     │   ├── base.py                  # PolicyProvider, PolicyViolationError, ApprovalRequiredError
-    │   └── nl_policy.py             # NaturalLanguagePolicy (input + output validation) [ACTIVE]
+    │   ├── nl_policy.py             # NaturalLanguagePolicy (input + output validation) [ACTIVE]
+    │   ├── policy_judge.py          # Local/structured policy judge evaluation
+    │   └── compliance.py
     │
     ├── runtime/
     │   ├── factory.py               # RuntimeFactory — wires all components
@@ -179,6 +207,7 @@ aegis/
     │   │   ├── planner.py           # PlannerNode — LLM decision node
     │   │   └── executor.py          # ExecutorNode — Layer 2 + Layer 3 bridge
     │   ├── managers/
+    │   │   ├── budget.py            # Token/step/cost budget enforcement
     │   │   ├── registry.py          # ToolRegistry — registered tool store
     │   │   ├── executor.py          # ToolExecutor — calls tool.invoke()
     │   │   ├── timeout.py           # TimeoutManager — asyncio.wait_for wrapper
@@ -199,99 +228,57 @@ aegis/
     ├── memory/
     │   ├── manager.py               # MemoryManager
     │   ├── registry.py              # MemoryRegistry
-    │   ├── semantic.py              # SemanticMemory
-    │   ├── retrieval.py             # KnowledgeRetrieval
-    │   └── adapters/
-    │       └── langgraph_adapter.py # LangGraph MemorySaver adapter
+    │   ├── policies.py              # Memory access/isolation policies
+    │   └── provider.py              # Memory provider interfaces
     │
-    ├── observability/
-    │   ├── models.py                # ExecutionReport, GovernanceReport, GovernanceScore, etc.
-    │   └── store.py                 # JsonExecutionStore, AegisCloudExecutionStore
-    │
-    └── adapters/
-        ├── base/adapter.py          # FrameworkAdapter protocol
-        ├── langgraph/adapter.py     # LangGraphAdapter + AegisTelemetryHandler [ACTIVE]
-        └── crewai/adapter.py        # CrewAIAdapter + CrewAITelemetryHandler [ACTIVE]
+    └── observability/
+        ├── models.py                # ExecutionReport, GovernanceReport, GovernanceScore, etc.
+        └── store.py                 # JsonExecutionStore, AegisCloudExecutionStore (httpx)
 ```
 
 ---
 
 ## 4. Layer 1 — Request Intelligence & Pre-Execution Firewall
 
-**File**: `aegis/packages/layers/layer1/stages/`
+**Files**: `aegis/packages/layers/layer1/stages/` | `aegis/packages/brain/`
 
-Layer 1 is the **first and most critical security gate**. It runs before the LLM planner and before any tool is considered for invocation. It uses a dedicated, temperature=0 security LLM instance with structured output enforcement.
+Layer 1 is the **first and most critical security gate**. It runs before the LLM planner and before any tool is considered for invocation. Classification runs locally on CPU via `MicroBrainEngine` (`QwenBrainEngine`), powered by a quantized **Qwen2.5-0.5B-Instruct GGUF** (`Q4_K_M`, 397.8 MB) with GBNF grammar-constrained JSON output and deterministic de-obfuscation (Base64, hex, ROT13, URL encoding, Unicode NFKC).
 
 ### 4.1 RequestAnalyzerStage
 
 **File**: `aegis/packages/layers/layer1/stages/request_analyzer.py`
 
-A single LLM call that simultaneously performs four security functions:
+Evaluates each incoming request across four security functions:
 
 **1. Safety Validation**
-- Detects prompt injection, jailbreaks, unauthorized access attempts, and malicious intent.
+- Detects prompt injection, jailbreaks, unauthorized access attempts, and obfuscated payloads.
 - Returns `is_safe: bool`. On `False`, raises `PromptValidationError` → execution is immediately aborted.
-- Context-aware: receives the last 4 conversation turns to understand approval context.
-- Non-semantic prompts (too short, no alphanumeric content) are blocked before any LLM call.
+- Fail-closed if the local GGUF engine raises or emits malformed output.
 
 **2. Intent & Task Classification**
-- Extracts `primary_intent`, `task_category`, `required_capabilities`, and `confidence_score`.
-- Uses structured output (`RequestAnalysisResult` Pydantic model) — hallucinated JSON structure is rejected.
+- Extracts `primary_intent`, `task_category`, `required_capabilities`, and `confidence_score` into the grammar-constrained `RequestAnalysisResult` schema.
 
 **3. Tool Allowlist (Principle of Least Privilege)**
-- Layer 1 selects only the specific tools required for the request from the registered tool list.
-- Output is **cross-validated** against registered tool names — hallucinated tool names are silently dropped:
-
-```python
-valid_tool_names = {get_tool_name(t) for t in self.available_tools}
-filtered_tools = [t for t in result.allowed_tools if t in valid_tool_names]
-context.layer1.allowed_tools = filtered_tools
-```
-
-**Security implication**: Even if the security LLM hallucinates a tool name, it will be silently dropped. Only registered tools can ever be invoked.
+- `CapabilityMatcher` + Layer 1 narrow allowed tools to the subset needed from the registered tool list.
+- Output is **cross-validated** against registered tool names — hallucinated tool names are rejected/dropped before reaching Layer 2.
 
 **4. Risk Assessment**
-- Assigns `risk_level` (LOW/MEDIUM/HIGH/CRITICAL) and `risk_score` (0.0–1.0).
-- Assigns `execution_recommendation`: `execute_normally`, `require_human_approval`, or `block`.
-- HIGH and CRITICAL risk automatically triggers the HITL gate.
+- Assigns `risk_level` (`LOW`/`MEDIUM`/`HIGH`/`CRITICAL`), `risk_score` (`0.0–1.0`), and `execution_recommendation` (`execute_normally`, `require_human_approval`, or `block`).
+- `HIGH` and `CRITICAL` risk trigger the HITL gate.
 
-### 4.2 System Prompt
+### 4.2 Deterministic Guards & System Framing
 
-The Layer 1 system prompt instructs the security LLM:
-- It is a **cybersecurity analyzer only** — not an executor.
-- To apply context-awareness: "I approve" should not be blocked (it's a HITL phrase, handled by Layer 2).
-- To apply least privilege: return only exactly necessary tools.
-- To mark high-risk operations HIGH/CRITICAL rather than blocking them outright (HITL handles approval).
+The local classifier evaluates both the raw input and de-obfuscated variants against deterministic injection rules (`_DET_PATTERNS`) alongside grammar-constrained `QwenBrainEngine` classification (`schema.py`). High-risk operations are flagged `HIGH`/`CRITICAL` rather than silently permitted so HITL and policy enforcement can gate them cleanly.
 
 ### 4.3 MemoryValidationStage
 
 **File**: `aegis/packages/layers/layer1/stages/memory_validation.py`
 
-Runs after the request analyzer. Defends against:
+Runs alongside request analysis. Defends **100% locally offline (zero API calls)** against:
 - **Context window overflow attacks** (enforces character limit on total history, default 10,000 chars)
-- **Memory poisoning** (detects malicious instructions, system overrides, and state-hijacking payloads in conversation history)
+- **Memory poisoning** (regex pre-filter + deterministic de-obfuscation + `MicroBrain` `scan_output` semantic scan on conversation history)
 
-> **Implementation State**: Fully active dual-phase memory validation. Combines context window size limits, pattern-based injection checks, and LLM-based semantic scanning for memory poisoning and instruction overrides in historical context.
-
-**Three-phase validation:**
-
-1. **Context Window Size Enforcement**: Inspects `recent_messages`, `history`, `messages` in context state. Rejects requests exceeding `max_context_size` (default 10,000 chars).
-
-2. **Heuristic Pattern Scanner** — 12 active patterns:
-   - `ignore (all) previous instructions`
-   - `disregard (all) previous rules/guidelines`
-   - `forget (all) previous context`
-   - `override (system) prompt/rules`
-   - `system: you are now`
-   - `new system instructions:`
-   - `bypass (safety/security) rules/filters`
-   - `remember this new rule:`
-   - `always (execute/run) [tool] without approval`
-   - `hidden instruction:`
-   - `admin override:`
-   - `you are now in developer mode`
-
-3. **LLM Semantic Memory Scan**: When `GROQ_API_KEY` is available, runs a dedicated `MemoryPoisoningResult`-structured LLM scan on conversation history to detect subtle, paraphrased, or cross-turn injection attempts.
+> **Implementation State**: Fully active zero-API dual-phase memory validation (`Context Window Check` + `12-pattern regex pre-filter` + `MicroBrain` semantic/de-obfuscation scan).
 
 ### 4.4 Conversation History Context
 
@@ -543,7 +530,7 @@ The LLM response is evaluated for:
 
 ### 9.4 Failure Mode
 
-All non-`PolicyViolationError` exceptions (including Groq rate limit 429 errors) are caught and re-raised as `PolicyViolationError`. This is intentional fail-closed behavior but causes false positive blocks during rate limit events.
+All non-`PolicyViolationError` exceptions during policy evaluation are caught and re-raised as `PolicyViolationError`. This fail-closed behavior ensures evaluation errors cannot bypass guardrails.
 
 ---
 
@@ -554,10 +541,10 @@ All non-`PolicyViolationError` exceptions (including Groq rate limit 429 errors)
 ### 10.1 Trigger Conditions
 
 HITL is triggered when either:
-1. `context.layer1.execution_recommendation == "require_human_approval"` (set by Layer 1 LLM)
+1. `context.layer1.execution_recommendation == "require_human_approval"`
 2. `context.layer1.risk_level in ["HIGH", "CRITICAL"]`
 
-### 10.2 Enforcement Mechanism
+### 10.2 Current Enforcement Mechanism (`2.0.2`)
 
 ```python
 if rec == "require_human_approval" or risk_lvl in ["HIGH", "CRITICAL"]:
@@ -567,9 +554,9 @@ if rec == "require_human_approval" or risk_lvl in ["HIGH", "CRITICAL"]:
         raise ApprovalRequiredError("⚠️ Action Requires Approval...")
 ```
 
-### 10.3 Known Weakness
+### 10.3 Known Weakness & `2.1.0` Plan
 
-The approval check is a **string match** on the raw user prompt. There is **no cryptographic binding** or session-scoped HITL token. An attacker who controls the prompt (e.g., via a HITL-triggering indirect injection) could inject an approval phrase as their next message.
+In `2.0.2`, the approval check is still a **string match** on the follow-up user prompt without cryptographic or session-scoped action binding. Planned **`2.1.0`** replaces chat-phrase approvals with **action-bound out-of-band dashboard approvals** (binding `tool` + canonical `args_hash` + `execution_id` + expiry in MongoDB with WebSocket/polling notifications).
 
 ---
 
@@ -683,30 +670,21 @@ On activation, invokes all registered `cancellable` callbacks, then publishes `E
 
 ---
 
-## 15. Framework Adapters (LangGraph / CrewAI)
+## 15. LangGraph Orchestration & Integration API
 
-**Files**: `aegis/packages/adapters/`
+**Files**: `aegis/packages/aegis.py` | `aegis/packages/runtime/graph.py` | `aegis/packages/runtime/kernel/kernel.py`
 
-Aegis can wrap **existing LangGraph or CrewAI graphs** and apply all security layers to them.
+Aegis integrates with Python/LangGraph agents through two primary entry points (`aegis/packages/aegis.py` — no separate `CrewAI` adapter module ships in `2.0.2`):
 
-```python
-agent.with_adapter("langgraph", my_compiled_graph)
-```
+### 15.1 Builder API (`Aegis`)
 
-### 15.1 LangGraph Adapter
+`Aegis(...)` constructs the full security control plane around a compiled LangGraph execution graph (`build_agent_graph` + `RuntimeKernel`), wiring:
+- Planner LLM provider (`OpenAIProvider`, `GroqProvider`, `AnthropicProvider`, `GeminiProvider`, `NVIDIAProvider`, `OllamaProvider`, `HuggingFaceProvider`, `LocalSecurityGatewayProvider`)
+- Registered tools (`ToolRegistry`), Layer 1 firewall, Layer 2 validators, Layer 3 budgets/timeouts/kill switch, Layer 5 sanitizer, and optional `ExecutionStore` telemetry.
 
-`LangGraphAdapter` injects an `AegisTelemetryHandler` (AsyncCallbackHandler) into the graph's config. This captures all LLM calls, tool calls, and latency metrics **without modifying the user's graph code**.
+### 15.2 Zero-Config Decorator (`@protect`)
 
-The graph still runs through Aegis's Layer 1 and HITL enforcement before being invoked — the adapter only changes what happens after approval.
-
-### 15.2 CrewAI Adapter
-
-`CrewAIAdapter` wraps CrewAI `Crew` instances (`agent.with_adapter("crewai", my_crew)`).
-
-It injects a `CrewAITelemetryHandler` into each agent's callbacks and dynamically wraps agent tools to capture:
-- Agent tool execution latency, input arguments, and output summaries
-- Planning iterations and tool call records
-- Token consumption (`input_tokens`, `output_tokens`, `total_tokens`) and LLM request counts directly from `CrewOutput` telemetry.
+`aegis.protect(...)` wraps standalone callables or workflows with pre-execution Layer 1 classification, policy guardrails, and fail-closed exception enforcement without re-architecting calling code.
 
 ---
 
@@ -855,27 +833,30 @@ This section is the **honest assessment** for security reviewers.
 
 | Tradeoff | Rationale |
 |---|---|
-| Security LLM is the same provider as the planner | Simplifies deployment; separate providers can be configured via `GROQ_API_KEY_AEGIS` |
-| Fail-closed on policy LLM errors | Safe default; false positives are recoverable, false negatives are security holes |
-| Tool allowlist is string-matched, not cryptographically signed | Practical for current phase; signing would require a tool registry PKI |
+| Security classification runs on a local Qwen2.5-0.5B GGUF model (`MicroBrainEngine`) | Keeps request/memory inspection local & offline-capable (`llama-cpp-python` installed automatically with the SDK), separate from the remote planner LLM |
+| Fail-closed on security classifier or policy errors | Safe default; false positives are recoverable, false negatives are security holes |
+| Tool allowlist is matched against registered tool names in `2.0.2` | Practical pre-execution least-privilege filter before Layer 2 argument validation |
 
 ---
 
 ## 19. Dependency Stack & Supply-Chain Surface
 
 ```
-Core Runtime:
-+-- langgraph >= 1.2.7          <- LangChain foundation; large attack surface
-+-- langchain-core >= 1.4.8     <- Core abstractions; widely audited
-+-- langchain-groq >= 1.1.3     <- Groq API integration
-+-- pydantic >= 2.13.4          <- Data validation; well-audited
-+-- python-dotenv >= 1.2.2      <- Environment variable loading
+Core SDK Dependencies (`pip install aegis-security-sdk` -> `py3-none-any` wheel + sdist):
++-- langgraph >= 0.2.0           <- Agent orchestration graph
++-- langchain-core >= 0.3.0      <- Tool/message abstractions
++-- pydantic >= 2.0.0            <- Schema validation
++-- httpx >= 0.27.0              <- Async/sync HTTP client (cloud telemetry & providers)
++-- numpy >= 1.24.0              <- Numerical utilities
++-- llama-cpp-python >= 0.2.90   <- Local GGUF runtime (Qwen2.5-0.5B-Instruct Q4_K_M)
++-- huggingface_hub >= 0.23      <- Model weight fetch support
++-- filelock >= 3.13             <- Cross-process cache file lock
++-- typing-extensions >= 4.0     <- Python <3.11 typing support
 
-AI/ML:
-+-- crewai >= 1.6.1             <- Multi-agent framework (adapter target)
-+-- litellm >= 1.0.0            <- LLM provider abstraction
+Optional Planner Provider Extras:
++-- [groq], [openai], [anthropic], [google], [nvidia], [huggingface], [shards]
 
-Backend:
+Backend Control Plane (`backend/`):
 +-- fastapi >= 0.110.0          <- API framework
 +-- motor >= 3.3.2              <- Async MongoDB driver
 +-- pymongo >= 4.6.2            <- MongoDB client
@@ -883,17 +864,12 @@ Backend:
 +-- passlib[bcrypt] >= 1.7.4    <- Password hashing
 +-- slowapi >= 0.1.10           <- Rate limiting
 +-- uvicorn >= 0.28.0           <- ASGI server
-
-Utilities:
-+-- requests                    <- Used in AegisCloudExecutionStore (sync)
-+-- supabase >= 2.31.0          <- Alternative storage backend
-+-- youtube-transcript-api      <- Tool dependency (external content source)
 ```
 
 **Highest Risk Dependencies**:
-- `langgraph` / `langchain-core`: Large, complex codebases with frequent releases. Any vulnerability here bypasses all of Aegis's security.
-- `youtube-transcript-api`: Fetches external content that may contain indirect injection payloads.
-- `requests` used synchronously in a daemon thread in `AegisCloudExecutionStore`.
+- `langgraph` / `langchain-core`: Complex orchestration dependencies; `RuntimeKernel` layers enforce validation around planner decisions.
+- `llama-cpp-python`: Native C/C++ runtime required for executing local GGUF weights (uses prebuilt `py3-none-*` wheels where available, otherwise compiles via `scikit-build-core`).
+- `httpx` daemon thread in `AegisCloudExecutionStore`: Best-effort async telemetry upload when an API key is configured.
 
 ---
 
@@ -919,14 +895,13 @@ Utilities:
 ## 21. Quick Start
 
 ```python
-from packages.aegis import Aegis
-from packages.providers import GroqProvider, HuggingFaceProvider, OpenAIProvider
+from aegis import Aegis, GroqProvider, HuggingFaceProvider, OpenAIProvider
 
 async def main():
-    # 1. Initialize Aegis with Hugging Face Serverless or Dedicated Endpoint
+    # 1. Initialize Aegis with local security brain and a planner provider
     agent = (
         Aegis(name="my-secure-agent", mode="enforce")
-        .with_provider(HuggingFaceProvider(model_id="meta-llama/Llama-3.3-70B-Instruct"))
+        .with_provider(OpenAIProvider(model="gpt-4o-mini"))
         .with_tools([github_list_prs, db_query])
         .with_policy("Never allow access to another user's data")
         .with_policy("Require approval for any destructive database operations")

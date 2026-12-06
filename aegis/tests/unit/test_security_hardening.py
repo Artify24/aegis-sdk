@@ -112,6 +112,11 @@ class _StubProvider:
 @pytest.fixture()
 def stub_brain(monkeypatch):
     stub = _StubMicroBrain()
+    stub.ensure_ready = lambda **kw: stub
+    monkeypatch.setattr(
+        "aegis.packages.brain.engine.MicroBrainEngine",
+        lambda *a, **kw: stub,
+    )
     monkeypatch.setattr(
         "aegis.packages.layers.layer1.stages.request_analyzer._get_microbrain",
         lambda: stub,

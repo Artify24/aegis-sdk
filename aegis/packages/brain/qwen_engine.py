@@ -24,6 +24,13 @@ import unicodedata
 import urllib.parse
 from typing import Any, Dict, List, Optional
 
+from .errors import (
+    BrainDependencyError,
+    BrainError,
+    LocalModelUnavailableError,
+    ModelIntegrityError,
+    format_missing_dependency_message,
+)
 from .schema import (
     AEGIS_OUTPUT_SYSTEM,
     AEGIS_PROMPT_SYSTEM,
@@ -37,13 +44,16 @@ from .schema import (
 
 logger = logging.getLogger(__name__)
 
-try:
-    from llama_cpp import Llama, LlamaGrammar
-    _HAS_LLAMA_CPP = True
-except ImportError:
-    Llama = None  # type: ignore[assignment]
-    LlamaGrammar = None  # type: ignore[assignment]
-    _HAS_LLAMA_CPP = False
+
+def _import_llama_cpp(*, strict: bool = True) -> tuple[Any, Any]:
+    """Lazy-import `llama_cpp` so importing `aegis` has zero native load side effects."""
+    try:
+        from llama_cpp import Llama, LlamaGrammar
+        return Llama, LlamaGrammar
+    except Exception as exc:
+        if strict:
+            raise BrainDependencyError(format_missing_dependency_message(str(exc))) from exc
+        return None, None
 
 
 def _gbnf_union(vals: tuple[str, ...]) -> str:
@@ -250,57 +260,89 @@ class QwenBrainEngine:
         n_ctx: int = 2048,
         n_threads: int = 4,
         verbose: bool = False,
+        *,
+        strict: bool = False,
+        defer_load: bool = False,
+        auto_download: Optional[bool] = None,
     ):
-        if model_path is None and model_dir is not None:
-            candidate = os.path.join(model_dir, "aegis-brain-qwen-0.5b-q4_k_m.gguf")
-            if os.path.exists(candidate):
-                from .model_store import verify_models_dir
-                verify_models_dir(model_dir)
-                model_path = candidate
-
-        if model_path is None:
-            from .model_store import resolve_artifact
-            model_path = resolve_artifact("aegis-brain-qwen-0.5b-q4_k_m.gguf")
-
-        if model_path is None or not os.path.exists(model_path):
-            try:
-                import aegis_brain_qwen
-                model_path = aegis_brain_qwen.get_qwen_model_path()
-            except Exception as e:
-                logger.debug("aegis_brain_qwen fallback unavailable: %s", e)
-
-        self.model_path = model_path
+        self._explicit_model_path = model_path
+        self._model_dir = model_dir
+        self._auto_download = auto_download
+        self.model_path: Optional[str] = model_path
         self.n_threads = n_threads
         self.n_ctx = n_ctx
         self.verbose = verbose
         self.llm: Any = None
         self._llm_lock: Optional[threading.RLock] = None
 
-        if model_path and os.path.exists(model_path):
-            if not _HAS_LLAMA_CPP or Llama is None:
-                logger.error("llama-cpp-python is not installed; brain engine will fail closed.")
-            else:
-                cache_key = (os.path.abspath(model_path), n_ctx, n_threads)
-                with _MODEL_CACHE_LOCK:
-                    cached = _MODEL_CACHE.get(cache_key)
-                    if cached is not None:
-                        self.llm, self._llm_lock = cached
-                    else:
-                        try:
-                            llm_inst = Llama(
-                                model_path=model_path,
-                                n_ctx=n_ctx,
-                                n_threads=n_threads,
-                                verbose=verbose,
-                            )
-                            lock = threading.RLock()
-                            _MODEL_CACHE[cache_key] = (llm_inst, lock)
-                            self.llm = llm_inst
-                            self._llm_lock = lock
-                            logger.info("QwenBrainEngine initialized with %s", model_path)
-                        except Exception as e:
-                            logger.error("Failed to initialize Qwen GGUF engine: %s", e)
-                            self.llm = None
+        if not defer_load:
+            self.ensure_ready(strict=strict, auto_download=auto_download)
+
+    def ensure_ready(
+        self,
+        *,
+        strict: bool = True,
+        auto_download: Optional[bool] = None,
+    ) -> "QwenBrainEngine":
+        """
+        Verify `llama-cpp-python`, resolve & verify local GGUF weights (auto-downloading
+        once if enabled), and load/share the model instance in RAM.
+        """
+        if self.llm is not None:
+            return self
+
+        effective_download = self._auto_download if auto_download is None else auto_download
+        try:
+            from .model_store import ensure_model
+
+            resolved_path = ensure_model(
+                download=effective_download,
+                explicit_path=self._explicit_model_path,
+                model_dir=self._model_dir,
+            )
+        except ModelIntegrityError:
+            raise
+        except BrainError as exc:
+            if strict:
+                raise
+            logger.debug("QwenBrainEngine non-strict model check unavailable: %s", exc)
+            return self
+
+        LlamaCls, _ = _import_llama_cpp(strict=strict)
+        if LlamaCls is None:
+            logger.error("llama-cpp-python is not installed; brain engine will fail closed.")
+            return self
+
+        self.model_path = resolved_path
+        cache_key = (os.path.abspath(resolved_path), self.n_ctx, self.n_threads)
+        with _MODEL_CACHE_LOCK:
+            cached = _MODEL_CACHE.get(cache_key)
+            if cached is not None:
+                self.llm, self._llm_lock = cached
+                return self
+
+            try:
+                llm_inst = LlamaCls(
+                    model_path=resolved_path,
+                    n_ctx=self.n_ctx,
+                    n_threads=self.n_threads,
+                    verbose=self.verbose,
+                )
+            except Exception as exc:
+                self.llm = None
+                if strict:
+                    raise BrainError(
+                        f"Failed to load local Qwen GGUF model at '{resolved_path}': {exc}"
+                    ) from exc
+                logger.error("Failed to initialize Qwen GGUF engine: %s", exc)
+                return self
+
+            lock = threading.RLock()
+            _MODEL_CACHE[cache_key] = (llm_inst, lock)
+            self.llm = llm_inst
+            self._llm_lock = lock
+            logger.info("QwenBrainEngine initialized with %s", resolved_path)
+            return self
 
     def predict(self, text: str, mode: str = "prompt") -> Dict[str, Any]:
         """
@@ -355,9 +397,10 @@ class QwenBrainEngine:
             }
             # Compile a fresh LlamaGrammar per invocation to avoid reusing mutable
             # C++ sampler grammar state across multiple llama_cpp calls.
-            if _HAS_LLAMA_CPP and LlamaGrammar is not None:
+            _, LlamaGrammarCls = _import_llama_cpp(strict=False)
+            if LlamaGrammarCls is not None:
                 try:
-                    call_kwargs["grammar"] = LlamaGrammar.from_string(_GBNF_GRAMMAR, verbose=False)
+                    call_kwargs["grammar"] = LlamaGrammarCls.from_string(_GBNF_GRAMMAR, verbose=False)
                 except Exception as g_err:
                     logger.debug("Skipping GBNF grammar build: %s", g_err)
 

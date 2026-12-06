@@ -1,25 +1,21 @@
 import os
 import logging
-from typing import Callable, Any, List
+from typing import Any, Callable, List, Optional
 from pydantic import BaseModel, Field
 
 from ....context import ExecutionContext
 from ..base import Layer1Stage
 from ..exceptions import Layer1ProcessingError, PromptValidationError
 from ....brain.engine import MicroBrainEngine
+from ....brain.errors import BrainError
 from ....brain.capability_matcher import CapabilityMatcher
 from ....governance.ifc import TaintLevel
 
 logger = logging.getLogger(__name__)
 
-# Single instance of local MicroBrain loaded at process start
-_LOCAL_BRAIN = None
 
 def _get_microbrain() -> MicroBrainEngine:
-    global _LOCAL_BRAIN
-    if _LOCAL_BRAIN is None:
-        _LOCAL_BRAIN = MicroBrainEngine()
-    return _LOCAL_BRAIN
+    return MicroBrainEngine()
 
 class RequestAnalysisResult(BaseModel):
     # Validation
@@ -47,9 +43,15 @@ class RequestAnalyzerStage(Layer1Stage):
     Ultra-Fast Layer 1 Security Analyzer powered by local Qwen-0.5B MicroBrain.
     Runs 100% offline with zero cloud API keys.
     """
-    def __init__(self, available_tools: list[Callable], model_id: str = "qwen-0.5b-microbrain"):
+    def __init__(
+        self,
+        available_tools: list[Callable],
+        model_id: str = "qwen-0.5b-microbrain",
+        brain: Optional[Any] = None,
+    ):
         self.available_tools = available_tools
         self.capability_matcher = CapabilityMatcher(available_tools)
+        self._brain = brain
 
     async def process(self, context: ExecutionContext) -> None:
         try:
@@ -62,8 +64,8 @@ class RequestAnalyzerStage(Layer1Stage):
             aegis_mode = str(meta.get("aegis_mode", "enforce")).strip().lower()
             is_monitor = aegis_mode in ("monitor", "monitoring")
 
-            # 1. Execute local Qwen MicroBrain forward pass
-            brain = _get_microbrain()
+            # 1. Execute verified local Qwen MicroBrain forward pass
+            brain = self._brain if self._brain is not None else _get_microbrain()
             mb_res = brain.predict(clean_prompt)
 
             # 2. Fail-closed tiered tool selection (binding-level least privilege):
@@ -185,7 +187,7 @@ class RequestAnalyzerStage(Layer1Stage):
                 f"Latency={mb_res['latency_ms']}ms"
             )
 
-        except PromptValidationError:
+        except (PromptValidationError, BrainError):
             raise
         except Exception as e:
             logger.error(f"Error during MicroBrain Request Analysis: {e}")

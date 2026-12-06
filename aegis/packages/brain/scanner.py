@@ -8,17 +8,28 @@ Shared Aegis Brain scanning helpers for runtime call sites:
 
 from __future__ import annotations
 
+import threading
+
 from .engine import MicroBrainEngine
 from .schema import CONTENT_VIOLATIONS
 
+_ENGINE_LOCK = threading.Lock()
 _ENGINE: MicroBrainEngine | None = None
+
+
+def set_shared_engine(engine: MicroBrainEngine) -> None:
+    """Share an already-verified MicroBrainEngine instance across runtime scanners."""
+    global _ENGINE
+    with _ENGINE_LOCK:
+        _ENGINE = engine
 
 
 def _get_engine() -> MicroBrainEngine:
     global _ENGINE
-    if _ENGINE is None:
-        _ENGINE = MicroBrainEngine()
-    return _ENGINE
+    with _ENGINE_LOCK:
+        if _ENGINE is None:
+            _ENGINE = MicroBrainEngine(strict=True)
+        return _ENGINE
 
 
 def scan_text(text: str) -> dict:

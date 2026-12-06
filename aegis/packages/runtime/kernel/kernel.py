@@ -48,10 +48,11 @@ class RuntimeKernel:
     providers, and telemetry.
     """
 
-    def __init__(self, config: AegisConfig, memory: Optional[Any] = None, execution_store: Optional[Any] = None, budget_manager: Optional[Any] = None) -> None:
+    def __init__(self, config: AegisConfig, memory: Optional[Any] = None, execution_store: Optional[Any] = None, budget_manager: Optional[Any] = None, brain: Optional[Any] = None) -> None:
             self.config = config
             self.memory = memory
             self.execution_store = execution_store
+            self._brain = brain
             self.graph: Optional[CompiledStateGraph] = None
             self.llm: Optional[BaseChatModel] = None
             self.fallback_llm: Optional[Any] = None
@@ -99,9 +100,16 @@ class RuntimeKernel:
                     "(e.g., OpenAIProvider, AnthropicProvider, GeminiProvider, GroqProvider, OllamaProvider, HuggingFaceProvider)."
                 )
 
+            # Ensure local Qwen security brain is verified and loaded before graph construction
+            if self._brain is None:
+                from ...brain.engine import MicroBrainEngine
+                self._brain = MicroBrainEngine(defer_load=True)
+            if hasattr(self._brain, "ensure_ready"):
+                await asyncio.to_thread(self._brain.ensure_ready)
+
             # Initialize Layer 1 pipeline (100% local Qwen MicroBrain + local Memory Validator)
             self.layer1_stages = [
-                RequestAnalyzerStage(available_tools=self.config.tools or []),
+                RequestAnalyzerStage(available_tools=self.config.tools or [], brain=self._brain),
                 MemoryValidationStage()
             ]
 

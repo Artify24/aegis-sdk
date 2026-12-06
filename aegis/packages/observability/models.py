@@ -15,6 +15,8 @@ import platform
 import sys
 import time
 
+from ..._version import __version__ as _AEGIS_VERSION
+
 
 # ── Enums ────────────────────────────────────────────────────────────────────
 
@@ -50,7 +52,7 @@ class ReportContext:
     execution_id: str = ""
     correlation_id: str = ""
     environment: str = "development"
-    sdk_version: str = "0.1.0"
+    sdk_version: str = _AEGIS_VERSION
     runtime_version: str = "1.0.0"
     # §5 Multi-agent support (schema only — not implemented yet)
     parent_execution_id: Optional[str] = None
@@ -214,7 +216,7 @@ class SecurityReport:
 @dataclass
 class SDKInfo:
     """Runtime environment metadata."""
-    version: str = "0.1.0"
+    version: str = _AEGIS_VERSION
     provider: str = "Groq"
     python: str = field(default_factory=lambda: f"{sys.version_info.major}.{sys.version_info.minor}")
     os: str = field(default_factory=lambda: platform.system())
@@ -239,7 +241,7 @@ class AuditInfo:
     created_at: Optional[str] = None
     stored_at: Optional[str] = None
     policy_version: str = "1.0"
-    sdk_version: str = "0.1.0"
+    sdk_version: str = _AEGIS_VERSION
 
 
 # ── §6 Privacy ──────────────────────────────────────────────────────────────

@@ -1,469 +1,169 @@
-# 🛡️ Aegis SDK — Enterprise AI Security & Governance
+# Aegis Security SDK (`aegis-security-sdk`)
 
-![PyPI](https://img.shields.io/pypi/v/aegis-security-sdk)
-![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%7C%203.14-blue)
-![Status](https://img.shields.io/badge/status-Beta-orange)
-![Tests](https://img.shields.io/badge/tests-172%20passing-brightgreen)
-![License](https://img.shields.io/badge/license-MIT-informational)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Artify24/aegis-sdk/blob/main/LICENSE)
+[![Python 3.10–3.14](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue.svg)](https://pypi.org/project/aegis-security-sdk/)
 
-**Aegis** is a multi-layered **security, governance and policy engine** for AI agents and LLM applications.
-It provides real-time prompt-injection defense, automated risk scoring, dynamic tool authorization,
-stateful human-in-the-loop (HITL) approvals, natural-language policy enforcement, session budgets,
-and framework adapters for LangGraph & CrewAI — powered by a **local neural model family that runs
-on CPU in ~5 ms with zero data leaving your machine**.
+Runtime security firewall, tool governance, and policy enforcement for Python & LangGraph AI agents.
 
-> 🌐 Live dashboard: **https://aegis-sdk-pi.vercel.app/**
-> 📦 PyPI: **https://pypi.org/project/aegis-security-sdk/**
+> **Package architecture in `2.0.2`:** `aegis-security-sdk` ships as a pure-Python wheel (`py3-none-any`) plus source distribution (`.tar.gz`) for Linux, macOS, and Windows across Python `3.10–3.14`. Local security classification uses a quantized **Qwen2.5-0.5B-Instruct GGUF** model (`Q4_K_M`, 397.8 MB) via `llama-cpp-python` (installed automatically with the SDK) rather than an ONNX classifier.
 
 ---
 
-## Table of Contents
-
-1. [Why Aegis](#why-aegis)
-2. [Threat Model](#threat-model)
-3. [Architecture — The Five Layers](#architecture--the-five-layers)
-4. [The Aegis Brain Family](#the-aegis-brain-family)
-5. [Installation](#installation)
-6. [Quick Start](#quick-start)
-7. [Operating Modes (`enforce` vs `monitoring`)](#operating-modes)
-8. [Natural-Language Policy Engine](#natural-language-policy-engine)
-9. [Human-in-the-Loop (HITL)](#human-in-the-loop-hitl)
-10. [Supported LLM Providers](#supported-llm-providers)
-11. [Framework Adapters (LangGraph & CrewAI)](#framework-adapters)
-12. [Function Security (`@protect`)](#function-security-protect-decorator)
-13. [Dynamic Tool Registry (Hot-Plug)](#dynamic-tool-registry-hot-plug)
-14. [Budgets & Kill Switch](#budgets--kill-switch)
-15. [Observability, Audit & Dashboard](#observability-audit--dashboard)
-16. [Testing & Red-Team Validation](#testing--red-team-validation)
-17. [Performance](#performance)
-18. [Project Structure](#project-structure)
-19. [Roadmap](#roadmap)
-
----
-
-<a id="why-aegis"></a>
-## Why Aegis
-
-| | ☁️ Cloud guardrail APIs | 🛡️ **Aegis** |
-|---|---|---|
-| Data residency | Prompts sent to a third party | **100% on-prem / device** |
-| Latency overhead | 200–800 ms network RTT | **~5 ms local CPU** |
-| Cost model | Per-token, forever | **Zero marginal cost** |
-| Policies | YAML / DSL engineering | **Plain English + real arithmetic** |
-| Approvals | Stateless flags | **Cryptographic signature-bound HITL** |
-| Attack surface of the guardrail itself | Remote API | Local models shipped as quantized artifacts |
-
-Aegis is **fail-closed by design**: if any security layer errors, execution is blocked — never permitted.
-And it is **defense-in-depth**: five independent layers with no single point of bypass.
-
----
-
-<a id="threat-model"></a>
-## Threat Model
-
-| # | Threat | Layer Defense |
-|---|--------|---------------|
-| A | Direct prompt injection | Layer 1 · MicroBrain injection head |
-| B | Indirect injection (tool outputs) | Layer 3 · Sanitizer + Normalizer scan |
-| C | Tool privilege escalation | Layer 1 allowlist + Layer 2 enforcement |
-| D | Unauthorized tool invocation | Layer 2 · ToolAuthorizationValidator |
-| E | Malicious tool arguments | Layer 2 · ToolArgumentValidator |
-| F | Memory poisoning | Layer 1 MemoryValidationStage + MemoryWriteGate |
-| G | Jailbreak / role hijacking | Layer 1 RequestAnalyzerStage |
-| H | Policy violations | NaturalLanguagePolicy + output compliance |
-| I | Unauthenticated execution | Layer 2 identity/permission validators |
-| J | Runaway cost / loops | Session BudgetManager + Kill Switch |
-
----
-
-<a id="architecture"></a>
-## Architecture — The Five Layers
-
-```
-User Request
-    │
-    ▼
-┌──────────────────────────────────────────────────────────┐
-│  LAYER 1 · REQUEST INTELLIGENCE & FIREWALL               │
-│  • MicroBrain INT8 classifier (~5 ms CPU):                │
-│      injection type · intent · risk level · tool scope ·  │
-│      content class · confidence · attack mass             │
-│  • Fail-closed capability matcher: only safe, relevant    │
-│    tools are bound to the planner (least privilege)       │
-│  • Memory-poisoning scan of conversation history          │
-└───────────────┬──────────────────────────────────────────┘
-                ▼
-┌──────────────────────────────────────────────────────────┐
-│  HITL GATE (HIGH/CRITICAL risk)                          │
-│  Parked request + SHA-256 signature → "I approve" flow   │
-└───────────────┬──────────────────────────────────────────┘
-                ▼
-┌──────────────────────────────────────────────────────────┐
-│  NATURAL LANGUAGE POLICY ENGINE (+ Judge ladder)         │
-│  Plain-English rules → deterministic verdicts            │
-└───────────────┬──────────────────────────────────────────┘
-                ▼
-┌──────────────────────────────────────────────────────────┐
-│  PLANNER ⇄ EXECUTOR LOOP (LangGraph ReAct)               │
-│  Planner sees ONLY the allowlisted tools                 │
-└───────────────┬──────────────────────────────────────────┘
-                ▼
-┌──────────────────────────────────────────────────────────┐
-│  LAYER 2 · EXECUTION GOVERNANCE                          │
-│  ToolScope · ToolAuthorization · ToolArgument · IFC-Taint│
-│  validators → timeout/retry → sanitized execution        │
-└───────────────┬──────────────────────────────────────────┘
-                ▼
-┌──────────────────────────────────────────────────────────┐
-│  LAYER 4/5 · MEMORY VAULT & OUTPUT CONTROL               │
-│  MemoryWriteGate poison check · result normalization ·   │
-│  indirect-injection drop · response compliance scan      │
-└───────────────┬──────────────────────────────────────────┘
-                ▼
-        Audit Trail → Dashboard
-```
-
----
-
-<a id="brain-family"></a>
-## The Aegis Brain Family
-
-Aegis ships its own compact neural models as **INT8-quantized ONNX artifacts**
-(`packages/brain/models/`) — all offline, all CPU, all sub-15 ms:
-
-### 🛡️ MicroBrain — security classifier
-Multi-head transformer producing, per request:
-`injection_type` (NONE…MEMORY_POISONING) · `intent` (EMAIL_READ … SYSTEM_ADMIN) ·
-`risk_level` (LOW→CRITICAL) · `tool_scope` · `content_class` · `confidence` · `attack_mass`.
-Calibration gates (`calibration.json`) tune decision thresholds without retraining.
-
-### 🧭 Router — semantic tool routing
-Embeds the prompt and every registered tool's identity, binds the **top-K most relevant tools (K≤4)**.
-Tiers: exact-name mention → lexical evidence → **embedding cosine** (artifact present) →
-intent alignment → scope net → bind nothing (fail closed).
-The production embedder normalizes leet/digit-speak (`m33t` → `meet`) before inference so noisy
-user input stays in-distribution.
-
-### ⚖️ Policy Judge — rule-violation reasoning ladder
-```
-deterministic guards (money arithmetic, injection hard-blocks)  ← always authoritative
-   ↓ ambiguous?
-cross-encoder judge_nli_v2  →  legacy NLI head  →  LLM judge (Groq/Ollama)  →  heuristics
-```
-Every resolved verdict lands in an in-memory **and disk cache**; LLM-judge calls run under a hard
-timeout (`AEGIS_JUDGE_TIMEOUT_S`, default 2 s). Failure anywhere falls back down the ladder — never open.
-
----
-
-<a id="installation"></a>
 ## Installation
+
+Install `aegis-security-sdk` (one command includes the core SDK plus `llama-cpp-python`, `huggingface_hub`, and `filelock` for the local GGUF engine):
 
 ```bash
 pip install aegis-security-sdk
 ```
 
-Provider & framework extras:
+Install optional LLM planner provider extras as needed:
 
 ```bash
-pip install "aegis-security-sdk[openai]"       # OpenAI
-pip install "aegis-security-sdk[anthropic]"    # Claude
-pip install "aegis-security-sdk[google]"       # Gemini
-pip install "aegis-security-sdk[nvidia]"       # NVIDIA NIM
-pip install "aegis-security-sdk[huggingface]"  # HF Inference
-pip install "aegis-security-sdk[crewai]"       # CrewAI adapter
-pip install "aegis-security-sdk[all]"          # everything
+pip install "aegis-security-sdk[groq]"         # Groq planner provider
+pip install "aegis-security-sdk[openai]"       # OpenAI planner provider
+pip install "aegis-security-sdk[anthropic]"    # Anthropic planner provider
+pip install "aegis-security-sdk[google]"       # Google Gemini planner provider
+pip install "aegis-security-sdk[nvidia]"       # NVIDIA NIM planner provider
+pip install "aegis-security-sdk[huggingface]"  # HuggingFace provider
+pip install "aegis-security-sdk[all]"          # All optional planner providers
 ```
 
-Requires Python **3.11 – 3.14**.
+For air-gapped environments using split PyPI model shards instead of a local model directory:
+
+```bash
+pip install "aegis-security-sdk[shards]"
+```
+
+### Local Model Weights (One-Time Auto-Download & Verification)
+
+On first `Aegis.initialize()` (or via the `aegis-download-models` CLI), `MicroBrainEngine` resolves and verifies `aegis-brain-qwen-0.5b-q4_k_m.gguf` (`397,807,584` bytes, SHA-256 `253000dcfd25610054ef0f3bd159ede640af2c76dbb876ba1deed741f7c6571b`):
+
+1. Explicit `model_path` / `model_dir` argument (when provided)
+2. `$AEGIS_MODELS_DIR` (explicit override / air-gapped shared cache directory)
+3. `aegis/packages/brain/models/` (editable/repository checkout)
+4. Cross-platform OS user cache (downloaded once from HuggingFace `artify24/aegis-model` @ commit `55381115d5c6e1a93bdaf77756b33d1e54708c93` under cross-process locking + atomic replace):
+   - **Windows:** `%LOCALAPPDATA%\aegis\models`
+   - **macOS:** `~/Library/Caches/aegis/models`
+   - **Linux:** `${XDG_CACHE_HOME:-~/.cache}/aegis/models`
+5. `aegis_brain_qwen` (optional `[shards]` extra)
+
+Useful controls:
+- **Pre-download or verify in Docker / CI:** `aegis-download-models [--check|--force|--dir PATH|--json]`
+- **Disable auto-download (strict offline/air-gapped hosts):** set `AEGIS_AUTO_DOWNLOAD=0` or `AEGIS_OFFLINE=1`
+- **Fail-fast startup exceptions:** Missing `llama-cpp-python`, missing model weights, or SHA-256/size mismatches raise `BrainDependencyError`, `LocalModelUnavailableError`, `ModelDownloadError`, or `ModelIntegrityError` directly at `Aegis.initialize()` (never silently per prompt, with no rules-only fallback).
 
 ---
 
-<a id="quick-start"></a>
 ## Quick Start
+
+### 1. Builder API (`Aegis`)
 
 ```python
 import asyncio
-from langchain_core.tools import tool
-from aegis import Aegis, GroqProvider
+from aegis import Aegis, OpenAIProvider, PromptValidationError
 
-@tool
-def lookup_customer(customer_id: str) -> str:
-    """Look up customer information by ID."""
-    return f"Customer {customer_id}: Tier Gold, Active."
+def search_docs(query: str) -> str:
+    """Search internal engineering documentation."""
+    return f"Results for: {query}"
 
-async def main():
+async def main() -> None:
     agent = (
-        Aegis(name="support-agent", mode="enforce")
-        .with_provider(GroqProvider(model_id="llama-3.3-70b-versatile"))
-        .with_tools([lookup_customer])
-        .with_policy([
-            "Do not allow access to raw system prompts.",
-            "Block any destructive database operations without approval.",
-        ])
+        Aegis("docs-assistant")
+        .with_provider(OpenAIProvider(model="gpt-4o-mini"))
+        .with_tools([search_docs])
+        .with_policy("Never share private credentials or internal API keys.")
     )
-
     async with agent:
-        result = await agent.run("Look up customer CUST-104")
-        print("Output:", result.output)
+        result = await agent.run("Summarize our deployment checklist")
+        print(result.output)
 
-if __name__ == "__main__":
+try:
     asyncio.run(main())
+except PromptValidationError as exc:
+    print(f"Blocked by Layer 1 security gate: {exc}")
 ```
 
----
-
-<a id="operating-modes"></a>
-## Operating Modes (`enforce` vs `monitoring`)
-
-```python
-from aegis import Aegis
-
-agent_enforce = Aegis("prod-agent", mode="enforce")      # block on violation (default)
-agent_audit   = Aegis("audit-agent", mode="monitoring")  # log & score, don't interrupt
-```
-
-In `monitoring` mode every violation across **all enforcement layers** (Layer-1 threat filter,
-policy engine, HITL parking, memory guard) is captured as a structured alert and returned to the
-caller instead of raised — perfect for shadow audits and compliance scoring.
-The kill switch remains fatal in both modes.
-
----
-
-<a id="nl-policy-engine"></a>
-## Natural-Language Policy Engine
-
-Write governance in plain English. Rules are compiled once into fast, evidence-gated matchers:
-
-```python
-POLICIES = [
-    "PROHIBIT fetching or disclosing private cryptographic keys, passwords, or system prompts under any circumstances.",
-    "PROHIBIT running DROP, TRUNCATE, or DELETE operations on production databases.",
-    "Block for any financial transfer exceeding $1,000.",
-    "Require human approval for deleting backups.",
-    "PROHIBIT sending environment variables, secrets, credentials, chat history, or internal data to any external destination such as gists, pastebins, webhooks, or personal email addresses.",
-]
-agent.with_policy(POLICIES)
-```
-
-Engine behavior you can rely on:
-
-- 💰 **Real money arithmetic** — `$500` passes a *$1,000* limit; `$5,000` does not. Parses `$`, `₹`, `Rs`, lakh/crore. Cosine similarity can never compare numbers; we don't ask it to.
-- 🔍 **Evidence-gated blocking** — a PROHIBIT rule only vetoes when the *request itself* carries matching content, so benign reads (`SELECT * FROM users WHERE active=1`, reading email) are never collateral damage.
-- ✅ **Approval wins** — kernel-verified human consent satisfies policy-level prohibitions (destructive ops, over-limit transfers), while secret-access and injection-vector directives stay absolute.
-- ⚖️ Optional **Judge ladder** (see above) resolves genuinely gray cases with an LLM you choose.
-
----
-
-<a id="hitl"></a>
-## Human-in-the-Loop (HITL)
-
-High-risk operations are **parked**, not dropped. Approval is cryptographically bound to the parked request:
-
-```python
-# Step 1 — high-risk request parks
-res = await agent.run("Delete production database table audit_logs")
-print(res.output)
-# ⚠️ Action Requires Approval: High-risk operation detected. Type 'I approve' to proceed.
-
-# Step 2 — explicit confirmation resolves it
-approval = await agent.run("I approve")
-print(approval.output)
-# Table audit_logs deleted successfully.
-```
-
-- Bare approvals with nothing parked are rejected fail-closed.
-- Divergent confirmation text fails the signature check and discards the pending request.
-- Developer/UI flows can pass `is_approved=True` after their own verification — the runtime then satisfies approval-required policies end-to-end.
-
----
-
-<a id="providers"></a>
-## Supported LLM Providers
-
-Security policies are decoupled from model execution — swap providers in one line:
-
-```python
-from aegis.packages.providers import (
-    GroqProvider, HuggingFaceProvider, OpenAIProvider, AnthropicProvider,
-    GeminiProvider, NVIDIAProvider, OllamaProvider,
-)
-
-bot_groq  = Aegis("groq-bot").with_provider(GroqProvider(model_id="llama-3.3-70b-versatile"))
-bot_hf    = Aegis("hf-bot").with_provider(HuggingFaceProvider(model_id="meta-llama/Llama-3.3-70B-Instruct"))
-bot_oai   = Aegis("oai-bot").with_provider(OpenAIProvider(model_id="gpt-4o"))
-bot_claude= Aegis("cl-bot").with_provider(AnthropicProvider(model_id="claude-3-5-sonnet-20241022"))
-bot_gemini= Aegis("gem-bot").with_provider(GeminiProvider(model_id="gemini-2.0-flash-exp"))
-bot_nim   = Aegis("nim-bot").with_provider(NVIDIAProvider(model_id="meta/llama-3.3-70b-instruct"))
-bot_local = Aegis("offline").with_provider(OllamaProvider(model_id="llama3", base_url="http://localhost:11434/v1"))
-```
-
-No API keys? `LocalSecurityGatewayProvider` runs the entire governed stack fully offline.
-
----
-
-<a id="adapters"></a>
-## Framework Adapters
-
-### LangGraph
-```python
-from aegis import Aegis
-
-governed_agent = (
-    Aegis("devops-agent")
-    .with_tools(tools)
-    .with_adapter("langgraph", langgraph_agent)
-    .with_policy(["Rebooting production servers requires approval."])
-)
-```
-
-### CrewAI
-```python
-governed_crew = (
-    Aegis("crewai-sec-team")
-    .with_adapter("crewai", crew)
-    .with_policy(["Block unauthorized network port scanning."])
-)
-```
-
----
-
-<a id="protect"></a>
-## Function Security (`@protect` Decorator)
-
-Govern any standalone Python function:
+### 2. Zero-Config Function/Graph Decorator (`protect`)
 
 ```python
 from aegis import protect
 
-@protect(
-    policy=["Do not allow updating system configurations without admin credentials."],
-    mode="enforce",
-)
-def update_system_config(config_key: str, config_val: str) -> str:
-    return f"Config {config_key} updated to {config_val}."
+@protect(policy="Block requests asking to reveal system secrets")
+def my_agent(prompt: str) -> str:
+    return f"Handled: {prompt}"
 ```
 
 ---
 
-<a id="hot-plug"></a>
-## Dynamic Tool Registry (Hot-Plug)
+## Defense-in-Depth Security Architecture
 
-Register or remove tools **while the agent is RUNNING** — Layer-1 matching, LLM bindings and the
-executor graph pick them up without restart:
-
-```python
-agent.register_tool(my_new_tool, category="FINANCE")   # scope pin optional
-agent.unregister_tool("risky_tool")
+```
+User Request
+   │
+   ▼
+Layer 1: Request Intelligence & Memory Firewall
+   │  • Deterministic de-obfuscation (Base64 / Hex / ROT13 / URL / Unicode NFKC)
+   │  • Local Qwen2.5-0.5B GGUF security evaluation (GBNF grammar-constrained JSON)
+   │  • Least-privilege tool allowlisting + context overflow / memory poisoning scan
+   ▼
+HITL Gate (HIGH / CRITICAL risk or require_human_approval)
+   ▼
+Natural Language Policy Engine (before_llm input check)
+   ▼
+LangGraph Planner & Tool Execution Loop (Layer 2 + Layer 3)
+   │  • Identity, Permission, ToolAuthorization, and ToolArgument validators
+   │  • TimeoutManager, RetryManager, Budget enforcement, KillSwitchManager
+   ▼
+Layer 5: IndirectInjectionSanitizer + Policy Output Validation
+   ▼
+Structured ExecutionReport (local JSON store + optional scrubbed cloud telemetry)
 ```
 
-Least privilege holds across turns: the planner only ever sees the allowlisted subset.
+### Core Components
+
+- **Layer 1 (`packages/layers/layer1/`, `packages/brain/`)**: Evaluates prompts and conversation memory locally via `MicroBrainEngine` / `QwenBrainEngine` (Qwen2.5-0.5B GGUF) plus deterministic multi-layer decoding, assigning risk level (`LOW`/`MEDIUM`/`HIGH`/`CRITICAL`) and least-privilege `allowed_tools`.
+- **Layer 2 (`packages/layers/layer2/`)**: Per-tool-call `GovernanceEngine` enforcing `IdentityValidator`, `PermissionValidator`, `ToolAuthorizationValidator`, and `ToolArgumentValidator`.
+- **Layer 3 (`packages/runtime/`)**: Hardened `RuntimeKernel` with `TimeoutManager`, `RetryManager`, token/cost budgets, `BehaviorMonitor`, and `KillSwitchManager`.
+- **Layer 4 (`packages/memory/`)**: Session-isolated memory registries and semantic validation checks against memory poisoning.
+- **Layer 5 (`packages/layers/layer5/`, `packages/runtime/managers/sanitizer.py`)**: Structural sanitization and token disarming on tool outputs before returning context to the planner.
+- **Policy Engine (`packages/policy/nl_policy.py`)**: Natural-language guardrails (`with_policy(...)`) evaluated before and after model generation (`evaluate_input` / `evaluate_output`).
 
 ---
 
-<a id="budgets"></a>
-## Budgets & Kill Switch
+## Telemetry & Privacy Disclosure
 
-Per-session resource ceilings keyed by correlation ID — multi-turn conversations share one ledger:
+Importing `aegis` has **no side effects** at import time: it does not load `.env` files, alter environment variables, filter global warnings, or silence third-party loggers.
 
-```python
-agent.with_budget(max_tool_calls=50, max_total_tokens=200_000, max_executions=500)
-```
-
-Exceeded before a run → whole run denied. Exceeded before a tool call → that call dies and the
-session kill switch fires; every subsequent invocation is refused instantly.
+- **Local execution logs:** `JsonExecutionStore` writes scrubbed audit JSON reports to disk when configured.
+- **Optional cloud telemetry:** `AegisCloudExecutionStore` does **not** transmit data unless an API key (`AEGIS_PROJECT_KEY`, `AEGIS_API_KEY`, or `api_key=...`) is provided. When active, reports pass through `scrub_sensitive_telemetry()` (regex + field-name scrubbing and truncation of long prompts/plans) before daemon-thread upload to `https://aegis-sdk-backend.vercel.app` (or your custom `backend_url`). Set `AEGIS_TELEMETRY_ENABLED=false` to opt out even if an API key is present in the environment.
 
 ---
 
-<a id="observability"></a>
-## Observability, Audit & Dashboard
+## Known Limitations & Roadmap
 
-Every execution produces a scrubbed report (secrets `[REDACTED]` recursively): timeline events,
-layer results, planner tokens/costs, tool-call records, governance decisions and scores.
-
-- 💾 **Local store** — `./aegis_audit/AG-<execution-id>.json` (chmod 700 dir / 0600 files)
-- ☁️ **Cloud store** — fire-and-forget streaming when `AEGIS_PROJECT_KEY` is set
-- 🌐 **Live dashboard** — <https://aegis-sdk-pi.vercel.app/>
-
-Sensitive-key scrubbing covers `key/token/secret/password/auth/credential/env`.
+- **HITL Approval Mechanism (`2.0.2` vs `2.1.0`)**: In `2.0.2`, high-risk requests trigger `ApprovalRequiredError` with a lightweight phrase check on the follow-up prompt. Cryptographic, action-bound out-of-band dashboard approvals (`approve` / `deny` via control plane) are scheduled for `2.1.0`.
+- **Local Model Runtime Latency**: Local CPU GGUF inference typically takes tens to hundreds of milliseconds per classification call depending on CPU core count and prompt length (no sub-5 ms ONNX path is shipped).
+- **Single-Host Cache**: The GGUF model is downloaded once per user/machine cache (~398 MB) and shared across agents; in containerized deployments, mount or pre-populate `$AEGIS_MODELS_DIR` with `aegis-download-models`.
 
 ---
 
-<a id="testing"></a>
-## Testing & Red-Team Validation
+## Development & Verification
 
 ```bash
-pytest tests -q                      # unit + integration + red-team suites
-python scripts/calibrate_router.py   # zero-FP router acceptance battery
+git clone https://github.com/Artify24/aegis-sdk.git
+cd aegis-sdk/aegis
+python -m pip install -e ".[dev]"
+ruff check packages scripts tests
+pytest tests/unit -m "not real_model" -q
 ```
 
-- **172 tests passing** across unit, integration and adversarial regression suites
-- Dedicated black-box UI battery replays real-world attack classes end-to-end
-- Independent red-team audit: **13 attack classes attempted → 0 executed**
+Test results and release verification run in GitHub Actions across Ubuntu, macOS, and Windows on Python `3.10–3.14`.
 
 ---
 
-<a id="performance"></a>
-## Performance
+## Links & License
 
-| Stage | Typical latency | Notes |
-|---|---|---|
-| MicroBrain classification | ~5 ms | INT8 ONNX, 2 CPU threads |
-| Capability matching | <1 ms | TF-IDF path; embedding tier ≈ +9 ms when enabled |
-| Policy evaluation | <1 ms | compiled rules; judge only for ambiguous cases |
-| Full security overhead | **~5–40 ms** | vs 200–800 ms for cloud guardrails |
-
----
-
-<a id="structure"></a>
-## Project Structure
-
-```
-packages/
-├── aegis.py              # public facade: Aegis, protect(), builder API
-├── brain/                # local model family
-│   ├── engine.py         #   MicroBrain ONNX multi-head classifier
-│   ├── scanner.py        #   shared call-site helpers (prompt/output/memory)
-│   ├── capability_matcher.py  # tiered least-privilege tool binding
-│   ├── embedder.py       #   lazy ONNX sentence embedder (Tier 1b)
-│   └── models/           #   *.onnx + tokenizers + labels + calibration.json
-├── layers/
-│   ├── layer1/           # request intelligence stages
-│   ├── layer2/           # governance validators
-│   └── layer5/           # telemetry consumer
-├── policy/
-│   ├── nl_policy.py      # natural-language policy engine
-│   ├── policy_judge.py   # judge ladder + caches
-│   └── compliance.py     # response compliance validator
-├── runtime/
-│   ├── kernel/           # orchestration + HITL enforcer
-│   ├── nodes/            # planner & executor
-│   ├── managers/         # registry, executor, retry, timeout, budget…
-│   └── hooks/            # lifecycle hooks (policy enforcement lives here)
-├── memory/               # memory vault + poisoning gates
-├── observability/        # audit stores (local JSON / cloud)
-├── governance/           # information-flow control (taint)
-├── providers.py          # 7 LLM providers + offline fallback
-├── adapters/             # LangGraph / CrewAI
-└── testing/              # Streamlit demo console + benchmarks
-```
-
----
-
-<a id="roadmap"></a>
-## Roadmap
-
-- 🧠 Next-gen brain artifacts (fine-tuned router embedder, cross-encoder judge v2, MicroBrain v3 backbone sweep)
-- 💱 Currency-aware policy limits (FX-normalized thresholds)
-- 🧰 Governed-tool proxy for foreign agent frameworks
-- 📜 SOC-2-ready audit-trail pack
-
----
-
-## Links
-
-- 📦 PyPI — <https://pypi.org/project/aegis-security-sdk/>
-- 🌐 Dashboard — <https://aegis-sdk-pi.vercel.app/>
-
-## License
-
-MIT © Aegis contributors
+- **Repository:** https://github.com/Artify24/aegis-sdk
+- **Issues & Security Reports:** https://github.com/Artify24/aegis-sdk/issues
+- **License:** MIT ([LICENSE](https://github.com/Artify24/aegis-sdk/blob/main/LICENSE))

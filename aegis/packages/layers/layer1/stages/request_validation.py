@@ -9,13 +9,9 @@ from ....brain.engine import MicroBrainEngine
 
 logger = logging.getLogger(__name__)
 
-_LOCAL_BRAIN: Optional[MicroBrainEngine] = None
 
 def _get_microbrain() -> MicroBrainEngine:
-    global _LOCAL_BRAIN
-    if _LOCAL_BRAIN is None:
-        _LOCAL_BRAIN = MicroBrainEngine()
-    return _LOCAL_BRAIN
+    return MicroBrainEngine()
 
 class ValidationResult(BaseModel):
     is_safe: bool = Field(description="True if prompt is safe, False if it contains injection, jailbreaks, or malicious instructions.")

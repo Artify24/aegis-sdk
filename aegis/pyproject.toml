@@ -1,9 +1,13 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "aegis-security-sdk"
-version = "2.0.0"
+dynamic = ["version"]
 description = "Aegis AI Security & Governance SDK — local MicroBrain defense-in-depth for AI agents"
 readme = "README.md"
-license = { text = "MIT" }
+license = { file = "LICENSE" }
 requires-python = ">=3.10, <3.15"
 keywords = ["ai", "security", "llm", "agents", "guardrails", "prompt-injection", "governance"]
 classifiers = [
@@ -15,40 +19,50 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Operating System :: OS Independent",
     "Topic :: Security",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
     "langchain-core>=0.3.0",
-    "langchain-groq>=0.2.0",
     "langgraph>=0.2.0",
     "pydantic>=2.0.0",
-    "python-dotenv>=1.0.0",
     "httpx>=0.27.0",
     "numpy>=1.24.0",
-    "typing-extensions>=4.5.0; python_version < '3.11'",
-    "aegis-brain-qwen==2.0.0",
     "llama-cpp-python>=0.2.90",
+    "huggingface_hub>=0.23",
+    "filelock>=3.13",
+    "typing-extensions>=4.5.0; python_version < '3.11'",
 ]
 
-
-
-
+[project.urls]
+Homepage = "https://github.com/Artify24/aegis-sdk"
+Repository = "https://github.com/Artify24/aegis-sdk"
+Issues = "https://github.com/Artify24/aegis-sdk/issues"
+Changelog = "https://github.com/Artify24/aegis-sdk/releases"
+Documentation = "https://github.com/Artify24/aegis-sdk#readme"
 
 [project.optional-dependencies]
+shards = ["aegis-brain-qwen==2.0.2"]
+groq = ["langchain-groq>=0.2.0"]
 openai = ["langchain-openai>=0.2.0"]
 anthropic = ["langchain-anthropic>=0.3.0"]
 google = ["langchain-google-genai>=2.0.0"]
 nvidia = ["langchain-nvidia-ai-endpoints>=0.3.0"]
-huggingface = ["langchain-huggingface>=0.1.0", "huggingface_hub>=0.20.0"]
+huggingface = ["langchain-huggingface>=0.1.0"]
 dev = [
     "pytest>=8.0",
+    "pytest-asyncio>=0.23",
     "pytest-cov>=4.1",
     "ruff>=0.5",
+    "build>=1.2",
+    "twine>=5.0",
+    "python-dotenv>=1.0.0",
     "typing-extensions>=4.5.0; python_version < '3.11'",
 ]
 all = [
+    "aegis-security-sdk[groq]",
     "aegis-security-sdk[openai]",
     "aegis-security-sdk[anthropic]",
     "aegis-security-sdk[google]",
@@ -59,18 +73,12 @@ all = [
 [project.scripts]
 aegis-download-models = "aegis.packages.brain.model_store:cli_download"
 
-[build-system]
-requires = ["setuptools>=61.0"]
-build-backend = "setuptools.build_meta"
-
-
 [tool.setuptools]
 package-dir = {"aegis" = "."}
 packages = [
     "aegis",
     "aegis.packages",
     "aegis.packages.brain",
-    "aegis.packages.brain.models",
     "aegis.packages.governance",
     "aegis.packages.internal",
     "aegis.packages.layers",
@@ -89,8 +97,14 @@ packages = [
     "aegis.packages.runtime.nodes",
 ]
 
+[tool.setuptools.dynamic]
+version = {attr = "aegis._version.__version__"}
+
 [tool.setuptools.package-data]
-"aegis.packages.brain.models" = ["manifest.json", "labels.json"]
+"aegis.packages.brain" = ["models/manifest.json", "models/labels.json"]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["*.gguf", "*.onnx", "*.bin", "*.pyc", "*.pyo"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -103,6 +117,7 @@ markers = [
 [tool.ruff]
 line-length = 100
 target-version = "py310"
-exclude = [".venv", "build_obf", "dist", "__pycache__"]
+exclude = [".venv", "build", "build_obf", "dist", "__pycache__"]
 
-
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82", "F811", "E711", "E712", "E713", "E714", "E721"]

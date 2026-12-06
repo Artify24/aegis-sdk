@@ -1,3 +1,3 @@
-from .env_vault import hydrate_environment, get_vault_value
+from .env import get_env_value
 
-__all__ = ["hydrate_environment", "get_vault_value"]
+__all__ = ["get_env_value"]

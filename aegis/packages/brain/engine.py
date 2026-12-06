@@ -20,9 +20,40 @@ class MicroBrainEngine:
     and output/memory scanning using the local Qwen 0.5B GGUF engine.
     """
 
-    def __init__(self, model_dir: str | None = None, model_path: str | None = None):
-        self._qwen = QwenBrainEngine(model_path=model_path, model_dir=model_dir)
-        self.max_length = 2048
+    def __init__(
+        self,
+        model_dir: str | None = None,
+        model_path: str | None = None,
+        *,
+        strict: bool = False,
+        defer_load: bool = False,
+        auto_download: Optional[bool] = None,
+        n_ctx: int = 2048,
+        n_threads: int = 4,
+    ):
+        self._qwen = QwenBrainEngine(
+            model_path=model_path,
+            model_dir=model_dir,
+            n_ctx=n_ctx,
+            n_threads=n_threads,
+            strict=strict,
+            defer_load=defer_load,
+            auto_download=auto_download,
+        )
+        self.max_length = n_ctx
+
+    @property
+    def is_ready(self) -> bool:
+        return self._qwen.llm is not None
+
+    @property
+    def model_path(self) -> Optional[str]:
+        return self._qwen.model_path
+
+    def ensure_ready(self, *, auto_download: Optional[bool] = None) -> "MicroBrainEngine":
+        """Verify local runtime dependencies, ensure verified GGUF exists, and load it once."""
+        self._qwen.ensure_ready(strict=True, auto_download=auto_download)
+        return self
 
     def predict(self, prompt: str, mode: str = "prompt") -> Dict[str, Any]:
         """Execute unified security evaluation via local Qwen + deterministic guards."""
