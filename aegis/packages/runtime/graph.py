@@ -1,3 +1,4 @@
+from typing import Any
 from langgraph.graph import StateGraph, START, END
 from langgraph.prebuilt import tools_condition
 from langgraph.graph.state import CompiledStateGraph
@@ -11,6 +12,7 @@ from .nodes.executor import ExecutorNode
 from .events.bus import RuntimeEventBus
 from .hooks.base import HookManager
 
+
 def build_agent_graph(
     llm: BaseChatModel,
     tools: list,
@@ -21,6 +23,10 @@ def build_agent_graph(
     timeout_seconds: int = 30,
     budget_manager=None,
     system_prompt: str = None,
+    hitl_mode: str = "chat",
+    hitl_timeout_seconds: float = 300.0,
+    hitl_poll_interval_seconds: float = 1.0,
+    approval_client: Any = None,
 ) -> CompiledStateGraph:
     """
     Constructs and returns the compiled LangGraph StateGraph for the agent.
@@ -38,23 +44,28 @@ def build_agent_graph(
 
     # 2. Define and add the Executor (Tool) Node if tools are provided
     if tools:
-        executor_node = ExecutorNode(tools, event_bus, hook_manager, timeout_seconds, budget_manager)
+        executor_node = ExecutorNode(
+            tools,
+            event_bus,
+            hook_manager,
+            timeout_seconds,
+            budget_manager,
+            hitl_mode=hitl_mode,
+            hitl_timeout_seconds=hitl_timeout_seconds,
+            hitl_poll_interval_seconds=hitl_poll_interval_seconds,
+            approval_client=approval_client,
+        )
         workflow.add_node("executor", executor_node)
-        
-        # Wire conditional edges from planner to executor/END
+
         workflow.add_conditional_edges(
             "planner",
             tools_condition,
-            {"tools": "executor", "__end__": END}
+            {"tools": "executor", "__end__": END},
         )
-        # Wire edge from executor back to planner
         workflow.add_edge("executor", "planner")
     else:
-        # No tools, just a direct edge from planner to END
         workflow.add_edge("planner", END)
 
-    # 3. Wire dependencies (Set entry point)
     workflow.add_edge(START, "planner")
 
-    # Compile the graph with the checkpointer (memory)
     return workflow.compile(checkpointer=memory)

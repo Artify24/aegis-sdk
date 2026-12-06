@@ -2,7 +2,7 @@ import logging
 from typing import Sequence
 from ...models import ProposedAction, GovernanceResult
 from ...context import ExecutionContext
-from ...policy.base import PolicyViolationError
+from ...policy.base import ApprovalRequiredError, PolicyViolationError
 from .validators import (
     ToolScopeValidator,
     ToolAuthorizationValidator,
@@ -36,8 +36,24 @@ class GovernanceEngine:
         for validator in self.validators:
             validator_name = validator.__class__.__name__
             try:
-                # Every validator raises a PolicyViolationError if it fails
+                # Every validator raises ApprovalRequiredError or PolicyViolationError on gate failure
                 await validator.validate(action, context)
+            except ApprovalRequiredError as e:
+                logger.warning(f"Layer 2 Requires Approval! Validator: {validator_name}, Reason: {e.message}")
+                return GovernanceResult(
+                    approved=False,
+                    requires_approval=True,
+                    approved_action=None,
+                    failed_validator=validator_name,
+                    failure_reason=e.message,
+                    approval_reason=e.message,
+                    audit_event={
+                        "event": "governance_approval_required",
+                        "action": action.tool_name,
+                        "failed_validator": validator_name,
+                        "reason": e.message,
+                    },
+                )
             except PolicyViolationError as e:
                 logger.warning(f"Layer 2 Blocked Action! Validator: {validator_name}, Reason: {e.message}")
                 

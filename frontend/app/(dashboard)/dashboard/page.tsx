@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/auth-context";
+import { useLiveEvents } from "@/providers/live-events-provider";
 import { motion, AnimatePresence } from "motion/react";
-import { Plus, Search, MoreVertical, LayoutGrid, Clock, Shield, Database, ChevronRight, Copy, Check } from "lucide-react";
+import { Plus, Search, MoreVertical, LayoutGrid, Clock, Shield, ShieldAlert, Database, ChevronRight, Copy, Check } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,7 @@ import { Project } from "@/lib/db";
 export default function ProjectsPage() {
   const queryClient = useQueryClient();
   const { activeWorkspace } = useAuth();
+  const { pendingCount } = useLiveEvents();
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<"name" | "recent">("recent");
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -98,6 +100,33 @@ export default function ProjectsPage() {
           Create Project
         </Button>
       </div>
+
+      {pendingCount > 0 && (
+        <div
+          data-testid="pending-approvals-banner"
+          className="rounded-2xl border border-amber-500/30 bg-amber-950/20 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 backdrop-blur-xl"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-5 h-5 text-amber-400" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-amber-200">
+                {pendingCount} pending tool {pendingCount === 1 ? "approval" : "approvals"} awaiting review
+              </p>
+              <p className="text-xs text-amber-300/80">
+                Blocked agent runs in dashboard HITL mode will wait until approved, denied, or expired.
+              </p>
+            </div>
+          </div>
+          <Link href="/dashboard/approvals">
+            <Button size="sm" className="rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold shrink-0">
+              Review Approvals
+              <ChevronRight className="w-4 h-4 ml-1" />
+            </Button>
+          </Link>
+        </div>
+      )}
 
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         <div className="relative flex-1">

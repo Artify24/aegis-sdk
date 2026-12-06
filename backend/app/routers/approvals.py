@@ -1,0 +1,159 @@
+"""HTTP routers for Dashboard and SDK HITL approval workflows."""
+
+from __future__ import annotations
+
+from typing import Optional
+from fastapi import APIRouter, Body, Depends, Header, Query, Response, status
+from pydantic import BaseModel
+
+from app.database import get_database
+from app.middleware.sdk_auth_middleware import get_sdk_context
+from app.models import ApprovalDecisionRequest, SDKApprovalCreate
+from app.services.approval_service import (
+    cancel_approval,
+    cancel_session_approvals,
+    create_approval_request,
+    decide_approval,
+    get_approval_for_sdk,
+    get_approval_for_user,
+    get_pending_count,
+    list_approvals,
+)
+from app.services.auth_service import get_current_user
+
+router = APIRouter(prefix="/api/approvals", tags=["approvals"])
+sdk_router = APIRouter(prefix="/api/sdk/approvals", tags=["sdk_approvals"])
+
+
+class _CancelBody(BaseModel):
+    reason: Optional[str] = None
+
+
+class _CancelSessionBody(BaseModel):
+    execution_id: Optional[str] = None
+    session_id: Optional[str] = None
+    reason: str = "Session cancelled"
+
+
+# --- Dashboard Endpoints ---
+
+
+@router.get("")
+async def list_dashboard_approvals(
+    workspace_id: Optional[str] = None,
+    project_id: Optional[str] = None,
+    status_filter: Optional[str] = Query(default=None, alias="status"),
+    risk_level: Optional[str] = None,
+    search: Optional[str] = None,
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=20, ge=1, le=100),
+    user: dict = Depends(get_current_user),
+):
+    db = get_database()
+    return await list_approvals(
+        db,
+        user=user,
+        workspace_id=workspace_id,
+        project_id=project_id,
+        status_filter=status_filter,
+        risk_level=risk_level,
+        search=search,
+        page=page,
+        limit=limit,
+    )
+
+
+@router.get("/count")
+async def get_dashboard_pending_count(
+    workspace_id: Optional[str] = None,
+    project_id: Optional[str] = None,
+    user: dict = Depends(get_current_user),
+):
+    db = get_database()
+    return await get_pending_count(
+        db,
+        user=user,
+        workspace_id=workspace_id,
+        project_id=project_id,
+    )
+
+
+@router.get("/{approval_id}")
+async def get_dashboard_approval_detail(
+    approval_id: str,
+    user: dict = Depends(get_current_user),
+):
+    db = get_database()
+    return await get_approval_for_user(db, approval_id=approval_id, user=user)
+
+
+@router.post("/{approval_id}/decision")
+async def submit_approval_decision(
+    approval_id: str,
+    decision_in: ApprovalDecisionRequest,
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
+    user: dict = Depends(get_current_user),
+):
+    db = get_database()
+    return await decide_approval(
+        db,
+        approval_id=approval_id,
+        decision_in=decision_in,
+        user=user,
+        idempotency_key=idempotency_key,
+    )
+
+
+# --- SDK Endpoints ---
+
+
+@sdk_router.post("", status_code=status.HTTP_201_CREATED)
+async def sdk_create_approval(
+    payload: SDKApprovalCreate,
+    response: Response,
+    sdk_context: dict = Depends(get_sdk_context),
+):
+    db = get_database()
+    record, created = await create_approval_request(db, payload=payload, sdk_context=sdk_context)
+    response.status_code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
+    return record
+
+
+@sdk_router.post("/cancel-session")
+async def sdk_cancel_session_approvals(
+    body: _CancelSessionBody,
+    sdk_context: dict = Depends(get_sdk_context),
+):
+    db = get_database()
+    cancelled = await cancel_session_approvals(
+        db,
+        project_id=sdk_context["project_id"],
+        execution_id=body.execution_id,
+        session_id=body.session_id,
+        reason=body.reason,
+    )
+    return {"cancelled": cancelled}
+
+
+@sdk_router.get("/{approval_id}")
+async def sdk_get_approval(
+    approval_id: str,
+    sdk_context: dict = Depends(get_sdk_context),
+):
+    db = get_database()
+    return await get_approval_for_sdk(db, approval_id=approval_id, sdk_context=sdk_context)
+
+
+@sdk_router.post("/{approval_id}/cancel")
+async def sdk_cancel_approval(
+    approval_id: str,
+    body: Optional[_CancelBody] = Body(default=None),
+    sdk_context: dict = Depends(get_sdk_context),
+):
+    db = get_database()
+    return await cancel_approval(
+        db,
+        approval_id=approval_id,
+        sdk_context=sdk_context,
+        reason=body.reason if body else None,
+    )

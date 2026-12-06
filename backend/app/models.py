@@ -213,3 +213,78 @@ class RiskCreate(BaseModel):
     severity: str
     project: str
     detail: str
+
+
+# --- HITL Approval Schemas (2.1.0) ---
+class SDKApprovalCreate(BaseModel):
+    execution_id: str = Field(min_length=1, max_length=128)
+    session_id: str = Field(min_length=1, max_length=128)
+    tool_call_id: str = Field(min_length=1, max_length=128)
+    tool_name: str = Field(min_length=1, max_length=128)
+    args_hash: str = Field(pattern=r"^[a-fA-F0-9]{64}$")
+    args_preview: Dict[str, Any] = Field(default_factory=dict)
+    client_nonce: str = Field(min_length=8, max_length=128)
+    idempotency_key: str = Field(min_length=1, max_length=128)
+    risk_level: str = "HIGH"
+    risk_score: float = Field(default=0.8, ge=0.0, le=1.0)
+    reason: str = ""
+    policy_rules: List[str] = Field(default_factory=list)
+    ttl_seconds: int = Field(default=300, ge=1, le=900)
+    batch_id: Optional[str] = None
+
+
+class ApprovalDecisionRequest(BaseModel):
+    decision: str
+    reason: Optional[str] = None
+
+    @classmethod
+    def normalize_decision(cls, value: str) -> str:
+        norm = str(value or "").strip().upper()
+        if norm in ("APPROVE", "APPROVED", "ALLOW"):
+            return "APPROVED"
+        if norm in ("DENY", "DENIED", "DISALLOW", "REJECT"):
+            return "DENIED"
+        raise ValueError(f"Unsupported approval decision: {value!r}")
+
+
+class ApprovalReceipt(BaseModel):
+    approval_id: str
+    execution_id: str
+    session_id: str
+    tool_call_id: str
+    tool_name: str
+    args_hash: str
+    client_nonce: str
+    project_id: str
+    workspace_id: str
+    decided_by: str
+    decided_by_email: Optional[str] = None
+    decided_at: str
+    expires_at: str
+    signature: str
+
+
+class ApprovalRecord(BaseModel):
+    approval_id: str
+    workspace_id: str
+    project_id: str
+    execution_id: str
+    session_id: str
+    tool_call_id: str
+    tool_name: str
+    args_hash: str
+    args_preview: Dict[str, Any] = Field(default_factory=dict)
+    client_nonce: str
+    risk_level: str
+    risk_score: float = 0.0
+    reason: str = ""
+    policy_rules: List[str] = Field(default_factory=list)
+    status: str
+    batch_id: Optional[str] = None
+    created_at: datetime
+    expires_at: datetime
+    decided_at: Optional[datetime] = None
+    decided_by: Optional[str] = None
+    decided_by_email: Optional[str] = None
+    decision_reason: Optional[str] = None
+    receipt: Optional[ApprovalReceipt] = None

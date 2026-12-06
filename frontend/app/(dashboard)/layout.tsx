@@ -1,19 +1,27 @@
 "use client";
 
 import { useAuth } from "@/contexts/auth-context";
-import { Shield, LayoutDashboard, Terminal, Settings, LogOut, BookOpen } from "lucide-react";
+import { Shield, LayoutDashboard, Terminal, Settings, LogOut, BookOpen, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "motion/react";
+import { LiveEventsProvider, useLiveEvents } from "@/providers/live-events-provider";
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+function DashboardShell({ children }: { children: React.ReactNode }) {
   const { user, logout, workspaces, activeWorkspace, setActiveWorkspace } = useAuth();
+  const { pendingCount } = useLiveEvents();
   const pathname = usePathname();
 
-  const navItems = [
+  const navItems: Array<{
+    name: string;
+    href: string;
+    icon: typeof LayoutDashboard;
+    badge?: number;
+  }> = [
     { name: "Projects", href: "/dashboard", icon: LayoutDashboard },
     { name: "Requests", href: "/dashboard/requests", icon: Terminal },
+    { name: "Approvals", href: "/dashboard/approvals", icon: ShieldCheck, badge: pendingCount },
     { name: "Docs", href: "/dashboard/docs", icon: BookOpen },
     { name: "Settings", href: "/dashboard/settings", icon: Settings },
   ];
@@ -83,7 +91,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                     />
                   )}
                   <Icon className={cn("w-4 h-4 transition-colors", isActive ? "text-sky-400" : "group-hover:text-slate-300")} />
-                  {item.name}
+                  <span>{item.name}</span>
+                  {typeof item.badge === "number" && item.badge > 0 && (
+                    <span
+                      data-testid="approvals-nav-badge"
+                      className="ml-auto px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                    >
+                      {item.badge}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -120,5 +136,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
       </main>
     </div>
+  );
+}
+
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <LiveEventsProvider>
+      <DashboardShell>{children}</DashboardShell>
+    </LiveEventsProvider>
   );
 }

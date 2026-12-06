@@ -133,6 +133,8 @@ class GovernanceResult:
     failed_validator: str | None = None
     failure_reason: str | None = None
     audit_event: dict[str, Any] = field(default_factory=dict)
+    requires_approval: bool = False
+    approval_reason: str | None = None
 
 
 @dataclass(slots=True)

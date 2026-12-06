@@ -90,8 +90,8 @@ User Request
                        │ passes Layer 1
     ▼
 ┌─────────────────────────────────────────────┐
-│  HITL GATE (if HIGH/CRITICAL risk)           │
-│  Requires "I approve" before proceeding      │
+│  HITL GATE (if HIGH/CRITICAL or policy-gated)   │
+│  Out-of-band Dashboard Queue or Chat check  │
 └──────────────────────┬──────────────────────┘
                        │
     ▼
@@ -147,7 +147,7 @@ Final Response + ExecutionReport (telemetry)
 
 ```
 aegis/
-├── _version.py                      # Single package version source (2.0.2)
+├── _version.py                      # Single package version source (2.1.0)
 ├── __init__.py                      # Side-effect-free public exports + NullHandler
 └── packages/
     ├── aegis.py                     # Public SDK facade (Aegis class, protect decorator)
@@ -544,19 +544,12 @@ HITL is triggered when either:
 1. `context.layer1.execution_recommendation == "require_human_approval"`
 2. `context.layer1.risk_level in ["HIGH", "CRITICAL"]`
 
-### 10.2 Current Enforcement Mechanism (`2.0.2`)
+### 10.2 Enforcement Modes (`2.1.0`)
 
-```python
-if rec == "require_human_approval" or risk_lvl in ["HIGH", "CRITICAL"]:
-    user_p = context.request.prompt.strip().lower()
-    approval_phrases = {"i approve", "approve", "yes", "go ahead", "proceed"}
-    if user_p not in approval_phrases:
-        raise ApprovalRequiredError("⚠️ Action Requires Approval...")
-```
-
-### 10.3 Known Weakness & `2.1.0` Plan
-
-In `2.0.2`, the approval check is still a **string match** on the follow-up user prompt without cryptographic or session-scoped action binding. Planned **`2.1.0`** replaces chat-phrase approvals with **action-bound out-of-band dashboard approvals** (binding `tool` + canonical `args_hash` + `execution_id` + expiry in MongoDB with WebSocket/polling notifications).
+`RuntimeKernel` and `Aegis.with_hitl(...)` (`AEGIS_HITL_MODE`) enforce three explicit HITL modes:
+- **`"dashboard"` (Out-of-Band Enterprise Mode)**: Creates action-bound tickets (`POST /api/sdk/approvals`) binding `tool_name` + canonical SHA-256 `args_hash` + `execution_id` + `client_nonce` with bounded TTL (`expires_at`). Operators approve or deny in the Next.js `/dashboard/approvals` queue (`Allow` / `Disallow` with `Idempotency-Key` and RBAC enforcement); backend issues an HMAC-SHA256 signed `ApprovalReceipt`. Chat phrases (`"I approve"`) and `run(..., is_approved=True)` are rejected, and batch tool calls await approval before ANY tool executes. Expiry, denial, network unavailability, or receipt mismatch raises `ApprovalTimeoutError`, `ApprovalDeniedError`, `ApprovalUnavailableError`, or `ApprovalIntegrityError` fail-closed.
+- **`"chat"` (Default Local Mode)**: Triggers `ApprovalRequiredError` and permits explicit interactive `"I approve"` confirmation when appropriate.
+- **`"off"` (Strict Fail-Closed)**: Rejects all actions requiring approval without interactive bypass.
 
 ---
 
@@ -804,7 +797,7 @@ This section is the **honest assessment** for security reviewers.
 | # | Issue | Location | Impact |
 |---|---|---|---|
 | C1 | Layer 2 Tool Scope Validation | `layer2/validators.py` | ✅ IMPLEMENTED: Enforces optional developer-provided `allowed_tools` per request |
-| C2 | HITL approval is a string match on user input — no cryptographic binding | `kernel.py` | Attacker who can inject "I approve" as the prompt bypasses HITL |
+| C2 | Out-of-band cryptographic action-bound HITL (`hitl_mode="dashboard"`) | `packages/hitl/`, `backend/app/services/approval_service.py` | ✅ IMPLEMENTED (`2.1.0`): Action-bound `args_hash` + HMAC receipts; chat phrases disabled in dashboard mode |
 | C3 | Wildcard CORS with credentials enabled on backend | `backend/app/main.py` | CSRF risk; any website can make credentialed requests |
 | C4 | Memory Poisoning Detection | `memory_validation.py` | ✅ IMPLEMENTED: Enforces 10k context size limits, pattern-based injection detection, and LLM semantic scan for state hijacking |
 
@@ -835,7 +828,7 @@ This section is the **honest assessment** for security reviewers.
 |---|---|
 | Security classification runs on a local Qwen2.5-0.5B GGUF model (`MicroBrainEngine`) | Keeps request/memory inspection local & offline-capable (`llama-cpp-python` installed automatically with the SDK), separate from the remote planner LLM |
 | Fail-closed on security classifier or policy errors | Safe default; false positives are recoverable, false negatives are security holes |
-| Tool allowlist is matched against registered tool names in `2.0.2` | Practical pre-execution least-privilege filter before Layer 2 argument validation |
+| Tool allowlist is matched against registered tool names in `2.1.0` | Practical pre-execution least-privilege filter before Layer 2 argument validation |
 
 ---
 
@@ -880,7 +873,7 @@ Backend Control Plane (`backend/`):
 | P0 | Implement `ToolScopeValidator` for caller-level tool restrictions | Low | ✅ Done |
 | P0 | Restrict CORS to known origins in backend | Low | Pending |
 | P1 | Semantic memory poisoning scan in `MemoryValidationStage` | High | ✅ Done |
-| P1 | Cryptographic or session-bound HITL approval tokens | High | Pending |
+| P1 | Cryptographic or session-bound HITL approval tokens | High | ✅ Done (`2.1.0`) |
 | P1 | Multi-layer indirect injection defense & Base64/homograph disarming | High | ✅ Done |
 | P1 | Output validation — policy evaluation on LLM responses | Medium | ✅ Done |
 | P2 | Rate limiting on `agent.run()` | Low | Pending |

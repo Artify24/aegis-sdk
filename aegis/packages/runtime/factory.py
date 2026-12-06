@@ -44,6 +44,10 @@ class RuntimeFactory:
         budget_limits: Optional[BudgetLimits] = None,
         mode: str = "enforce",
         brain: Optional[Any] = None,
+        hitl_mode: str = "chat",
+        hitl_timeout_seconds: float = 300.0,
+        hitl_poll_interval_seconds: float = 1.0,
+        approval_client: Optional[Any] = None,
     ) -> RuntimeKernel:
         model_id = getattr(provider, "model_id", "llama3-8b-8192")
         raw_mode = str(mode or "enforce").strip().lower()
@@ -55,6 +59,10 @@ class RuntimeFactory:
             system_prompt=system_prompt,
             provider=provider,
             mode=normalized_mode,
+            hitl_mode=hitl_mode,
+            hitl_timeout_seconds=hitl_timeout_seconds,
+            hitl_poll_interval_seconds=hitl_poll_interval_seconds,
+            approval_client=approval_client,
         )
 
         if budget_limits is not None and (
@@ -83,8 +91,15 @@ class RuntimeFactory:
             else:
                 adapted_policies.append(p)
 
+        policy_rule_texts: list[str] = []
+        for p in adapted_policies:
+            rules_attr = getattr(p, "rules", None)
+            if isinstance(rules_attr, list):
+                policy_rule_texts.extend(str(r) for r in rules_attr)
+
         policy_list = [ResponseComplianceValidator()] + adapted_policies
         policy_hook = PolicyHook(policies=policy_list, mode=normalized_mode)
         kernel.hook_manager.register(policy_hook)
+        kernel._policy_rules = policy_rule_texts
 
         return kernel

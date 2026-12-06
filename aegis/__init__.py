@@ -4,7 +4,14 @@ logging.getLogger("aegis").addHandler(logging.NullHandler())
 
 from ._version import __version__
 from .packages.aegis import Aegis, AegisState, AegisError, AegisStateError, protect
-from .packages.policy.base import PolicyViolationError, ApprovalRequiredError
+from .packages.policy.base import (
+    ApprovalDeniedError,
+    ApprovalIntegrityError,
+    ApprovalRequiredError,
+    ApprovalTimeoutError,
+    ApprovalUnavailableError,
+    PolicyViolationError,
+)
 from .packages.layers.layer1.exceptions import PromptValidationError, MemoryValidationError
 from .packages.brain.errors import (
     BrainError,
@@ -34,6 +41,10 @@ __all__ = [
     "protect",
     "PolicyViolationError",
     "ApprovalRequiredError",
+    "ApprovalDeniedError",
+    "ApprovalTimeoutError",
+    "ApprovalUnavailableError",
+    "ApprovalIntegrityError",
     "PromptValidationError",
     "MemoryValidationError",
     "BrainError",

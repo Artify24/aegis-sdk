@@ -123,6 +123,11 @@ class ToolCallRecord:
     input_summary: str = ""
     output_summary: str = ""
     error: Optional[str] = None
+    approval_id: Optional[str] = None
+    approval_status: str = "NONE"
+    approved_by: Optional[str] = None
+    approved_at: Optional[str] = None
+    receipt_signature: Optional[str] = None
 
 
 # ── §6 Governance Report ────────────────────────────────────────────────────
@@ -209,6 +214,8 @@ class SecurityReport:
     policy_violations: List[str] = field(default_factory=list)
     approval_required: bool = False
     approval_given: bool = False
+    hitl_mode: str = "chat"
+    approval_records: List[Dict[str, Any]] = field(default_factory=list)
 
 
 # ── §10 SDK Information ─────────────────────────────────────────────────────

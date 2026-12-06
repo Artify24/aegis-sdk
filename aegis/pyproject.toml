@@ -44,7 +44,7 @@ Changelog = "https://github.com/Artify24/aegis-sdk/releases"
 Documentation = "https://github.com/Artify24/aegis-sdk#readme"
 
 [project.optional-dependencies]
-shards = ["aegis-brain-qwen==2.0.2"]
+shards = ["aegis-brain-qwen==2.1.0"]
 groq = ["langchain-groq>=0.2.0"]
 openai = ["langchain-openai>=0.2.0"]
 anthropic = ["langchain-anthropic>=0.3.0"]
@@ -80,6 +80,7 @@ packages = [
     "aegis.packages",
     "aegis.packages.brain",
     "aegis.packages.governance",
+    "aegis.packages.hitl",
     "aegis.packages.internal",
     "aegis.packages.layers",
     "aegis.packages.layers.layer1",

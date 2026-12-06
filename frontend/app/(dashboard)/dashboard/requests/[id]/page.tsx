@@ -11,6 +11,10 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { ExecutionDetail } from "@/lib/db";
+import { fetchApprovals } from "@/lib/approvals";
+import { useLiveEvents } from "@/providers/live-events-provider";
+import { ApprovalCard } from "@/components/approval-card";
+import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 
@@ -51,6 +55,8 @@ const Section = ({ title, icon: Icon, children, defaultOpen = true }: { title: s
 export default function RequestDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const id = resolvedParams?.id?.trim();
+  const { activeWorkspace } = useAuth();
+  const { feedStatus } = useLiveEvents();
 
   const { data: req, isLoading } = useQuery<ExecutionDetail>({
     queryKey: ["request", id],
@@ -119,6 +125,10 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
           input: tc.input_summary || tc.input || "",
           output: tc.output_summary || tc.output || "",
           durationMs: tc.duration_ms || 0,
+          approvalId: tc.approval_id,
+          approvalStatus: tc.approval_status,
+          receiptId: tc.receipt_id,
+          receiptSignature: tc.receipt_signature,
         })),
         timeline: (data.timeline || []).map((t: any) => ({
           event: t.event || "",
@@ -128,6 +138,26 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
       } as any;
     }
   });
+
+  const { data: approvalsData } = useQuery({
+    queryKey: ["approvals", "execution", id, activeWorkspace?.workspace_id],
+    queryFn: () =>
+      fetchApprovals({
+        workspaceId: activeWorkspace?.workspace_id,
+        status: "ALL",
+        search: id,
+        limit: 50,
+      }),
+    enabled: Boolean(id && id !== "undefined" && activeWorkspace?.workspace_id),
+    refetchInterval: feedStatus === "live" ? 15000 : 5000,
+  });
+
+  const executionApprovals = (approvalsData?.data || []).filter(
+    (item) => item.execution_id === id
+  );
+  const pendingExecutionApprovals = executionApprovals.filter(
+    (item) => item.status === "PENDING"
+  );
 
   const [activeTab, setActiveTab] = useState<"overview" | "tool_calls" | "timeline" | "policy">("overview");
 
@@ -243,6 +273,25 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
           </div>
         </div>
       </div>
+
+      {/* Pending HITL Approvals for this Execution */}
+      {pendingExecutionApprovals.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-amber-300">
+            <ShieldAlert className="w-4 h-4 text-amber-400" />
+            <span>Pending Human Approval ({pendingExecutionApprovals.length})</span>
+          </div>
+          <div className="space-y-4">
+            {pendingExecutionApprovals.map((approval) => (
+              <ApprovalCard
+                key={approval.approval_id}
+                approval={approval}
+                showExecutionLink={false}
+              />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-800/60 pb-px mb-6">
@@ -389,6 +438,11 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
                                 <Terminal className="w-4 h-4 text-sky-500" />
                                 {call.tool}
                               </span>
+                              {(call as any).approvalStatus && (
+                                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
+                                  {(call as any).approvalStatus}
+                                </span>
+                              )}
                             </div>
                             <span className="text-xs text-slate-500 flex items-center gap-1.5 font-mono bg-slate-950 px-2.5 py-1 rounded-md border border-slate-800 shadow-inner">
                               <Clock className="w-3.5 h-3.5 text-slate-600" /> {call.durationMs}ms
@@ -438,6 +492,22 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
                     </div>
                   )}
                 </Section>
+
+                {executionApprovals.length > 0 && (
+                  <div className="mt-6">
+                    <Section title="Approval Decisions & Receipts" icon={ShieldCheck} defaultOpen={true}>
+                      <div className="space-y-4">
+                        {executionApprovals.map((approval) => (
+                          <ApprovalCard
+                            key={approval.approval_id}
+                            approval={approval}
+                            showExecutionLink={false}
+                          />
+                        ))}
+                      </div>
+                    </Section>
+                  </div>
+                )}
               </div>
             )}
 

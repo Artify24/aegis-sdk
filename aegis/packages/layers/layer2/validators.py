@@ -52,6 +52,22 @@ class ToolAuthorizationValidator:
     async def validate(self, action: ProposedAction, context: ExecutionContext) -> None:
         logger.debug(f"Layer 2: Tool Authorization Validator checking {action.tool_name}")
 
+        grant = (context.metadata or {}).get("active_approval_grant")
+        if grant is not None and hasattr(grant, "verify_against"):
+            grant.verify_against(
+                action.tool_name,
+                action.arguments,
+                execution_id=grant.execution_id,
+                tool_call_id=grant.tool_call_id,
+                expected_nonce=grant.client_nonce,
+            )
+            allowed = context.layer1.allowed_tools
+            if allowed and action.tool_name not in allowed:
+                raise PolicyViolationError(
+                    f"Unauthorized tool '{action.tool_name}' outside approved tool allowlist {allowed}."
+                )
+            return
+
         if context.layer1.hitl_approved_action_id:
             expected_hash = getattr(context.layer1, "hitl_approved_args_hash", None)
             if expected_hash:

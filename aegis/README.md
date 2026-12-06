@@ -5,7 +5,7 @@
 
 Runtime security firewall, tool governance, and policy enforcement for Python & LangGraph AI agents.
 
-> **Package architecture in `2.0.2`:** `aegis-security-sdk` ships as a pure-Python wheel (`py3-none-any`) plus source distribution (`.tar.gz`) for Linux, macOS, and Windows across Python `3.10–3.14`. Local security classification uses a quantized **Qwen2.5-0.5B-Instruct GGUF** model (`Q4_K_M`, 397.8 MB) via `llama-cpp-python` (installed automatically with the SDK) rather than an ONNX classifier.
+> **Package architecture in `2.1.0`:** `aegis-security-sdk` ships as a pure-Python wheel (`py3-none-any`) plus source distribution (`.tar.gz`) for Linux, macOS, and Windows across Python `3.10–3.14`. Local security classification uses a quantized **Qwen2.5-0.5B-Instruct GGUF** model (`Q4_K_M`, 397.8 MB) via `llama-cpp-python` (installed automatically with the SDK) rather than an ONNX classifier. `2.1.0` adds out-of-band dashboard HITL approvals (`hitl_mode="dashboard"`), action-bound SHA-256 receipts, and the live WebSocket approval queue.
 
 ---
 
@@ -94,6 +94,21 @@ def my_agent(prompt: str) -> str:
     return f"Handled: {prompt}"
 ```
 
+### 3. Out-of-Band Dashboard HITL (`2.1.0`)
+
+```python
+from aegis import Aegis, OpenAIProvider
+
+agent = (
+    Aegis("ops-agent", api_key="aegis_sk_...")
+    .with_provider(OpenAIProvider(model="gpt-4o-mini"))
+    .with_tools([delete_records])
+    .with_hitl(mode="dashboard", approval_timeout_seconds=120)
+)
+```
+
+In `"dashboard"` mode (or `AEGIS_HITL_MODE=dashboard`), high-risk or policy-gated tool calls create action-bound tickets in the backend (`/dashboard/approvals`) hashed by `tool_name` + canonical JSON arguments + `execution_id` + `client_nonce`. Chat phrases like `"I approve"` and `is_approved=True` are ignored; expiry, denial, receipt mismatch, or control-plane failure fails closed without executing tools.
+
 ---
 
 ## Defense-in-Depth Security Architecture
@@ -142,7 +157,7 @@ Importing `aegis` has **no side effects** at import time: it does not load `.env
 
 ## Known Limitations & Roadmap
 
-- **HITL Approval Mechanism (`2.0.2` vs `2.1.0`)**: In `2.0.2`, high-risk requests trigger `ApprovalRequiredError` with a lightweight phrase check on the follow-up prompt. Cryptographic, action-bound out-of-band dashboard approvals (`approve` / `deny` via control plane) are scheduled for `2.1.0`.
+- **HITL Modes (`2.1.0`)**: Supports `"dashboard"` (out-of-band control-plane queue with SHA-256 canonical argument binding, MongoDB authoritative state, WebSocket push + polling fallback, HMAC-SHA256 receipts, and zero-partial-execution batch wait), `"chat"` (default interactive prompt confirmation), and `"off"` (fail-closed denial on high-risk actions).
 - **Local Model Runtime Latency**: Local CPU GGUF inference typically takes tens to hundreds of milliseconds per classification call depending on CPU core count and prompt length (no sub-5 ms ONNX path is shipped).
 - **Single-Host Cache**: The GGUF model is downloaded once per user/machine cache (~398 MB) and shared across agents; in containerized deployments, mount or pre-populate `$AEGIS_MODELS_DIR` with `aegis-download-models`.
 

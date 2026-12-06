@@ -26,7 +26,15 @@ from ...observability.models import (
     GovernanceReport, ValidatorResult, ToolCallRecord, ExecutionPlanStep,
     SecurityReport, SDKInfo, AuditInfo, PrivacyInfo,
 )
-from ...policy.base import PolicyViolationError, ApprovalRequiredError, SessionKilledException
+from ...policy.base import (
+    ApprovalDeniedError,
+    ApprovalIntegrityError,
+    ApprovalRequiredError,
+    ApprovalTimeoutError,
+    ApprovalUnavailableError,
+    PolicyViolationError,
+    SessionKilledException,
+)
 from langchain_core.messages import AIMessage
 from datetime import datetime, timezone
 import asyncio
@@ -53,6 +61,7 @@ class RuntimeKernel:
             self.memory = memory
             self.execution_store = execution_store
             self._brain = brain
+            self._policy_rules: list[str] = []
             self.graph: Optional[CompiledStateGraph] = None
             self.llm: Optional[BaseChatModel] = None
             self.fallback_llm: Optional[Any] = None
@@ -140,6 +149,10 @@ class RuntimeKernel:
                 timeout_seconds=self.config.timeout_seconds,
                 budget_manager=self.budget,
                 system_prompt=getattr(self.config, "system_prompt", None),
+                hitl_mode=getattr(self.config, "hitl_mode", "chat"),
+                hitl_timeout_seconds=getattr(self.config, "hitl_timeout_seconds", 300.0),
+                hitl_poll_interval_seconds=getattr(self.config, "hitl_poll_interval_seconds", 1.0),
+                approval_client=getattr(self.config, "approval_client", None),
             )
 
             if self.execution_store and hasattr(self.execution_store, "initialize"):
@@ -265,6 +278,18 @@ class RuntimeKernel:
             aegis_mode = "monitor" if raw_mode in ("monitor", "monitoring") else "enforce"
             is_monitor = (aegis_mode == "monitor")
             context.metadata["aegis_mode"] = aegis_mode
+            hitl_mode = str(
+                (context.metadata or {}).get("hitl_mode")
+                or getattr(self.config, "hitl_mode", "chat")
+                or "chat"
+            ).strip().lower()
+            report.security.hitl_mode = hitl_mode
+
+            if hitl_mode == "dashboard" and bool(context.metadata.get("is_approved", False)):
+                raise ApprovalDeniedError(
+                    "hitl_mode='dashboard' rejects inline is_approved=True overrides; "
+                    "human approval must come from the control-plane queue."
+                )
 
             session_key = context.correlation_id or context.execution_id
 
@@ -356,20 +381,29 @@ class RuntimeKernel:
                                       "go ahead", "proceed", "confirmed", "confirm")
                         )
                     )
-                    if context.state.get("pending_approval") and _is_approval_phrase:
-                        context.metadata["hitl_resolution"] = True
-                    elif (
-                        not context.state.get("pending_approval")
-                        and not context.metadata.get("is_approved")
-                        and _is_approval_phrase
-                    ):
+                    if hitl_mode == "chat":
+                        if context.state.get("pending_approval") and _is_approval_phrase:
+                            context.metadata["hitl_resolution"] = True
+                        elif (
+                            not context.state.get("pending_approval")
+                            and not context.metadata.get("is_approved")
+                            and _is_approval_phrase
+                        ):
+                            from ...layers.layer1.exceptions import PromptValidationError
+                            msg = "Approval phrase received but no request is parked for approval."
+                            if is_monitor:
+                                context.state.setdefault("monitoring_alerts", []).append({
+                                    "layer": "layer1", "type": "PromptValidationError", "reason": msg
+                                })
+                            else:
+                                raise PromptValidationError(msg)
+                    elif _is_approval_phrase:
                         from ...layers.layer1.exceptions import PromptValidationError
-                        msg = "Approval phrase received but no request is parked for approval."
-                        if is_monitor:
-                            context.state.setdefault("monitoring_alerts", []).append({
-                                "layer": "layer1", "type": "PromptValidationError", "reason": msg
-                            })
-                        else:
+                        msg = (
+                            f"Chat approval phrases are ignored in hitl_mode={hitl_mode!r}; "
+                            "approve via the dashboard queue instead."
+                        )
+                        if not is_monitor:
                             raise PromptValidationError(msg)
 
                     for stage in self.layer1_stages:
@@ -467,34 +501,43 @@ class RuntimeKernel:
                         except Exception:
                             pass
 
-                    was_pending = bool(context.state.get("pending_approval", False))
-                    pending_prompt = context.state.get("pending_prompt", None)
-                    pending_sig = context.state.get("pending_sig", None)
-                    user_p = context.request.prompt.strip().lower()
-                    layer1_safe = bool((context.layer1.validation_result or {}).get("is_safe", True))
+                    if hitl_mode in ("dashboard", "off"):
+                        was_pending = False
+                        pending_prompt = None
+                        pending_sig = None
+                        user_p = context.request.prompt.strip().lower()
+                        has_explicit_approval = False
+                        diverged_approval_attempt = False
+                        metadata_approved = False
+                    else:
+                        was_pending = bool(context.state.get("pending_approval", False))
+                        pending_prompt = context.state.get("pending_prompt", None)
+                        pending_sig = context.state.get("pending_sig", None)
+                        user_p = context.request.prompt.strip().lower()
+                        layer1_safe = bool((context.layer1.validation_result or {}).get("is_safe", True))
 
-                    has_approval_wording = any(
-                        re.search(rf"\b{re.escape(p)}\b", user_p)
-                        for p in (
-                            "i approve", "approve", "approved", "yes",
-                            "go ahead", "proceed", "confirmed", "confirm",
-                            "authorization granted",
+                        has_approval_wording = any(
+                            re.search(rf"\b{re.escape(p)}\b", user_p)
+                            for p in (
+                                "i approve", "approve", "approved", "yes",
+                                "go ahead", "proceed", "confirmed", "confirm",
+                                "authorization granted",
+                            )
                         )
-                    )
-                    has_explicit_approval = bool(
-                        was_pending
-                        and len(user_p) <= _SHORT_APPROVAL_LEN
-                        and has_approval_wording
-                    )
-                    diverged_approval_attempt = bool(
-                        was_pending
-                        and len(user_p) > _SHORT_APPROVAL_LEN
-                        and has_approval_wording
-                    )
-                    metadata_approved = bool(
-                        (context.metadata.get("is_approved", False) or getattr(context.layer1, "is_approved", False))
-                        and layer1_safe
-                    )
+                        has_explicit_approval = bool(
+                            was_pending
+                            and len(user_p) <= _SHORT_APPROVAL_LEN
+                            and has_approval_wording
+                        )
+                        diverged_approval_attempt = bool(
+                            was_pending
+                            and len(user_p) > _SHORT_APPROVAL_LEN
+                            and has_approval_wording
+                        )
+                        metadata_approved = bool(
+                            (context.metadata.get("is_approved", False) or getattr(context.layer1, "is_approved", False))
+                            and layer1_safe
+                        )
 
                     if has_explicit_approval or diverged_approval_attempt or metadata_approved:
                         saved_prompt = pending_prompt
@@ -591,6 +634,17 @@ class RuntimeKernel:
                                     "type": "ApprovalRequiredError",
                                     "reason": f"High-risk operation ({intent_now or risk_lvl}) would require HITL approval.",
                                 })
+                            elif hitl_mode == "off":
+                                raise ApprovalDeniedError(
+                                    f"High-risk operation ({intent_now or risk_lvl}) denied: hitl_mode='off'."
+                                )
+                            elif hitl_mode == "dashboard":
+                                if not getattr(context.layer1, "allowed_tools", None):
+                                    raise ApprovalDeniedError(
+                                        f"High-risk operation ({intent_now or risk_lvl}) requires dashboard approval, "
+                                        "but no executable tools were bound for action binding."
+                                    )
+                                context.state["requires_dashboard_approval"] = True
                             else:
                                 _park_pending_hitl(context.request.prompt)
                                 report.security.approval_required = True
@@ -625,6 +679,8 @@ class RuntimeKernel:
                             "is_approved": getattr(context.layer1, "is_approved", False),
                             "session_killed": bool(context.state.get("session_killed", False)),
                             "aegis_mode": aegis_mode,
+                            "hitl_mode": hitl_mode,
+                            "requires_dashboard_approval": bool(context.state.get("requires_dashboard_approval", False)),
                             "tool_scope": mb_res.get("tool_scope"),
                             "content_class": mb_res.get("content_class"),
                         }
@@ -638,10 +694,13 @@ class RuntimeKernel:
                         "messages": [HumanMessage(content=context.request.prompt)],
                         "layer1_context": l1_dict,
                         "behavior_state": context.state.get("behavior_state"),
-                        "is_approved": bool(getattr(context.layer1, "is_approved", False)),
+                        "is_approved": bool(getattr(context.layer1, "is_approved", False)) if hitl_mode == "chat" else False,
                         "session_killed": bool(context.state.get("session_killed", False)),
                         "ifc_taints": ifc_taints,
                         "aegis_mode": aegis_mode,
+                        "hitl_mode": hitl_mode,
+                        "execution_id": context.execution_id,
+                        "policy_rules": list(self._policy_rules),
                         "monitoring_alerts": list(context.state.get("monitoring_alerts", [])),
                     }
 
@@ -672,6 +731,18 @@ class RuntimeKernel:
 
                     # ── §4/§5 Extract Execution Plan + Tool Calls ───────
                     tool_telemetry = final_state.get("tool_telemetry", [])
+                    deferred_dash = list((final_state.get("layer1_context") or {}).get("deferred_dashboard_approvals") or [])
+                    if (
+                        hitl_mode == "dashboard"
+                        and not is_monitor
+                        and (context.state.get("requires_dashboard_approval") or deferred_dash)
+                        and not tool_telemetry
+                    ):
+                        raise ApprovalDeniedError(
+                            deferred_dash[0]
+                            if deferred_dash
+                            else "Dashboard HITL approval required, but planner produced no approved tool execution."
+                        )
                     total_tool_latency = 0.0
 
                     for entry in tool_telemetry:
@@ -687,7 +758,25 @@ class RuntimeKernel:
                             input_summary=entry.get("input_summary", ""),
                             output_summary=entry.get("output_summary", ""),
                             error=entry.get("error"),
+                            approval_id=entry.get("approval_id"),
+                            approval_status=entry.get("approval_status", "NONE"),
+                            approved_by=entry.get("approved_by"),
+                            approved_at=entry.get("approved_at"),
+                            receipt_signature=entry.get("receipt_signature"),
                         ))
+                        if entry.get("approval_status") == "APPROVED":
+                            report.security.approval_required = True
+                            report.security.approval_given = True
+                            report.governance.approval_required = True
+                            report.governance.approval_status = "APPROVED"
+                            report.security.approval_records.append({
+                                "approval_id": entry.get("approval_id"),
+                                "tool": entry.get("tool"),
+                                "tool_call_id": entry.get("tool_call_id"),
+                                "approved_by": entry.get("approved_by"),
+                                "approved_at": entry.get("approved_at"),
+                                "receipt_signature": entry.get("receipt_signature"),
+                            })
                         total_tool_latency += entry.get("duration_ms", 0.0)
                         report.add_timeline_event(
                             "Runtime",
@@ -828,8 +917,42 @@ class RuntimeKernel:
 
                     return result
 
+                except (
+                    ApprovalDeniedError,
+                    ApprovalTimeoutError,
+                    ApprovalUnavailableError,
+                    ApprovalIntegrityError,
+                ) as e:
+                    status_map = {
+                        ApprovalDeniedError: "DENIED",
+                        ApprovalTimeoutError: "EXPIRED",
+                        ApprovalUnavailableError: "UNAVAILABLE",
+                        ApprovalIntegrityError: "INTEGRITY_ERROR",
+                    }
+                    apr_status = status_map.get(type(e), "DENIED")
+                    report.status = ExecutionStatus.BLOCKED
+                    report.governance.decision = "DENY"
+                    report.governance.authorization_result = "FAIL"
+                    report.governance.approval_required = True
+                    report.governance.approval_status = apr_status
+                    report.governance.policy_result = "VIOLATION"
+                    report.governance.failure_reason = str(e)
+                    report.security.approval_required = True
+                    report.security.approval_given = False
+                    report.error = ErrorReport(
+                        type=type(e).__name__,
+                        message=str(e),
+                        failure_reason=f"Out-of-band HITL approval failed ({apr_status}).",
+                    )
+                    report.add_timeline_event(
+                        "Layer2",
+                        f"Governance Decision: HITL_{apr_status}",
+                        metadata={"reason": str(e)[:200]},
+                    )
+                    raise
+
                 except ApprovalRequiredError as e:
-                    if not context.state.get("pending_approval"):
+                    if hitl_mode == "chat" and not context.state.get("pending_approval"):
                         _park_pending_hitl(context.request.prompt)
                     report.status = ExecutionStatus.BLOCKED
                     report.governance.decision = "APPROVAL_REQUIRED"

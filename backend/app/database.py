@@ -69,3 +69,11 @@ async def setup_indexes() -> None:
     # Policies
     await db.policies.create_index("workspace_id")
     await db.policies.create_index([("workspace_id", pymongo.ASCENDING), ("scope", pymongo.ASCENDING)])
+
+    # Approvals (never add TTL auto-deletion; approval history is retained)
+    await db.approvals.create_index("approval_id", unique=True)
+    await db.approvals.create_index([("workspace_id", pymongo.ASCENDING), ("status", pymongo.ASCENDING), ("created_at", pymongo.DESCENDING)])
+    await db.approvals.create_index([("project_id", pymongo.ASCENDING), ("status", pymongo.ASCENDING), ("created_at", pymongo.DESCENDING)])
+    await db.approvals.create_index([("execution_id", pymongo.ASCENDING), ("status", pymongo.ASCENDING)])
+    await db.approvals.create_index([("status", pymongo.ASCENDING), ("expires_at", pymongo.ASCENDING)])
+    await db.approvals.create_index([("idempotency_key", pymongo.ASCENDING), ("project_id", pymongo.ASCENDING)], unique=True)

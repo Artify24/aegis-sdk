@@ -16,6 +16,10 @@ class AegisConfig:
     system_prompt: str | None = None
     provider: Any = None
     mode: str = "enforce"
+    hitl_mode: str = "chat"
+    hitl_timeout_seconds: float = 300.0
+    hitl_poll_interval_seconds: float = 1.0
+    approval_client: Any = None
 
     # Session budget enforcement (None = unlimited for that dimension).
     budget_max_tool_calls: int | None = None

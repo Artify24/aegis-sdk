@@ -92,14 +92,14 @@ class TestResolveArtifact:
 
 class TestManifestIntegrity:
     def test_generate_write_and_verify(self, fake_models):
-        manifest = ms.generate_manifest(str(fake_models), "2.0.2")
-        assert manifest["version"] == "2.0.2"
+        manifest = ms.generate_manifest(str(fake_models), ms.MODELS_VERSION)
+        assert manifest["version"] == ms.MODELS_VERSION
         assert "aegis-brain-qwen-0.5b-q4_k_m.gguf" in manifest["files"]
         assert "manifest.json" not in manifest["files"]
 
-        dest = ms.write_manifest(str(fake_models), "2.0.2")
+        dest = ms.write_manifest(str(fake_models), ms.MODELS_VERSION)
         assert os.path.isfile(dest)
-        assert json.loads(Path(dest).read_text())["version"] == "2.0.2"
+        assert json.loads(Path(dest).read_text())["version"] == ms.MODELS_VERSION
         ms.verify_models_dir(str(fake_models))
 
     def test_checksum_mismatch_raises_fail_closed(self, fake_models, monkeypatch):
@@ -182,7 +182,7 @@ class TestModelDownloaderAndVerification:
                 out.write_text('{"ok": true}')
             else:
                 out.write_text(json.dumps({
-                    "version": "2.0.2",
+                    "version": ms.MODELS_VERSION,
                     "files": {spec.filename: {"size": spec.size, "sha256": spec.sha256}},
                 }))
             return str(out)

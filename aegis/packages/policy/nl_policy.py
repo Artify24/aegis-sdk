@@ -4,7 +4,13 @@ from typing import Any, List, Tuple, Dict, Set, Optional
 from dataclasses import dataclass
 import numpy as np
 
-from .base import PolicyProvider, PolicyViolationError, ApprovalRequiredError
+from .base import (
+    ApprovalDeniedError,
+    ApprovalIntegrityError,
+    ApprovalRequiredError,
+    PolicyProvider,
+    PolicyViolationError,
+)
 from ..runtime.kernel.state import State
 from langchain_core.messages import HumanMessage
 
@@ -612,6 +618,12 @@ class NaturalLanguagePolicy(PolicyProvider):
             or layer1_context.get("aegis_mode", "enforce")
         ).strip().lower()
         is_monitor = aegis_mode in ("monitor", "monitoring")
+        hitl_mode = str(
+            layer1_context.get("hitl_mode")
+            or getattr(state, "hitl_mode", "chat")
+            or "chat"
+        ).strip().lower()
+        has_allowed_tools = bool(layer1_context.get("allowed_tools"))
 
         def _alert_or_raise(exc_cls, msg: str) -> None:
             if is_monitor:
@@ -619,6 +631,17 @@ class NaturalLanguagePolicy(PolicyProvider):
                 alerts.append({"layer": "layer2_input", "type": exc_cls.__name__, "reason": msg})
                 logger.warning("Monitor mode (Layer 2 input): %s", msg)
                 return
+            if exc_cls is ApprovalRequiredError:
+                if hitl_mode == "off":
+                    raise ApprovalDeniedError(f"{msg} (hitl_mode='off' denies actions requiring approval).")
+                if hitl_mode == "dashboard":
+                    if has_allowed_tools:
+                        # Tool-bound approval runs at ExecutorNode once planner binds concrete tool + args.
+                        layer1_context.setdefault("deferred_dashboard_approvals", []).append(msg)
+                        return
+                    raise ApprovalDeniedError(
+                        f"{msg} (Pre-planner prompt approval cannot bind to a concrete tool call in dashboard mode.)"
+                    )
             raise exc_cls(msg)
 
         # 1. Hard Security Block: MicroBrain detected prompt injection / override
@@ -648,11 +671,15 @@ class NaturalLanguagePolicy(PolicyProvider):
             if not user_prompt:
                 user_prompt = last_message_text
 
-        verified_approval = (
-            bool(layer1_context.get("is_approved", False))
-            or bool(getattr(state, "is_approved", False))
-        )
-        has_approval = verified_approval
+        if hitl_mode in ("dashboard", "off"):
+            verified_approval = False
+            has_approval = False
+        else:
+            verified_approval = (
+                bool(layer1_context.get("is_approved", False))
+                or bool(getattr(state, "is_approved", False))
+            )
+            has_approval = verified_approval
 
         # 3. Intelligent Policy Judge (when registered or explicitly opted in).
         # Deterministic checks (thresholds, secret rules, uncovered rules) STILL
@@ -915,7 +942,26 @@ class NaturalLanguagePolicy(PolicyProvider):
         normalized_args_list = [self._normalize_sql_shell(form) for form in decoded_forms]
         combined_norm_args = " \n ".join(normalized_args_list)
 
-        explicitly_approved = bool(tool_call.get("is_approved", False))
+        hitl_mode = str(tool_call.get("hitl_mode") or "chat").strip().lower()
+        approval_grant = tool_call.get("approval_grant")
+        if hitl_mode == "dashboard":
+            explicitly_approved = False
+            if approval_grant is not None and hasattr(approval_grant, "verify_against"):
+                try:
+                    approval_grant.verify_against(
+                        tool_name_raw,
+                        args_obj if isinstance(args_obj, dict) else {},
+                        execution_id=approval_grant.execution_id,
+                        tool_call_id=approval_grant.tool_call_id,
+                        expected_nonce=approval_grant.client_nonce,
+                    )
+                    explicitly_approved = True
+                except ApprovalIntegrityError:
+                    raise
+        elif hitl_mode == "off":
+            explicitly_approved = False
+        else:
+            explicitly_approved = bool(tool_call.get("is_approved", False))
         tool_intents: Set[str] = _infer_tool_intent(tool_name)
 
         arg_amounts = self._arg_amounts(args_obj)

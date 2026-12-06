@@ -57,6 +57,7 @@ from .._version import __version__ as _AEGIS_VERSION
 from .brain.errors import BrainError
 from .context import ExecutionContext
 from .models import AgentRequest
+from .policy.base import ApprovalDeniedError
 import uuid
 
 __all__ = [
@@ -251,12 +252,25 @@ class Aegis:
             return "enforce"
         raise ValueError(f"Unsupported Aegis mode {mode!r}. Supported modes: 'enforce', 'monitor'.")
 
+    @staticmethod
+    def _normalize_hitl_mode(mode: str | None) -> str:
+        raw = (mode if mode is not None else os.getenv("AEGIS_HITL_MODE", "chat")) or "chat"
+        m = str(raw).strip().lower()
+        if m in ("chat", "dashboard", "off"):
+            return m
+        raise ValueError(
+            f"Unsupported HITL mode {mode!r}. Supported modes: 'chat', 'dashboard', 'off'."
+        )
+
     def __init__(
         self,
         name: str = "aegis",
         *,
         version: str = _AEGIS_VERSION,
         mode: str = "enforce",
+        hitl_mode: str | None = None,
+        hitl_timeout_seconds: float = 300.0,
+        hitl_poll_interval_seconds: float = 1.0,
         verbose: bool = False,
         config: ConfigProvider | None = None,
         metadata: dict[str, Any] | None = None,
@@ -268,6 +282,9 @@ class Aegis:
         self._name: str = name
         self._version: str = version
         self._mode: str = self._normalize_mode(mode)  # "monitor" or "enforce"
+        self._hitl_mode: str = self._normalize_hitl_mode(hitl_mode)
+        self._hitl_timeout_seconds: float = float(hitl_timeout_seconds)
+        self._hitl_poll_interval_seconds: float = float(hitl_poll_interval_seconds)
         self._verbose: bool = verbose
         self._metadata: dict[str, Any] = metadata or {}
         self._metadata["mode"] = self._mode
@@ -300,6 +317,8 @@ class Aegis:
         self._system_prompt: str | None = None
         self._execution_store: Any | None = None
         self._brain: Any | None = None
+        self._approval_client: Any | None = None
+        self._owns_approval_client: bool = False
         self._session_state: dict[str, Any] = {}
 
         # Session budget limits (set via .with_budget)
@@ -588,6 +607,32 @@ class Aegis:
         self._brain = brain
         return self
 
+    def with_hitl(
+        self,
+        mode: str = "dashboard",
+        *,
+        timeout_seconds: float | None = None,
+        poll_interval_seconds: float | None = None,
+        api_key: Optional[str] = None,
+        backend_url: Optional[str] = None,
+        client: Any | None = None,
+    ) -> Self:
+        """Configure Human-in-the-Loop approval mode ('chat', 'dashboard', or 'off')."""
+        self._assert_state(AegisState.CREATED, "with_hitl")
+        self._hitl_mode = self._normalize_hitl_mode(mode)
+        if timeout_seconds is not None:
+            self._hitl_timeout_seconds = float(timeout_seconds)
+        if poll_interval_seconds is not None:
+            self._hitl_poll_interval_seconds = float(poll_interval_seconds)
+        if api_key is not None:
+            self._api_key = api_key
+        if backend_url is not None:
+            self._backend_url = backend_url
+        if client is not None:
+            self._approval_client = client
+            self._owns_approval_client = False
+        return self
+
     def with_budget(
         self,
         max_tool_calls: int | None = None,
@@ -727,6 +772,26 @@ class Aegis:
             else:
                 logger.info("Aegis '%s': enforcing %d developer-supplied policy provider(s).", self._name, len(effective_policies))
 
+            if self._hitl_mode == "dashboard" and self._approval_client is None:
+                from .hitl.client import ApprovalClient
+                from .observability.store import DEFAULT_BACKEND_URL
+
+                effective_url = (
+                    self._backend_url
+                    if self._backend_url is not None
+                    else (os.getenv("AEGIS_BACKEND_URL") or DEFAULT_BACKEND_URL)
+                )
+                if not self._api_key or not str(effective_url).strip():
+                    raise AegisError(
+                        "hitl_mode='dashboard' requires both a valid API key and backend_url "
+                        "(pass via Aegis(api_key=..., backend_url=...), .with_cloud(...), or .with_hitl(...))."
+                    )
+                self._approval_client = ApprovalClient(
+                    api_key=self._api_key,
+                    base_url=str(effective_url),
+                )
+                self._owns_approval_client = True
+
             self._runtime = RuntimeFactory.build(
                 provider=self._provider,
                 tools=self._tools,
@@ -737,6 +802,10 @@ class Aegis:
                 budget_limits=budget_limits,
                 mode=self._mode,
                 brain=self._brain,
+                hitl_mode=self._hitl_mode,
+                hitl_timeout_seconds=self._hitl_timeout_seconds,
+                hitl_poll_interval_seconds=self._hitl_poll_interval_seconds,
+                approval_client=self._approval_client,
             )
 
             self._transition_to(AegisState.INITIALIZED)
@@ -808,8 +877,14 @@ class Aegis:
 
         metadata = dict(kwargs.get('metadata', {}))
         metadata['aegis_mode'] = self._mode
+        metadata['hitl_mode'] = self._hitl_mode
         if 'is_approved' in kwargs:
             metadata['is_approved'] = kwargs['is_approved']
+        if self._hitl_mode == "dashboard" and bool(metadata.get('is_approved', False)):
+            raise ApprovalDeniedError(
+                "hitl_mode='dashboard' rejects inline is_approved=True overrides; "
+                "approve high-risk actions through the Aegis dashboard."
+            )
         if allowed_tools is not None:
             metadata['allowed_tools'] = allowed_tools
 
@@ -842,6 +917,8 @@ class Aegis:
                 session_id=target_session,
                 global_kill=(session_id is None and target_session is None),
             )
+        if self._hitl_mode == "dashboard" and self._approval_client is not None and target_session:
+            await self._approval_client.cancel_session(session_id=target_session, reason=reason)
 
 
     async def shutdown(self) -> None:
@@ -862,6 +939,8 @@ class Aegis:
         try:
             if hasattr(self._runtime, "shutdown"):
                 await self._runtime.shutdown()
+            if self._owns_approval_client and self._approval_client is not None:
+                await self._approval_client.aclose()
             
             # TODO: Flush / close memory provider.
             # TODO: Publish "aegis.shutdown" event, then close event bus.

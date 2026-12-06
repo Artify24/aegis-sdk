@@ -4,6 +4,7 @@ from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
 from ...models import BehaviorState
 
+
 class State(BaseModel):
     messages: Annotated[list[BaseMessage], add_messages] = Field(default_factory=list)
     layer1_context: dict = Field(default_factory=dict)
@@ -16,4 +17,7 @@ class State(BaseModel):
     session_killed: bool = False
     ifc_taints: dict[str, str] = Field(default_factory=dict)
     aegis_mode: str = "enforce"
+    hitl_mode: str = "chat"
+    execution_id: str = ""
+    policy_rules: list[str] = Field(default_factory=list)
     monitoring_alerts: list[dict[str, Any]] = Field(default_factory=list)
