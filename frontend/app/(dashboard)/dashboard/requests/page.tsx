@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/auth-context";
 import { useLiveExecutions, FeedStatus } from "@/hooks/use-live-executions";
+import { useLiveEvents } from "@/providers/live-events-provider";
 import { motion, AnimatePresence } from "motion/react";
 import { 
   Search, Terminal, Activity, ShieldAlert, CheckCircle2, XCircle, Clock, 
@@ -14,7 +15,12 @@ import {
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Project, ExecutionRequest } from "@/lib/db";
+import { Project, ExecutionRequest, ExecutionOutcome } from "@/lib/types";
+import {
+  deriveDisplayModel,
+  deriveExecutionOutcome,
+  getOutcomeMeta,
+} from "@/lib/outcomes";
 import { cn } from "@/lib/utils";
 
 export default function RequestsPage() {
@@ -28,6 +34,7 @@ export default function RequestsPage() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [outcomeFilter, setOutcomeFilter] = useState<string>("ALL");
   const [page, setPage] = useState(1);
   const limit = 10;
   const offset = (page - 1) * limit;
@@ -55,16 +62,9 @@ export default function RequestsPage() {
     enabled: !!activeWorkspace?.workspace_id
   });
 
-  // Set default selected project ID if none or if existing is invalid
-  useEffect(() => {
-    if (projects.length > 0) {
-      const match = projects.find(p => p.id === selectedProjectId);
-      if (!match) {
-        setSelectedProjectId(projects[0].id);
-        localStorage.setItem("aegis_selected_project_id", projects[0].id);
-      }
-    }
-  }, [projects, selectedProjectId]);
+  // Derive the active project ID cleanly without calling setState synchronously inside an effect.
+  const effectiveProjectId =
+    projects.find((p) => p.id === selectedProjectId)?.id || projects[0]?.id || "";
 
   const handleSelectProject = (id: string) => {
     setSelectedProjectId(id);
@@ -73,12 +73,12 @@ export default function RequestsPage() {
   };
 
   const { data, isLoading } = useQuery<{data: ExecutionRequest[], total: number}>({
-    queryKey: ["requests", selectedProjectId, debouncedSearch, statusFilter, page],
+    queryKey: ["requests", effectiveProjectId, debouncedSearch, statusFilter, outcomeFilter, page],
     queryFn: async () => {
-      if (!selectedProjectId) return { data: [], total: 0 };
+      if (!effectiveProjectId) return { data: [], total: 0 };
       
       const params = new URLSearchParams();
-      params.append("project_id", selectedProjectId);
+      params.append("project_id", effectiveProjectId);
       params.append("page", page.toString());
       params.append("limit", limit.toString());
       if (debouncedSearch.trim()) {
@@ -89,45 +89,86 @@ export default function RequestsPage() {
         // Map UI filter to backend status (lowercase to uppercase)
         const backendStatusMap: Record<string, string> = {
           success: "SUCCESS",
+          parked: "PARKED",
           blocked: "BLOCKED",
           error: "FAILED" // backend uses FAILED
         };
         params.append("filter_status", backendStatusMap[statusFilter] || "SUCCESS");
       }
+      if (outcomeFilter !== "ALL") {
+        params.append("filter_outcome", outcomeFilter);
+      }
       
       const { data } = await api.get(`/executions?${params.toString()}`);
       
-      const statusMap: Record<string, "success" | "blocked" | "error"> = {
+      const statusMap: Record<string, "success" | "blocked" | "parked" | "error"> = {
         SUCCESS: "success",
+        PARKED: "parked",
         BLOCKED: "blocked",
         FAILED: "error",
+        KILLED: "error",
         CANCELLED: "error"
       };
 
-      const mappedData = (data.data || []).map((item: any) => ({
-        id: item.execution_id,
-        projectId: selectedProjectId,
-        timestamp: item.created_at || new Date().toISOString(),
-        status: statusMap[item.status] || "success",
-        model: item.model || "GPT-4o",
-        durationMs: item.duration_ms || 0,
-        tokensTotal: item.tokens_used || 0,
-        tokensPrompt: 0,
-        tokensCompletion: 0,
-        riskScore: item.risk_level || "low",
-        governanceScore: item.governance || 100,
-        summary: item.summary || `Execution: ${item.execution_id.substring(0, 8)}`,
-      }));
+      const mappedData = (data.data || []).map((item: {
+        execution_id: string;
+        created_at?: string;
+        status?: string;
+        outcome?: string;
+        block_kind?: string;
+        approval_kind?: "TOOL_APPROVAL" | "POLICY_OVERRIDE" | "SECURITY_OVERRIDE";
+        display_model?: string;
+        model?: string;
+        duration_ms?: number;
+        tokens_used?: number;
+        risk_level?: string;
+        governance?: number;
+        summary?: string;
+        parked_batch_id?: string | null;
+        resumable?: boolean;
+      }) => {
+        const outcome = deriveExecutionOutcome({
+          outcome: item.outcome,
+          status: item.status,
+          blockKind: item.block_kind,
+        });
+        const displayModel = deriveDisplayModel({
+          displayModel: item.display_model,
+          model: item.model,
+          status: item.status,
+          outcome,
+        });
+        return {
+          id: item.execution_id,
+          projectId: effectiveProjectId,
+          timestamp: item.created_at || new Date().toISOString(),
+          status: statusMap[String(item.status || "").toUpperCase()] || "success",
+          rawStatus: item.status,
+          outcome,
+          blockKind: item.block_kind as ExecutionRequest["blockKind"],
+          approvalKind: item.approval_kind,
+          model: displayModel,
+          displayModel,
+          durationMs: item.duration_ms || 0,
+          tokensTotal: item.tokens_used || 0,
+          tokensPrompt: 0,
+          tokensCompletion: 0,
+          riskScore: item.risk_level || "low",
+          governanceScore: item.governance ?? 100,
+          summary: item.summary || `Execution: ${item.execution_id.substring(0, 8)}`,
+          parkedBatchId: item.parked_batch_id ?? null,
+          resumable: Boolean(item.resumable),
+        };
+      });
 
       return {
         data: mappedData,
         total: data.meta?.total || 0
       };
     },
-    enabled: !!selectedProjectId,
+    enabled: !!effectiveProjectId,
     placeholderData: (previousData) => previousData,
-    // Fallback polling keeps the explorer fresh even when the live
-    // WebSocket feed is unavailable (e.g. serverless deployments).
+    // Interval polling keeps the explorer synchronized alongside WebSocket events.
     refetchInterval: 10000,
   });
 
@@ -135,7 +176,8 @@ export default function RequestsPage() {
   const total = data?.total || 0;
   const totalPages = Math.ceil(total / limit);
 
-  const { status: feedStatus } = useLiveExecutions(selectedProjectId);
+  const { status: feedStatus } = useLiveExecutions(effectiveProjectId);
+  const { pendingCount } = useLiveEvents();
 
   const liveBadges: Record<FeedStatus, { label: string; cls: string; dot: string }> = {
     connecting: { label: "Connecting", cls: "text-slate-400 border-slate-700 bg-slate-800/40", dot: "bg-slate-400" },
@@ -155,19 +197,31 @@ export default function RequestsPage() {
           </h1>
           <p className="text-slate-400">Inspect and debug AI executions across your infrastructure.</p>
         </div>
-        {selectedProjectId && (
-          <span
-            title="Realtime feed status"
-            className={cn(
-              "px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 border",
-              badge.cls
-            )}
-          >
-            <Radio className="w-3.5 h-3.5" />
-            <span className={cn("w-1.5 h-1.5 rounded-full", badge.dot)} />
-            {badge.label}
-          </span>
-        )}
+        <div className="flex items-center gap-2.5 flex-wrap">
+          {pendingCount > 0 && (
+            <Link
+              href="/dashboard/approvals"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 border border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 transition-colors"
+            >
+              <ShieldAlert className="w-3.5 h-3.5" />
+              {pendingCount} Pending Ticket{pendingCount === 1 ? "" : "s"}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          )}
+          {effectiveProjectId && (
+            <span
+              title="Realtime feed status"
+              className={cn(
+                "px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 border",
+                badge.cls
+              )}
+            >
+              <Radio className="w-3.5 h-3.5" />
+              <span className={cn("w-1.5 h-1.5 rounded-full", badge.dot)} />
+              {badge.label}
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-4">
@@ -175,7 +229,7 @@ export default function RequestsPage() {
           <div className="flex bg-slate-900/50 border border-slate-800/60 rounded-xl p-1.5 shrink-0 items-center px-3">
             <span className="text-xs text-slate-400 mr-2 font-medium">Project:</span>
             <select
-              value={selectedProjectId}
+              value={effectiveProjectId}
               onChange={(e) => handleSelectProject(e.target.value)}
               className="bg-transparent text-sm text-slate-200 border-none outline-none focus:ring-0 cursor-pointer"
             >
@@ -198,24 +252,42 @@ export default function RequestsPage() {
           />
         </div>
         
-        <div className="flex bg-slate-900/50 border border-slate-800/60 rounded-xl p-1 shrink-0">
-          {["all", "success", "blocked", "error"].map((s) => (
+        <div className="flex flex-wrap bg-slate-900/50 border border-slate-800/60 rounded-xl p-1 shrink-0 gap-1">
+          {["all", "success", "parked", "blocked", "error"].map((s) => (
             <button 
               key={s}
               onClick={() => { setStatusFilter(s); setPage(1); }}
               className={cn(
-                "px-4 py-1.5 text-sm font-medium rounded-lg transition-all capitalize flex items-center gap-2",
+                "px-3.5 py-1.5 text-sm font-medium rounded-lg transition-all capitalize flex items-center gap-2",
                 statusFilter === s 
                   ? "bg-slate-800 text-slate-100 shadow-sm" 
                   : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/30"
               )}
             >
               {s === 'success' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
+              {s === 'parked' && <Clock className="w-3.5 h-3.5 text-sky-400" />}
               {s === 'blocked' && <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />}
               {s === 'error' && <XCircle className="w-3.5 h-3.5 text-red-400" />}
               {s}
             </button>
           ))}
+        </div>
+
+        <div className="flex bg-slate-900/50 border border-slate-800/60 rounded-xl p-1.5 shrink-0 items-center px-3">
+          <span className="text-xs text-slate-400 mr-2 font-medium">Outcome:</span>
+          <select
+            aria-label="Filter by outcome"
+            value={outcomeFilter}
+            onChange={(e) => { setOutcomeFilter(e.target.value); setPage(1); }}
+            className="bg-transparent text-sm text-slate-200 border-none outline-none focus:ring-0 cursor-pointer"
+          >
+            <option value="ALL" className="bg-slate-950 text-slate-200">All Outcomes</option>
+            {(["SUCCESS", "POLICY_VIOLATION", "SECURITY_BLOCK", "APPROVAL_REQUIRED", "APPROVAL_DENIED", "APPROVAL_EXPIRED", "CANCELLED", "KILLED", "FAILED"] as ExecutionOutcome[]).map((oc) => (
+              <option key={oc} value={oc} className="bg-slate-950 text-slate-200">
+                {getOutcomeMeta(oc).label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -258,17 +330,28 @@ export default function RequestsPage() {
                 requests.map(req => (
                   <tr key={req.id} className="group hover:bg-slate-800/30 transition-colors">
                     <td className="px-6 py-5">
-                      <span className={cn(
-                        "px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 w-fit",
-                        req.status === 'success' ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" :
-                        req.status === 'blocked' ? "bg-amber-500/10 text-amber-400 border border-amber-500/20" :
-                        "bg-red-500/10 text-red-400 border border-red-500/20"
-                      )}>
-                        {req.status === 'success' && <CheckCircle2 className="w-3.5 h-3.5" />}
-                        {req.status === 'blocked' && <ShieldAlert className="w-3.5 h-3.5" />}
-                        {req.status === 'error' && <XCircle className="w-3.5 h-3.5" />}
-                        <span className="capitalize">{req.status}</span>
-                      </span>
+                      {(() => {
+                        const meta = getOutcomeMeta(req.outcome || "PENDING");
+                        return (
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className={cn(
+                              "px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 w-fit",
+                              meta.badgeClass
+                            )}>
+                              {meta.tone === "success" && <CheckCircle2 className="w-3.5 h-3.5" />}
+                              {meta.tone === "warning" && <ShieldAlert className="w-3.5 h-3.5" />}
+                              {meta.tone === "danger" && <XCircle className="w-3.5 h-3.5" />}
+                              {meta.tone === "info" && <Clock className="w-3.5 h-3.5" />}
+                              <span>{meta.label}</span>
+                            </span>
+                            {req.rawStatus === "PARKED" && (
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                Parked · Ticket Ready
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </td>
                     <td className="px-6 py-5 text-slate-400 text-xs">
                       <div className="flex flex-col">
@@ -286,7 +369,7 @@ export default function RequestsPage() {
                     </td>
                     <td className="px-6 py-5">
                       <span className="text-xs px-2 py-1 bg-slate-800 text-slate-300 rounded-md border border-slate-700">
-                        {req.model}
+                        {req.displayModel || req.model}
                       </span>
                     </td>
                     <td className="px-6 py-5 text-xs text-slate-400">
@@ -302,9 +385,17 @@ export default function RequestsPage() {
                       </div>
                     </td>
                     <td className="px-6 py-5 text-right">
-                      <Link href={`/dashboard/requests/${req.id}`}>
-                        <Button variant="ghost" size="sm" className="text-sky-400 hover:text-sky-300 hover:bg-sky-400/10">
-                          Inspect <ArrowRight className="w-4 h-4 ml-2" />
+                      <Link href={`/dashboard/requests/${req.id}?project_id=${encodeURIComponent(req.projectId)}`}>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className={
+                            req.rawStatus === "PARKED"
+                              ? "text-amber-300 hover:text-amber-200 hover:bg-amber-500/15"
+                              : "text-sky-400 hover:text-sky-300 hover:bg-sky-400/10"
+                          }
+                        >
+                          {req.rawStatus === "PARKED" ? "Review Ticket" : "Inspect"} <ArrowRight className="w-4 h-4 ml-2" />
                         </Button>
                       </Link>
                     </td>

@@ -9,3 +9,6 @@ websockets>=12.0
 email-validator>=2.0.0
 slowapi
 certifi
+httpx
+cryptography>=42.0
+redis>=5.0.0

@@ -15,6 +15,29 @@ class Validator(Protocol):
         ...
 
 
+def _has_verified_override_grant(context: ExecutionContext, tool_name: str, arguments: dict) -> bool:
+    """Return True when context carries a verified POLICY_OVERRIDE or SECURITY_OVERRIDE grant for this exact call."""
+    grant = (context.metadata or {}).get("active_approval_grant")
+    if grant is None or not hasattr(grant, "verify_against"):
+        return False
+    kind = str(getattr(grant, "approval_kind", "") or "").upper()
+    if kind not in ("POLICY_OVERRIDE", "SECURITY_OVERRIDE"):
+        return False
+    if kind == "SECURITY_OVERRIDE" and not bool(getattr(grant, "override_acknowledged", False)):
+        return False
+    try:
+        grant.verify_against(
+            tool_name,
+            arguments if isinstance(arguments, dict) else {},
+            execution_id=grant.execution_id,
+            tool_call_id=grant.tool_call_id,
+            expected_nonce=grant.client_nonce,
+        )
+        return True
+    except Exception:
+        return False
+
+
 class ToolScopeValidator:
     """
     Layer 2 Tool Scope Validator: Enforces caller-level tool restrictions.
@@ -33,6 +56,13 @@ class ToolScopeValidator:
             if action.tool_name not in restricted_tools:
                 raise PolicyViolationError(
                     f"Caller scope restriction: Tool '{action.tool_name}' is not allowed for this execution context."
+                )
+
+        caller_allowed = merged_meta.get("caller_allowed_tools")
+        if caller_allowed is not None:
+            if action.tool_name not in caller_allowed:
+                raise PolicyViolationError(
+                    f"Caller scope restriction: Tool '{action.tool_name}' is outside allowed_tools={list(caller_allowed)}."
                 )
 
         logger.debug(f"Layer 2: Tool Scope Validator passed for {action.tool_name}")
@@ -61,6 +91,9 @@ class ToolAuthorizationValidator:
                 tool_call_id=grant.tool_call_id,
                 expected_nonce=grant.client_nonce,
             )
+            grant_kind = str(getattr(grant, "approval_kind", "") or "").upper()
+            if grant_kind in ("POLICY_OVERRIDE", "SECURITY_OVERRIDE"):
+                return
             allowed = context.layer1.allowed_tools
             if allowed and action.tool_name not in allowed:
                 raise PolicyViolationError(
@@ -145,6 +178,8 @@ class ToolArgumentValidator:
     async def validate(self, action: ProposedAction, context: ExecutionContext) -> None:
         logger.debug(f"Layer 2: Tool Argument Validator checking arguments for {action.tool_name}")
         args = action.arguments or {}
+        if _has_verified_override_grant(context, action.tool_name, args):
+            return
 
         # 1. Database table identifier validation
         for table_key in ("table", "table_name", "schema", "target_table"):

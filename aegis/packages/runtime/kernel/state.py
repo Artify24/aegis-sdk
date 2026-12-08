@@ -21,3 +21,5 @@ class State(BaseModel):
     execution_id: str = ""
     policy_rules: list[str] = Field(default_factory=list)
     monitoring_alerts: list[dict[str, Any]] = Field(default_factory=list)
+    planner_tool_schema_retries: int = 0
+    parked_batch_id: str | None = None

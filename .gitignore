@@ -65,8 +65,11 @@ creds*
 *creds*
 .env*
 *.env
+!.env.example
+!*/.env.example
 *.pem
 *.key
+backend/approval_public_keys.json
 Aegis_Architecture_Specification.pdf
 generate_architecture_pdf.py
 redteam_results.json

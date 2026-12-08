@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import copy
 from datetime import datetime, timezone
 import os
@@ -11,6 +12,8 @@ import sys
 from pathlib import Path
 from typing import Any, Optional
 
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 import pytest
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
@@ -19,9 +22,27 @@ BACKEND_ROOT = Path(__file__).resolve().parents[1]
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
+_TEST_PRIV_KEY = Ed25519PrivateKey.generate()
+TEST_APPROVAL_KEY_ID = "test-ed25519-k1"
+TEST_APPROVAL_PRIVATE_KEY_B64U = base64.urlsafe_b64encode(
+    _TEST_PRIV_KEY.private_bytes(
+        encoding=serialization.Encoding.Raw,
+        format=serialization.PrivateFormat.Raw,
+        encryption_algorithm=serialization.NoEncryption(),
+    )
+).decode("ascii").rstrip("=")
+TEST_APPROVAL_PUBLIC_KEY_B64U = base64.urlsafe_b64encode(
+    _TEST_PRIV_KEY.public_key().public_bytes(
+        encoding=serialization.Encoding.Raw,
+        format=serialization.PublicFormat.Raw,
+    )
+).decode("ascii").rstrip("=")
+
 os.environ.setdefault("JWT_SECRET", "test-jwt-secret-key-for-backend-tests-only")
 os.environ.setdefault("MONGODB_URL", "mongodb://localhost:27017")
 os.environ.setdefault("DATABASE_NAME", "aegis_cloud_test")
+os.environ.setdefault("APPROVAL_RECEIPT_KEY_ID", TEST_APPROVAL_KEY_ID)
+os.environ.setdefault("APPROVAL_RECEIPT_PRIVATE_KEY", TEST_APPROVAL_PRIVATE_KEY_B64U)
 
 
 def _norm_dt(val: Any) -> Any:
@@ -196,6 +217,24 @@ class FakeCollection:
                     return _FakeUpdateResult(1, 1)
             return _FakeUpdateResult(0, 0)
 
+    async def update_many(self, query: dict[str, Any], update: dict[str, Any]) -> _FakeUpdateResult:
+        async with self._lock:
+            matched = 0
+            for d in self._docs:
+                if _matches(d, query):
+                    matched += 1
+                    for k, v in update.get("$set", {}).items():
+                        d[k] = copy.deepcopy(v)
+            return _FakeUpdateResult(matched, matched)
+
+    async def delete_one(self, query: dict[str, Any]):
+        async with self._lock:
+            for idx, d in enumerate(self._docs):
+                if _matches(d, query):
+                    self._docs.pop(idx)
+                    return type("_DelRes", (), {"deleted_count": 1})()
+            return type("_DelRes", (), {"deleted_count": 0})()
+
     async def find_one_and_update(
         self,
         query: dict[str, Any],
@@ -222,17 +261,30 @@ class FakeDatabase:
         self.execution_reports = FakeCollection("execution_reports")
         self.audit_log = FakeCollection("audit_log")
         self.policies = FakeCollection("policies")
+        self.logs = FakeCollection("logs")
+        self.policies = FakeCollection("policies")
         self.approvals = FakeCollection("approvals")
+        self.email_tokens = FakeCollection("email_tokens")
+        self.sso_configs = FakeCollection("sso_configs")
 
 
 @pytest.fixture()
 def fake_db(monkeypatch):
     from app import database, main
+    from app.config import settings
     from app.routers import websocket as ws_router
+    from app.services.redis_service import reset_in_memory_auth_state
 
+    reset_in_memory_auth_state()
     db = FakeDatabase()
     ws_router.workspace_manager.active_connections.clear()
     ws_router.manager.active_connections.clear()
+
+    # Keep unit tests isolated from production cookie/env flags in backend/.env.
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    monkeypatch.setattr(settings, "ENVIRONMENT", "development")
+    monkeypatch.setattr(settings, "COOKIE_SECURE", False)
+    monkeypatch.setattr(settings, "COOKIE_SAMESITE", "lax")
 
     database.db_helper.db = db
     monkeypatch.setattr(database, "get_database", lambda: db)
@@ -240,5 +292,6 @@ def fake_db(monkeypatch):
     monkeypatch.setattr(main, "close_mongo_connection", lambda: None)
     monkeypatch.setattr(main, "get_database", lambda: db)
     yield db
+    reset_in_memory_auth_state()
     ws_router.workspace_manager.active_connections.clear()
     ws_router.manager.active_connections.clear()

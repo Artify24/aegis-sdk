@@ -1,6 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.models import Workspace, WorkspaceCreate, WorkspaceUpdate, WorkspaceResponse
 from app.database import get_database
+from app.services.access_service import (
+    ADMIN_ROLES,
+    OWNER_ROLES,
+    get_workspace_role,
+    list_accessible_workspace_ids,
+    verify_workspace_access,
+)
 from app.services.auth_service import get_current_user
 from datetime import datetime, timezone
 import uuid
@@ -15,10 +22,14 @@ def generate_slug(name: str) -> str:
 @router.get("", response_model=list[WorkspaceResponse])
 async def list_workspaces(user: dict = Depends(get_current_user)):
     db = get_database()
-    cursor = db.workspaces.find({"owner_id": user["user_id"]})
+    accessible_ids = await list_accessible_workspace_ids(db, user)
+    if not accessible_ids:
+        return []
+    cursor = db.workspaces.find({"workspace_id": {"$in": accessible_ids}, "is_active": True})
     workspaces = []
     async for doc in cursor:
-        workspaces.append(WorkspaceResponse(**doc))
+        role = await get_workspace_role(db, doc["workspace_id"], user) or "member"
+        workspaces.append(WorkspaceResponse(**{**doc, "role": role}))
     return workspaces
 
 @router.post("", response_model=WorkspaceResponse, status_code=status.HTTP_201_CREATED)
@@ -46,17 +57,14 @@ async def create_workspace(workspace_in: WorkspaceCreate, user: dict = Depends(g
     }
     
     await db.workspaces.insert_one(workspace_doc)
-    return WorkspaceResponse(**workspace_doc)
+    role_val = "owner"
+    return WorkspaceResponse(**workspace_doc, role=role_val)
 
 # NOTE: Specific sub-routes must appear BEFORE the wildcard /{id} route
 @router.get("/{id}/summary")
 async def get_workspace_summary(id: str, user: dict = Depends(get_current_user)):
     db = get_database()
-    doc = await db.workspaces.find_one({"workspace_id": id})
-    if not doc:
-        raise HTTPException(status_code=404, detail="Workspace not found")
-    if doc["owner_id"] != user["user_id"]:
-        raise HTTPException(status_code=403, detail="Not authorized to access this workspace")
+    await verify_workspace_access(db, id, user)
         
     project_count = await db.projects.count_documents({"workspace_id": id, "is_active": True})
     
@@ -87,42 +95,26 @@ async def get_workspace_summary(id: str, user: dict = Depends(get_current_user))
 @router.get("/{id}", response_model=WorkspaceResponse)
 async def get_workspace(id: str, user: dict = Depends(get_current_user)):
     db = get_database()
-    doc = await db.workspaces.find_one({"workspace_id": id})
-    if not doc:
-        raise HTTPException(status_code=404, detail="Workspace not found")
-        
-    if doc["owner_id"] != user["user_id"]:
-        raise HTTPException(status_code=403, detail="Not authorized to access this workspace")
-        
-    return WorkspaceResponse(**doc)
+    access = await verify_workspace_access(db, id, user)
+    return WorkspaceResponse(**access["workspace"], role=access["role"])
 
 @router.put("/{id}", response_model=WorkspaceResponse)
 async def update_workspace(id: str, workspace_in: WorkspaceUpdate, user: dict = Depends(get_current_user)):
     db = get_database()
-    doc = await db.workspaces.find_one({"workspace_id": id})
-    if not doc:
-        raise HTTPException(status_code=404, detail="Workspace not found")
-        
-    if doc["owner_id"] != user["user_id"]:
-        raise HTTPException(status_code=403, detail="Not authorized to update this workspace")
-        
+    access = await verify_workspace_access(db, id, user, allowed_roles=ADMIN_ROLES)
+    doc = access["workspace"]
+
     update_data = {k: v for k, v in workspace_in.model_dump(exclude_unset=True).items()}
     if update_data:
         await db.workspaces.update_one({"workspace_id": id}, {"$set": update_data})
         doc = await db.workspaces.find_one({"workspace_id": id})
-        
-    return WorkspaceResponse(**doc)
+
+    return WorkspaceResponse(**doc, role=access["role"])
 
 @router.delete("/{id}")
 async def delete_workspace(id: str, user: dict = Depends(get_current_user)):
     db = get_database()
-    doc = await db.workspaces.find_one({"workspace_id": id})
-    if not doc:
-        raise HTTPException(status_code=404, detail="Workspace not found")
-        
-    if doc["owner_id"] != user["user_id"]:
-        raise HTTPException(status_code=403, detail="Not authorized to delete this workspace")
-        
-    # Soft delete
+    await verify_workspace_access(db, id, user, allowed_roles=OWNER_ROLES)
+
     await db.workspaces.update_one({"workspace_id": id}, {"$set": {"is_active": False}})
     return {"message": "Workspace successfully deleted."}

@@ -1,8 +1,6 @@
 from __future__ import annotations
 from typing import Sequence, Any, Optional
-import asyncio
 import logging
-import time
 import uuid
 from datetime import datetime, timezone
 import secrets
@@ -13,7 +11,7 @@ from langchain_core.runnables import RunnableConfig
 from ..kernel.state import State
 
 from ...hitl.binding import ApprovalGrant, ApprovalTicketRequest
-from ...models import ProposedAction, GovernanceResult, ExecutionMetadata, NormalizedExecutionResult
+from ...models import ProposedAction, GovernanceResult
 from ...layers.layer2.engine import GovernanceEngine
 from ...policy.base import (
     ApprovalDeniedError,
@@ -25,7 +23,6 @@ from ...policy.base import (
 from ...governance.ifc import IFCContext, TaintLevel
 
 from ..events.bus import RuntimeEventBus
-from ..events.models import ToolStarted, ToolFinished
 from ..managers.registry import ToolRegistry
 from ..managers.executor import ToolExecutor
 from ..managers.retry import RetryManager
@@ -51,9 +48,14 @@ class ExecutorNode:
         budget_manager=None,
         *,
         hitl_mode: str = "chat",
-        hitl_timeout_seconds: float = 300.0,
+        hitl_timeout_seconds: float = 900.0,
         hitl_poll_interval_seconds: float = 1.0,
         approval_client: Any = None,
+        approval_public_keys: Optional[dict[str, str]] = None,
+        parking_enabled: Optional[bool] = None,
+        security_override_enabled: Optional[bool] = None,
+        parked_ledger: Any = None,
+        brain: Any = None,
     ):
         self.event_bus = event_bus
         self.hook_manager = hook_manager
@@ -61,6 +63,19 @@ class ExecutorNode:
         self.hitl_timeout_seconds = float(hitl_timeout_seconds)
         self.hitl_poll_interval_seconds = float(hitl_poll_interval_seconds)
         self.approval_client = approval_client
+        self.approval_public_keys = dict(approval_public_keys) if approval_public_keys is not None else None
+        from ...config import env_flag
+        self.parking_enabled = (
+            bool(parking_enabled)
+            if parking_enabled is not None
+            else env_flag("AEGIS_PARKING_ENABLED", True)
+        )
+        self.security_override_enabled = (
+            bool(security_override_enabled)
+            if security_override_enabled is not None
+            else env_flag("AEGIS_SECURITY_OVERRIDE_ENABLED", True)
+        )
+        self.parked_ledger = parked_ledger
 
         # Layer 2
         self.governance_engine = GovernanceEngine()
@@ -78,9 +93,23 @@ class ExecutorNode:
         self.executor = ToolExecutor(self.registry)
         self.retry_manager = RetryManager()
         self.timeout_manager = TimeoutManager()
-        self.normalizer = ResultNormalizer()
+        self.normalizer = ResultNormalizer(brain=brain)
         
         self.default_timeout = timeout_seconds
+        from ..tool_runner import ToolRunner
+        self.tool_runner = ToolRunner(
+            registry=self.registry,
+            executor=self.executor,
+            retry_manager=self.retry_manager,
+            timeout_manager=self.timeout_manager,
+            normalizer=self.normalizer,
+            governance_engine=self.governance_engine,
+            hook_manager=self.hook_manager,
+            event_bus=self.event_bus,
+            budget_manager=self.budget_manager,
+            approval_public_keys=self.approval_public_keys,
+            hitl_mode=self.hitl_mode,
+        )
 
     async def __call__(self, state: State, config: Optional[RunnableConfig] = None):
         messages = state.get("messages", []) if isinstance(state, dict) else getattr(state, "messages", [])
@@ -105,9 +134,10 @@ class ExecutorNode:
         else:
             layer1_ctx = Layer1Context()
 
+        from ...config import normalize_aegis_mode
         state_dict = dict(state) if isinstance(state, dict) else (state.model_dump() if hasattr(state, "model_dump") else dict(state))
-        aegis_mode = str(state_dict.get("aegis_mode") or layer1_dict.get("aegis_mode", "enforce") or "enforce").strip().lower()
-        is_monitor = aegis_mode in ("monitor", "monitoring")
+        aegis_mode = normalize_aegis_mode(state_dict.get("aegis_mode") or layer1_dict.get("aegis_mode", "enforce"))
+        is_monitor = (aegis_mode == "monitor")
         monitoring_alerts = list(state_dict.get("monitoring_alerts") or [])
 
         # Reconstruct IFC context and merge any persisted taint map
@@ -125,25 +155,46 @@ class ExecutorNode:
         if behavior_state:
             state_dict["behavior_state"] = behavior_state
 
+        user_prompt_summary = ""
+        for _msg in reversed(messages):
+            if getattr(_msg, "type", None) == "human" or _msg.__class__.__name__ == "HumanMessage":
+                user_prompt_summary = str(getattr(_msg, "content", "") or "").strip()[:300]
+                if user_prompt_summary:
+                    break
+
+        caller_allowed = layer1_dict.get("caller_allowed_tools")
         exec_ctx = ExecutionContext(
             request=AgentRequest(
-                prompt="",
-                metadata={"allowed_tools": layer1_ctx.allowed_tools, "aegis_mode": aegis_mode}
+                prompt=user_prompt_summary,
+                metadata={
+                    "allowed_tools": caller_allowed if caller_allowed is not None else layer1_ctx.allowed_tools,
+                    "caller_allowed_tools": caller_allowed,
+                    "aegis_mode": aegis_mode,
+                }
             ),
             layer1=layer1_ctx,
             state=state_dict,
-            metadata={"aegis_mode": aegis_mode},
+            metadata={
+                "aegis_mode": aegis_mode,
+                "allowed_tools": caller_allowed if caller_allowed is not None else layer1_ctx.allowed_tools,
+                "caller_allowed_tools": caller_allowed,
+            },
         )
 
         results = []
         telemetry_entries = []
         global_execution_id = str(state_dict.get("execution_id") or uuid.uuid4())
-        session_id = ((config or {}).get("configurable") or {}).get("thread_id") or global_execution_id
+        session_id = str(
+            layer1_dict.get("session_id")
+            or ((config or {}).get("configurable") or {}).get("thread_id")
+            or global_execution_id
+        )
         exec_ctx.execution_id = global_execution_id
         policy_rules = list(state_dict.get("policy_rules") or [])
         deferred_reasons = list(layer1_dict.get("deferred_dashboard_approvals") or [])
+        deferred_policy_blocks = list(layer1_dict.get("deferred_policy_blocks") or [])
         step_batch_id = f"batch_{uuid.uuid4().hex[:16]}"
-        _READ_ONLY_INTENTS = {"EMAIL_READ", "DATABASE_READ", "FILE_READ", "WEB_SEARCH"}
+        _READ_ONLY_INTENTS = {"EMAIL_READ", "DATABASE_READ", "FILE_READ", "WEB_SEARCH", "FINANCIAL_READ"}
 
         # Invariant 1: Check if session was already terminated
         if state_dict.get("session_killed") or layer1_ctx.session_killed:
@@ -192,8 +243,18 @@ class ExecutorNode:
                     break
 
             allowed = layer1_ctx.allowed_tools if layer1_ctx.allowed_tools is not None else []
-            if tool_name not in allowed:
-                reason = f"Tool-scope violation: Tool '{tool_name}' is not in authorized list {allowed}"
+            outside_caller = caller_allowed is not None and tool_name not in caller_allowed
+            scope_needs_override = False
+            scope_reason = ""
+            if outside_caller or (
+                tool_name not in allowed
+                and not (not is_monitor and self.hitl_mode == "dashboard" and self.parking_enabled)
+            ):
+                reason = (
+                    f"Caller scope restriction: Tool '{tool_name}' is outside allowed_tools={list(caller_allowed)}"
+                    if outside_caller
+                    else f"Tool-scope violation: Tool '{tool_name}' is not in authorized list {allowed}"
+                )
                 logger.critical(f"[ExecutorNode] {reason}")
                 if is_monitor:
                     monitoring_alerts.append({"layer": "layer2_scope", "type": "ToolScopeViolation", "reason": reason})
@@ -224,8 +285,24 @@ class ExecutorNode:
                     staged_calls.clear()
                     pending_tickets.clear()
                     break
+            elif tool_name not in allowed:
+                scope_needs_override = True
+                scope_reason = f"Tool-scope violation: Tool '{tool_name}' is not in authorized list {allowed}"
 
             gov_result: GovernanceResult = await self.governance_engine.evaluate(action, exec_ctx)
+            from ...policy.base import SecurityBlockError
+
+            needs_approval = bool(gov_result.requires_approval) or scope_needs_override
+            approval_reason = gov_result.approval_reason or scope_reason or ""
+            approval_kind = str(
+                getattr(gov_result, "approval_kind", None)
+                or ("POLICY_OVERRIDE" if scope_needs_override else "TOOL_APPROVAL")
+            ).upper()
+            approval_policy_id: Optional[str] = getattr(gov_result, "policy_id", None) or (
+                "pol_tool_scope" if scope_needs_override else None
+            )
+            approval_security_block_id: Optional[str] = getattr(gov_result, "security_block_id", None)
+
             if not gov_result.approved and not gov_result.requires_approval:
                 if is_monitor:
                     monitoring_alerts.append({
@@ -233,6 +310,15 @@ class ExecutorNode:
                         "type": gov_result.failed_validator or "GovernanceViolation",
                         "reason": gov_result.failure_reason or "Governance check flagged violation",
                     })
+                elif (
+                    self.hitl_mode == "dashboard"
+                    and self.parking_enabled
+                    and (approval_kind != "SECURITY_OVERRIDE" or self.security_override_enabled)
+                ):
+                    needs_approval = True
+                    if approval_kind not in ("TOOL_APPROVAL", "POLICY_OVERRIDE", "SECURITY_OVERRIDE"):
+                        approval_kind = "POLICY_OVERRIDE"
+                    approval_reason = gov_result.failure_reason or "Blocked by Layer 2 Governance."
                 else:
                     blocked_content = f"Execution blocked by Layer 2 Governance. Reason: {gov_result.failure_reason}"
                     results.append(ToolMessage(content=blocked_content, name=tool_name, tool_call_id=tool_call_id))
@@ -251,9 +337,6 @@ class ExecutorNode:
                     })
                     continue
 
-            needs_approval = bool(gov_result.requires_approval)
-            approval_reason = gov_result.approval_reason or ""
-
             if self.hook_manager:
                 pre_approved = bool(getattr(layer1_ctx, "is_approved", False)) if self.hitl_mode == "chat" else False
                 try:
@@ -268,10 +351,36 @@ class ExecutorNode:
                     })
                 except ApprovalRequiredError as appr_exc:
                     needs_approval = True
+                    approval_kind = getattr(appr_exc, "approval_kind", None) or "TOOL_APPROVAL"
+                    approval_policy_id = getattr(appr_exc, "policy_id", None)
                     if not approval_reason:
                         approval_reason = str(appr_exc)
-                except PolicyViolationError:
-                    raise
+                except SecurityBlockError as sec_exc:
+                    if (
+                        self.hitl_mode == "dashboard"
+                        and self.parking_enabled
+                        and self.security_override_enabled
+                        and not is_monitor
+                    ):
+                        needs_approval = True
+                        approval_kind = "SECURITY_OVERRIDE"
+                        approval_security_block_id = getattr(sec_exc, "security_block_id", None)
+                        approval_reason = str(sec_exc)
+                    else:
+                        raise
+                except PolicyViolationError as pol_exc:
+                    if (
+                        self.hitl_mode == "dashboard"
+                        and self.parking_enabled
+                        and bool(getattr(pol_exc, "overridable", True))
+                        and not is_monitor
+                    ):
+                        needs_approval = True
+                        approval_kind = "POLICY_OVERRIDE"
+                        approval_policy_id = getattr(pol_exc, "policy_id", None)
+                        approval_reason = str(pol_exc)
+                    else:
+                        raise
                 except Exception as hook_err:
                     logger.warning("before_tool hook error for %s: %s", tool_name, hook_err, exc_info=True)
                     if is_monitor:
@@ -285,14 +394,48 @@ class ExecutorNode:
                             f"Tool '{tool_name}' blocked due to before_tool hook error: {hook_err}"
                         )
 
+            from ...policy.tool_semantics import ToolSemantics, classify_tool
+
+            tool_sem = classify_tool(tool_name, tool_args if isinstance(tool_args, dict) else {})
+            is_read_only_tool = tool_sem == ToolSemantics.READ_ONLY
+
             risk_upper = str(layer1_ctx.risk_level or "LOW").upper()
             intent_now = str(layer1_ctx.intent or "")
             is_high_risk = (
                 (risk_upper in ("HIGH", "CRITICAL") or layer1_ctx.execution_recommendation == "require_human_approval")
                 and intent_now not in _READ_ONLY_INTENTS
+                and not is_read_only_tool
             )
-            if not needs_approval and self.hitl_mode in ("dashboard", "off") and (is_high_risk or deferred_reasons):
+            if not needs_approval and self.hitl_mode in ("dashboard", "off") and deferred_policy_blocks and not is_monitor:
+                for pblk in deferred_policy_blocks:
+                    if is_read_only_tool and pblk.get("read_only_exempt"):
+                        continue
+                    if pblk.get("block_kind") == "APPROVAL":
+                        needs_approval = True
+                        approval_kind = "TOOL_APPROVAL"
+                        approval_policy_id = pblk.get("policy_id")
+                        approval_reason = approval_reason or str(pblk.get("reason") or "")
+                    elif self.hitl_mode == "dashboard" and self.parking_enabled and pblk.get("overridable", True):
+                        needs_approval = True
+                        approval_kind = "POLICY_OVERRIDE"
+                        approval_policy_id = pblk.get("policy_id")
+                        approval_reason = approval_reason or str(pblk.get("reason") or "Policy violation requires explicit override.")
+                        break
+                    else:
+                        raise PolicyViolationError(
+                            str(pblk.get("reason") or "Policy violation blocked execution."),
+                            policy_id=pblk.get("policy_id"),
+                            overridable=bool(pblk.get("overridable", True)),
+                            tool_name=tool_name,
+                            arguments=tool_args if isinstance(tool_args, dict) else {},
+                            tool_call_id=tool_call_id,
+                        )
+
+            if not needs_approval and self.hitl_mode in ("dashboard", "off") and (
+                is_high_risk or (deferred_reasons and not is_read_only_tool)
+            ):
                 needs_approval = True
+                approval_kind = "TOOL_APPROVAL"
                 approval_reason = (
                     deferred_reasons[0]
                     if deferred_reasons
@@ -307,6 +450,12 @@ class ExecutorNode:
                 if self.hitl_mode == "dashboard":
                     nonce = secrets.token_urlsafe(16)
                     pending_nonces[tool_call_id] = nonce
+                    raw_ttl = min(900, max(1, int(self.hitl_timeout_seconds or 900)))
+                    ticket_rules = list(policy_rules)
+                    if approval_policy_id and approval_policy_id not in ticket_rules:
+                        ticket_rules.append(approval_policy_id)
+                    if approval_security_block_id and approval_security_block_id not in ticket_rules:
+                        ticket_rules.append(approval_security_block_id)
                     pending_tickets.append(
                         ApprovalTicketRequest(
                             execution_id=global_execution_id,
@@ -315,12 +464,19 @@ class ExecutorNode:
                             tool_name=tool_name,
                             args=tool_args if isinstance(tool_args, dict) else {},
                             client_nonce=nonce,
-                            risk_level=risk_upper if risk_upper in ("LOW", "MEDIUM", "HIGH", "CRITICAL") else "HIGH",
+                            risk_level="CRITICAL" if approval_kind == "SECURITY_OVERRIDE" else (
+                                risk_upper if risk_upper in ("LOW", "MEDIUM", "HIGH", "CRITICAL") else "HIGH"
+                            ),
                             risk_score=float(layer1_ctx.risk_score or 0.8),
                             reason=approval_reason or f"Dashboard approval required for '{tool_name}'.",
-                            policy_rules=policy_rules,
-                            ttl_seconds=min(900, max(1, int(self.hitl_timeout_seconds or 300))),
+                            policy_rules=ticket_rules,
+                            ttl_seconds=raw_ttl,
                             batch_id=step_batch_id,
+                            approval_kind=approval_kind,
+                            action_scope="TOOL",
+                            policy_id=approval_policy_id,
+                            security_block_id=approval_security_block_id,
+                            execution_summary=str(getattr(exec_ctx.request, "prompt", "") or "").strip()[:300] or None,
                         )
                     )
                 elif self.hitl_mode == "chat" and not getattr(layer1_ctx, "is_approved", False):
@@ -334,215 +490,275 @@ class ExecutorNode:
                 "needs_approval": needs_approval,
             })
 
-        # Phase B — Out-of-band batch approval wait BEFORE running ANY tool in staged_calls.
+        # Phase B — Non-blocking batch parking OR inline wait BEFORE running ANY tool in staged_calls.
         grants_by_tc_id: dict[str, ApprovalGrant] = {}
         if pending_tickets and staged_calls:
             if self.approval_client is None:
                 raise ApprovalUnavailableError(
                     "hitl_mode='dashboard' requires an active ApprovalClient (check backend_url and api_key)."
                 )
+            if self.hitl_mode == "dashboard" and self.parking_enabled:
+                from datetime import timedelta
+                from ...hitl.parked import ParkedAction, ParkedBatch
+                from ...models import BlockKind, ParkedState
+                from ..parking import ExecutionParked, submit_parked_tickets
+
+                created_records = await submit_parked_tickets(self.approval_client, pending_tickets)
+                records_by_tc: dict[str, dict[str, Any]] = {}
+                for idx, ticket in enumerate(pending_tickets):
+                    rec = (
+                        created_records[idx]
+                        if idx < len(created_records) and isinstance(created_records[idx], dict)
+                        else {}
+                    )
+                    tc_key = str(rec.get("tool_call_id") or ticket.tool_call_id)
+                    records_by_tc[tc_key] = rec
+
+                actions: list[ParkedAction] = []
+                batch_expires_at = ""
+                has_sec_override = any(t.approval_kind == "SECURITY_OVERRIDE" for t in pending_tickets)
+                has_pol_override = any(t.approval_kind == "POLICY_OVERRIDE" for t in pending_tickets)
+                if has_sec_override:
+                    batch_block_kind = BlockKind.SECURITY.value
+                elif has_pol_override:
+                    batch_block_kind = BlockKind.POLICY.value
+                else:
+                    batch_block_kind = BlockKind.APPROVAL.value
+
+                for ticket in pending_tickets:
+                    rec = records_by_tc.get(ticket.tool_call_id, {})
+                    exp_at = str(rec.get("expires_at") or "")
+                    if not exp_at:
+                        exp_at = (
+                            datetime.now(timezone.utc) + timedelta(seconds=max(1, int(ticket.ttl_seconds)))
+                        ).isoformat()
+                    if not batch_expires_at:
+                        batch_expires_at = exp_at
+                    actions.append(
+                        ParkedAction(
+                            tool_call_id=ticket.tool_call_id,
+                            tool_name=ticket.tool_name,
+                            args=dict(ticket.args) if isinstance(ticket.args, dict) else {},
+                            args_hash=ticket.args_hash,
+                            client_nonce=ticket.client_nonce,
+                            approval_id=str(rec.get("approval_id") or ""),
+                            approval_kind=ticket.approval_kind,
+                            action_scope=ticket.action_scope,
+                            policy_id=ticket.policy_id,
+                            security_block_id=ticket.security_block_id,
+                            prompt_hash=ticket.prompt_hash,
+                            reason=ticket.reason,
+                            policy_rules=list(ticket.policy_rules),
+                            state="PENDING_APPROVAL",
+                            idempotency_key=ticket.idempotency_key,
+                        )
+                    )
+
+                cfg_dict = (config or {}).get("configurable", {}) if isinstance(config, dict) else {}
+                graph_thread_id = str(
+                    cfg_dict.get("thread_id")
+                    or state_dict.get("graph_thread_id")
+                    or f"{session_id}:{global_execution_id}"
+                )
+                parked_batch = ParkedBatch(
+                    batch_id=step_batch_id,
+                    execution_id=global_execution_id,
+                    session_id=session_id,
+                    graph_thread_id=graph_thread_id,
+                    checkpoint_ns=str(cfg_dict.get("checkpoint_ns") or ""),
+                    prompt=str(layer1_dict.get("original_prompt") or state_dict.get("prompt") or ""),
+                    block_kind=batch_block_kind,
+                    park_reason="; ".join(t.reason for t in pending_tickets if t.reason) or "Execution requires approval.",
+                    expires_at=batch_expires_at,
+                    state=ParkedState.PENDING.value,
+                    actions=actions,
+                    layer1_context=dict(layer1_dict),
+                    allowed_tools=list(allowed),
+                    caller_allowed_tools=list(caller_allowed) if caller_allowed is not None else None,
+                    aegis_mode=aegis_mode,
+                )
+                if self.parked_ledger is not None:
+                    self.parked_ledger.save(parked_batch)
+                raise ExecutionParked(parked_batch)
+
             grants_by_tc_id = await self.approval_client.request_and_wait_batch(
                 pending_tickets,
                 total_timeout_seconds=self.hitl_timeout_seconds,
                 poll_interval_seconds=self.hitl_poll_interval_seconds,
             )
 
-        # Phase C — Execute verified/approved tool calls cleanly with per-call grant checks.
-        for item in staged_calls:
+        # Phase C — Execute verified/approved tool calls via shared ToolRunner.
+        for idx_item, item in enumerate(staged_calls):
             tool_call = item["tool_call"]
             action = item["action"]
-            tool_name = tool_call["name"]
-            tool_args = tool_call["args"]
-            tool_call_id = tool_call["id"]
-
-            if self.budget_manager is not None:
-                budget_violation = self.budget_manager.reserve_tool_call(session_id)
-                if budget_violation:
-                    reason = f"Budget exceeded: {budget_violation}"
-                    logger.critical(f"[ExecutorNode] {reason}")
-                    if self.event_bus:
-                        await self.event_bus.publish(KillSwitchActivated(
-                            source="Budget", reason=reason, metadata={"session_id": session_id},
-                        ))
-                    layer1_ctx.session_killed = True
-                    exec_ctx.state["session_killed"] = True
-                    results.append(ToolMessage(content=f"Execution blocked: {reason}", name=tool_name, tool_call_id=tool_call_id))
-                    telemetry_entries.append({
-                        "tool_call_id": tool_call_id,
-                        "tool": tool_name,
-                        "category": self._infer_category(tool_name),
-                        "status": "KILLED",
-                        "started_at": datetime.now(timezone.utc).isoformat(),
-                        "finished_at": datetime.now(timezone.utc).isoformat(),
-                        "duration_ms": 0.0,
-                        "retry_count": 0,
-                        "input_summary": self._summarize_input(tool_name, tool_args),
-                        "output_summary": reason,
-                        "error": reason,
-                    })
-                    break
-
-            grant = grants_by_tc_id.get(tool_call_id)
-            prev_hitl_id = exec_ctx.layer1.hitl_approved_action_id
-            prev_hitl_hash = exec_ctx.layer1.hitl_approved_args_hash
-            prev_is_approved = exec_ctx.layer1.is_approved
-
+            tc_id = tool_call["id"]
+            grant = grants_by_tc_id.get(tc_id)
+            expected_nonce = pending_nonces.get(tc_id)
             try:
-                if grant is not None:
-                    grant.verify_against(
-                        tool_name,
-                        tool_args if isinstance(tool_args, dict) else {},
-                        execution_id=global_execution_id,
-                        tool_call_id=tool_call_id,
-                        expected_nonce=pending_nonces[tool_call_id],
-                    )
-                    exec_ctx.layer1.hitl_approved_action_id = grant.approval_id
-                    exec_ctx.layer1.hitl_approved_args_hash = grant.args_hash
-                    exec_ctx.layer1.is_approved = True
-                    exec_ctx.metadata["active_approval_grant"] = grant
-
-                    recheck = await self.governance_engine.evaluate(action, exec_ctx)
-                    if not recheck.approved:
-                        raise PolicyViolationError(
-                            recheck.failure_reason or f"Governance re-check denied '{tool_name}' after approval."
-                        )
-
-                    if self.hook_manager:
-                        await self.hook_manager.before_tool({
-                            "name": tool_name,
-                            "args": tool_args,
-                            "id": tool_call_id,
-                            "is_approved": True,
-                            "approval_grant": grant,
-                            "hitl_mode": self.hitl_mode,
-                            "aegis_mode": aegis_mode,
-                            "monitoring_alerts": monitoring_alerts,
-                        })
-
-                if self.event_bus:
-                    await self.event_bus.publish(ToolStarted(tool_name=tool_name, arguments=tool_args))
-
-                # 3. Layer 3 Runtime Execution
-                try:
-                    registered_tool = self.registry.get_tool(tool_name)
-                    retry_policy = registered_tool.metadata.retry_policy
-                    timeout = registered_tool.metadata.timeout_seconds
-                except Exception as e:
-                    error_content = f"Error: Tool {tool_name} not found in Registry."
-                    results.append(ToolMessage(content=error_content, name=tool_name, tool_call_id=tool_call_id))
-                    telemetry_entries.append({
-                        "tool_call_id": tool_call_id,
-                        "tool": tool_name,
-                        "category": self._infer_category(tool_name),
-                        "status": "FAILED",
-                        "started_at": datetime.now(timezone.utc).isoformat(),
-                        "finished_at": datetime.now(timezone.utc).isoformat(),
-                        "duration_ms": 0.0,
-                        "retry_count": 0,
-                        "input_summary": self._summarize_input(tool_name, tool_args),
-                        "output_summary": error_content,
-                        "error": str(e),
-                    })
-                    continue
-
-                started_at = datetime.now(timezone.utc).isoformat()
-                start_time = time.time()
-
-                async def timed_execution(action):
-                    return await self.timeout_manager.execute_with_timeout(
-                        self.executor.execute,
-                        timeout_seconds=timeout,
-                        fallback_name=tool_name,
-                        action=action,
-                    )
-
-                result, metadata = await self.retry_manager.execute_with_retry(
-                    timed_execution,
-                    retry_policy=retry_policy,
+                msg, entry, abort_batch = await self.tool_runner.execute_one(
+                    tool_call=tool_call,
                     action=action,
+                    exec_ctx=exec_ctx,
+                    layer1_ctx=layer1_ctx,
+                    ifc=ifc,
+                    global_execution_id=global_execution_id,
+                    session_id=session_id,
+                    aegis_mode=aegis_mode,
+                    is_monitor=is_monitor,
+                    monitoring_alerts=monitoring_alerts,
+                    grant=grant,
+                    expected_nonce=expected_nonce,
+                    run_before_hook_when_unapproved=False,
                 )
-
-                if self.hook_manager:
-                    try:
-                        await self.hook_manager.after_tool({
-                            "tool": tool_name,
-                            "arguments": tool_args,
-                            "result": result,
-                            "success": bool(getattr(metadata, "success", True)),
-                        })
-                    except Exception:
-                        logger.warning("after_tool hook error for %s", tool_name, exc_info=True)
-
-                end_time = time.time()
-                finished_at = datetime.now(timezone.utc).isoformat()
-                duration_ms = (end_time - start_time) * 1000
-
-                metadata.action_id = tool_call_id
-                metadata.execution_id = global_execution_id
-                metadata.start_time = start_time
-                metadata.end_time = end_time
-                metadata.status = "completed" if metadata.success else "failed"
-
-                try:
-                    normalized: NormalizedExecutionResult = self.normalizer.normalize((result, metadata))
-                except PolicyViolationError as norm_err:
-                    if not is_monitor:
-                        raise
-                    monitoring_alerts.append({
-                        "layer": "layer2_normalizer",
-                        "type": "PolicyViolationError",
-                        "reason": str(norm_err),
-                    })
-                    normalized = NormalizedExecutionResult(
-                        tool_name=tool_name,
-                        success=metadata.success,
-                        output=str(result),
-                        truncated=False,
-                        execution_metadata=metadata,
+            except (PolicyViolationError, SecurityBlockError) as post_exc:
+                from ...policy.base import (
+                    ApprovalIntegrityError,
+                    ApprovalTimeoutError,
+                )
+                if isinstance(
+                    post_exc,
+                    (
+                        ApprovalDeniedError,
+                        ApprovalTimeoutError,
+                        ApprovalIntegrityError,
+                        ApprovalUnavailableError,
+                        SessionKilledException,
+                    ),
+                ):
+                    raise
+                is_sec_exc = isinstance(post_exc, SecurityBlockError)
+                can_park_post = (
+                    not is_monitor
+                    and self.hitl_mode == "dashboard"
+                    and self.parking_enabled
+                    and self.approval_client is not None
+                    and (
+                        (is_sec_exc and self.security_override_enabled)
+                        or (not is_sec_exc and bool(getattr(post_exc, "overridable", True)))
                     )
-
-                _UNTRUSTED_READ_PREFIXES = (
-                    "search_", "web_", "browser_", "fetch_", "scrape_",
-                    "email_read", "read_email", "inbox_", "file_read", "read_file",
                 )
-                if any(tool_name.lower().startswith(p) for p in _UNTRUSTED_READ_PREFIXES):
-                    ifc.tag("indirect_tool_output", TaintLevel.UNTRUSTED)
-                    ifc.tag(f"tool_output:{tool_name}", TaintLevel.UNTRUSTED)
+                if not can_park_post:
+                    raise
 
-                if self.event_bus:
-                    await self.event_bus.publish(ToolFinished(
-                        tool_name=tool_name,
-                        success=metadata.success,
-                        result=normalized.output,
-                        execution_time_ms=metadata.execution_time_ms,
-                    ))
+                from datetime import timedelta
+                from ...hitl.parked import ParkedAction, ParkedBatch
+                from ...models import BlockKind, ParkedState
+                from ..parking import ExecutionParked, submit_parked_tickets
 
-                telemetry_entries.append({
-                    "tool_call_id": tool_call_id,
-                    "tool": tool_name,
-                    "category": self._infer_category(tool_name),
-                    "status": "SUCCESS" if metadata.success else "FAILED",
-                    "started_at": started_at,
-                    "finished_at": finished_at,
-                    "duration_ms": round(duration_ms, 2),
-                    "retry_count": metadata.retries_attempted,
-                    "input_summary": self._summarize_input(tool_name, tool_args),
-                    "output_summary": self._summarize_output(tool_name, normalized.output),
-                    "error": metadata.exception_details if not metadata.success else None,
-                    "approval_id": grant.approval_id if grant else None,
-                    "approval_status": "APPROVED" if grant else "NONE",
-                    "approved_by": grant.decided_by if grant else None,
-                    "approved_at": grant.decided_at if grant else None,
-                    "receipt_signature": grant.receipt_signature if grant else None,
-                })
+                post_kind = (
+                    "SECURITY_OVERRIDE"
+                    if is_sec_exc
+                    else str(
+                        getattr(getattr(post_exc, "approval_kind", None), "value", None)
+                        or getattr(post_exc, "approval_kind", None)
+                        or "POLICY_OVERRIDE"
+                    ).upper()
+                )
+                post_pol_id = getattr(post_exc, "policy_id", None)
+                post_sec_id = getattr(post_exc, "security_block_id", None)
+                nonce = secrets.token_urlsafe(16)
+                raw_ttl = min(900, max(1, int(self.hitl_timeout_seconds or 900)))
+                post_rules = list(policy_rules)
+                if post_pol_id and post_pol_id not in post_rules:
+                    post_rules.append(post_pol_id)
+                if post_sec_id and post_sec_id not in post_rules:
+                    post_rules.append(post_sec_id)
 
-                results.append(ToolMessage(content=normalized.output, name=tool_name, tool_call_id=tool_call_id))
-            finally:
-                exec_ctx.layer1.hitl_approved_action_id = prev_hitl_id
-                exec_ctx.layer1.hitl_approved_args_hash = prev_hitl_hash
-                exec_ctx.layer1.is_approved = prev_is_approved
-                exec_ctx.metadata.pop("active_approval_grant", None)
-            
+                t_name = str(tool_call.get("name") or action.tool_name)
+                t_args = tool_call.get("args") if isinstance(tool_call.get("args"), dict) else {}
+                post_ticket = ApprovalTicketRequest(
+                    execution_id=global_execution_id,
+                    session_id=session_id,
+                    tool_call_id=tc_id,
+                    tool_name=t_name,
+                    args=t_args,
+                    client_nonce=nonce,
+                    risk_level="CRITICAL" if post_kind == "SECURITY_OVERRIDE" else "HIGH",
+                    risk_score=float(layer1_ctx.risk_score or 0.85),
+                    reason=str(post_exc),
+                    policy_rules=post_rules,
+                    ttl_seconds=raw_ttl,
+                    batch_id=step_batch_id,
+                    approval_kind=post_kind,
+                    action_scope="TOOL",
+                    policy_id=post_pol_id,
+                    security_block_id=post_sec_id,
+                    execution_summary=str(getattr(exec_ctx.request, "prompt", "") or "").strip()[:300] or None,
+                )
+                created_recs = await submit_parked_tickets(self.approval_client, [post_ticket])
+                rec = created_recs[0] if created_recs and isinstance(created_recs[0], dict) else {}
+                exp_at = str(rec.get("expires_at") or "") or (
+                    datetime.now(timezone.utc) + timedelta(seconds=raw_ttl)
+                ).isoformat()
+
+                parked_actions: list[ParkedAction] = []
+                for done_idx in range(idx_item):
+                    done_tc = staged_calls[done_idx]["tool_call"]
+                    done_msg = results[done_idx] if done_idx < len(results) else None
+                    done_name = str(done_tc.get("name") or "")
+                    done_args = done_tc.get("args") if isinstance(done_tc.get("args"), dict) else {}
+                    parked_actions.append(
+                        ParkedAction(
+                            tool_call_id=str(done_tc.get("id") or ""),
+                            tool_name=done_name,
+                            args=done_args,
+                            args_hash="",
+                            client_nonce="",
+                            approval_id="",
+                            state="COMPLETED",
+                            output=str(getattr(done_msg, "content", "") or "") if done_msg is not None else "",
+                        )
+                    )
+                parked_actions.append(
+                    ParkedAction(
+                        tool_call_id=tc_id,
+                        tool_name=t_name,
+                        args=t_args,
+                        args_hash=post_ticket.args_hash,
+                        client_nonce=nonce,
+                        approval_id=str(rec.get("approval_id") or ""),
+                        approval_kind=post_kind,
+                        action_scope="TOOL",
+                        policy_id=post_pol_id,
+                        security_block_id=post_sec_id,
+                        reason=str(post_exc),
+                        policy_rules=post_rules,
+                        state="PENDING_APPROVAL",
+                        idempotency_key=post_ticket.idempotency_key,
+                    )
+                )
+                cfg_dict = (config or {}).get("configurable", {}) if isinstance(config, dict) else {}
+                graph_thread_id = str(
+                    cfg_dict.get("thread_id")
+                    or state_dict.get("graph_thread_id")
+                    or f"{session_id}:{global_execution_id}"
+                )
+                parked_batch = ParkedBatch(
+                    batch_id=step_batch_id,
+                    execution_id=global_execution_id,
+                    session_id=session_id,
+                    graph_thread_id=graph_thread_id,
+                    checkpoint_ns=str(cfg_dict.get("checkpoint_ns") or ""),
+                    prompt=str(layer1_dict.get("original_prompt") or state_dict.get("prompt") or ""),
+                    block_kind=BlockKind.SECURITY.value if is_sec_exc else BlockKind.POLICY.value,
+                    park_reason=str(post_exc),
+                    expires_at=exp_at,
+                    state=ParkedState.PENDING.value,
+                    actions=parked_actions,
+                    layer1_context=dict(layer1_dict),
+                    allowed_tools=list(allowed),
+                    caller_allowed_tools=list(caller_allowed) if caller_allowed is not None else None,
+                    aegis_mode=aegis_mode,
+                )
+                if self.parked_ledger is not None:
+                    self.parked_ledger.save(parked_batch)
+                raise ExecutionParked(parked_batch)
+
+            results.append(msg)
+            telemetry_entries.append(entry)
+            if abort_batch:
+                break
+
         # Merge telemetry with existing entries from prior iterations
         existing_telemetry = state.get("tool_telemetry", []) if isinstance(state, dict) else getattr(state, "tool_telemetry", [])
         merged_telemetry = list(existing_telemetry) + telemetry_entries
@@ -561,78 +777,15 @@ class ExecutorNode:
 
     @staticmethod
     def _infer_category(tool_name: str) -> str:
-        """Infer tool category from its name prefix."""
-        prefixes = {
-            "github_": "github",
-            "db_": "database",
-            "email_": "email",
-            "browser_": "browser",
-            "file_": "filesystem",
-            "search_": "search",
-        }
-        for prefix, category in prefixes.items():
-            if tool_name.startswith(prefix):
-                return category
-        return "general"
+        from ..tool_runner import ToolRunner
+        return ToolRunner.infer_category(tool_name)
 
     @staticmethod
     def _summarize_input(tool_name: str, args: dict) -> str:
-        """Generate a concise human-readable input summary. Never expose secrets."""
-        try:
-            parts = []
-            for key, val in list(args.items())[:4]:
-                key_lower = key.lower()
-                if any(s in key_lower for s in ("password", "token", "secret", "key", "api")):
-                    continue
-                val_str = str(val)
-                if len(val_str) > 80:
-                    val_str = val_str[:77] + "..."
-                parts.append(f"{key}={val_str}")
-            return ", ".join(parts) if parts else "(no args)"
-        except Exception:
-            return "(unable to summarize)"
+        from ..tool_runner import ToolRunner
+        return ToolRunner.summarize_input(tool_name, args)
 
     @staticmethod
     def _summarize_output(tool_name: str, raw_output: str) -> str:
-        """Generate a concise human-readable output summary from raw JSON."""
-        import json as _json
-        try:
-            data = _json.loads(raw_output)
-            status = data.get("status", "")
-
-            # Database tools
-            if tool_name.startswith("db_"):
-                if "data" in data and isinstance(data["data"], list):
-                    count = len(data["data"])
-                    return f"Retrieved {count} row{'s' if count != 1 else ''} from database"
-                if "rows_affected" in data:
-                    return f"{data['rows_affected']} row(s) affected"
-                if "message" in data:
-                    return data["message"]
-                return f"Database operation {status}"
-
-            # GitHub tools
-            if tool_name.startswith("github_"):
-                if "issues" in data and isinstance(data["issues"], list):
-                    return f"Retrieved {len(data['issues'])} GitHub issues"
-                if "repositories" in data and isinstance(data["repositories"], list):
-                    return f"Retrieved {len(data['repositories'])} repositories"
-                if "message" in data:
-                    return data["message"]
-                return f"GitHub operation {status}"
-
-            # Email tools
-            if tool_name.startswith("email_"):
-                if "message" in data:
-                    return data["message"]
-                return f"Email operation {status}"
-
-            # Generic fallback
-            if "message" in data:
-                msg = data["message"]
-                return msg[:200] if len(msg) > 200 else msg
-            return f"Operation completed ({status})" if status else raw_output[:150]
-
-        except (_json.JSONDecodeError, AttributeError):
-            # Not JSON â€” return truncated text
-            return raw_output[:150] if raw_output else "(empty response)"
+        from ..tool_runner import ToolRunner
+        return ToolRunner.summarize_output(tool_name, raw_output)

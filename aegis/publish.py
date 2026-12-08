@@ -77,7 +77,26 @@ def _check_archive_members(names: list[str], label: str) -> None:
         raise RuntimeError(f"{label} contains forbidden entries: {bad}")
 
 
-def _verify_artifacts() -> list[Path]:
+def _read_env_value(key: str) -> str | None:
+    val = os.getenv(key)
+    if val and val.strip():
+        return val.strip()
+    for candidate in (ROOT_DIR.parent / ".env", ROOT_DIR / ".env"):
+        if not candidate.is_file():
+            continue
+        for raw_line in candidate.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            k, v = line.split("=", 1)
+            if k.strip() == key:
+                cleaned = v.strip().strip('"').strip("'")
+                if cleaned:
+                    return cleaned
+    return None
+
+
+def _verify_artifacts(package_name: str = "aegis-security-sdk") -> list[Path]:
     wheels = sorted(DIST_DIR.glob("*.whl"))
     sdists = sorted(DIST_DIR.glob("*.tar.gz"))
     if len(wheels) != 1 or len(sdists) != 1:
@@ -85,8 +104,9 @@ def _verify_artifacts() -> list[Path]:
 
     wheel = wheels[0]
     sdist = sdists[0]
-    expected_wheel = f"aegis_security_sdk-{VERSION}-py3-none-any.whl"
-    expected_sdist = f"aegis_security_sdk-{VERSION}.tar.gz"
+    norm_prefix = package_name.replace("-", "_")
+    expected_wheel = f"{norm_prefix}-{VERSION}-py3-none-any.whl"
+    expected_sdist = f"{norm_prefix}-{VERSION}.tar.gz"
     if wheel.name != expected_wheel:
         raise RuntimeError(f"Unexpected wheel filename: {wheel.name} (expected {expected_wheel})")
     if sdist.name != expected_sdist:
@@ -112,46 +132,85 @@ def _verify_artifacts() -> list[Path]:
     return [wheel, sdist]
 
 
-def build() -> list[Path]:
-    print(f"Step 2: Building aegis-security-sdk {VERSION} (sdist + py3-none-any wheel)...")
+def build(package_name: str = "aegis-security-sdk", *, no_isolation: bool = False) -> list[Path]:
+    print(f"Step 2: Building {package_name} {VERSION} (sdist + py3-none-any wheel)...")
     DIST_DIR.mkdir(parents=True, exist_ok=True)
-    res = subprocess.run([sys.executable, "-m", "build", "--outdir", str(DIST_DIR)], cwd=str(ROOT_DIR))
-    if res.returncode != 0:
-        raise RuntimeError("python -m build failed")
-    return _verify_artifacts()
+    pyproject_path = ROOT_DIR / "pyproject.toml"
+    original_pyproject = pyproject_path.read_text(encoding="utf-8")
+    try:
+        if package_name != "aegis-security-sdk":
+            updated = re.sub(
+                r'^name\s*=\s*"aegis-security-sdk"',
+                f'name = "{package_name}"',
+                original_pyproject,
+                count=1,
+                flags=re.MULTILINE,
+            )
+            pyproject_path.write_text(updated, encoding="utf-8")
+        cmd = [sys.executable, "-m", "build"]
+        if no_isolation:
+            cmd.append("--no-isolation")
+        cmd.extend(["--outdir", str(DIST_DIR)])
+        res = subprocess.run(cmd, cwd=str(ROOT_DIR))
+        if res.returncode != 0:
+            raise RuntimeError("python -m build failed")
+        return _verify_artifacts(package_name=package_name)
+    finally:
+        if pyproject_path.read_text(encoding="utf-8") != original_pyproject:
+            pyproject_path.write_text(original_pyproject, encoding="utf-8")
 
 
-def upload(files: list[Path]) -> None:
+def upload(files: list[Path], *, testing: bool = False) -> None:
     print("\nStep 3: Uploading verified artifacts via Twine...")
-    has_env_creds = bool(os.getenv("TWINE_USERNAME") and os.getenv("TWINE_PASSWORD"))
-    has_pypirc = (Path.home() / ".pypirc").is_file()
-    if not (has_env_creds or has_pypirc):
-        print(
-            "Missing upload credentials. Set TWINE_USERNAME='__token__' and TWINE_PASSWORD='pypi-...' "
-            "or configure ~/.pypirc (recommended: release via GitHub Trusted Publishing)."
-        )
-        sys.exit(1)
+    env = os.environ.copy()
+    if testing:
+        token = _read_env_value("PYPI_TOKEN_TESTING")
+        if not token:
+            print("Missing PYPI_TOKEN_TESTING in environment or .env for --testing upload.")
+            sys.exit(1)
+        env["TWINE_USERNAME"] = "__token__"
+        env["TWINE_PASSWORD"] = token
+    else:
+        token = _read_env_value("PYPI_TOKEN")
+        if token:
+            env["TWINE_USERNAME"] = "__token__"
+            env["TWINE_PASSWORD"] = token
+        has_env_creds = bool(env.get("TWINE_USERNAME") and env.get("TWINE_PASSWORD"))
+        has_pypirc = (Path.home() / ".pypirc").is_file()
+        if not (has_env_creds or has_pypirc):
+            print(
+                "Missing upload credentials. Set PYPI_TOKEN in .env, TWINE_USERNAME='__token__' & "
+                "TWINE_PASSWORD='pypi-...', or configure ~/.pypirc."
+            )
+            sys.exit(1)
 
-    res = subprocess.run([sys.executable, "-m", "twine", "upload", "--skip-existing", *(str(f) for f in files)])
+    res = subprocess.run(
+        [sys.executable, "-m", "twine", "upload", "--skip-existing", *(str(f) for f in files)],
+        env=env,
+    )
     if res.returncode != 0:
         sys.exit(res.returncode)
-    print("\nPublished to PyPI successfully!")
+    pkg_label = "aegis-testing" if testing else "PyPI"
+    print(f"\nPublished to {pkg_label} successfully!")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build + verify pure-Python Aegis SDK release artifacts")
     parser.add_argument("--no-upload", action="store_true", help="Build and validate only, skip upload")
     parser.add_argument("--no-clean", action="store_true", help="Skip clean step")
+    parser.add_argument("--no-isolation", action="store_true", help="Build without isolated pip venv (offline/local setuptools)")
+    parser.add_argument("--testing", action="store_true", help="Build & publish package as aegis-testing using PYPI_TOKEN_TESTING")
     args = parser.parse_args()
 
     if not args.no_clean:
         clean()
 
-    artifacts = build()
+    pkg_name = "aegis-testing" if args.testing else "aegis-security-sdk"
+    artifacts = build(package_name=pkg_name, no_isolation=args.no_isolation)
     for art in artifacts:
         print(f"  Verified: {art.name} ({art.stat().st_size / 1024:.1f} KB)")
 
     if not args.no_upload:
-        upload(artifacts)
+        upload(artifacts, testing=args.testing)
     else:
         print("\nDry run complete. Verified artifacts in dist/ — not uploaded.")

@@ -1,5 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
+
 from app.database import get_database
+from app.services.access_service import verify_workspace_access
 from app.services.auth_service import get_current_user
 from app.services.execution_service import get_report_summary
 
@@ -14,10 +16,7 @@ async def list_risk_feed(
     user: dict = Depends(get_current_user)
 ):
     db = get_database()
-    
-    workspace = await db.workspaces.find_one({"workspace_id": workspace_id})
-    if not workspace or workspace["owner_id"] != user["user_id"]:
-        raise HTTPException(status_code=403, detail="Not authorized to access this workspace")
+    await verify_workspace_access(db, workspace_id, user)
         
     query = {
         "context.workspace_id": workspace_id,

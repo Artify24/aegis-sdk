@@ -24,9 +24,15 @@ def build_agent_graph(
     budget_manager=None,
     system_prompt: str = None,
     hitl_mode: str = "chat",
-    hitl_timeout_seconds: float = 300.0,
+    hitl_timeout_seconds: float = 900.0,
     hitl_poll_interval_seconds: float = 1.0,
     approval_client: Any = None,
+    approval_public_keys: dict[str, str] | None = None,
+    parking_enabled: bool | None = None,
+    security_override_enabled: bool | None = None,
+    parked_ledger: Any = None,
+    nodes_out: dict[str, Any] | None = None,
+    brain: Any = None,
 ) -> CompiledStateGraph:
     """
     Constructs and returns the compiled LangGraph StateGraph for the agent.
@@ -41,6 +47,8 @@ def build_agent_graph(
         all_tools=tools,
     )
     workflow.add_node("planner", planner_node)
+    if nodes_out is not None:
+        nodes_out["planner"] = planner_node
 
     # 2. Define and add the Executor (Tool) Node if tools are provided
     if tools:
@@ -54,8 +62,15 @@ def build_agent_graph(
             hitl_timeout_seconds=hitl_timeout_seconds,
             hitl_poll_interval_seconds=hitl_poll_interval_seconds,
             approval_client=approval_client,
+            approval_public_keys=approval_public_keys,
+            parking_enabled=parking_enabled,
+            security_override_enabled=security_override_enabled,
+            parked_ledger=parked_ledger,
+            brain=brain,
         )
         workflow.add_node("executor", executor_node)
+        if nodes_out is not None:
+            nodes_out["executor"] = executor_node
 
         workflow.add_conditional_edges(
             "planner",

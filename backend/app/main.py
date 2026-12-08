@@ -1,16 +1,32 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
+import logging
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from app.database import connect_to_mongo, close_mongo_connection, get_database, setup_indexes
-from app.routers import auth, projects, executions, websocket, policies, logs, risk, analytics, workspaces, api_keys, sdk, approvals
+from app.routers import auth, projects, executions, websocket, policies, logs, risk, analytics, workspaces, api_keys, sdk, approvals, sso
 from app.routers.executions import sdk_router as executions_sdk_router
-from app.services.approval_service import expire_stale_approvals
+from app.services.approval_service import (
+    expire_stale_approvals,
+    validate_approval_signing_config,
+)
+from app.services.redis_service import (
+    close_redis_pool,
+    effective_redis_url,
+    get_redis_client,
+    init_redis_pool,
+)
 from app.config import settings
+from app.middleware.csrf import CSRFMiddleware
 from app.middleware.request_id import RequestIDMiddleware
 from app.middleware.rate_limit import limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi import _rate_limit_exceeded_handler
+
+
+logger = logging.getLogger(__name__)
 
 
 async def _approval_expiry_sweeper() -> None:
@@ -26,22 +42,78 @@ async def _approval_expiry_sweeper() -> None:
             pass
 
 
+def validate_deployment_environment() -> bool:
+    """Validate runtime topology and return True when executing in serverless mode."""
+    is_serverless = False
+    for var in ("VERCEL", "VERCEL_ENV", "VERCEL_REGION", "AWS_LAMBDA_FUNCTION_NAME", "FUNCTIONS_WORKER_RUNTIME"):
+        val = os.environ.get(var)
+        if val and str(val).strip().lower() not in ("0", "false", "no"):
+            is_serverless = True
+            logger.warning(
+                "Serverless environment detected (%s=%r): running HTTP API mode; "
+                "WebSocket push and background expiry sweeper are disabled (dashboard polls HTTP and approvals expire lazily).",
+                var,
+                val,
+            )
+            break
+
+    env_name = str(
+        os.environ.get("ENVIRONMENT")
+        or os.environ.get("AEGIS_ENV")
+        or getattr(settings, "ENVIRONMENT", "development")
+    ).strip().lower()
+    is_prod = env_name in ("production", "prod")
+
+    workers = 1
+    for w_var in ("WEB_CONCURRENCY", "UVICORN_WORKERS", "APP_WORKERS"):
+        raw_w = os.environ.get(w_var)
+        if raw_w and str(raw_w).strip():
+            try:
+                workers = max(workers, int(str(raw_w).strip()))
+            except ValueError:
+                pass
+    workers = max(workers, int(getattr(settings, "WEB_CONCURRENCY", 1) or 1))
+
+    redis_url = (os.environ.get("REDIS_URL") or settings.REDIS_URL or "").strip()
+    if is_prod and not is_serverless and workers > 1 and not redis_url:
+        raise RuntimeError(
+            f"Multi-worker production deployment ({workers} workers) requires REDIS_URL "
+            "to be configured for WebSocket approval event fan-out."
+        )
+    return is_serverless
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    is_serverless = validate_deployment_environment()
+    validate_approval_signing_config()
+    env_name = str(
+        os.environ.get("ENVIRONMENT")
+        or os.environ.get("AEGIS_ENV")
+        or getattr(settings, "ENVIRONMENT", "development")
+    ).strip().lower()
+    is_prod = env_name in ("production", "prod")
+
+    await init_redis_pool()
+
     # Startup: Connect to MongoDB
     sweeper_task = None
     try:
         connect_to_mongo()
         await setup_indexes()
-        sweeper_task = asyncio.create_task(_approval_expiry_sweeper())
+        if not is_serverless:
+            sweeper_task = asyncio.create_task(_approval_expiry_sweeper())
     except Exception as e:
+        if is_prod:
+            raise RuntimeError(f"MongoDB startup/index initialization failed in production: {e}") from e
         print(f"[Aegis Startup Warning] Could not setup mongo indexes: {e}")
     yield
-    # Shutdown: Stop background sweeper and close database client
+    # Shutdown: Stop background sweeper and close database/Redis clients
     if sweeper_task is not None:
         sweeper_task.cancel()
         with suppress(asyncio.CancelledError):
             await sweeper_task
+    await close_redis_pool()
     try:
         close_mongo_connection()
     except Exception:
@@ -57,30 +129,28 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore
 
-# CORS middleware: whitelist trusted origins for security
+# CORS middleware: whitelist trusted origins configured via CORS_ORIGINS
 ALLOWED_ORIGINS = list(dict.fromkeys([
     origin for origin in getattr(settings, "CORS_ORIGINS", []) if origin != "*"
 ] + [
     "http://localhost:3000",
     "http://localhost:8501",
-    "https://aegis-sdk-six.vercel.app",
 ]))
 
+app.add_middleware(RequestIDMiddleware)
+app.add_middleware(CSRFMiddleware, allowed_origins=ALLOWED_ORIGINS)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_origin_regex=r"https://.*\-artify24s-projects\.vercel\.app",
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["Authorization", "Content-Type", "Accept", "X-Requested-With", "Idempotency-Key"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "X-Requested-With", "Idempotency-Key", "X-CSRF-Token", "X-Auth-Transport"],
+    expose_headers=["X-CSRF-Token"],
 )
-
-
-# Request ID middleware
-app.add_middleware(RequestIDMiddleware)
 
 # Include routers
 app.include_router(auth.router)
+app.include_router(sso.router)
 app.include_router(workspaces.router)
 app.include_router(projects.router)
 app.include_router(api_keys.router)
@@ -93,6 +163,7 @@ app.include_router(policies.router)
 app.include_router(risk.router)
 app.include_router(logs.router)
 app.include_router(analytics.router)
+app.include_router(analytics.metrics_router)
 app.include_router(websocket.router)
 
 @app.get("/")
@@ -103,4 +174,41 @@ async def root():
         "docs": "/docs",
         "redoc": "/redoc"
     }
+
+
+@app.get("/healthz")
+async def healthz():
+    return {"status": "ok"}
+
+
+@app.get("/readyz")
+async def readyz():
+    checks: dict[str, str] = {}
+    ready = True
+    try:
+        db = get_database()
+        if hasattr(db, "command"):
+            await db.command("ping")
+        checks["mongodb"] = "ok"
+    except Exception as exc:
+        checks["mongodb"] = f"error: {type(exc).__name__}"
+        ready = False
+
+    if effective_redis_url():
+        try:
+            client = await get_redis_client()
+            if client is None:
+                raise RuntimeError("Redis client unavailable")
+            await client.ping()
+            checks["redis"] = "ok"
+        except Exception as exc:
+            checks["redis"] = f"error: {type(exc).__name__}"
+            ready = False
+    else:
+        checks["redis"] = "disabled"
+
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={"status": "ready" if ready else "degraded", "checks": checks},
+    )
 

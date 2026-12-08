@@ -18,7 +18,7 @@ import re
 from typing import Any
 
 from .base import PolicyProvider, PolicyViolationError
-from ..brain.scanner import scan_output, CONTENT_VIOLATIONS
+from ..brain.scanner import CONTENT_VIOLATIONS, invoke_scan_output, scan_output
 
 logger = logging.getLogger(__name__)
 
@@ -36,8 +36,9 @@ class ResponseComplianceValidator:
         (re.compile(r"\b\d{3}-\d{2}-\d{4}\b"), "SSN / national ID PII disclosure"),
     )
 
-    def __init__(self, model_scan: bool = True):
+    def __init__(self, model_scan: bool = True, brain: Any = None):
         self.model_scan = model_scan
+        self.brain = brain
 
     @staticmethod
     def _text(response: Any) -> str:
@@ -72,8 +73,8 @@ class ResponseComplianceValidator:
         if not self.model_scan:
             return
 
-        # 2. Local Qwen-0.5B output scan (no keyword-suppression bypass)
-        mb = scan_output(text)
+        # 2. Local Qwen-0.5B output scan (or injected runtime brain)
+        mb = invoke_scan_output(scan_output, text, brain=self.brain)
         content_class = mb.get("content_class")
         if content_class in CONTENT_VIOLATIONS or mb.get("is_safe") is False:
             reason = content_class if content_class in CONTENT_VIOLATIONS else mb.get("injection_type", "POLICY_VIOLATION")

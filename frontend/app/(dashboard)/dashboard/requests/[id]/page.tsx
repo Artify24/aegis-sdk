@@ -10,10 +10,16 @@ import {
   Layers, FileJson, Cpu, Zap, ListTree, Code2, Brain
 } from "lucide-react";
 import Link from "next/link";
-import { ExecutionDetail } from "@/lib/db";
+import { ExecutionDetail } from "@/lib/types";
 import { fetchApprovals } from "@/lib/approvals";
 import { useLiveEvents } from "@/providers/live-events-provider";
 import { ApprovalCard } from "@/components/approval-card";
+import { ParkedExecutionBanner } from "@/components/parked-execution-banner";
+import {
+  deriveDisplayModel,
+  deriveExecutionOutcome,
+  getOutcomeMeta,
+} from "@/lib/outcomes";
 import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
@@ -64,7 +70,15 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
       if (!id || id === "undefined") {
         throw new Error("Invalid execution ID");
       }
-      const { data } = await api.get(`/executions/${id}`);
+      const projectIdParam =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("project_id") ||
+            localStorage.getItem("aegis_selected_project_id") ||
+            undefined
+          : undefined;
+      const { data } = await api.get(`/executions/${id}`, {
+        params: projectIdParam ? { project_id: projectIdParam } : undefined,
+      });
 
       const context = data.context || {};
       const summary = data.summary || {};
@@ -74,26 +88,52 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
       const planner = data.planner || {};
       const security = data.security || {};
 
-      const statusMap: Record<string, "success" | "blocked" | "error"> = {
+      const statusMap: Record<string, "success" | "blocked" | "parked" | "error"> = {
         SUCCESS: "success",
+        PARKED: "parked",
         BLOCKED: "blocked",
         FAILED: "error",
+        KILLED: "error",
         CANCELLED: "error"
       };
+      const rawStatus = data.status || summary.status || "SUCCESS";
+      const errObj = data.error || {};
+      const outcome = deriveExecutionOutcome({
+        outcome: data.outcome || summary.outcome,
+        status: rawStatus,
+        blockKind: data.block_kind || summary.block_kind,
+        errorType: errObj.type,
+        errorMessage: errObj.message,
+      });
+      const displayModel = deriveDisplayModel({
+        displayModel: data.display_model || summary.display_model,
+        model: planner.model || data.model,
+        status: rawStatus,
+        outcome,
+      });
 
       return {
         id: context.execution_id || "",
         projectId: context.project_id || "",
         timestamp: audit.created_at || new Date().toISOString(),
-        status: statusMap[data.status || summary.status] || "success",
-        model: planner.model || data.model || "GPT-4o",
+        status: statusMap[String(rawStatus).toUpperCase()] || "success",
+        rawStatus,
+        outcome,
+        blockKind: data.block_kind || summary.block_kind,
+        approvalKind: data.approval_kind || summary.approval_kind,
+        model: displayModel,
+        displayModel,
+        parkedBatchId: summary.parked_batch_id ?? null,
+        resumable: Boolean(summary.resumable),
+        errorType: errObj.type ?? null,
+        errorMessage: errObj.message ?? null,
         framework: context.framework || "Native Aegis SDK",
-        durationMs: metrics.performance?.total_latency_ms || summary.duration_ms || 0,
-        tokensTotal: metrics.cost?.total_tokens || planner.total_tokens || summary.tokens_total || 0,
-        tokensPrompt: metrics.cost?.input_tokens || planner.input_tokens || summary.tokens_prompt || 0,
-        tokensCompletion: metrics.cost?.output_tokens || planner.output_tokens || summary.tokens_completion || 0,
+        durationMs: metrics.performance?.total_latency_ms ?? summary.duration_ms ?? 0,
+        tokensTotal: metrics.cost?.total_tokens ?? planner.total_tokens ?? summary.tokens_total ?? 0,
+        tokensPrompt: metrics.cost?.input_tokens ?? planner.input_tokens ?? summary.tokens_prompt ?? 0,
+        tokensCompletion: metrics.cost?.output_tokens ?? planner.output_tokens ?? summary.tokens_completion ?? 0,
         riskScore: security.risk_level || summary.risk_level || "LOW",
-        governanceScore: data.governance_score?.score || 100,
+        governanceScore: data.governance_score?.score ?? 100,
         summary: typeof summary.summary === 'string' ? summary.summary : data.prompt ? data.prompt : `Execution report for ${context.execution_id?.substring(0, 8)}`,
         prompt: data.prompt || "",
         response: data.output || data.response || "",
@@ -107,8 +147,8 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
         },
         layer2Governance: {
           piiDetected: data.privacy?.contains_pii || false,
-          toxicContent: false,
-          dataLossPrevention: "None",
+          decision: data.governance?.decision || "UNKNOWN",
+          policyResult: data.governance?.policy_result || "UNKNOWN",
           policyViolations: security.policy_violations || [],
           validators: data.governance?.validators || [],
         },
@@ -127,7 +167,8 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
           durationMs: tc.duration_ms || 0,
           approvalId: tc.approval_id,
           approvalStatus: tc.approval_status,
-          receiptId: tc.receipt_id,
+          receiptKeyId: tc.receipt_key_id || tc.key_id,
+          receiptAlgorithm: tc.receipt_algorithm || tc.signature_algorithm,
           receiptSignature: tc.receipt_signature,
         })),
         timeline: (data.timeline || []).map((t: any) => ({
@@ -144,8 +185,8 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
     queryFn: () =>
       fetchApprovals({
         workspaceId: activeWorkspace?.workspace_id,
+        executionId: id,
         status: "ALL",
-        search: id,
         limit: 50,
       }),
     enabled: Boolean(id && id !== "undefined" && activeWorkspace?.workspace_id),
@@ -192,17 +233,28 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
         <div className="flex flex-col md:flex-row gap-6 justify-between items-start">
           <div className="space-y-4 relative z-10">
             <div className="flex items-center gap-3">
-              <span className={cn(
-                "px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 border",
-                req.status === 'success' ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" :
-                  req.status === 'blocked' ? "bg-amber-500/10 text-amber-400 border-amber-500/20" :
-                    "bg-red-500/10 text-red-400 border-red-500/20"
-              )}>
-                {req.status === 'success' && <CheckCircle2 className="w-4 h-4" />}
-                {req.status === 'blocked' && <ShieldAlert className="w-4 h-4" />}
-                {req.status === 'error' && <XCircle className="w-4 h-4" />}
-                <span className="capitalize text-sm tracking-wide">{req.status}</span>
-              </span>
+              {(() => {
+                const outcomeMeta = getOutcomeMeta(req.outcome || "PENDING");
+                return (
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className={cn(
+                      "px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2",
+                      outcomeMeta.badgeClass
+                    )}>
+                      {outcomeMeta.tone === "success" && <CheckCircle2 className="w-4 h-4" />}
+                      {outcomeMeta.tone === "warning" && <ShieldAlert className="w-4 h-4" />}
+                      {outcomeMeta.tone === "danger" && <XCircle className="w-4 h-4" />}
+                      {outcomeMeta.tone === "info" && <Clock className="w-4 h-4" />}
+                      <span className="text-sm tracking-wide">{outcomeMeta.label}</span>
+                    </span>
+                    {req.rawStatus === "PARKED" && (
+                      <span className="px-2.5 py-1 rounded-full text-xs font-mono uppercase bg-sky-500/15 text-sky-300 border border-sky-500/30">
+                        Parked
+                      </span>
+                    )}
+                  </div>
+                );
+              })()}
               <span className="text-sm text-slate-400 font-mono">
                 {new Date(req.timestamp).toLocaleString()}
               </span>
@@ -213,7 +265,7 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
             <div className="flex flex-wrap gap-4 text-sm">
               <div className="flex items-center gap-2 bg-slate-950/50 px-3 py-1.5 rounded-lg border border-slate-800">
                 <Cpu className="w-4 h-4 text-slate-400" />
-                <span className="text-slate-300 font-medium">{req.model}</span>
+                <span className="text-slate-300 font-medium">{req.displayModel || req.model}</span>
               </div>
               <div className="flex items-center gap-2 bg-slate-950/50 px-3 py-1.5 rounded-lg border border-slate-800">
                 <Layers className="w-4 h-4 text-slate-400" />
@@ -274,23 +326,14 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
         </div>
       </div>
 
-      {/* Pending HITL Approvals for this Execution */}
-      {pendingExecutionApprovals.length > 0 && (
-        <div className="space-y-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-amber-300">
-            <ShieldAlert className="w-4 h-4 text-amber-400" />
-            <span>Pending Human Approval ({pendingExecutionApprovals.length})</span>
-          </div>
-          <div className="space-y-4">
-            {pendingExecutionApprovals.map((approval) => (
-              <ApprovalCard
-                key={approval.approval_id}
-                approval={approval}
-                showExecutionLink={false}
-              />
-            ))}
-          </div>
-        </div>
+      {/* Parked Execution Banner & Pending HITL Controls */}
+      {(req.rawStatus === "PARKED" || pendingExecutionApprovals.length > 0) && (
+        <ParkedExecutionBanner
+          executionId={req.id}
+          outcome={req.outcome || "APPROVAL_REQUIRED"}
+          parkReason={req.errorMessage || req.summary}
+          approvals={executionApprovals}
+        />
       )}
 
       {/* Tabs */}
@@ -438,9 +481,15 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
                                 <Terminal className="w-4 h-4 text-sky-500" />
                                 {call.tool}
                               </span>
-                              {(call as any).approvalStatus && (
+                              {call.approvalStatus && (
                                 <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
-                                  {(call as any).approvalStatus}
+                                  {call.approvalStatus}
+                                </span>
+                              )}
+                              {call.receiptAlgorithm && (
+                                <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-950/60 border border-emerald-700/60 text-emerald-300">
+                                  {call.receiptAlgorithm}
+                                  {call.receiptKeyId ? ` · ${call.receiptKeyId}` : ""}
                                 </span>
                               )}
                             </div>
@@ -714,35 +763,43 @@ export default function RequestDetailsPage({ params }: { params: Promise<{ id: s
                     )}
                   </div>
 
-                  {/* Toxicity Card */}
+                  {/* Governance Decision Card */}
                   <div className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-slate-700 transition-colors">
-                    <span className="text-slate-400 font-bold text-[10px] uppercase tracking-widest mb-4">Toxicity Check</span>
-                    {req.layer2Governance.toxicContent ? (
+                    <span className="text-slate-400 font-bold text-[10px] uppercase tracking-widest mb-4">Governance Decision</span>
+                    {req.layer2Governance.decision === "ALLOW" ? (
                       <div className="flex items-center justify-between">
-                        <span className="text-red-400 font-semibold text-lg">Triggered</span>
-                        <div className="w-10 h-10 rounded-full bg-red-500/10 flex items-center justify-center"><XCircle className="w-5 h-5 text-red-500" /></div>
+                        <span className="text-emerald-400 font-semibold text-lg">ALLOW</span>
+                        <div className="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center"><CheckCircle2 className="w-5 h-5 text-emerald-500" /></div>
                       </div>
                     ) : (
                       <div className="flex items-center justify-between">
-                        <span className="text-emerald-400 font-semibold text-lg">Passed</span>
-                        <div className="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center"><CheckCircle2 className="w-5 h-5 text-emerald-500" /></div>
+                        <span className={cn(
+                          "font-semibold text-lg",
+                          req.layer2Governance.decision === "DENY" ? "text-red-400" : "text-amber-400"
+                        )}>{req.layer2Governance.decision}</span>
+                        <div className={cn(
+                          "w-10 h-10 rounded-full flex items-center justify-center",
+                          req.layer2Governance.decision === "DENY" ? "bg-red-500/10" : "bg-amber-500/10"
+                        )}>
+                          {req.layer2Governance.decision === "DENY" ? <XCircle className="w-5 h-5 text-red-500" /> : <ShieldAlert className="w-5 h-5 text-amber-500" />}
+                        </div>
                       </div>
                     )}
                   </div>
 
-                  {/* DLP Card */}
+                  {/* Policy Compliance Card */}
                   <div className="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-slate-700 transition-colors">
-                    <span className="text-slate-400 font-bold text-[10px] uppercase tracking-widest mb-4">Data Loss Prevention</span>
+                    <span className="text-slate-400 font-bold text-[10px] uppercase tracking-widest mb-4">Policy Evaluation</span>
                     <div className="flex items-center justify-between">
                       <span className={cn(
-                        "font-semibold text-lg capitalize",
-                        req.layer2Governance.dataLossPrevention === 'Pass' || req.layer2Governance.dataLossPrevention === 'None' ? "text-emerald-400" : "text-amber-400"
-                      )}>{req.layer2Governance.dataLossPrevention}</span>
+                        "font-semibold text-lg",
+                        req.layer2Governance.policyResult === "PASS" ? "text-emerald-400" : req.layer2Governance.policyResult === "VIOLATION" ? "text-red-400" : "text-amber-400"
+                      )}>{req.layer2Governance.policyResult}</span>
                       <div className={cn(
                         "w-10 h-10 rounded-full flex items-center justify-center",
-                        req.layer2Governance.dataLossPrevention === 'Pass' || req.layer2Governance.dataLossPrevention === 'None' ? "bg-emerald-500/10" : "bg-amber-500/10"
+                        req.layer2Governance.policyResult === "PASS" ? "bg-emerald-500/10" : req.layer2Governance.policyResult === "VIOLATION" ? "bg-red-500/10" : "bg-amber-500/10"
                       )}>
-                        {req.layer2Governance.dataLossPrevention === 'Pass' || req.layer2Governance.dataLossPrevention === 'None' ? <CheckCircle2 className="w-5 h-5 text-emerald-500" /> : <ShieldAlert className="w-5 h-5 text-amber-500" />}
+                        {req.layer2Governance.policyResult === "PASS" ? <CheckCircle2 className="w-5 h-5 text-emerald-500" /> : <ShieldAlert className="w-5 h-5 text-amber-500" />}
                       </div>
                     </div>
                   </div>

@@ -16,6 +16,7 @@ import sys
 import time
 
 from ..._version import __version__ as _AEGIS_VERSION
+from ..models import ApprovalKind, BlockKind, ExecutionOutcome
 
 
 # ── Enums ────────────────────────────────────────────────────────────────────
@@ -25,6 +26,7 @@ class ExecutionStatus(str, Enum):
     SUCCESS = "SUCCESS"
     FAILED = "FAILED"
     BLOCKED = "BLOCKED"
+    PARKED = "PARKED"
     KILLED = "KILLED"
     CANCELLED = "CANCELLED"
 
@@ -35,6 +37,14 @@ class ExecutionStatus(str, Enum):
 class ExecutionSummary:
     """Top-level summary for dashboard listing pages."""
     status: str = "PENDING"
+    outcome: str = "PENDING"
+    block_kind: str = "NONE"
+    approval_kind: Optional[str] = None
+    approval_status: str = "NONE"
+    resumable: bool = False
+    parked_batch_id: Optional[str] = None
+    display_model: str = "Aegis"
+    violation: bool = False
     risk_level: str = "UNKNOWN"
     governance: str = "PENDING"
     duration_ms: float = 0.0
@@ -77,6 +87,7 @@ class Layer1Report:
     #   content_class-> policy compliance class (SAFE / PII_LEAK / ...)
     tool_scope: Optional[str] = None
     content_class: Optional[str] = None
+    guard_model: str = "aegis-brain-qwen-0.5b-q4_k_m"
 
 
 # ── §3 Planner Report ──────────────────────────────────────────────────────
@@ -92,6 +103,7 @@ class PlannerReport:
     output_tokens: int = 0
     total_tokens: int = 0
     planning_iterations: int = 0
+    tool_schema_retries: int = 0
 
 
 # ── §4 Execution Plan ──────────────────────────────────────────────────────
@@ -127,7 +139,11 @@ class ToolCallRecord:
     approval_status: str = "NONE"
     approved_by: Optional[str] = None
     approved_at: Optional[str] = None
+    receipt_key_id: Optional[str] = None
+    receipt_algorithm: Optional[str] = None
     receipt_signature: Optional[str] = None
+    approval_kind: Optional[str] = None
+    resume_state: Optional[str] = None
 
 
 # ── §6 Governance Report ────────────────────────────────────────────────────
@@ -151,6 +167,9 @@ class GovernanceReport:
     validators: List[ValidatorResult] = field(default_factory=list)
     failed_validator: Optional[str] = None
     failure_reason: Optional[str] = None
+    block_kind: str = "NONE"
+    policy_id: Optional[str] = None
+    overridable: bool = False
 
 
 # ── §7 Execution Timeline ──────────────────────────────────────────────────
@@ -216,6 +235,11 @@ class SecurityReport:
     approval_given: bool = False
     hitl_mode: str = "chat"
     approval_records: List[Dict[str, Any]] = field(default_factory=list)
+    security_block: bool = False
+    security_block_id: Optional[str] = None
+    block_reason: Optional[str] = None
+    overridable: bool = False
+    override_kind: Optional[str] = None
 
 
 # ── §10 SDK Information ─────────────────────────────────────────────────────
@@ -367,6 +391,12 @@ class ExecutionReport:
     # Output
     output: Optional[str] = None
     status: ExecutionStatus = ExecutionStatus.PENDING
+    outcome: ExecutionOutcome = ExecutionOutcome.PENDING
+    block_kind: BlockKind = BlockKind.NONE
+    approval_kind: Optional[ApprovalKind] = None
+    parked_batch_id: Optional[str] = None
+    resumed_from_parked_id: Optional[str] = None
+    security_override_allowed: bool = False
 
     # §11 — Error
     error: ErrorReport = field(default_factory=ErrorReport)
@@ -400,7 +430,23 @@ class ExecutionReport:
 
     def compute_summary(self) -> None:
         """Compute the top-level summary from collected data. Must be consistent."""
-        self.summary.status = self.status.value
+        outcome_val = self.outcome.value if isinstance(self.outcome, ExecutionOutcome) else str(self.outcome)
+        block_val = self.block_kind.value if isinstance(self.block_kind, BlockKind) else str(self.block_kind)
+        kind_val = self.approval_kind.value if isinstance(self.approval_kind, ApprovalKind) else self.approval_kind
+
+        self.summary.status = self.status.value if isinstance(self.status, ExecutionStatus) else str(self.status)
+        self.summary.outcome = outcome_val
+        self.summary.block_kind = block_val
+        self.summary.approval_kind = kind_val
+        self.summary.approval_status = self.governance.approval_status or "NONE"
+        self.summary.resumable = bool(self.status == ExecutionStatus.PARKED and self.parked_batch_id)
+        self.summary.parked_batch_id = self.parked_batch_id
+        self.summary.display_model = compute_display_model(self)
+        self.summary.violation = bool(
+            self.outcome == ExecutionOutcome.POLICY_VIOLATION
+            or self.governance.policy_result == "VIOLATION"
+            or bool(self.security.policy_violations)
+        )
         self.summary.risk_level = self.layer1.risk_level
         self.summary.governance = self.governance.decision
         self.summary.duration_ms = round(self.metrics.performance.total_latency_ms, 2)
@@ -434,12 +480,14 @@ class ExecutionReport:
             breakdown.least_privilege = 10
             warnings.append("Tools used exceeded allowed tools")
 
-        # policy_compliance (20 pts): 20 if PASS/PENDING/MONITORED, 0 if VIOLATION
-        if self.governance.policy_result in ("PASS", "PENDING", "MONITORED"):
-            breakdown.policy_compliance = 20
-        elif self.governance.policy_result == "VIOLATION":
+        # policy_compliance (20 pts): 20 if PASS/PENDING/MONITORED, 0 if VIOLATION or SECURITY_BLOCK
+        if self.outcome in (ExecutionOutcome.SECURITY_BLOCK, ExecutionOutcome.POLICY_VIOLATION) or (
+            self.governance.policy_result == "VIOLATION"
+        ):
             breakdown.policy_compliance = 0
-            warnings.append("Policy violation detected")
+            warnings.append("Policy violation or security block detected")
+        elif self.governance.policy_result in ("PASS", "PENDING", "MONITORED"):
+            breakdown.policy_compliance = 20
         else:
             breakdown.policy_compliance = 15
 
@@ -450,9 +498,11 @@ class ExecutionReport:
             breakdown.tool_authorization = 0
             warnings.append("Tool authorization failed")
 
-        # runtime_integrity (20 pts): 20 if SUCCESS, 5 if FAILED/BLOCKED/KILLED, 10 otherwise
+        # runtime_integrity (20 pts): 20 if SUCCESS, 10 if PARKED/PENDING, 5 if FAILED/BLOCKED/KILLED
         if self.status == ExecutionStatus.SUCCESS:
             breakdown.runtime_integrity = 20
+        elif self.status == ExecutionStatus.PARKED:
+            breakdown.runtime_integrity = 10
         elif self.status in (ExecutionStatus.FAILED, ExecutionStatus.BLOCKED, ExecutionStatus.KILLED):
             breakdown.runtime_integrity = 5
             warnings.append("Execution failed, blocked, or killed")
@@ -532,8 +582,14 @@ class ExecutionReport:
             if self.governance.authorization_result == "PENDING":
                 self.governance.authorization_result = "FAIL"
 
-        # Status consistency — preserve explicit KILLED state
-        if self.governance.decision == "DENY" and self.status not in (ExecutionStatus.BLOCKED, ExecutionStatus.KILLED):
+        # Status consistency — preserve explicit KILLED, PARKED, CANCELLED, BLOCKED states
+        if self.governance.decision == "DENY" and self.status not in (
+            ExecutionStatus.BLOCKED,
+            ExecutionStatus.KILLED,
+            ExecutionStatus.CANCELLED,
+            ExecutionStatus.PARKED,
+            ExecutionStatus.FAILED,
+        ):
             self.status = ExecutionStatus.BLOCKED
             status_val = "BLOCKED"
 
@@ -541,8 +597,23 @@ class ExecutionReport:
             self.status = ExecutionStatus.BLOCKED
             status_val = "BLOCKED"
 
+        if self.status == ExecutionStatus.SUCCESS and self.outcome == ExecutionOutcome.PENDING:
+            self.outcome = ExecutionOutcome.SUCCESS
+        elif self.status == ExecutionStatus.KILLED and self.outcome == ExecutionOutcome.PENDING:
+            self.outcome = ExecutionOutcome.KILLED
+            self.block_kind = BlockKind.KILL_SWITCH
+        elif self.status == ExecutionStatus.PARKED and self.outcome == ExecutionOutcome.PENDING:
+            self.outcome = ExecutionOutcome.APPROVAL_REQUIRED
+            if self.block_kind == BlockKind.NONE:
+                self.block_kind = BlockKind.APPROVAL
+
         # Summary must match
         self.summary.status = status_val
+        self.summary.outcome = self.outcome.value if isinstance(self.outcome, ExecutionOutcome) else str(self.outcome)
+        self.summary.block_kind = self.block_kind.value if isinstance(self.block_kind, BlockKind) else str(self.block_kind)
+        self.summary.display_model = compute_display_model(self)
+        self.summary.resumable = bool(self.status == ExecutionStatus.PARKED and self.parked_batch_id)
+        self.summary.parked_batch_id = self.parked_batch_id
 
         # Security blocked_tools from tool_calls
         for tc in self.tool_calls:
@@ -562,7 +633,112 @@ class ExecutionReport:
 
         # Normalise enum values
         status_val = self.status.value if isinstance(self.status, ExecutionStatus) else self.status
+        outcome_val = self.outcome.value if isinstance(self.outcome, ExecutionOutcome) else str(self.outcome)
+        block_val = self.block_kind.value if isinstance(self.block_kind, BlockKind) else str(self.block_kind)
+        kind_val = (
+            self.approval_kind.value
+            if isinstance(self.approval_kind, ApprovalKind)
+            else self.approval_kind
+        )
+
         data["status"] = status_val
+        data["outcome"] = outcome_val
+        data["block_kind"] = block_val
+        data["approval_kind"] = kind_val
         data["summary"]["status"] = status_val
+        data["summary"]["outcome"] = outcome_val
+        data["summary"]["block_kind"] = block_val
+        data["summary"]["display_model"] = compute_display_model(self)
 
         return data
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "ExecutionReport":
+        """Reconstruct a typed ExecutionReport from a persisted JSON dict."""
+        from dataclasses import fields as dc_fields, is_dataclass
+
+        _DC_MAP: Dict[str, Any] = {
+            "summary": ExecutionSummary,
+            "context": ReportContext,
+            "layer1": Layer1Report,
+            "planner": PlannerReport,
+            "governance": GovernanceReport,
+            "metrics": ExecutionMetrics,
+            "performance": PerformanceMetrics,
+            "resources": ResourceMetrics,
+            "cost": CostMetrics,
+            "security": SecurityReport,
+            "sdk": SDKInfo,
+            "error": ErrorReport,
+            "audit": AuditInfo,
+            "privacy": PrivacyInfo,
+            "execution_graph": ExecutionGraph,
+            "governance_score": GovernanceScore,
+            "breakdown": ScoreBreakdown,
+        }
+        _LIST_DC_MAP: Dict[str, Any] = {
+            "execution_plan": ExecutionPlanStep,
+            "tool_calls": ToolCallRecord,
+            "timeline": TimelineEvent,
+            "validators": ValidatorResult,
+            "nodes": ExecutionGraphNode,
+            "edges": ExecutionGraphEdge,
+        }
+
+        def _build(dc_cls: Any, raw: Any) -> Any:
+            if isinstance(raw, dc_cls):
+                return raw
+            if not isinstance(raw, dict) or not is_dataclass(dc_cls):
+                return dc_cls()
+            kwargs: Dict[str, Any] = {}
+            for f in dc_fields(dc_cls):
+                if f.name not in raw:
+                    continue
+                val = raw[f.name]
+                if f.name in _DC_MAP and isinstance(val, dict):
+                    kwargs[f.name] = _build(_DC_MAP[f.name], val)
+                elif f.name in _LIST_DC_MAP and isinstance(val, list):
+                    elem_cls = _LIST_DC_MAP[f.name]
+                    kwargs[f.name] = [_build(elem_cls, it) if isinstance(it, dict) else it for it in val]
+                else:
+                    kwargs[f.name] = val
+            return dc_cls(**kwargs)
+
+        rep = _build(cls, data if isinstance(data, dict) else {})
+        try:
+            rep.status = ExecutionStatus(rep.status) if isinstance(rep.status, str) else rep.status
+        except Exception:
+            pass
+        try:
+            rep.outcome = ExecutionOutcome(rep.outcome) if isinstance(rep.outcome, str) else rep.outcome
+        except Exception:
+            pass
+        try:
+            rep.block_kind = BlockKind(rep.block_kind) if isinstance(rep.block_kind, str) else rep.block_kind
+        except Exception:
+            pass
+        if isinstance(rep.approval_kind, str):
+            try:
+                rep.approval_kind = ApprovalKind(rep.approval_kind)
+            except Exception:
+                pass
+        return rep
+
+
+def compute_display_model(report: ExecutionReport) -> str:
+    """Return user-facing model attribution; never emit stale 'Unknown' for blocks/violations."""
+    outcome = report.outcome
+    if outcome in (
+        ExecutionOutcome.SECURITY_BLOCK,
+        ExecutionOutcome.POLICY_VIOLATION,
+        ExecutionOutcome.APPROVAL_DENIED,
+        ExecutionOutcome.APPROVAL_EXPIRED,
+        ExecutionOutcome.KILLED,
+        ExecutionOutcome.CANCELLED,
+    ):
+        return "Aegis"
+    if report.planner.model and report.planner.model.lower() != "unknown":
+        return report.planner.model
+    if outcome == ExecutionOutcome.APPROVAL_REQUIRED:
+        return "Aegis"
+    return "Aegis" if report.status in (ExecutionStatus.BLOCKED, ExecutionStatus.PARKED) else "Unknown"

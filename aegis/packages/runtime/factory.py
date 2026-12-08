@@ -1,5 +1,5 @@
 from typing import Sequence, Optional, Any
-from ..config import AegisConfig
+from ..config import AegisConfig, normalize_aegis_mode
 from .kernel.kernel import RuntimeKernel
 from .hooks.policy import PolicyHook
 from ..policy.base import PolicyProvider, PolicyViolationError
@@ -45,16 +45,56 @@ class RuntimeFactory:
         mode: str = "enforce",
         brain: Optional[Any] = None,
         hitl_mode: str = "chat",
-        hitl_timeout_seconds: float = 300.0,
+        hitl_timeout_seconds: float = 900.0,
         hitl_poll_interval_seconds: float = 1.0,
         approval_client: Optional[Any] = None,
+        approval_public_keys: Optional[dict[str, str]] = None,
+        event_bus: Optional[Any] = None,
+        temperature: float = 0.5,
+        max_tokens: Optional[int] = 1024,
+        timeout_seconds: int = 45,
+        fallback_model: Optional[Any] = None,
+        parking_enabled: Optional[bool] = None,
+        security_override_enabled: Optional[bool] = None,
+        security_override_require_admin: Optional[bool] = None,
+        parked_ledger: Optional[Any] = None,
+        session_transcript: Optional[Any] = None,
+        state_backend: Optional[str] = None,
+        state_url: Optional[str] = None,
+        state_encryption_key: Optional[str] = None,
+        state_lease_ttl_seconds: Optional[int] = None,
+        state_session_ttl_seconds: Optional[int] = None,
+        state_redis_client: Optional[Any] = None,
     ) -> RuntimeKernel:
         model_id = getattr(provider, "model_id", "llama3-8b-8192")
-        raw_mode = str(mode or "enforce").strip().lower()
-        normalized_mode = "monitor" if raw_mode in ("monitor", "monitoring") else "enforce"
+        normalized_mode = normalize_aegis_mode(mode)
+
+        extra_cfg: dict[str, Any] = {}
+        if parking_enabled is not None:
+            extra_cfg["parking_enabled"] = bool(parking_enabled)
+        if security_override_enabled is not None:
+            extra_cfg["security_override_enabled"] = bool(security_override_enabled)
+        if security_override_require_admin is not None:
+            extra_cfg["security_override_require_admin"] = bool(security_override_require_admin)
+        if state_backend is not None:
+            extra_cfg["state_backend"] = str(state_backend)
+        if state_url is not None:
+            extra_cfg["state_url"] = str(state_url)
+        if state_encryption_key is not None:
+            extra_cfg["state_encryption_key"] = state_encryption_key
+        if state_lease_ttl_seconds is not None:
+            extra_cfg["state_lease_ttl_seconds"] = int(state_lease_ttl_seconds)
+        if state_session_ttl_seconds is not None:
+            extra_cfg["state_session_ttl_seconds"] = int(state_session_ttl_seconds)
+        if state_redis_client is not None:
+            extra_cfg["state_redis_client"] = state_redis_client
 
         config = AegisConfig(
             model=model_id,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            timeout_seconds=timeout_seconds,
+            fallback_model=fallback_model,
             tools=list(tools),
             system_prompt=system_prompt,
             provider=provider,
@@ -63,23 +103,59 @@ class RuntimeFactory:
             hitl_timeout_seconds=hitl_timeout_seconds,
             hitl_poll_interval_seconds=hitl_poll_interval_seconds,
             approval_client=approval_client,
+            approval_public_keys=approval_public_keys,
+            **extra_cfg,
         )
 
-        if budget_limits is not None and (
+        has_budget_limits = budget_limits is not None and (
             budget_limits.max_tool_calls is not None
             or budget_limits.max_total_tokens is not None
             or budget_limits.max_executions is not None
-        ):
-            budget_manager: Optional[BudgetManager] = BudgetManager(budget_limits)
-        else:
-            budget_manager = None
+        )
+
+        eff_memory = memory
+        eff_parked_ledger = parked_ledger
+        eff_transcript = session_transcript
+        eff_redis_client = config.state_redis_client
+        budget_manager: Optional[Any] = None
+
+        norm_backend = str(getattr(config, "state_backend", "memory") or "memory").strip().lower()
+        if norm_backend not in ("memory", "local", "inmemory"):
+            from .distributed import build_distributed_state_bundle
+
+            bundle = build_distributed_state_bundle(
+                backend=norm_backend,
+                url=config.state_url,
+                redis_client=config.state_redis_client,
+                encryption_key=config.state_encryption_key,
+                budget_limits=budget_limits if has_budget_limits else None,
+                lease_ttl_seconds=config.state_lease_ttl_seconds,
+                session_ttl_seconds=config.state_session_ttl_seconds,
+            )
+            if eff_memory is None and bundle.checkpointer is not None:
+                eff_memory = bundle.checkpointer
+            if eff_parked_ledger is None and bundle.parked_ledger is not None:
+                eff_parked_ledger = bundle.parked_ledger
+            if eff_transcript is None and bundle.session_transcript is not None:
+                eff_transcript = bundle.session_transcript
+            if bundle.budget_manager is not None:
+                budget_manager = bundle.budget_manager
+            if eff_redis_client is None and bundle.redis_client is not None:
+                eff_redis_client = bundle.redis_client
+
+        if budget_manager is None and has_budget_limits:
+            budget_manager = BudgetManager(budget_limits)
 
         kernel = RuntimeKernel(
             config=config,
-            memory=memory,
+            memory=eff_memory,
             execution_store=execution_store,
             budget_manager=budget_manager,
             brain=brain,
+            event_bus=event_bus,
+            parked_ledger=eff_parked_ledger,
+            session_transcript=eff_transcript,
+            distributed_redis_client=eff_redis_client,
         )
 
         adapted_policies: list[Any] = []
@@ -97,7 +173,7 @@ class RuntimeFactory:
             if isinstance(rules_attr, list):
                 policy_rule_texts.extend(str(r) for r in rules_attr)
 
-        policy_list = [ResponseComplianceValidator()] + adapted_policies
+        policy_list = [ResponseComplianceValidator(brain=brain)] + adapted_policies
         policy_hook = PolicyHook(policies=policy_list, mode=normalized_mode)
         kernel.hook_manager.register(policy_hook)
         kernel._policy_rules = policy_rule_texts

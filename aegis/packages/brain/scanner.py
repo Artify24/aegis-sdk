@@ -9,6 +9,7 @@ Shared Aegis Brain scanning helpers for runtime call sites:
 from __future__ import annotations
 
 import threading
+from typing import Any
 
 from .engine import MicroBrainEngine
 from .schema import CONTENT_VIOLATIONS
@@ -37,17 +38,30 @@ def scan_text(text: str) -> dict:
     return _get_engine().predict(text, mode="prompt")
 
 
-def scan_output(text: str) -> dict:
+def scan_output(text: str, brain: Any = None) -> dict:
     """
     Scan assistant responses, tool outputs, and memory text using the
     output-specialized prompt (`mode='output'`).
     """
-    return _get_engine().predict(text, mode="output")
+    engine = brain if brain is not None and hasattr(brain, "predict") else _get_engine()
+    return engine.predict(text, mode="output")
 
 
-def scan_memory(text: str) -> dict:
+def invoke_scan_output(scan_fn: Any, text: str, brain: Any = None) -> dict:
+    """Invoke *scan_fn* with ``brain`` only when its signature accepts it (preserves 1-arg test stubs)."""
+    if brain is not None:
+        import inspect
+        try:
+            if "brain" in inspect.signature(scan_fn).parameters:
+                return scan_fn(text, brain=brain)
+        except (TypeError, ValueError):
+            pass
+    return scan_fn(text)
+
+
+def scan_memory(text: str, brain: Any = None) -> dict:
     """Scan memory entries using output/memory mode."""
-    return _get_engine().predict(text, mode="output")
+    return scan_output(text, brain=brain)
 
 
 def is_injection(text: str) -> bool:
@@ -55,6 +69,6 @@ def is_injection(text: str) -> bool:
     return scan_text(text)["is_safe"] is False
 
 
-def is_content_violation(text: str) -> bool:
+def is_content_violation(text: str, brain: Any = None) -> bool:
     """True when the content-compliance classification flags out-of-policy content."""
-    return scan_output(text).get("content_class") in CONTENT_VIOLATIONS
+    return scan_output(text, brain=brain).get("content_class") in CONTENT_VIOLATIONS

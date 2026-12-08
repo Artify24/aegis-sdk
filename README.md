@@ -547,7 +547,7 @@ HITL is triggered when either:
 ### 10.2 Enforcement Modes (`2.1.0`)
 
 `RuntimeKernel` and `Aegis.with_hitl(...)` (`AEGIS_HITL_MODE`) enforce three explicit HITL modes:
-- **`"dashboard"` (Out-of-Band Enterprise Mode)**: Creates action-bound tickets (`POST /api/sdk/approvals`) binding `tool_name` + canonical SHA-256 `args_hash` + `execution_id` + `client_nonce` with bounded TTL (`expires_at`). Operators approve or deny in the Next.js `/dashboard/approvals` queue (`Allow` / `Disallow` with `Idempotency-Key` and RBAC enforcement); backend issues an HMAC-SHA256 signed `ApprovalReceipt`. Chat phrases (`"I approve"`) and `run(..., is_approved=True)` are rejected, and batch tool calls await approval before ANY tool executes. Expiry, denial, network unavailability, or receipt mismatch raises `ApprovalTimeoutError`, `ApprovalDeniedError`, `ApprovalUnavailableError`, or `ApprovalIntegrityError` fail-closed.
+- **`"dashboard"` (Out-of-Band Enterprise Mode)**: Creates action-bound tickets (`POST /api/sdk/approvals`) binding `tool_name` + canonical SHA-256 `args_hash` + `execution_id` + `session_id` + `tool_call_id` + `client_nonce` with bounded TTL (`expires_at`). Operators approve or deny in the Next.js `/dashboard/approvals` queue (`Allow` / `Disallow` with `Idempotency-Key` and workspace RBAC enforcement); the backend signs `aegis.approval.receipt.v1` canonical bytes with an **Ed25519** private key (`APPROVAL_RECEIPT_PRIVATE_KEY`, `APPROVAL_RECEIPT_KEY_ID`) and the SDK verifies against configured public keys (`Aegis.with_approval_public_keys`, `AEGIS_APPROVAL_PUBLIC_KEYS`, or `AEGIS_APPROVAL_PUBLIC_KEYS_FILE`). Chat phrases (`"I approve"`) and `run(..., is_approved=True)` are rejected, and batch tool calls await approval before ANY tool executes. Expiry, denial, network unavailability, unknown `key_id`, or receipt mismatch raises `ApprovalTimeoutError`, `ApprovalDeniedError`, `ApprovalUnavailableError`, or `ApprovalIntegrityError` fail-closed.
 - **`"chat"` (Default Local Mode)**: Triggers `ApprovalRequiredError` and permits explicit interactive `"I approve"` confirmation when appropriate.
 - **`"off"` (Strict Fail-Closed)**: Rejects all actions requiring approval without interactive bypass.
 
@@ -616,7 +616,7 @@ Summary computed → Report saved (always, even on failure)
 **Security Notes**:
 - Background daemon thread means failed uploads are **silently lost** (logged but not re-queued)
 - The `sdk_token` is held in memory with no proactive expiry enforcement client-side
-- `allow_origin_regex=r".*"` on the backend means any origin can make credentialed requests (**CSRF risk — open issue**)
+- `allow_origin_regex=r".*"` only when explicitly permitted; production uses explicit `CORS_ORIGINS` (`backend/app/main.py`)
 
 ---
 
@@ -675,9 +675,9 @@ Aegis integrates with Python/LangGraph agents through two primary entry points (
 - Planner LLM provider (`OpenAIProvider`, `GroqProvider`, `AnthropicProvider`, `GeminiProvider`, `NVIDIAProvider`, `OllamaProvider`, `HuggingFaceProvider`, `LocalSecurityGatewayProvider`)
 - Registered tools (`ToolRegistry`), Layer 1 firewall, Layer 2 validators, Layer 3 budgets/timeouts/kill switch, Layer 5 sanitizer, and optional `ExecutionStore` telemetry.
 
-### 15.2 Zero-Config Decorator (`@protect`)
+### 15.2 Async Proxy Wrapper (`protect(agent)`)
 
-`aegis.protect(...)` wraps standalone callables or workflows with pre-execution Layer 1 classification, policy guardrails, and fail-closed exception enforcement without re-architecting calling code.
+In `2.1.0+`, `aegis.protect(agent)` accepts configured `Aegis` instances only and returns a thin async proxy delegating directly to `agent.run(...)`, guaranteeing all security layers (Layer 1, Layer 2, IFC, memory validation, budgets, HITL, and execution stores) apply. Passing raw callables or decorators raises `AegisError`.
 
 ---
 
@@ -690,37 +690,35 @@ Aegis includes an enterprise cloud control plane:
 | Component | Technology |
 |---|---|
 | Backend API | FastAPI + MongoDB (Motor) |
-| Authentication | JWT (PyJWT) |
+| Authentication | JWT (`PyJWT` with explicit `type="access"` / `type="refresh"` enforcement) |
 | Rate Limiting | slowapi |
 | Frontend | Next.js (React) |
-| Hosting | Vercel |
+| Backend Hosting | Long-running ASGI host (`uvicorn`) with lifespan, approval sweeper, and WebSockets (`REDIS_URL` required for multi-worker production) |
 
 ### 16.1 Backend API Surface
 
 ```
-POST /api/sdk/auth            <- SDK authentication (returns sdk_token)
-POST /api/sdk/executions      <- Receive and store ExecutionReport
-GET  /api/executions          <- Query execution history
-GET  /api/analytics           <- Aggregated governance metrics
-GET  /api/risk                <- Risk event feed
-WS   /ws                      <- Real-time execution events
-POST /api/projects            <- Project management
-POST /api/api-keys            <- API key management
+POST /api/sdk/auth                <- SDK authentication (returns sdk_token)
+POST /api/sdk/executions          <- Receive and store ExecutionReport
+POST /api/sdk/approvals           <- Create action-bound HITL approval ticket
+GET  /api/executions              <- Query project-scoped execution history
+GET  /api/analytics               <- Aggregated workspace governance metrics
+GET  /api/risk                    <- Risk event feed
+WS   /api/ws/workspace/{id}       <- Real-time workspace approval feed
+WS   /api/ws/project/{id}         <- Real-time project execution feed
+POST /api/projects                <- Project management (workspace RBAC)
+POST /api/api-keys                <- API key management
 ```
 
-### 16.2 CORS Configuration (Open Issue)
+### 16.2 CORS & Deployment Requirements (`2.1.0`)
 
 ```python
-app.add_middleware(
-    CORSMiddleware,
-    allow_origin_regex=r".*",    # <- Matches ALL origins
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# backend/app/main.py — validate_deployment_environment() & validate_approval_signing_config()
+# Server startup fails fast on serverless/Vercel environments, missing Ed25519 signing keys
+# when dashboard HITL is enabled, or multi-worker production hosts without REDIS_URL.
 ```
 
-This configuration allows **any origin** to make credentialed cross-origin requests. This is a CSRF risk that is currently intentional (to support Vercel preview deployment URLs) but represents an open security gap.
+CORS origins are loaded from `CORS_ORIGINS` (`backend/app/config.py`) without wildcard credentialed origins or serverless/Vercel configuration.
 
 ---
 
@@ -797,8 +795,8 @@ This section is the **honest assessment** for security reviewers.
 | # | Issue | Location | Impact |
 |---|---|---|---|
 | C1 | Layer 2 Tool Scope Validation | `layer2/validators.py` | ✅ IMPLEMENTED: Enforces optional developer-provided `allowed_tools` per request |
-| C2 | Out-of-band cryptographic action-bound HITL (`hitl_mode="dashboard"`) | `packages/hitl/`, `backend/app/services/approval_service.py` | ✅ IMPLEMENTED (`2.1.0`): Action-bound `args_hash` + HMAC receipts; chat phrases disabled in dashboard mode |
-| C3 | Wildcard CORS with credentials enabled on backend | `backend/app/main.py` | CSRF risk; any website can make credentialed requests |
+| C2 | Out-of-band cryptographic action-bound HITL (`hitl_mode="dashboard"`) | `packages/hitl/`, `backend/app/services/approval_service.py` | ✅ IMPLEMENTED (`2.1.0`): Action-bound `args_hash` + Ed25519 asymmetric signed receipts with key rotation; chat phrases disabled in dashboard mode |
+| C3 | Wildcard CORS with credentials enabled on backend | `backend/app/main.py` | ✅ RESOLVED (`2.1.0`): Explicit `CORS_ORIGINS` allowlist with no wildcard origin regex |
 | C4 | Memory Poisoning Detection | `memory_validation.py` | ✅ IMPLEMENTED: Enforces 10k context size limits, pattern-based injection detection, and LLM semantic scan for state hijacking |
 
 ### 18.2 Significant Gaps
@@ -810,7 +808,7 @@ This section is the **honest assessment** for security reviewers.
 | S3 | Background telemetry thread is daemon (`daemon=True`) — data can be lost on crash | `store.py` | Audit records may be silently dropped on agent crash |
 | S4 | `sdk_token` has no client-side expiry tracking | `store.py` | Expired tokens cause silent upload failures |
 | S5 | No rate limiting on agent `run()` calls | `aegis.py` | A caller can submit unlimited requests (SDK library — low risk) |
-| S6 | `allow_origin_regex=r".*"` in backend | `backend/app/main.py` | Overly permissive CORS — CSRF risk in production |
+| S6 | `CORS_ORIGINS` & multi-tenant backend isolation | `backend/app/main.py`, `backend/app/routers/` | ✅ RESOLVED (`2.1.0`): Explicit origins + workspace RBAC + `type="access"` JWT checks |
 
 ### 18.3 Architectural Concerns
 
@@ -871,7 +869,7 @@ Backend Control Plane (`backend/`):
 | Priority | Item | Complexity | Status |
 |---|---|---|---|
 | P0 | Implement `ToolScopeValidator` for caller-level tool restrictions | Low | ✅ Done |
-| P0 | Restrict CORS to known origins in backend | Low | Pending |
+| P0 | Restrict CORS to known origins & enforce tenant isolation in backend | Low | ✅ Done (`2.1.0`) |
 | P1 | Semantic memory poisoning scan in `MemoryValidationStage` | High | ✅ Done |
 | P1 | Cryptographic or session-bound HITL approval tokens | High | ✅ Done (`2.1.0`) |
 | P1 | Multi-layer indirect injection defense & Base64/homograph disarming | High | ✅ Done |

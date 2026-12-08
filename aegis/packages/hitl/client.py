@@ -16,7 +16,11 @@ from ..policy.base import (
     ApprovalTimeoutError,
     ApprovalUnavailableError,
 )
-from .binding import ApprovalGrant, ApprovalTicketRequest
+from .binding import (
+    ApprovalGrant,
+    ApprovalTicketRequest,
+    load_approval_public_keys,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +54,7 @@ class ApprovalClient:
         base_url: str,
         timeout_seconds: float = 15.0,
         http_client: Optional[httpx.AsyncClient] = None,
+        approval_public_keys: Optional[dict[str, str]] = None,
     ):
         if not api_key or not str(api_key).strip():
             raise ValueError("ApprovalClient requires a non-empty Aegis API key")
@@ -58,6 +63,11 @@ class ApprovalClient:
 
         self.api_key = str(api_key).strip()
         self.base_url = str(base_url).rstrip("/")
+        self.approval_public_keys: Optional[dict[str, str]] = (
+            load_approval_public_keys(approval_public_keys)
+            if approval_public_keys is not None
+            else None
+        )
         self._owns_client = http_client is None
         self._client = http_client or httpx.AsyncClient(
             base_url=self.base_url,
@@ -65,7 +75,15 @@ class ApprovalClient:
         )
         self._sdk_token: Optional[str] = None
         self._token_expires_at: Optional[datetime] = None
+        self._bootstrap_config: Optional[dict[str, Any]] = None
         self._auth_lock = asyncio.Lock()
+
+    def set_approval_public_keys(self, public_keys: Optional[dict[str, str]]) -> None:
+        self.approval_public_keys = (
+            load_approval_public_keys(public_keys)
+            if public_keys is not None
+            else None
+        )
 
     async def aclose(self) -> None:
         if self._owns_client:
@@ -100,6 +118,16 @@ class ApprovalClient:
                 raise ApprovalUnavailableError("Approval service returned empty sdk_token")
             self._sdk_token = str(token)
             self._token_expires_at = _parse_iso_utc(data.get("expires_at")) or (now + timedelta(minutes=14))
+            if any(k in data for k in ("approval_public_keys", "park_ledger_key", "policies", "security_override_enabled")):
+                self._bootstrap_config = {
+                    "project_id": data.get("project_id"),
+                    "workspace_id": data.get("workspace_id"),
+                    "environment": data.get("environment"),
+                    "approval_public_keys": data.get("approval_public_keys") or {},
+                    "security_override_enabled": data.get("security_override_enabled"),
+                    "park_ledger_key": data.get("park_ledger_key"),
+                    "policies": list(data.get("policies") or []),
+                }
             return self._sdk_token
 
     async def _authed_request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
@@ -120,13 +148,93 @@ class ApprovalClient:
                 raise ApprovalUnavailableError(f"Approval backend retry failed: {exc}") from exc
         return resp
 
+    async def fetch_bootstrap(self) -> dict[str, Any]:
+        """Fetch zero-config SDK bootstrap settings (keys, policies, ledger key, override flag)."""
+        await self._ensure_sdk_token()
+        if isinstance(self._bootstrap_config, dict) and self._bootstrap_config.get("approval_public_keys"):
+            return dict(self._bootstrap_config)
+        resp = await self._authed_request("GET", "/api/sdk/bootstrap")
+        if resp.status_code == 200:
+            data = resp.json()
+            if isinstance(data, dict):
+                self._bootstrap_config = data
+                return dict(data)
+        return dict(self._bootstrap_config or {})
+
+    async def fetch_approval_public_keys(self) -> dict[str, str]:
+        """Fetch and validate Ed25519 approval public keys from the backend."""
+        resp = await self._authed_request("GET", "/api/sdk/approvals/public-keys")
+        if resp.status_code != 200:
+            raise ApprovalUnavailableError(
+                f"Failed to fetch approval verification public keys (HTTP {resp.status_code})"
+            )
+        data = resp.json()
+        raw_keys = data.get("keys") if isinstance(data, dict) else None
+        if not isinstance(raw_keys, dict) or not raw_keys:
+            raise ApprovalUnavailableError("Approval service returned no Ed25519 verification public keys")
+        loaded = load_approval_public_keys(raw_keys)
+        self.approval_public_keys = loaded
+        return loaded
+
     async def create_approval(self, req: ApprovalTicketRequest) -> dict[str, Any]:
         resp = await self._authed_request("POST", "/api/sdk/approvals", json=req.to_payload())
+        if resp.status_code == 403:
+            raise ApprovalDeniedError(f"Approval request rejected by project policy (HTTP 403): {resp.text[:200]}")
         if resp.status_code not in (200, 201):
             raise ApprovalUnavailableError(
                 f"Failed to create approval ticket (HTTP {resp.status_code}): {resp.text[:200]}"
             )
         return resp.json()
+
+    async def create_batch(self, requests: list[ApprovalTicketRequest]) -> list[dict[str, Any]]:
+        """Submit multiple approval tickets upfront, cancelling already-created peers on failure."""
+        if not requests:
+            return []
+        created: list[dict[str, Any]] = []
+        created_ids: list[str] = []
+        try:
+            for req in requests:
+                rec = await self.create_approval(req)
+                created.append(rec)
+                aid = str(rec.get("approval_id") or "")
+                if aid:
+                    created_ids.append(aid)
+        except Exception:
+            await self._cancel_remaining(created_ids, reason="Batch creation aborted")
+            raise
+        return created
+
+    async def mark_resume_state(
+        self,
+        approval_id: str,
+        *,
+        state: str,
+        error: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Update resume_state on an approved ticket via the SDK endpoint."""
+        resp = await self._authed_request(
+            "POST",
+            f"/api/sdk/approvals/{approval_id}/resume-state",
+            json={"state": state, "error": error},
+        )
+        if resp.status_code != 200:
+            raise ApprovalUnavailableError(
+                f"Failed to update resume_state on '{approval_id}' (HTTP {resp.status_code}): {resp.text[:200]}"
+            )
+        return resp.json()
+
+    async def wait_for_batch(
+        self,
+        requests: list[ApprovalTicketRequest],
+        *,
+        total_timeout_seconds: Optional[float] = 300.0,
+        poll_interval_seconds: float = 1.0,
+    ) -> dict[str, ApprovalGrant]:
+        return await self.request_and_wait_batch(
+            requests,
+            total_timeout_seconds=total_timeout_seconds,
+            poll_interval_seconds=poll_interval_seconds,
+        )
 
     async def get_approval(self, approval_id: str) -> dict[str, Any]:
         resp = await self._authed_request("GET", f"/api/sdk/approvals/{approval_id}")
@@ -218,13 +326,20 @@ class ApprovalClient:
             resolved_ids.add(aid)
             if status == "APPROVED":
                 req = req_by_tc[tc_id]
-                grant = ApprovalGrant.from_backend_record(rec)
+                keys = (
+                    self.approval_public_keys
+                    if self.approval_public_keys is not None
+                    else load_approval_public_keys()
+                )
+                grant = ApprovalGrant.from_backend_record(rec, public_keys=keys)
                 grant.verify_against(
                     req.tool_name,
                     req.args,
                     execution_id=req.execution_id,
                     tool_call_id=req.tool_call_id,
                     expected_nonce=req.client_nonce,
+                    expected_session_id=req.session_id,
+                    public_keys=keys,
                 )
                 grants[tc_id] = grant
                 return
@@ -238,6 +353,11 @@ class ApprovalClient:
             )
 
         try:
+            if self.approval_public_keys is None:
+                try:
+                    await self.fetch_approval_public_keys()
+                except Exception:
+                    pass
             for tc_id, rec in created_records.items():
                 _process_record(tc_id, rec)
 

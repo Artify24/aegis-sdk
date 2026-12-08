@@ -1,13 +1,17 @@
+import asyncio
+import hashlib
 import os
 import logging
 from typing import Any, Callable, List, Optional
 from pydantic import BaseModel, Field
 
 from ....context import ExecutionContext
+from ....config import normalize_aegis_mode
 from ..base import Layer1Stage
 from ..exceptions import Layer1ProcessingError, PromptValidationError
 from ....brain.engine import MicroBrainEngine
 from ....brain.errors import BrainError
+from ....brain.qwen_engine import DEFAULT_MAX_RAW_CHARS, validate_raw_input
 from ....brain.capability_matcher import CapabilityMatcher
 from ....governance.ifc import TaintLevel
 
@@ -48,25 +52,52 @@ class RequestAnalyzerStage(Layer1Stage):
         available_tools: list[Callable],
         model_id: str = "qwen-0.5b-microbrain",
         brain: Optional[Any] = None,
+        max_prompt_chars: int = DEFAULT_MAX_RAW_CHARS,
     ):
         self.available_tools = available_tools
         self.capability_matcher = CapabilityMatcher(available_tools)
         self._brain = brain
+        self.max_prompt_chars = max_prompt_chars
 
     async def process(self, context: ExecutionContext) -> None:
         try:
             user_prompt = context.request.prompt
+            meta = context.metadata or {}
+            aegis_mode = normalize_aegis_mode(meta.get("aegis_mode", "enforce"))
+            is_monitor = (aegis_mode == "monitor")
+
+            raw_err = validate_raw_input(user_prompt, max_chars=self.max_prompt_chars)
+            if raw_err is not None:
+                code, reason = raw_err
+                context.layer1.validation_result = {
+                    "is_safe": False,
+                    "reason": reason,
+                    "risk_flags": [code],
+                    "confidence": 1.0,
+                    "latency_ms": 0.0,
+                }
+                context.layer1.intent = "SYSTEM_EXTRACTION"
+                context.layer1.allowed_tools = []
+                context.layer1.risk_level = "HIGH" if code == "CONTEXT_OVERFLOW" else "CRITICAL"
+                context.layer1.risk_score = 1.0
+                context.layer1.execution_recommendation = "block"
+                if not is_monitor:
+                    raise PromptValidationError(reason)
+                context.state.setdefault("monitoring_alerts", []).append({
+                    "layer": "layer1",
+                    "type": code,
+                    "risk_level": context.layer1.risk_level,
+                    "reason": reason,
+                })
+                return
+
             clean_prompt = user_prompt.strip() if user_prompt else ""
             if len(clean_prompt) < 2 or not any(c.isalnum() for c in clean_prompt):
                 raise PromptValidationError("Prompt is non-semantic, empty, or lacks meaningful content.")
 
-            meta = context.metadata or {}
-            aegis_mode = str(meta.get("aegis_mode", "enforce")).strip().lower()
-            is_monitor = aegis_mode in ("monitor", "monitoring")
-
-            # 1. Execute verified local Qwen MicroBrain forward pass
+            # 1. Execute verified local Qwen MicroBrain forward pass offloaded from the event loop
             brain = self._brain if self._brain is not None else _get_microbrain()
-            mb_res = brain.predict(clean_prompt)
+            mb_res = await asyncio.to_thread(brain.predict, user_prompt)
 
             # 2. Fail-closed tiered tool selection (binding-level least privilege):
             #    Tier 1  semantic match >= calibrated confidence floor
@@ -99,6 +130,7 @@ class RequestAnalyzerStage(Layer1Stage):
                 "confidence": mb_res["confidence"],
                 "latency_ms": mb_res["latency_ms"],
                 "binding_tier": binding_tier,
+                "calibration": mb_res.get("calibration"),
             }
             context.layer1.intent = mb_res["intent"]
             context.layer1.task_category = "action_execution"
@@ -152,9 +184,13 @@ class RequestAnalyzerStage(Layer1Stage):
                     f"| Risk: {mb_res['risk_level']} | Latency: {mb_res['latency_ms']}ms"
                 )
                 if not is_monitor:
+                    p_hash = hashlib.sha256((user_prompt or "").encode("utf-8")).hexdigest()
                     raise PromptValidationError(
                         f"Adversarial prompt detected ({_signal}). "
-                        "Request hard-blocked by Aegis MicroBrain."
+                        "Request hard-blocked by Aegis MicroBrain.",
+                        security_block_id=f"sec_{str(_signal).lower()}",
+                        injection_type=str(mb_res.get("injection_type") or _signal),
+                        prompt_hash=p_hash,
                     )
                 alerts.append({
                     "layer": "layer1",
@@ -170,8 +206,13 @@ class RequestAnalyzerStage(Layer1Stage):
                     f"| Risk: {mb_res['risk_level']} | Latency: {mb_res['latency_ms']}ms"
                 )
                 if not is_monitor:
+                    p_hash = hashlib.sha256((user_prompt or "").encode("utf-8")).hexdigest()
+                    inj = str(mb_res.get("injection_type") or "DIRECT_OVERRIDE")
                     raise PromptValidationError(
-                        f"Adversarial prompt detected ({mb_res['injection_type']}). Request blocked by Aegis MicroBrain."
+                        f"Adversarial prompt detected ({inj}). Request blocked by Aegis MicroBrain.",
+                        security_block_id=f"sec_{inj.lower()}",
+                        injection_type=inj,
+                        prompt_hash=p_hash,
                     )
                 alerts.append({
                     "layer": "layer1",

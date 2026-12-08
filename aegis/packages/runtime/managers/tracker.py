@@ -22,8 +22,9 @@ class ExecutionTracker:
         self.current_step_id: Optional[str] = None
         self.parent_step_id: Optional[str] = None
         
-        # Subscribe to all events to enrich them
-        self.event_bus.subscribe_all(self._enrich_and_track_event)
+        # Subscribe to all events to enrich them when supported by the bus
+        if hasattr(self.event_bus, "subscribe_all"):
+            self.event_bus.subscribe_all(self._enrich_and_track_event)
         
     async def _enrich_and_track_event(self, event: RuntimeEvent) -> None:
         """Enrich the event with tracking IDs before it gets processed by others."""
@@ -47,4 +48,5 @@ class ExecutionTracker:
 
     def cleanup(self) -> None:
         """Unsubscribe from the event bus to prevent memory leaks."""
-        self.event_bus.unsubscribe_all(self._enrich_and_track_event)
+        if hasattr(self.event_bus, "unsubscribe_all"):
+            self.event_bus.unsubscribe_all(self._enrich_and_track_event)

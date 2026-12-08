@@ -38,6 +38,7 @@ class UserResponse(BaseModel):
     is_active: bool
     is_verified: bool
     plan: str
+    mfa_enabled: bool = False
 
 # --- Workspace Schemas ---
 class Workspace(MongoBaseModel):
@@ -64,6 +65,7 @@ class WorkspaceResponse(BaseModel):
     plan: str
     created_at: datetime
     is_active: bool
+    role: str = "member"
 
 # --- Project Schemas ---
 class Project(MongoBaseModel):
@@ -76,6 +78,7 @@ class Project(MongoBaseModel):
     sdk_version: str = "1.0.0"
     environment: str = "development"
     status: str = "healthy"
+    security_override_enabled: bool = True
     is_active: bool = True
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -98,6 +101,7 @@ class ProjectUpdate(BaseModel):
     sdk_version: Optional[str] = None
     environment: Optional[str] = None
     status: Optional[str] = None
+    security_override_enabled: Optional[bool] = None
     is_active: Optional[bool] = None
 
 # --- API Key Schemas ---
@@ -165,13 +169,16 @@ class SessionDetail(Session):
 # --- Policy Schemas ---
 class Policy(MongoBaseModel):
     id: str = Field(alias="_id")
+    workspace_id: str
     name: str
     enabled: bool = True
     scope: str = "global"  # "global" | "project" | "tool"
     description: str
     triggers: int = 0
+    created_by: Optional[str] = None
 
 class PolicyCreate(BaseModel):
+    workspace_id: Optional[str] = None
     name: str
     scope: str = "global"
     description: str
@@ -187,6 +194,8 @@ class PolicyUpdate(BaseModel):
 # --- Log Schemas ---
 class LogEntry(MongoBaseModel):
     id: str = Field(alias="_id")
+    workspace_id: str
+    project_id: Optional[str] = None
     ts: str
     level: str  # "INFO" | "WARNING" | "ERROR" | "DEBUG"
     source: str
@@ -194,6 +203,8 @@ class LogEntry(MongoBaseModel):
     meta: Dict[str, Any] = {}
 
 class LogCreate(BaseModel):
+    workspace_id: Optional[str] = None
+    project_id: Optional[str] = None
     level: str
     source: str
     message: str
@@ -229,13 +240,22 @@ class SDKApprovalCreate(BaseModel):
     risk_score: float = Field(default=0.8, ge=0.0, le=1.0)
     reason: str = ""
     policy_rules: List[str] = Field(default_factory=list)
-    ttl_seconds: int = Field(default=300, ge=1, le=900)
+    ttl_seconds: int = Field(default=900, ge=1, le=900)
     batch_id: Optional[str] = None
+    approval_kind: str = "TOOL_APPROVAL"
+    action_scope: str = "TOOL"
+    policy_id: Optional[str] = None
+    security_block_id: Optional[str] = None
+    prompt_hash: Optional[str] = None
+    execution_summary: Optional[str] = None
+    parent_approval_id: Optional[str] = None
 
 
 class ApprovalDecisionRequest(BaseModel):
     decision: str
     reason: Optional[str] = None
+    override_acknowledged: bool = False
+    override_reason: Optional[str] = None
 
     @classmethod
     def normalize_decision(cls, value: str) -> str:
@@ -245,6 +265,18 @@ class ApprovalDecisionRequest(BaseModel):
         if norm in ("DENY", "DENIED", "DISALLOW", "REJECT"):
             return "DENIED"
         raise ValueError(f"Unsupported approval decision: {value!r}")
+
+
+class ApprovalResumeStateRequest(BaseModel):
+    state: str
+    error: Optional[str] = None
+
+    @classmethod
+    def normalize_state(cls, value: str) -> str:
+        norm = str(value or "").strip().upper()
+        if norm not in ("RESUMING", "COMPLETED", "FAILED", "CHILD_PENDING"):
+            raise ValueError(f"Unsupported resume_state: {value!r}")
+        return norm
 
 
 class ApprovalReceipt(BaseModel):
@@ -261,7 +293,17 @@ class ApprovalReceipt(BaseModel):
     decided_by_email: Optional[str] = None
     decided_at: str
     expires_at: str
+    key_id: str
+    signature_algorithm: str = "Ed25519"
     signature: str
+    receipt_version: int = 1
+    approval_kind: str = "TOOL_APPROVAL"
+    action_scope: str = "TOOL"
+    policy_id: Optional[str] = None
+    security_block_id: Optional[str] = None
+    prompt_hash: Optional[str] = None
+    decided_by_role: Optional[str] = None
+    override_acknowledged: bool = False
 
 
 class ApprovalRecord(BaseModel):
@@ -281,10 +323,22 @@ class ApprovalRecord(BaseModel):
     policy_rules: List[str] = Field(default_factory=list)
     status: str
     batch_id: Optional[str] = None
+    approval_kind: str = "TOOL_APPROVAL"
+    action_scope: str = "TOOL"
+    policy_id: Optional[str] = None
+    security_block_id: Optional[str] = None
+    prompt_hash: Optional[str] = None
+    execution_summary: Optional[str] = None
+    parent_approval_id: Optional[str] = None
+    resume_state: Optional[str] = None
+    resume_error: Optional[str] = None
     created_at: datetime
     expires_at: datetime
     decided_at: Optional[datetime] = None
     decided_by: Optional[str] = None
     decided_by_email: Optional[str] = None
+    decided_by_role: Optional[str] = None
     decision_reason: Optional[str] = None
+    override_acknowledged: bool = False
+    override_reason: Optional[str] = None
     receipt: Optional[ApprovalReceipt] = None

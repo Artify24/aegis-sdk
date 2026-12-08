@@ -8,16 +8,23 @@ from pydantic import BaseModel
 
 from app.database import get_database
 from app.middleware.sdk_auth_middleware import get_sdk_context
-from app.models import ApprovalDecisionRequest, SDKApprovalCreate
+from app.models import (
+    ApprovalDecisionRequest,
+    ApprovalResumeStateRequest,
+    SDKApprovalCreate,
+)
 from app.services.approval_service import (
     cancel_approval,
+    cancel_approval_for_user,
     cancel_session_approvals,
     create_approval_request,
     decide_approval,
     get_approval_for_sdk,
     get_approval_for_user,
+    get_approval_public_keys_payload,
     get_pending_count,
     list_approvals,
+    mark_resume_state,
 )
 from app.services.auth_service import get_current_user
 
@@ -42,7 +49,9 @@ class _CancelSessionBody(BaseModel):
 async def list_dashboard_approvals(
     workspace_id: Optional[str] = None,
     project_id: Optional[str] = None,
+    execution_id: Optional[str] = None,
     status_filter: Optional[str] = Query(default=None, alias="status"),
+    approval_kind: Optional[str] = None,
     risk_level: Optional[str] = None,
     search: Optional[str] = None,
     page: int = Query(default=1, ge=1),
@@ -55,7 +64,9 @@ async def list_dashboard_approvals(
         user=user,
         workspace_id=workspace_id,
         project_id=project_id,
+        execution_id=execution_id,
         status_filter=status_filter,
+        approval_kind=approval_kind,
         risk_level=risk_level,
         search=search,
         page=page,
@@ -104,6 +115,21 @@ async def submit_approval_decision(
     )
 
 
+@router.post("/{approval_id}/cancel")
+async def cancel_dashboard_approval(
+    approval_id: str,
+    body: Optional[_CancelBody] = Body(default=None),
+    user: dict = Depends(get_current_user),
+):
+    db = get_database()
+    return await cancel_approval_for_user(
+        db,
+        approval_id=approval_id,
+        user=user,
+        reason=body.reason if body else None,
+    )
+
+
 # --- SDK Endpoints ---
 
 
@@ -135,6 +161,15 @@ async def sdk_cancel_session_approvals(
     return {"cancelled": cancelled}
 
 
+@sdk_router.get("/public-keys")
+async def sdk_get_approval_public_keys(
+    sdk_context: dict = Depends(get_sdk_context),
+):
+    """Return Ed25519 verification public keys so authenticated SDKs verify receipts without manual key setup."""
+    _ = sdk_context
+    return get_approval_public_keys_payload()
+
+
 @sdk_router.get("/{approval_id}")
 async def sdk_get_approval(
     approval_id: str,
@@ -156,4 +191,19 @@ async def sdk_cancel_approval(
         approval_id=approval_id,
         sdk_context=sdk_context,
         reason=body.reason if body else None,
+    )
+
+
+@sdk_router.post("/{approval_id}/resume-state")
+async def sdk_update_resume_state(
+    approval_id: str,
+    body: ApprovalResumeStateRequest,
+    sdk_context: dict = Depends(get_sdk_context),
+):
+    db = get_database()
+    return await mark_resume_state(
+        db,
+        approval_id=approval_id,
+        state_req=body,
+        sdk_context=sdk_context,
     )

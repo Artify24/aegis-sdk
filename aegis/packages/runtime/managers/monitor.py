@@ -17,7 +17,8 @@ class BehaviorMonitor:
         self._recent_tool_invocations: List[tuple[str, float]] = []
         self._is_killed = False
         
-        self.event_bus.subscribe_all(self._observe_event)
+        if hasattr(self.event_bus, "subscribe_all"):
+            self.event_bus.subscribe_all(self._observe_event)
         
     async def _observe_event(self, event: RuntimeEvent) -> None:
         """Record the event into the execution graph and check for security anomalies."""

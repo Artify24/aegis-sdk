@@ -1,21 +1,94 @@
-from typing import Any, Protocol, runtime_checkable
+from typing import Any, Optional, Protocol, runtime_checkable
+
+from ..models import ApprovalKind, BlockKind
 
 
 class PolicyViolationError(Exception):
     """
     Raised when an input, output, or tool action violates a registered policy.
-    The runtime intercepts this to gracefully fail.
+    The runtime intercepts this to classify or fail cleanly.
     """
-    def __init__(self, message: str):
+    def __init__(
+        self,
+        message: str,
+        *,
+        block_kind: BlockKind = BlockKind.POLICY,
+        overridable: bool = True,
+        policy_id: Optional[str] = None,
+        approval_kind: Optional[ApprovalKind] = ApprovalKind.POLICY_OVERRIDE,
+        tool_name: Optional[str] = None,
+        arguments: Optional[dict[str, Any]] = None,
+        tool_call_id: Optional[str] = None,
+        read_only_exempt: bool = False,
+    ):
         self.message = message
+        self.block_kind = block_kind
+        self.overridable = overridable
+        self.policy_id = policy_id
+        self.approval_kind = approval_kind
+        self.tool_name = tool_name
+        self.arguments = arguments
+        self.tool_call_id = tool_call_id
+        self.read_only_exempt = read_only_exempt
         super().__init__(self.message)
+
+
+class SecurityBlockError(PolicyViolationError):
+    """
+    Raised when adversarial or hard-security validation blocks a request or action.
+    Non-overridable unless explicit admin break-glass override is enabled on both SDK & project.
+    """
+    def __init__(
+        self,
+        message: str,
+        *,
+        security_block_id: Optional[str] = None,
+        injection_type: Optional[str] = None,
+        prompt_hash: Optional[str] = None,
+        tool_name: Optional[str] = None,
+        arguments: Optional[dict[str, Any]] = None,
+        tool_call_id: Optional[str] = None,
+    ):
+        self.security_block_id = security_block_id
+        self.injection_type = injection_type
+        self.prompt_hash = prompt_hash
+        super().__init__(
+            message,
+            block_kind=BlockKind.SECURITY,
+            overridable=False,
+            policy_id=security_block_id,
+            approval_kind=ApprovalKind.SECURITY_OVERRIDE,
+            tool_name=tool_name,
+            arguments=arguments,
+            tool_call_id=tool_call_id,
+        )
 
 
 class ApprovalRequiredError(PolicyViolationError):
     """
     Raised when an action is high-risk but permissible if the user explicitly approves.
     """
-    pass
+    def __init__(
+        self,
+        message: str,
+        *,
+        policy_id: Optional[str] = None,
+        tool_name: Optional[str] = None,
+        arguments: Optional[dict[str, Any]] = None,
+        tool_call_id: Optional[str] = None,
+        read_only_exempt: bool = False,
+    ):
+        super().__init__(
+            message,
+            block_kind=BlockKind.APPROVAL,
+            overridable=True,
+            policy_id=policy_id,
+            approval_kind=ApprovalKind.TOOL_APPROVAL,
+            tool_name=tool_name,
+            arguments=arguments,
+            tool_call_id=tool_call_id,
+            read_only_exempt=read_only_exempt,
+        )
 
 
 class ApprovalDeniedError(ApprovalRequiredError):
@@ -33,6 +106,11 @@ class ApprovalUnavailableError(ApprovalRequiredError):
     pass
 
 
+class ApprovalStateConflictError(ApprovalUnavailableError):
+    """Raised when transitioning ticket resume state hits an invalid 409 state conflict."""
+    pass
+
+
 class ApprovalIntegrityError(ApprovalRequiredError):
     """Raised when an approval receipt fails cryptographic/action binding checks."""
     pass
@@ -43,7 +121,13 @@ class SessionKilledException(PolicyViolationError):
     Raised when a hard security violation or invariant violation triggers the Kill Switch.
     Execution is completely halted and cannot be resumed.
     """
-    pass
+    def __init__(self, message: str):
+        super().__init__(
+            message,
+            block_kind=BlockKind.KILL_SWITCH,
+            overridable=False,
+            approval_kind=None,
+        )
 
 
 @runtime_checkable

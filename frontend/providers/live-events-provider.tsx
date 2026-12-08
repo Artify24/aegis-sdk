@@ -12,10 +12,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/auth-context";
+import { refreshAccessToken } from "@/lib/api";
 import {
   ApprovalRecord,
   FeedStatus,
   fetchApprovalCount,
+  fetchWsTicket,
   getWsBaseUrl,
 } from "@/lib/approvals";
 
@@ -75,16 +77,8 @@ export function LiveEventsProvider({
       return;
     }
 
-    const token =
-      typeof window !== "undefined"
-        ? localStorage.getItem("aegis_access_token")
-        : null;
-    if (!token) {
-      const raf = requestAnimationFrame(() => setSocketStatus("polling"));
-      return () => cancelAnimationFrame(raf);
-    }
-
     let cancelled = false;
+    let authRetry = 0;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -103,13 +97,41 @@ export function LiveEventsProvider({
       }
     };
 
-    const connect = () => {
+    const scheduleReconnect = () => {
+      if (cancelled) return;
+      const delay = Math.min(
+        BASE_RECONNECT_DELAY_MS * Math.pow(2, attemptRef.current),
+        MAX_RECONNECT_DELAY_MS
+      );
+      attemptRef.current += 1;
+      reconnectTimer = setTimeout(() => {
+        void connect();
+      }, delay);
+    };
+
+    const connect = async () => {
       if (cancelled) return;
       cleanupSocket();
 
+      let ticket: string;
+      try {
+        ticket = await fetchWsTicket("workspace", workspaceId);
+      } catch (err: unknown) {
+        if (cancelled) return;
+        const status = (err as { response?: { status?: number } })?.response?.status;
+        if (status === 401 || status === 403) {
+          setSocketStatus("offline");
+          return;
+        }
+        setSocketStatus("polling");
+        scheduleReconnect();
+        return;
+      }
+      if (cancelled || !ticket) return;
+
       const wsUrl = `${getWsBaseUrl()}/api/ws/workspace/${encodeURIComponent(
         workspaceId
-      )}?token=${encodeURIComponent(token)}`;
+      )}?ticket=${encodeURIComponent(ticket)}`;
 
       let socket: WebSocket;
       try {
@@ -129,6 +151,7 @@ export function LiveEventsProvider({
           return;
         }
         attemptRef.current = 0;
+        authRetry = 0;
         setSocketStatus("live");
         queryClient.invalidateQueries({ queryKey: ["approvals"] });
         queryClient.invalidateQueries({
@@ -152,6 +175,12 @@ export function LiveEventsProvider({
           const payload = JSON.parse(event.data) as {
             type?: string;
             approval?: ApprovalRecord;
+            execution?: {
+              execution_id?: string;
+              status?: string;
+              outcome?: string;
+              summary?: string;
+            };
             pending?: number;
             workspace_id?: string;
           };
@@ -216,6 +245,38 @@ export function LiveEventsProvider({
               }
             );
             queryClient.invalidateQueries({ queryKey: ["approvals"] });
+            return;
+          }
+
+          if (
+            (payload.type === "execution.parked" ||
+              payload.type === "execution.resumed" ||
+              payload.type === "execution.outcome") &&
+            payload.execution
+          ) {
+            const exec = payload.execution;
+            queryClient.invalidateQueries({ queryKey: ["requests"] });
+            if (exec.execution_id) {
+              queryClient.invalidateQueries({
+                queryKey: ["request", exec.execution_id],
+              });
+            }
+            if (
+              payload.type === "execution.parked" ||
+              payload.type === "execution.resumed"
+            ) {
+              queryClient.invalidateQueries({ queryKey: ["approvals"] });
+              queryClient.invalidateQueries({
+                queryKey: ["approvals-count", workspaceId],
+              });
+            }
+            const evKey = `${payload.type}:${exec.execution_id || ""}`;
+            if (payload.type === "execution.resumed" && !notifiedIdsRef.current.has(evKey)) {
+              notifiedIdsRef.current.add(evKey);
+              toast.success("Parked execution resumed", {
+                description: exec.summary || exec.execution_id,
+              });
+            }
           }
         } catch {
           // ignore malformed frames
@@ -235,7 +296,25 @@ export function LiveEventsProvider({
         }
         if (cancelled) return;
 
-        if (event.code === 4401 || event.code === 4403) {
+        if (event.code === 4401) {
+          if (authRetry < 2) {
+            authRetry += 1;
+            setSocketStatus("polling");
+            void refreshAccessToken().then((fresh) => {
+              if (cancelled) return;
+              if (fresh) {
+                attemptRef.current = 0;
+                void connect();
+              } else {
+                setSocketStatus("offline");
+              }
+            });
+            return;
+          }
+          setSocketStatus("offline");
+          return;
+        }
+        if (event.code === 4403) {
           setSocketStatus("offline");
           return;
         }
@@ -244,17 +323,7 @@ export function LiveEventsProvider({
       };
     };
 
-    const scheduleReconnect = () => {
-      if (cancelled) return;
-      const delay = Math.min(
-        BASE_RECONNECT_DELAY_MS * Math.pow(2, attemptRef.current),
-        MAX_RECONNECT_DELAY_MS
-      );
-      attemptRef.current += 1;
-      reconnectTimer = setTimeout(connect, delay);
-    };
-
-    connect();
+    void connect();
 
     return () => {
       cancelled = true;

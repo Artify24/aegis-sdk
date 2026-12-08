@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 from datetime import datetime, timedelta, timezone
 import hashlib
 from typing import Any
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 import httpx
 import pytest
 from starlette.testclient import TestClient
@@ -16,10 +18,12 @@ from app.main import app
 from app.services.approval_service import (
     MAX_PENDING_PER_PROJECT,
     MAX_PENDING_PER_SESSION,
-    compute_receipt_signature,
+    canonical_receipt_signing_bytes,
     expire_stale_approvals,
     redact_args_preview,
+    validate_approval_signing_config,
 )
+from conftest import TEST_APPROVAL_KEY_ID, TEST_APPROVAL_PUBLIC_KEY_B64U
 from app.services.auth_service import create_access_token
 from app.services.sdk_auth_service import build_sdk_token
 
@@ -181,9 +185,17 @@ class TestApprovalsLifecycleAndBinding:
                 assert receipt["approval_id"] == apr_id
                 assert receipt["tool_name"] == "transfer_money"
                 assert receipt["client_nonce"] == "nonce-12345678"
-                assert receipt["signature"] == compute_receipt_signature(receipt)
+                assert receipt["key_id"] == TEST_APPROVAL_KEY_ID
+                assert receipt["signature_algorithm"] == "Ed25519"
+                sig_raw = receipt["signature"]
+                pub_bytes = base64.urlsafe_b64decode(TEST_APPROVAL_PUBLIC_KEY_B64U + "=" * (-len(TEST_APPROVAL_PUBLIC_KEY_B64U) % 4))
+                sig_bytes = base64.urlsafe_b64decode(sig_raw + "=" * (-len(sig_raw) % 4))
+                Ed25519PublicKey.from_public_bytes(pub_bytes).verify(
+                    sig_bytes,
+                    canonical_receipt_signing_bytes(receipt),
+                )
 
-                # Same Idempotency-Key retry returns 200 cleanly
+                # Same Idempotency-Key retry with same decision returns 200 cleanly
                 dec_retry = await client.post(
                     f"/api/approvals/{apr_id}/decision",
                     json={"decision": "APPROVE"},
@@ -193,6 +205,17 @@ class TestApprovalsLifecycleAndBinding:
                     },
                 )
                 assert dec_retry.status_code == 200
+
+                # Conflicting decision even with same Idempotency-Key returns 409
+                dec_conflict = await client.post(
+                    f"/api/approvals/{apr_id}/decision",
+                    json={"decision": "DENY"},
+                    headers={
+                        "Authorization": f"Bearer {tokens['approver_jwt']}",
+                        "Idempotency-Key": "click-1",
+                    },
+                )
+                assert dec_conflict.status_code == 409
 
                 # SDK fetches decision and sees receipt
                 poll = await client.get(
@@ -534,3 +557,14 @@ def test_redact_args_preview_scrubs_secrets():
     assert out["nested"]["token"] == "[REDACTED]"
     assert "sk-1234567890abcdef" not in out["nested"]["note"]
     assert len(out["long"]) == 300
+
+
+def test_missing_ed25519_signing_key_fails_startup_validation(monkeypatch):
+    monkeypatch.delenv("APPROVAL_RECEIPT_PRIVATE_KEY", raising=False)
+    monkeypatch.delenv("APPROVAL_RECEIPT_KEY_ID", raising=False)
+    from app import config
+
+    monkeypatch.setattr(config.settings, "APPROVAL_RECEIPT_PRIVATE_KEY", None)
+    monkeypatch.setattr(config.settings, "APPROVAL_RECEIPT_KEY_ID", None)
+    with pytest.raises(RuntimeError, match="APPROVAL_RECEIPT_PRIVATE_KEY"):
+        validate_approval_signing_config()

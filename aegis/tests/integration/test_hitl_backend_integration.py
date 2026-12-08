@@ -73,7 +73,27 @@ def _setup_backend(monkeypatch):
     if backend_dir not in sys.path:
         sys.path.insert(0, backend_dir)
 
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    priv = Ed25519PrivateKey.generate()
+    priv_b64u = __import__("base64").urlsafe_b64encode(
+        priv.private_bytes(
+            encoding=serialization.Encoding.Raw,
+            format=serialization.PrivateFormat.Raw,
+            encryption_algorithm=serialization.NoEncryption(),
+        )
+    ).decode("ascii").rstrip("=")
+    pub_b64u = __import__("base64").urlsafe_b64encode(
+        priv.public_key().public_bytes(
+            encoding=serialization.Encoding.Raw,
+            format=serialization.PublicFormat.Raw,
+        )
+    ).decode("ascii").rstrip("=")
+
     monkeypatch.setenv("JWT_SECRET", "e2e-sdk-backend-jwt-secret-32chars")
+    monkeypatch.setenv("APPROVAL_RECEIPT_KEY_ID", "e2e-ed25519-k1")
+    monkeypatch.setenv("APPROVAL_RECEIPT_PRIVATE_KEY", priv_b64u)
     spec = importlib.util.spec_from_file_location(
         "backend_test_conftest", str(repo_root / "backend" / "tests" / "conftest.py")
     )
@@ -91,12 +111,12 @@ def _setup_backend(monkeypatch):
     monkeypatch.setattr(main, "connect_to_mongo", lambda: None)
     monkeypatch.setattr(main, "close_mongo_connection", lambda: None)
     monkeypatch.setattr(main, "get_database", lambda: fake_db)
-    return database, main, fake_db, hash_api_key, create_access_token
+    return database, main, fake_db, hash_api_key, create_access_token, {"e2e-ed25519-k1": pub_b64u}
 
 
 @pytest.mark.parametrize("decision", ["APPROVE", "DENY"])
 def test_sdk_to_fastapi_backend_allow_and_disallow(stub_brain, tmp_path, monkeypatch, decision):
-    database, main, fake_db, hash_api_key, create_access_token = _setup_backend(monkeypatch)
+    database, main, fake_db, hash_api_key, create_access_token, pub_keys = _setup_backend(monkeypatch)
     raw_api_key = "ag_live_roundtrip_test_key_1234567890"
     executed = []
 
@@ -165,7 +185,9 @@ def test_sdk_to_fastapi_backend_allow_and_disallow(stub_brain, tmp_path, monkeyp
                 .with_tools([transfer_money])
                 .with_policy(["Require human approval for transfers exceeding $1,000"])
                 .with_execution_store(store)
+                .with_approval_public_keys(pub_keys)
                 .with_hitl("dashboard", client=approval_cli, poll_interval_seconds=0.05)
+                .with_parking(enabled=False)
             )
 
             async def _reviewer():
@@ -200,6 +222,8 @@ def test_sdk_to_fastapi_backend_allow_and_disallow(stub_brain, tmp_path, monkeyp
                     rep = store.load(store.list()[0])
                     assert rep["security"]["approval_given"] is True
                     assert rep["tool_calls"][0]["approval_status"] == "APPROVED"
+                    assert rep["tool_calls"][0]["receipt_key_id"] == "e2e-ed25519-k1"
+                    assert rep["tool_calls"][0]["receipt_algorithm"] == "Ed25519"
                 else:
                     with pytest.raises(ApprovalDeniedError):
                         await agent.run("Transfer $7500 to Bob")

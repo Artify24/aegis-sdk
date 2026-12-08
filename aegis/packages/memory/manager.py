@@ -93,13 +93,13 @@ class MemoryManager:
         finally:
             self._log_telemetry(source, "write", start_time, status)
 
-    async def read(self, source_name: str, key: str) -> Any | None:
+    async def read(self, source_name: str, key: str, context: Optional[Dict[str, Any]] = None) -> Any | None:
         source = self.registry.get_source(source_name)
         if not source.enabled:
             return None
             
-        # Phase 4.8 - Apply Memory Policies (using empty context for now, ideally passed from higher level)
-        MemoryPolicyEvaluator.evaluate_read(source, key, context={})
+        # Phase 4.8 - Apply Memory Policies with caller context when provided
+        MemoryPolicyEvaluator.evaluate_read(source, key, context=context or {})
         
         provider = self.registry.get_provider(source.provider_name)
         
@@ -113,10 +113,19 @@ class MemoryManager:
         finally:
             self._log_telemetry(source, "read", start_time, status)
 
-    async def search(self, source_name: str, query: str, top_k: int = 5, metadata_filter: Optional[Dict[str, Any]] = None) -> List[Any]:
+    async def search(
+        self,
+        source_name: str,
+        query: str,
+        top_k: int = 5,
+        metadata_filter: Optional[Dict[str, Any]] = None,
+        context: Optional[Dict[str, Any]] = None,
+    ) -> List[Any]:
         source = self.registry.get_source(source_name)
         if not source.enabled:
             return []
+
+        MemoryPolicyEvaluator.evaluate_read(source, query, context=context or {})
             
         if not source.semantic:
             logger.warning(f"Memory source '{source_name}' is not marked as semantic. "

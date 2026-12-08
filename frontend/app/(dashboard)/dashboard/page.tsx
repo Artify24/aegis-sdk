@@ -10,7 +10,7 @@ import { Plus, Search, MoreVertical, LayoutGrid, Clock, Shield, ShieldAlert, Dat
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Project } from "@/lib/db";
+import { Project } from "@/lib/types";
 
 export default function ProjectsPage() {
   const queryClient = useQueryClient();

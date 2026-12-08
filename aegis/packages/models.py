@@ -1,5 +1,50 @@
 from dataclasses import dataclass, field
+from enum import Enum
 from typing import Any
+
+
+class ExecutionOutcome(str, Enum):
+    PENDING = "PENDING"
+    SUCCESS = "SUCCESS"
+    FAILED = "FAILED"
+    SECURITY_BLOCK = "SECURITY_BLOCK"
+    POLICY_VIOLATION = "POLICY_VIOLATION"
+    APPROVAL_REQUIRED = "APPROVAL_REQUIRED"
+    APPROVAL_DENIED = "APPROVAL_DENIED"
+    APPROVAL_EXPIRED = "APPROVAL_EXPIRED"
+    CANCELLED = "CANCELLED"
+    KILLED = "KILLED"
+
+
+class BlockKind(str, Enum):
+    NONE = "NONE"
+    SECURITY = "SECURITY"
+    POLICY = "POLICY"
+    APPROVAL = "APPROVAL"
+    GOVERNANCE = "GOVERNANCE"
+    BUDGET = "BUDGET"
+    KILL_SWITCH = "KILL_SWITCH"
+
+
+class ApprovalKind(str, Enum):
+    TOOL_APPROVAL = "TOOL_APPROVAL"
+    POLICY_OVERRIDE = "POLICY_OVERRIDE"
+    SECURITY_OVERRIDE = "SECURITY_OVERRIDE"
+
+
+class ActionScope(str, Enum):
+    TOOL = "TOOL"
+    PROMPT = "PROMPT"
+
+
+class ParkedState(str, Enum):
+    PENDING = "PENDING"
+    RESUMING = "RESUMING"
+    RESUMED = "RESUMED"
+    DENIED = "DENIED"
+    EXPIRED = "EXPIRED"
+    CANCELLED = "CANCELLED"
+    RESUME_FAILED = "RESUME_FAILED"
 
 
 @dataclass(slots=True)
@@ -114,6 +159,12 @@ class ExecutionResult:
     tokens_used: int = 0
     execution_time: float = 0.0
     metadata: dict[str, Any] = field(default_factory=dict)
+    report: Any | None = None
+    status: str = "SUCCESS"
+    outcome: str = "SUCCESS"
+    execution_id: str | None = None
+    batch_id: str | None = None
+    approvals: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass(slots=True)
@@ -135,6 +186,10 @@ class GovernanceResult:
     audit_event: dict[str, Any] = field(default_factory=dict)
     requires_approval: bool = False
     approval_reason: str | None = None
+    block_kind: str = "NONE"
+    approval_kind: str | None = None
+    policy_id: str | None = None
+    security_block_id: str | None = None
 
 
 @dataclass(slots=True)

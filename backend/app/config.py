@@ -10,12 +10,31 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15  # usually shorter for security
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
     REDIS_URL: Optional[str] = None
-    APPROVAL_RECEIPT_SECRET: Optional[str] = None
+    APPROVAL_DASHBOARD_HITL_ENABLED: bool = True
+    APPROVAL_RECEIPT_PRIVATE_KEY: Optional[str] = None
+    APPROVAL_RECEIPT_KEY_ID: Optional[str] = None
     APPROVAL_SWEEPER_INTERVAL_SECONDS: float = 10.0
+    ENVIRONMENT: str = "development"
+    WEB_CONCURRENCY: int = 1
+    COOKIE_SECURE: Optional[bool] = None
+    COOKIE_SAMESITE: str = "lax"
+    COOKIE_DOMAIN: Optional[str] = None
+    CSRF_PROTECTION_ENABLED: bool = True
+    WS_TICKET_TTL_SECONDS: int = 30
+    ALLOW_WS_QUERY_TOKEN: Optional[bool] = None
+    FRONTEND_URL: str = "http://localhost:3000"
+    REQUIRE_VERIFIED_EMAIL: bool = False
+    EMAIL_BACKEND: str = "console"  # "console" | "smtp"
+    SMTP_HOST: Optional[str] = None
+    SMTP_PORT: int = 587
+    SMTP_USER: Optional[str] = None
+    SMTP_PASSWORD: Optional[str] = None
+    SMTP_FROM: str = "no-reply@aegis.local"
+    SMTP_USE_TLS: bool = True
+    AEGIS_DATA_ENCRYPTION_KEY: Optional[str] = None
     CORS_ORIGINS: list[str] = [
         "http://localhost:3000",
         "http://localhost:8501",
-        "https://aegis-sdk-six.vercel.app",
     ]
 
     @field_validator("CORS_ORIGINS", mode="before")

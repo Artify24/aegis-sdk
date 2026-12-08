@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from app.models import APIKey, APIKeyCreate, APIKeyResponse, APIKeyFullResponse
 from app.database import get_database
+from app.services.access_service import ADMIN_ROLES, READER_ROLES, verify_project_access as _verify_project_access
 from app.services.auth_service import get_current_user
 from app.services.api_key_service import generate_api_key, hash_api_key
 from datetime import datetime, timezone
@@ -8,21 +9,25 @@ import uuid
 
 router = APIRouter(prefix="/api/projects/{project_id}/keys", tags=["api_keys"])
 
-async def verify_project_access(project_id: str, user: dict) -> dict:
+async def verify_project_access(
+    project_id: str,
+    user: dict,
+    *,
+    require_admin: bool = True,
+) -> dict:
     db = get_database()
-    project = await db.projects.find_one({"_id": project_id, "is_active": True})
-    if not project:
-        raise HTTPException(status_code=404, detail="Project not found")
-        
-    if project["owner_id"] != user["user_id"]:
-        raise HTTPException(status_code=403, detail="Not authorized to access this project")
-        
-    return project
+    res = await _verify_project_access(
+        db,
+        project_id,
+        user,
+        allowed_roles=ADMIN_ROLES if require_admin else READER_ROLES,
+    )
+    return res["project"]
 
 @router.get("", response_model=list[APIKeyResponse])
 async def list_api_keys(project_id: str, user: dict = Depends(get_current_user)):
     db = get_database()
-    await verify_project_access(project_id, user)
+    await verify_project_access(project_id, user, require_admin=False)
     
     cursor = db.api_keys.find({"project_id": project_id})
     keys = []

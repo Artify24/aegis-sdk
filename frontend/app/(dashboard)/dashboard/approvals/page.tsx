@@ -13,8 +13,9 @@ import {
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/auth-context";
-import { Project } from "@/lib/db";
+import { Project } from "@/lib/types";
 import {
+  ApprovalKind,
   ApprovalQueueFilter,
   FeedStatus,
   fetchApprovals,
@@ -61,6 +62,7 @@ export default function ApprovalsPage() {
     projectId: string;
   }>({ projectId: "" });
   const [riskFilter, setRiskFilter] = useState<string>("ALL");
+  const [kindFilter, setKindFilter] = useState<ApprovalKind | "ALL">("ALL");
   const [search, setSearch] = useState<string>("");
   const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [pageState, setPageState] = useState<{
@@ -121,6 +123,7 @@ export default function ApprovalsPage() {
       activeWorkspace?.workspace_id,
       statusTab,
       selectedProjectId,
+      kindFilter,
       riskFilter,
       debouncedSearch,
       page,
@@ -130,6 +133,7 @@ export default function ApprovalsPage() {
         workspaceId: activeWorkspace?.workspace_id,
         projectId: selectedProjectId || undefined,
         status: statusTab,
+        approvalKind: kindFilter,
         riskLevel: riskFilter,
         search: debouncedSearch,
         page,
@@ -266,6 +270,28 @@ export default function ApprovalsPage() {
         <div className="flex bg-slate-900/50 border border-slate-800/60 rounded-xl px-3 py-1.5 items-center shrink-0">
           <Filter className="w-3.5 h-3.5 text-slate-400 mr-2" />
           <span className="text-xs text-slate-400 mr-2 font-medium">Risk:</span>
+          <select
+            aria-label="Filter by approval kind"
+            value={kindFilter}
+            onChange={(e) => {
+              setKindFilter(e.target.value as ApprovalKind | "ALL");
+              setPage(1);
+            }}
+            className="bg-transparent text-sm text-slate-200 border-none outline-none focus:ring-0 cursor-pointer mr-2"
+          >
+            <option value="ALL" className="bg-slate-950 text-slate-200">
+              All types
+            </option>
+            <option value="TOOL_APPROVAL" className="bg-slate-950 text-slate-200">
+              Tool Approvals
+            </option>
+            <option value="POLICY_OVERRIDE" className="bg-slate-950 text-slate-200">
+              Policy Overrides
+            </option>
+            <option value="SECURITY_OVERRIDE" className="bg-slate-950 text-slate-200">
+              Security Overrides
+            </option>
+          </select>
           <select
             aria-label="Filter by risk level"
             value={riskFilter}

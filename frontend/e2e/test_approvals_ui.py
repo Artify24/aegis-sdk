@@ -272,6 +272,8 @@ def test_approvals_live_ws_decisions_expiry_and_rbac(next_server_url: str) -> No
                     "decided_at": target["decided_at"],
                     "expires_at": target["expires_at"],
                     "client_nonce": target["client_nonce"],
+                    "key_id": "k-e2e-1",
+                    "signature_algorithm": "Ed25519",
                     "signature": "sig_deadbeef1234567890",
                 }
                 route.fulfill(
@@ -402,3 +404,154 @@ def test_approvals_live_ws_decisions_expiry_and_rbac(next_server_url: str) -> No
         expect(page.get_by_test_id("deny-btn-apr-exp-3")).to_be_disabled()
 
         browser.close()
+
+
+def test_ws_4401_refreshes_token_and_zero_governance_renders_accurately(next_server_url: str) -> None:
+    """Verify P1-6 WS token refresh recovery on 4401 and P2 governance score 0 + no fake fields."""
+    refresh_calls: list[str] = []
+    ws_tokens: list[str] = []
+
+    with sync_playwright() as pw:
+        browser = _launch_browser(pw)
+        try:
+            context = browser.new_context()
+            page = context.new_page()
+            page.set_default_timeout(10000)
+            _seed_auth(page, next_server_url)
+
+            ws_clients: list = []
+
+            def handle_ws(ws):
+                token_q = ws.url.split("token=")[-1].split("&")[0]
+                ws_tokens.append(token_q)
+                ws_clients.append(ws)
+                ws.on_message(
+                    lambda msg: ws.send(json.dumps({"type": "pong"}))
+                    if "ping" in msg
+                    else None
+                )
+
+            context.route_web_socket("**/api/ws/workspace/**", handle_ws)
+
+            def handle_api(route):
+                req = route.request
+                path = req.url.split("?")[0]
+                method = req.method.upper()
+                cors_headers = {
+                    "Access-Control-Allow-Origin": "*",
+                    "Access-Control-Allow-Headers": "*",
+                    "Access-Control-Allow-Methods": "GET,POST,PATCH,DELETE,OPTIONS",
+                }
+
+                if method == "OPTIONS":
+                    route.fulfill(status=204, headers=cors_headers)
+                    return
+
+                if path.endswith("/api/auth/refresh") and method == "POST":
+                    refresh_calls.append(req.headers.get("authorization", ""))
+                    route.fulfill(
+                        status=200,
+                        headers=cors_headers,
+                        content_type="application/json",
+                        body=json.dumps({"access_token": "e2e-jwt-refreshed", "token_type": "bearer"}),
+                    )
+                    return
+
+                if path.endswith("/api/workspaces"):
+                    route.fulfill(
+                        status=200,
+                        headers=cors_headers,
+                        content_type="application/json",
+                        body=json.dumps([{
+                            "workspace_id": "ws-e2e",
+                            "name": "E2E Workspace",
+                            "slug": "e2e-ws",
+                            "plan": "enterprise",
+                        }]),
+                    )
+                    return
+
+                if path.endswith("/api/projects"):
+                    route.fulfill(
+                        status=200,
+                        headers=cors_headers,
+                        content_type="application/json",
+                        body=json.dumps([{
+                            "project_id": "proj-e2e",
+                            "name": "E2E Agent",
+                            "description": "Protected agent",
+                            "environment": "production",
+                            "status": "active",
+                        }]),
+                    )
+                    return
+
+                if path.endswith("/api/approvals/count"):
+                    route.fulfill(
+                        status=200,
+                        headers=cors_headers,
+                        content_type="application/json",
+                        body=json.dumps({"pending": 0, "workspace_id": "ws-e2e"}),
+                    )
+                    return
+
+                if path.endswith("/api/approvals"):
+                    route.fulfill(
+                        status=200,
+                        headers=cors_headers,
+                        content_type="application/json",
+                        body=json.dumps({
+                            "data": [],
+                            "meta": {"total": 0, "page": 1, "limit": 20, "has_next": False},
+                        }),
+                    )
+                    return
+
+                if path.endswith("/api/executions/exec-zero-1"):
+                    route.fulfill(
+                        status=200,
+                        headers=cors_headers,
+                        content_type="application/json",
+                        body=json.dumps({
+                            "status": "BLOCKED",
+                            "prompt": "Blocked unsafe action",
+                            "context": {"execution_id": "exec-zero-1", "project_id": "proj-e2e"},
+                            "summary": {"status": "BLOCKED", "risk_level": "CRITICAL"},
+                            "audit": {"created_at": _iso_offset(-5)},
+                            "security": {"risk_level": "CRITICAL", "policy_violations": ["Blocked"]},
+                            "governance": {"decision": "DENY", "policy_result": "VIOLATION", "validators": []},
+                            "governance_score": {"score": 0, "breakdown": {}},
+                            "metrics": {"cost": {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0}},
+                            "layer1": {},
+                            "planner": {},
+                            "tool_calls": [],
+                            "timeline": [],
+                        }),
+                    )
+                    return
+
+                route.fulfill(status=200, headers=cors_headers, content_type="application/json", body="{}")
+
+            context.route("**/api/**", handle_api)
+
+            page.goto(f"{next_server_url}/dashboard/approvals", wait_until="domcontentloaded")
+            expect(page.get_by_test_id("approvals-feed-status")).to_contain_text("Live", timeout=8000)
+            assert len(ws_clients) == 1
+            ws_clients[0].close(code=4401, reason="Access token expired")
+            # Wait for /auth/refresh and the second WebSocket handshake with the refreshed token
+            deadline = time.monotonic() + 8.0
+            while len(ws_tokens) < 2 and time.monotonic() < deadline:
+                page.wait_for_timeout(100)
+            expect(page.get_by_test_id("approvals-feed-status")).to_contain_text("Live", timeout=8000)
+            assert refresh_calls == ["Bearer e2e-refresh-token"]
+            assert ws_tokens == ["e2e-jwt-token", "e2e-jwt-refreshed"]
+
+            page.goto(f"{next_server_url}/dashboard/requests/exec-zero-1", wait_until="domcontentloaded")
+            page.get_by_role("button", name="Security & Policy").click()
+            expect(page.locator("body")).to_contain_text("0/100")
+            expect(page.locator("body")).to_contain_text("Governance Decision")
+            expect(page.locator("body")).not_to_contain_text("Toxicity Check")
+            expect(page.locator("body")).not_to_contain_text("Data Loss Prevention")
+            expect(page.locator("body")).not_to_contain_text("GPT-4o")
+        finally:
+            browser.close()

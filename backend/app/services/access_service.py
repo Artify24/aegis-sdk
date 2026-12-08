@@ -7,13 +7,17 @@ import jwt
 from fastapi import HTTPException
 
 from app.config import settings
+from app.services.redis_service import is_access_jti_revoked, is_token_revoked_for_user
 
+OWNER_ROLES = frozenset({"owner"})
+ADMIN_ROLES = frozenset({"owner", "admin"})
 APPROVER_ROLES = frozenset({"owner", "admin", "approver"})
+WRITER_ROLES = frozenset({"owner", "admin", "approver", "member"})
 READER_ROLES = frozenset({"owner", "admin", "approver", "member", "viewer"})
 
 
 async def resolve_user_from_token(db: Any, token: str) -> Optional[dict]:
-    """Decode dashboard JWT token and load active user record."""
+    """Decode dashboard access JWT token and load active user record."""
     if not token:
         return None
     try:
@@ -21,8 +25,13 @@ async def resolve_user_from_token(db: Any, token: str) -> Optional[dict]:
     except jwt.PyJWTError:
         return None
 
-    # Reject SDK tokens from dashboard endpoints/sockets.
-    if payload.get("type") == "sdk":
+    # Enforce strict access-token-only usage on dashboard endpoints/sockets.
+    if payload.get("type") != "access":
+        return None
+    jti = payload.get("jti")
+    if jti and await is_access_jti_revoked(str(jti)):
+        return None
+    if await is_token_revoked_for_user(payload.get("user_id"), payload.get("iat")):
         return None
 
     user_id = payload.get("user_id")
@@ -61,6 +70,7 @@ async def verify_workspace_access(
     user: dict,
     *,
     require_approver: bool = False,
+    allowed_roles: Optional[frozenset[str]] = None,
 ) -> dict:
     """Ensure workspace exists and *user* has sufficient access; returns workspace + role."""
     ws = await db.workspaces.find_one({"workspace_id": workspace_id, "is_active": True})
@@ -70,10 +80,15 @@ async def verify_workspace_access(
     role = await get_workspace_role(db, workspace_id, user)
     if role is None:
         raise HTTPException(status_code=403, detail="Not authorized to access this workspace")
-    if require_approver and role not in APPROVER_ROLES:
+    required = APPROVER_ROLES if require_approver else (allowed_roles or READER_ROLES)
+    if role not in required:
         raise HTTPException(
             status_code=403,
-            detail="Approver permissions (owner/admin/approver) required",
+            detail=(
+                "Approver permissions (owner/admin/approver) required"
+                if require_approver
+                else f"Insufficient workspace permissions (role '{role}' not permitted)"
+            ),
         )
     return {"workspace": ws, "role": role}
 
@@ -84,8 +99,9 @@ async def verify_project_access(
     user: dict,
     *,
     require_approver: bool = False,
+    allowed_roles: Optional[frozenset[str]] = None,
 ) -> dict:
-    """Ensure project exists and user has access via project ownership or workspace role."""
+    """Ensure project exists and user has access via workspace membership or project ownership."""
     project = await db.projects.find_one({"_id": project_id, "is_active": True})
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -93,15 +109,20 @@ async def verify_project_access(
     user_id = user.get("user_id")
     ws_id = project.get("workspace_id")
     role = await get_workspace_role(db, ws_id, user) if ws_id else None
-    if role is None and project.get("owner_id") == user_id:
+    if role is None and not ws_id and project.get("owner_id") == user_id:
         role = "owner"
 
     if role is None:
         raise HTTPException(status_code=403, detail="Not authorized to access this project")
-    if require_approver and role not in APPROVER_ROLES:
+    required = APPROVER_ROLES if require_approver else (allowed_roles or READER_ROLES)
+    if role not in required:
         raise HTTPException(
             status_code=403,
-            detail="Approver permissions (owner/admin/approver) required",
+            detail=(
+                "Approver permissions (owner/admin/approver) required"
+                if require_approver
+                else f"Insufficient project permissions (role '{role}' not permitted)"
+            ),
         )
     return {"project": project, "role": role}
 

@@ -47,19 +47,26 @@ export default function RegisterPage() {
         password: data.password
       });
       
-      // Auto-login after successful registration
-      const loginResponse = await api.post("/auth/login", {
-        email: data.email,
-        password: data.password
-      });
-      
+      // Auto-login after successful registration (cookie transport)
+      const loginResponse = await api.post(
+        "/auth/login",
+        {
+          email: data.email,
+          password: data.password,
+        },
+        {
+          headers: { "X-Auth-Transport": "cookie" },
+        }
+      );
+
       const userToStore = {
         id: loginResponse.data.user?.user_id || "unknown",
         email: loginResponse.data.user?.email || data.email,
         name: loginResponse.data.user?.username || data.name,
+        is_verified: Boolean(loginResponse.data.user?.is_verified),
       };
-      
-      login(loginResponse.data.access_token, loginResponse.data.refresh_token, userToStore);
+
+      login(userToStore);
     } catch (err: any) {
       setError(err.response?.data?.message || err.response?.data?.detail || "An error occurred during registration.");
     } finally {

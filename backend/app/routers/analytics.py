@@ -1,16 +1,25 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from datetime import datetime, timedelta, timezone
+
+from fastapi import APIRouter, Depends
+
 from app.database import get_database
+from app.services.access_service import verify_workspace_access as _verify_workspace_access
 from app.services.auth_service import get_current_user
-from datetime import datetime, timedelta
+from app.services.metrics_service import get_metrics_snapshot
 
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
+metrics_router = APIRouter(tags=["metrics"])
+
+
+@metrics_router.get("/api/metrics")
+async def read_metrics(_user: dict = Depends(get_current_user)):
+    """Return structured in-process counters for outcomes, approvals, and parked resumes."""
+    return get_metrics_snapshot()
 
 async def verify_workspace_access(workspace_id: str, user: dict) -> dict:
     db = get_database()
-    workspace = await db.workspaces.find_one({"workspace_id": workspace_id})
-    if not workspace or workspace["owner_id"] != user["user_id"]:
-        raise HTTPException(status_code=403, detail="Not authorized to access this workspace")
-    return workspace
+    res = await _verify_workspace_access(db, workspace_id, user)
+    return res["workspace"]
 
 @router.get("/kpis")
 async def get_kpis(workspace_id: str, user: dict = Depends(get_current_user)):
@@ -80,7 +89,7 @@ async def get_charts(workspace_id: str, days: int = 14, user: dict = Depends(get
     db = get_database()
     await verify_workspace_access(workspace_id, user)
     
-    now = datetime.utcnow()
+    now = datetime.now(timezone.utc)
     date_list = [(now - timedelta(days=i)).strftime("%m-%d") for i in range(days - 1, -1, -1)]
     start_date = now - timedelta(days=days)
     

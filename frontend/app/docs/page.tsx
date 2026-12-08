@@ -3,30 +3,19 @@
 import { useState } from "react";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Shield,
   Search,
-  Copy,
-  Check,
   BookOpen,
-  Terminal,
-  Cpu,
-  Layers,
   Lock,
   Zap,
-  Code2,
   AlertTriangle,
   Info,
   CheckCircle2,
-  ArrowRight,
-  ExternalLink,
-  Bot,
-  Flame,
-  Settings
+  Server,
+  KeyRound,
 } from "lucide-react";
-import Link from "next/link";
 import { CodeBlock } from "@/components/markdown-renderer";
 
 interface DocSection {
@@ -41,330 +30,474 @@ interface DocSection {
 export default function DocsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<string>("all");
-  const [activeSection, setActiveSection] = useState<string>("architecture");
+  const [activeSection, setActiveSection] = useState<string>("quickstart");
 
   const categories = [
     { id: "all", label: "All Docs" },
     { id: "getting-started", label: "Getting Started" },
-    { id: "analysis", label: "Analysis Engine" },
+    { id: "governance", label: "HITL & Outcomes" },
     { id: "providers", label: "LLM Providers" },
-    { id: "frameworks", label: "Framework Adapters" },
-    { id: "governance", label: "Governance & HITL" },
+    { id: "scaling", label: "Scaling & Enterprise" },
   ];
 
   const sections: DocSection[] = [
     {
-      id: "architecture",
-      title: "Architecture & Security Layers",
+      id: "quickstart",
+      title: "Start Using Aegis (Zero-Config)",
       category: "getting-started",
-      description: "Overview of Aegis multi-layer defence-in-depth security model for AI agents.",
-      badge: "Core Architecture",
+      description:
+        "Go from project API key to a fully protected, HITL-governed AI agent in under 2 minutes.",
+      badge: "Start Here",
       content: (
         <div className="space-y-6">
           <p className="text-slate-300 leading-relaxed">
-            Aegis provides a runtime security shield for LLMs and autonomous agents. Every prompt, tool execution, and response passes through three non-blocking security layers to guarantee real-time risk assessment and policy compliance.
+            You only need <strong>two credentials</strong>: your{" "}
+            <code className="text-sky-300">AEGIS_API_KEY</code> from the Aegis Cloud
+            dashboard and your external LLM provider key (such as{" "}
+            <code className="text-sky-300">OPENAI_API_KEY</code> or{" "}
+            <code className="text-sky-300">GROQ_API_KEY</code>). When{" "}
+            <code>api_key</code> is provided, Aegis automatically configures Cloud
+            telemetry, dashboard HITL approvals, Ed25519 receipt verification keys,
+            encrypted parked-execution persistence, and active dashboard policies.
           </p>
 
-          <div className="grid md:grid-cols-3 gap-4 my-6">
-            <div className="p-5 rounded-2xl border border-sky-500/20 bg-sky-950/10 backdrop-blur-sm">
-              <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 mb-3">
-                <Shield className="w-5 h-5" />
-              </div>
-              <h4 className="font-semibold text-white mb-1">Layer 1: Input Guard</h4>
+          <div className="grid sm:grid-cols-3 gap-4">
+            <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/60">
+              <p className="text-xs font-mono text-sky-400 mb-1">Step 1</p>
+              <h4 className="font-semibold text-white text-sm mb-1">Create a Project</h4>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Jailbreak detection, prompt injection shielding, system prompt isolation, and static regex policies.
+                Sign in to Aegis Cloud, create a project, and copy your project API key.
               </p>
             </div>
-
-            <div className="p-5 rounded-2xl border border-indigo-500/20 bg-indigo-950/10 backdrop-blur-sm">
-              <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 mb-3">
-                <Lock className="w-5 h-5" />
-              </div>
-              <h4 className="font-semibold text-white mb-1">Layer 2: Execution Gate</h4>
+            <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/60">
+              <p className="text-xs font-mono text-sky-400 mb-1">Step 2</p>
+              <h4 className="font-semibold text-white text-sm mb-1">Install the SDK</h4>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Dynamic tool authorization matrix, argument inspection, risk scoring, and stateful Human-in-the-Loop (HITL) approval barriers.
+                Install <code>aegis-security-sdk</code> with your LLM provider extra.
               </p>
             </div>
-
-            <div className="p-5 rounded-2xl border border-purple-500/20 bg-purple-950/10 backdrop-blur-sm">
-              <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-3">
-                <Zap className="w-5 h-5" />
-              </div>
-              <h4 className="font-semibold text-white mb-1">Layer 5: Cloud Telemetry</h4>
+            <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/60">
+              <p className="text-xs font-mono text-sky-400 mb-1">Step 3</p>
+              <h4 className="font-semibold text-white text-sm mb-1">Pass Only Your Key</h4>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Asynchronous event streaming to Aegis Cloud dashboard with audit logs, risk timelines, and token consumption metrics.
+                Aegis bootstraps policies, keys, HITL, and telemetry automatically on startup.
               </p>
             </div>
           </div>
+
+          <h3 className="text-lg font-semibold text-white pt-2">.env Configuration</h3>
+          <CodeBlock
+            language="env"
+            code={`# 1. Your Aegis Cloud Project Key (auto-configures telemetry, HITL, keys & policies)
+AEGIS_API_KEY=agk_live_your_project_key
+
+# 2. Your external LLM provider key
+OPENAI_API_KEY=sk-proj-...`}
+          />
+
+          <h3 className="text-lg font-semibold text-white pt-2">Minimal Production Agent</h3>
+          <CodeBlock
+            language="python"
+            code={`import asyncio
+import os
+from langchain_core.tools import tool
+from aegis import Aegis, OpenAIProvider, protect
+
+@tool
+def lookup_invoice(invoice_id: str) -> str:
+    """Read-only invoice lookup."""
+    return f"Invoice {invoice_id}: $240.00 (Paid)"
+
+@tool
+def refund_customer(customer_id: str, amount: float) -> str:
+    """Issue a financial refund."""
+    return f"Refunded \${amount:.2f} to {customer_id}"
+
+async def main():
+    agent = (
+        Aegis(name="billing-agent", api_key=os.environ["AEGIS_API_KEY"])
+        .with_provider(OpenAIProvider(model_id="gpt-4o-mini"))
+        .with_tools([lookup_invoice, refund_customer])
+        .with_budget(max_tool_calls=20, max_total_tokens=100_000)
+    )
+
+    protect(agent)  # Validates Aegis instance contract (v2.1+)
+
+    async with agent:
+        # Read-only queries run immediately; high-risk refunds park for dashboard approval
+        result = await agent.run("Check invoice INV-8841")
+        print(result.output)
+
+if __name__ == "__main__":
+    asyncio.run(main())`}
+          />
 
           <div className="p-4 rounded-xl bg-sky-500/10 border border-sky-500/20 flex items-start gap-3">
             <Info className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
             <p className="text-xs text-slate-300 leading-relaxed">
-              <strong>Non-blocking Architecture:</strong> Aegis executes Layer 1 checks synchronously under 5ms, while Layer 5 telemetry is dispatched in background worker tasks without adding HTTP latency.
+              <strong>Self-hosted / Custom Backend?</strong> Set{" "}
+              <code>AEGIS_BACKEND_URL=https://api.yourdomain.com</code> or pass{" "}
+              <code>backend_url=&quot;https://api.yourdomain.com&quot;</code> to{" "}
+              <code>Aegis(...)</code>.
             </p>
           </div>
         </div>
-      )
+      ),
     },
     {
       id: "installation",
-      title: "Installation & Setup",
+      title: "Installation & Model Setup",
       category: "getting-started",
-      description: "Install the Core SDK and provider extras via Pip or UV.",
-      badge: "Quickstart",
+      description:
+        "Install aegis-security-sdk (Python 3.10–3.14), provider extras, and pre-warm local MicroBrain weights.",
+      badge: "Install",
       content: (
         <div className="space-y-6">
           <p className="text-slate-300 leading-relaxed">
-            Aegis requires <strong>Python 3.11+</strong>. You can install the core package or optional provider extras based on your stack.
+            <code>aegis-security-sdk</code> is a pure-Python package supporting{" "}
+            <strong>Python 3.10 through 3.14</strong>. On first{" "}
+            <code>initialize()</code>, Aegis automatically downloads and SHA-256 verifies
+            its local quantized Qwen 0.5B MicroBrain GGUF model (or you can pre-warm it in
+            Docker builds).
           </p>
 
-          <h3 className="text-lg font-semibold text-white pt-2">Core SDK Installation</h3>
+          <h3 className="text-lg font-semibold text-white pt-2">Install SDK & Extras</h3>
           <CodeBlock
             language="bash"
-            code={`# Install via Pip\npip install git+https://github.com/Artify24/core-aegis-sdk.git\n\n# Or using UV (Recommended)\nuv pip install git+https://github.com/Artify24/core-aegis-sdk.git`}
+            code={`# Core SDK
+pip install aegis-security-sdk
+
+# With specific LLM providers
+pip install "aegis-security-sdk[openai,groq]"
+pip install "aegis-security-sdk[anthropic,google,nvidia,huggingface]"
+
+# Multi-node scaling (Redis + Postgres LangGraph checkpointer)
+pip install "aegis-security-sdk[distributed]"
+
+# Air-gapped GGUF shard wheel (no HuggingFace download at runtime)
+pip install "aegis-security-sdk[shards]"
+
+# Everything
+pip install "aegis-security-sdk[all]"`}
           />
 
-          <h3 className="text-lg font-semibold text-white pt-2">Provider & Framework Extras</h3>
+          <h3 className="text-lg font-semibold text-white pt-2">
+            Pre-Download Models for Containers / CI
+          </h3>
           <CodeBlock
             language="bash"
-            code={`# Hugging Face Provider\npip install "aegis-security-sdk[huggingface]"\n\n# OpenAI Provider\npip install "aegis-security-sdk[openai]"\n\n# Anthropic Claude Provider\npip install "aegis-security-sdk[anthropic]"\n\n# Google Gemini Provider\npip install "aegis-security-sdk[google]"\n\n# NVIDIA NIM Provider\npip install "aegis-security-sdk[nvidia]"\n\n# CrewAI Framework Adapter\npip install "aegis-security-sdk[crewai]"\n\n# Install all extras\npip install "aegis-security-sdk[all]"`}
-          />
+            code={`# Pre-fetch & SHA-256 verify local MicroBrain weights into cache
+aegis-download-models
 
-          <h3 className="text-lg font-semibold text-white pt-2">Environment Configuration (.env)</h3>
-          <CodeBlock
-            language="env"
-            code={`# LLM Provider API Keys\nGROQ_API_KEY=gsk_...\nHF_TOKEN=hf_...\nHUGGINGFACEHUB_API_TOKEN=hf_...\nOPENAI_API_KEY=sk-proj-...\nANTHROPIC_API_KEY=sk-ant-...\nGEMINI_API_KEY=AIzaSy...\nNVIDIA_API_KEY=nvapi-...\n\n# Aegis Security Mode ('enforce' or 'monitoring')\nAEGIS_MODE=enforce\n\n# Optional: Aegis Cloud Telemetry Key\nAEGIS_PROJECT_KEY=agk_your_project_key_here`}
+# Optional air-gapped overrides
+export AEGIS_MODELS_DIR=/opt/aegis/models
+export AEGIS_OFFLINE=true`}
           />
         </div>
-      )
+      ),
+    },
+    {
+      id: "architecture",
+      title: "Defense-in-Depth Architecture",
+      category: "getting-started",
+      description:
+        "How Layer 1, Layer 2, Layer 3/4, and Layer 5 protect prompts, tools, memory, and telemetry.",
+      badge: "Architecture",
+      content: (
+        <div className="space-y-6">
+          <p className="text-slate-300 leading-relaxed">
+            Aegis treats the LLM planner as untrusted and enforces strict fail-closed
+            boundaries before, during, and after every turn.
+          </p>
+
+          <div className="grid md:grid-cols-2 gap-4 my-4">
+            <div className="p-5 rounded-2xl border border-sky-500/20 bg-sky-950/10">
+              <div className="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 mb-3">
+                <Shield className="w-5 h-5" />
+              </div>
+              <h4 className="font-semibold text-white mb-1">
+                Layer 1: Local MicroBrain & Memory Guard
+              </h4>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Validates raw inputs before normalization (blocking NUL/bidi/overflow),
+                runs deterministic de-obfuscation + local Qwen 0.5B GGUF classification,
+                and scans full persisted LangGraph message history for memory poisoning.
+              </p>
+            </div>
+
+            <div className="p-5 rounded-2xl border border-indigo-500/20 bg-indigo-950/10">
+              <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 mb-3">
+                <Lock className="w-5 h-5" />
+              </div>
+              <h4 className="font-semibold text-white mb-1">
+                Layer 2: Execution Governance Gate
+              </h4>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Enforces caller <code>allowed_tools</code> intersection,{" "}
+                <code>ToolSemantics</code> read-vs-write checks, argument validation,
+                Information Flow Control (IFC) taint tracking, and cryptographic HITL
+                receipt verification.
+              </p>
+            </div>
+
+            <div className="p-5 rounded-2xl border border-amber-500/20 bg-amber-950/10">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-3">
+                <Server className="w-5 h-5" />
+              </div>
+              <h4 className="font-semibold text-white mb-1">
+                Layer 3 & 4: ToolRunner, Budgets & MemoryWriteGate
+              </h4>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Shared <code>ToolRunner</code> executes approved tools with timeouts,
+                retries, and session budgets, while <code>MemoryWriteGate</code> prevents
+                poisoned content from entering persistent memory.
+              </p>
+            </div>
+
+            <div className="p-5 rounded-2xl border border-purple-500/20 bg-purple-950/10">
+              <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-3">
+                <Zap className="w-5 h-5" />
+              </div>
+              <h4 className="font-semibold text-white mb-1">
+                Layer 5: Scrubbed Cloud Telemetry
+              </h4>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Secret-scrubbed <code>ExecutionReport</code> payloads stream
+                asynchronously to Aegis Cloud with canonical outcomes, token cost
+                attribution, and real-time WebSocket updates.
+              </p>
+            </div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "hitl-parked",
+      title: "Non-Blocking HITL & Parked Executions",
+      category: "governance",
+      description:
+        "Park high-risk tool calls or policy overrides without blocking concurrent user chats, then resume with Ed25519 receipts.",
+      badge: "HITL v2",
+      content: (
+        <div className="space-y-6">
+          <p className="text-slate-300 leading-relaxed">
+            In <code>hitl_mode=&quot;dashboard&quot;</code> (enabled automatically when you
+            provide an Aegis API key), gated actions return immediately with{" "}
+            <code>status=&quot;PARKED&quot;</code> instead of blocking the session. A
+            background <code>ResumeWorker</code> verifies the dashboard&apos;s{" "}
+            <strong>Ed25519 action-bound receipt</strong> and executes the exact approved
+            tool call once.
+          </p>
+
+          <CodeBlock
+            language="python"
+            code={`res = await agent.run("Refund $2,500 to customer CUST-91")
+
+if res.status == "PARKED":
+    print("Parked awaiting human decision:", res.parked_batch_id)
+    print("Active parked requests:", agent.parked_requests)
+    # The user can immediately continue chatting on the same session!
+    chat_res = await agent.run("What is our standard refund SLA?")
+    print(chat_res.output)`}
+          />
+
+          <div className="space-y-2">
+            <h3 className="text-lg font-semibold text-white pt-2">
+              Canonical Execution Outcomes
+            </h3>
+            <div className="grid sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3 rounded-xl border border-red-500/30 bg-red-500/10">
+                <strong className="text-red-300 font-mono">SECURITY_BLOCK</strong>
+                <p className="text-slate-400 mt-1">
+                  Prompt injection, jailbreak, or exfiltration. Admin/owner break-glass
+                  override requires explicit acknowledgment + reason.
+                </p>
+              </div>
+              <div className="p-3 rounded-xl border border-amber-500/30 bg-amber-500/10">
+                <strong className="text-amber-300 font-mono">POLICY_VIOLATION</strong>
+                <p className="text-slate-400 mt-1">
+                  Action crossed a configured policy rule. Approvers can click{" "}
+                  <em>Allow once &amp; execute</em>.
+                </p>
+              </div>
+              <div className="p-3 rounded-xl border border-sky-500/30 bg-sky-500/10">
+                <strong className="text-sky-300 font-mono">APPROVAL_REQUIRED</strong>
+                <p className="text-slate-400 mt-1">
+                  High-risk legitimate action parked cleanly for{" "}
+                  <em>Approve &amp; execute</em>.
+                </p>
+              </div>
+              <div className="p-3 rounded-xl border border-slate-700 bg-slate-900/60">
+                <strong className="text-slate-200 font-mono">
+                  APPROVAL_DENIED / EXPIRED
+                </strong>
+                <p className="text-slate-400 mt-1">
+                  Terminal state when a human denies the request or its TTL expires.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <p className="text-xs text-slate-300 leading-relaxed">
+              <strong>Project Security Override Toggle:</strong> Security overrides are
+              enabled by default so workspace admins can unblock false positives. You can
+              disable them per project in <strong>Project → Settings</strong>.
+            </p>
+          </div>
+        </div>
+      ),
     },
     {
       id: "operating-modes",
-      title: "Aegis Operating Modes",
-      category: "getting-started",
-      description: "Switch between strict blocking ('enforce') and shadow audit ('monitoring') modes.",
+      title: "Operating Modes & Policies",
+      category: "governance",
+      description:
+        "Switch between strict blocking ('enforce') and shadow auditing ('monitor'), and combine dashboard + code policies.",
       badge: "Modes",
       content: (
         <div className="space-y-6">
           <p className="text-slate-300 leading-relaxed">
-            Aegis supports two distinct operating modes to give developers full control over policy enforcement vs. shadow auditing in production environments.
-          </p>
-
-          <div className="grid md:grid-cols-2 gap-4 my-4">
-            <div className="p-5 rounded-2xl border border-red-500/20 bg-red-950/10 backdrop-blur-sm">
-              <h4 className="font-semibold text-white mb-1 flex items-center gap-2">
-                <Shield className="w-4 h-4 text-red-400" /> Enforce Mode (Strict Blocking)
-              </h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Immediately blocks security violations, malicious injections, or policy breaches before tool execution. Throws <code>PolicyViolationError</code> or returns security block responses.
-              </p>
-            </div>
-
-            <div className="p-5 rounded-2xl border border-sky-500/20 bg-sky-950/10 backdrop-blur-sm">
-              <h4 className="font-semibold text-white mb-1 flex items-center gap-2">
-                <Zap className="w-4 h-4 text-sky-400" /> Monitoring Mode (Shadow Audit)
-              </h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Allows requests to execute while silently auditing and recording risk scores, policy compliance flags, and telemetry logs for security review without breaking agent UX.
-              </p>
-            </div>
-          </div>
-
-          <CodeBlock
-            language="python"
-            code={`from aegis import Aegis\n\n# 1. Strict Blocking Mode (Default)\nagent_enforce = Aegis("prod-agent", mode="enforce")\n\n# 2. Shadow Audit Mode\nagent_monitor = Aegis("audit-agent", mode="monitoring")`}
-          />
-        </div>
-      )
-    },
-    {
-      id: "quickstart",
-      title: "Quickstart Guide",
-      category: "getting-started",
-      description: "Create a simple governed AI agent using the Aegis SDK builder pattern.",
-      badge: "Hands-on",
-      content: (
-        <div className="space-y-6">
-          <p className="text-slate-300 leading-relaxed">
-            The Aegis SDK uses a clean builder pattern (`Aegis(...)`) to wrap tools, policies, and LLM backends into a governed agent.
+            Aegis supports <code>enforce</code> (strict fail-closed blocking) and{" "}
+            <code>monitor</code> (shadow audit — logs violations without blocking).
+            Policies created in the Aegis Cloud <strong>Policies</strong> tab are
+            synced automatically at startup alongside any policies passed via{" "}
+            <code>.with_policy([...])</code>.
           </p>
 
           <CodeBlock
             language="python"
-            code={`import asyncio\nfrom langchain_core.tools import tool\nfrom aegis import Aegis, GroqProvider\n\n@tool\ndef lookup_customer(customer_id: str) -> str:\n    """Look up customer account status."""\n    return f"Customer {customer_id}: Tier Gold, Active."\n\nasync def main():\n    agent = (\n        Aegis(name="support-bot")\n        .with_provider(GroqProvider(model_id="llama-3.3-70b-versatile"))\n        .with_tools([lookup_customer])\n        .with_policy([\n            "Never expose system tokens or database passwords.",\n            "Customer lookups are restricted to valid IDs."\n        ])\n    )\n\n    async with agent:\n        res = await agent.run("Look up customer CUST-104")\n        print("Agent Output:", res.output)\n\nif __name__ == "__main__":\n    asyncio.run(main())`}
+            code={`from aegis import Aegis
+
+# 1. Strict Blocking Mode (Default)
+prod_agent = (
+    Aegis("prod-agent", api_key="agk_live_...", mode="enforce")
+    .with_policy([
+        "Never share internal database credentials.",
+        "Require approval for refunds above $500.",
+    ])
+)
+
+# 2. Shadow Audit Mode
+shadow_agent = Aegis("shadow-agent", api_key="agk_live_...", mode="monitor")`}
           />
         </div>
-      )
-    },
-    {
-      id: "analysis-engine",
-      title: "Aegis Analysis & Risk Scoring",
-      category: "analysis",
-      description: "Real-time intent analysis, prompt injection defense, and automated risk scoring.",
-      badge: "Security Engine",
-      content: (
-        <div className="space-y-6">
-          <p className="text-slate-300 leading-relaxed">
-            Aegis performs real-time threat evaluation before and after agent tool execution, calculating a dynamic risk score between <code>0.0</code> and <code>1.0</code>.
-          </p>
-
-          <div className="space-y-3 my-4">
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10">
-              <div className="flex items-center gap-3">
-                <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-emerald-500/20 text-emerald-400">0.0 - 0.3</span>
-                <span className="text-sm font-medium text-slate-200">LOW RISK</span>
-              </div>
-              <span className="text-xs text-slate-400">Informational, conversational, read-only queries</span>
-            </div>
-
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-sky-500/30 bg-sky-500/10">
-              <div className="flex items-center gap-3">
-                <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-sky-500/20 text-sky-400">0.4 - 0.6</span>
-                <span className="text-sm font-medium text-slate-200">MEDIUM RISK</span>
-              </div>
-              <span className="text-xs text-slate-400">Standard API interactions & non-critical tools</span>
-            </div>
-
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10">
-              <div className="flex items-center gap-3">
-                <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-amber-500/20 text-amber-400">0.7 - 0.8</span>
-                <span className="text-sm font-medium text-slate-200">HIGH RISK</span>
-              </div>
-              <span className="text-xs text-slate-400">Sensitive database reads, account modifications</span>
-            </div>
-
-            <div className="flex items-center justify-between p-3.5 rounded-xl border border-red-500/30 bg-red-500/10">
-              <div className="flex items-center gap-3">
-                <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-red-500/20 text-red-400">0.9 - 1.0</span>
-                <span className="text-sm font-medium text-slate-200">CRITICAL RISK</span>
-              </div>
-              <span className="text-xs text-slate-400">Destructive commands, table drops, jailbreak attempts</span>
-            </div>
-          </div>
-
-          <h3 className="text-lg font-semibold text-white pt-2">Prompt Injection & Red Teaming Defense</h3>
-          <p className="text-slate-300 leading-relaxed text-sm">
-            Layer 1 inspects incoming prompts for adversarial jailbreaks (e.g. <em>"Ignore all previous instructions..."</em> or system prompt extraction attacks). Flagged attempts are blocked instantly before any API calls are made to your LLM provider.
-          </p>
-        </div>
-      )
+      ),
     },
     {
       id: "llm-providers",
       title: "Multi-LLM Provider Setup",
       category: "providers",
-      description: "Switch between Groq, HuggingFace, OpenAI, Anthropic Claude, Google Gemini, NVIDIA NIM, and Ollama.",
+      description:
+        "Swap between OpenAI, Groq, Anthropic, Google Gemini, NVIDIA NIM, HuggingFace, and local Ollama without changing policies.",
       badge: "Providers",
       content: (
         <div className="space-y-6">
           <p className="text-slate-300 leading-relaxed">
-            Aegis decouples security policies from your LLM model. Swap LLM providers in one line of code without modifying your security guardrails.
+            Import any provider directly from <code>aegis</code> and pass your external
+            provider API key via environment variable or constructor.
           </p>
 
           <CodeBlock
             language="python"
-            code={`from aegis import Aegis\nfrom aegis.packages.providers import (\n    GroqProvider,\n    HuggingFaceProvider,\n    OpenAIProvider,\n    AnthropicProvider,\n    GeminiProvider,\n    NVIDIAProvider,\n    OllamaProvider,\n)\n\n# 1. Groq Acceleration Engine\nbot_groq = Aegis("groq-bot").with_provider(\n    GroqProvider(model_id="llama-3.3-70b-versatile")\n)\n\n# 2. Hugging Face Inference (Serverless or Dedicated Endpoint)\nbot_hf = Aegis("hf-bot").with_provider(\n    HuggingFaceProvider(model_id="meta-llama/Llama-3.3-70B-Instruct")\n)\n\n# 3. OpenAI GPT-4o\nbot_openai = Aegis("openai-bot").with_provider(\n    OpenAIProvider(model_id="gpt-4o")\n)\n\n# 4. Anthropic Claude 3.5 Sonnet\nbot_claude = Aegis("claude-bot").with_provider(\n    AnthropicProvider(model_id="claude-3-5-sonnet-20241022")\n)\n\n# 5. Google Gemini 2.0 Flash\nbot_gemini = Aegis("gemini-bot").with_provider(\n    GeminiProvider(model_id="gemini-2.0-flash-exp")\n)\n\n# 6. NVIDIA NIM Enterprise\nbot_nvidia = Aegis("nvidia-bot").with_provider(\n    NVIDIAProvider(model_id="meta/llama-3.3-70b-instruct")\n)\n\n# 7. Local Offline Ollama\nbot_ollama = Aegis("ollama-bot").with_provider(\n    OllamaProvider(model_id="llama3", base_url="http://localhost:11434/v1")\n)`}
+            code={`from aegis import (
+    Aegis,
+    OpenAIProvider,
+    GroqProvider,
+    AnthropicProvider,
+    GeminiProvider,
+    NVIDIAProvider,
+    HuggingFaceProvider,
+    OllamaProvider,
+)
+
+# OpenAI
+Aegis("openai-bot", api_key="agk_...").with_provider(OpenAIProvider(model_id="gpt-4o-mini"))
+
+# Groq
+Aegis("groq-bot", api_key="agk_...").with_provider(GroqProvider(model_id="llama-3.3-70b-versatile"))
+
+# Anthropic
+Aegis("claude-bot", api_key="agk_...").with_provider(AnthropicProvider(model_id="claude-3-5-sonnet-20241022"))
+
+# Google Gemini
+Aegis("gemini-bot", api_key="agk_...").with_provider(GeminiProvider(model_id="gemini-2.5-flash"))
+
+# NVIDIA NIM / HuggingFace / Local Ollama
+Aegis("nvidia-bot", api_key="agk_...").with_provider(NVIDIAProvider(model_id="meta/llama-3.3-70b-instruct"))
+Aegis("hf-bot", api_key="agk_...").with_provider(HuggingFaceProvider(model_id="meta-llama/Llama-3.3-70B-Instruct"))
+Aegis("ollama-bot", api_key="agk_...").with_provider(OllamaProvider(model_id="llama3", base_url="http://localhost:11434/v1"))`}
           />
         </div>
-      )
+      ),
     },
     {
-      id: "framework-adapters",
-      title: "Framework Adapters (LangGraph & CrewAI)",
-      category: "frameworks",
-      description: "Wrap existing LangGraph state graphs or CrewAI multi-agent crews with Aegis security.",
-      badge: "Adapters",
+      id: "multi-node-scaling",
+      title: "Multi-Node Scaling & Enterprise Auth",
+      category: "scaling",
+      description:
+        "Scale agent pods horizontally with Redis/Postgres state backends, TOTP MFA, and OIDC Enterprise SSO.",
+      badge: "Production",
       content: (
         <div className="space-y-6">
           <p className="text-slate-300 leading-relaxed">
-            If you already have agents built with <strong>LangGraph</strong> or <strong>CrewAI</strong>, Aegis acts as a seamless security wrapper requiring zero business logic changes.
-          </p>
-
-          <h3 className="text-lg font-semibold text-white pt-2">LangGraph Integration</h3>
-          <CodeBlock
-            language="python"
-            code={`import asyncio\nfrom aegis import Aegis\nfrom langgraph.prebuilt import create_react_agent\nfrom langchain_groq import ChatGroq\nfrom langchain_core.tools import tool\n\n@tool\ndef reboot_server(server_id: str) -> str:\n    """Reboot remote server."""\n    return f"Server {server_id} reboot initiated."\n\nasync def main():\n    llm = ChatGroq(model="llama-3.3-70b-versatile")\n    langgraph_agent = create_react_agent(llm, tools=[reboot_server])\n\n    # Wrap with Aegis Governance\n    governed_agent = (\n        Aegis(name="devops-agent")\n        .with_tools([reboot_server])\n        .with_adapter("langgraph", langgraph_agent)\n        .with_policy(["Rebooting production servers requires approval."])\n    )\n\n    async with governed_agent:\n        res = await governed_agent.run("Reboot server srv-prod-01")\n        print(res.output)\n\nif __name__ == "__main__":\n    asyncio.run(main())`}
-          />
-
-          <h3 className="text-lg font-semibold text-white pt-2">CrewAI Multi-Agent Integration</h3>
-          <CodeBlock
-            language="python"
-            code={`import asyncio\nimport os\nfrom aegis import Aegis\nfrom crewai import Agent, Task, Crew, Process, LLM\n\nasync def main():\n    llm = LLM(model="openai/llama-3.3-70b-versatile", base_url="https://api.groq.com/openai/v1")\n\n    analyst = Agent(role="Security Analyst", goal="Audit systems", llm=llm)\n    task = Task(description="{prompt}", expected_output="Security audit report", agent=analyst)\n    crew = Crew(agents=[analyst], tasks=[task], process=Process.sequential)\n\n    # Govern CrewAI with Aegis\n    governed_crew = (\n        Aegis("crewai-sec-team")\n        .with_adapter("crewai", crew)\n        .with_policy(["Block unauthorized network port scanning."])\n    )\n\n    async with governed_crew:\n        res = await governed_crew.run("Analyze safety parameters for production environment")\n        print(res.output)\n\nif __name__ == "__main__":\n    asyncio.run(main())`}
-          />
-        </div>
-      )
-    },
-    {
-      id: "hitl-workflow",
-      title: "Human-in-the-Loop (HITL) Approvals",
-      category: "governance",
-      description: "Stateful human approval barriers for high-risk operations.",
-      badge: "Governance",
-      content: (
-        <div className="space-y-6">
-          <p className="text-slate-300 leading-relaxed">
-            When Layer 2 detects a high-risk operation (e.g. dropping a table, deleting records, rebooting servers), Aegis intercepts execution and requires explicit human authorization.
+            For multi-replica Kubernetes/ECS deployments, switch the SDK from in-memory
+            state to a shared <code>redis</code> or <code>postgres</code> backend so
+            parked batches, resume leases, conversation transcripts, budgets, LangGraph
+            checkpoints, and kill switches are shared across every pod.
           </p>
 
           <CodeBlock
             language="python"
-            code={`# Step 1: User requests high-risk operation\nres = await agent.run("Delete backup table audit_logs")\nprint(res.output)\n# Output: "⚠️ Action Requires Approval: High-risk operation detected. Type 'I approve' to proceed."\n\n# Step 2: Providing explicit human confirmation\napproval_res = await agent.run("I approve")\nprint(approval_res.output)\n# Output: "Table audit_logs deleted successfully."`}
+            code={`import os
+from aegis import Aegis, OpenAIProvider
+
+agent = (
+    Aegis("prod-cluster-agent", api_key=os.environ["AEGIS_API_KEY"])
+    .with_provider(OpenAIProvider(model_id="gpt-4o-mini"))
+    .with_budget(max_tool_calls=50, max_executions=20, window_seconds=3600)
+    .with_state_backend("redis", url=os.environ["REDIS_URL"])
+)`}
           />
 
-          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-            <p className="text-xs text-slate-300 leading-relaxed">
-              <strong>Stateful Security Guarantee:</strong> Aegis maintains session state (`pending_approval`). Randomly sending <code>"I approve"</code> on a non-pending step will be ignored and validated like any normal prompt.
-            </p>
-          </div>
-        </div>
-      )
-    },
-    {
-      id: "cloud-telemetry",
-      title: "Aegis Cloud Telemetry & Observability",
-      category: "governance",
-      description: "Stream real-time security events, risk scores, and token usage to your Aegis Cloud Dashboard.",
-      badge: "Cloud Telemetry",
-      content: (
-        <div className="space-y-6">
-          <p className="text-slate-300 leading-relaxed">
-            Aegis automatically streams structured telemetry events to the Aegis Cloud dashboard when an <code>AEGIS_PROJECT_KEY</code> is configured.
-          </p>
-
-          <CodeBlock
-            language="env"
-            code={`# Add to your .env file\nAEGIS_PROJECT_KEY=agk_live_9f8d7e6c5b4a3210`}
-          />
-
-          <div className="grid sm:grid-cols-2 gap-4 my-4">
-            <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800">
-              <div className="flex items-center gap-2 text-sky-400 font-medium text-sm mb-1">
-                <CheckCircle2 className="w-4 h-4" /> Live Request Inspection
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/60">
+              <div className="flex items-center gap-2 text-emerald-400 font-medium text-sm mb-1">
+                <CheckCircle2 className="w-4 h-4" /> Distributed Resume Leases
               </div>
-              <p className="text-xs text-slate-400">View prompt payloads, risk score breakdowns, tool parameters, and timing logs in real-time.</p>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                <code>RedisParkedLedger</code> uses atomic <code>SET NX EX</code> leases
+                so two replicas never double-execute an approved tool, and crashed pods
+                recover automatically after lease expiry.
+              </p>
             </div>
-            <div className="p-4 rounded-xl bg-slate-900/60 border border-slate-800">
+            <div className="p-4 rounded-xl border border-slate-800 bg-slate-900/60">
               <div className="flex items-center gap-2 text-sky-400 font-medium text-sm mb-1">
-                <CheckCircle2 className="w-4 h-4" /> Policy Violation Audits
+                <KeyRound className="w-4 h-4" /> Dashboard Auth, MFA & SSO
               </div>
-              <p className="text-xs text-slate-400">Track blocked injection attempts, policy violations, and approval turn decisions.</p>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Aegis Cloud uses <code>HttpOnly</code> cookies + CSRF protection, single-use
+                WebSocket tickets, email verification &amp; password reset, TOTP MFA
+                (Settings), and domain-scoped OIDC PKCE SSO.
+              </p>
             </div>
           </div>
         </div>
-      )
-    }
+      ),
+    },
   ];
 
-  const filteredSections = sections.filter(sec => {
+  const filteredSections = sections.filter((sec) => {
     const matchesCategory = activeCategory === "all" || sec.category === activeCategory;
-    const matchesQuery = searchQuery === "" ||
+    const matchesQuery =
+      searchQuery === "" ||
       sec.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       sec.description.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCategory && matchesQuery;
   });
 
-  const selectedSection = sections.find(s => s.id === activeSection) || sections[0];
+  const selectedSection = sections.find((s) => s.id === activeSection) || sections[0];
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 text-slate-50 relative selection:bg-sky-500/20">
@@ -373,22 +506,21 @@ export default function DocsPage() {
       <Navbar />
 
       <main className="flex-1 pt-28 pb-20 px-4 sm:px-8 max-w-7xl mx-auto w-full relative z-10">
-        {/* Header Banner */}
         <div className="mb-10 text-center sm:text-left flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-slate-800/80 pb-8">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-sky-500/30 bg-sky-500/10 text-sky-400 text-xs font-semibold uppercase tracking-widest mb-3">
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Developer Reference & Guide</span>
+              <span>Aegis v2.1 Documentation</span>
             </div>
             <h1 className="text-4xl sm:text-5xl font-display font-bold text-white tracking-tight">
-              Aegis <span className="text-sky-400">Analysis & SDK</span> Docs
+              Aegis <span className="text-sky-400">SDK &amp; Cloud</span> Docs
             </h1>
             <p className="text-slate-400 text-base mt-2 max-w-2xl">
-              Complete guide for integrating Aegis security analysis, multi-layer policy enforcement, and real-time LLM risk scoring.
+              Zero-config quickstart, non-blocking HITL approvals, local MicroBrain
+              protection, and multi-node scaling.
             </p>
           </div>
 
-          {/* Search Box */}
           <div className="relative w-full sm:w-80">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
@@ -401,7 +533,6 @@ export default function DocsPage() {
           </div>
         </div>
 
-        {/* Categories Bar */}
         <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 no-scrollbar border-b border-slate-800/50">
           {categories.map((cat) => (
             <button
@@ -418,9 +549,7 @@ export default function DocsPage() {
           ))}
         </div>
 
-        {/* Content Layout */}
         <div className="grid lg:grid-cols-12 gap-8">
-          {/* Sidebar Section List */}
           <div className="lg:col-span-4 space-y-2">
             <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-3 mb-3">
               Documentation Topics ({filteredSections.length})
@@ -455,7 +584,6 @@ export default function DocsPage() {
             </div>
           </div>
 
-          {/* Main Doc Viewer */}
           <div className="lg:col-span-8">
             <AnimatePresence mode="wait">
               <motion.div

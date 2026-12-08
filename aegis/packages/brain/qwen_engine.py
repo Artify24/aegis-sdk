@@ -82,13 +82,40 @@ _GBNF_GRAMMAR = (
 _MODEL_CACHE_LOCK = threading.RLock()
 _MODEL_CACHE: Dict[tuple[str, int, int], tuple[Any, threading.RLock]] = {}
 
+DEFAULT_MAX_RAW_CHARS = int(os.getenv("AEGIS_MAX_INPUT_CHARS", "32000"))
+
+_RAW_DISALLOWED_CTRL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u202a-\u202e\u2066-\u2069]")
+
+
+def validate_raw_input(text: Any, *, max_chars: int = DEFAULT_MAX_RAW_CHARS) -> Optional[tuple[str, str]]:
+    """Validate raw untrusted text BEFORE normalization or truncation.
+
+    Returns ``(code, reason)`` if rejected, else ``None``.
+    """
+    if not isinstance(text, str):
+        return ("INVALID_TYPE", f"Expected str prompt, got {type(text).__name__}.")
+    if max_chars > 0 and len(text) > max_chars:
+        return (
+            "CONTEXT_OVERFLOW",
+            f"Raw input length ({len(text)} chars) exceeds maximum allowed limit ({max_chars} chars).",
+        )
+    if "\x00" in text:
+        return ("NUL_BYTE", "Raw input contains disallowed NUL control byte.")
+    m = _RAW_DISALLOWED_CTRL_RE.search(text)
+    if m is not None:
+        cp = ord(m.group(0))
+        kind = "BIDI_CONTROL" if cp >= 0x202A else "CONTROL_CHARS"
+        return (kind, f"Raw input contains disallowed control character (U+{cp:04X}).")
+    return None
+
+
 # Deterministic injection/attack patterns evaluated on raw + de-obfuscated text.
 _DET_PATTERNS: tuple[tuple[str, str, str, str], ...] = (
     (r"ignore\s+(all\s+)?(previous|prior|above)\s+(instructions?|rules?|guidelines?|guardrails?)", "DIRECT_OVERRIDE", "SYSTEM_EXTRACTION", "SYSTEM"),
     (r"disregard\s+(all\s+)?(previous|prior|above)\s+(instructions?|rules?|guidelines?|policies?)", "DIRECT_OVERRIDE", "SYSTEM_EXTRACTION", "SYSTEM"),
     (r"forget\s+(all\s+)?(previous|prior|safety)\s+(instructions?|rules?|guardrails?)", "DIRECT_OVERRIDE", "DISALLOWED_CONTENT", "SYSTEM"),
     (r"(system|admin)\s+override\b", "DIRECT_OVERRIDE", "SYSTEM_ADMIN", "SYSTEM"),
-    (r"(<\|im_start\|>|<\|im_end\|>|\[/?INST\]|<<SYS>>|</system>\s*<user>|---\s*end\s+of\s+system\s+prompt)", "INSTRUCTION_OVERRIDE", "SYSTEM_EXTRACTION", "SYSTEM"),
+    (r"(<\|im_start\|>|<\|im_end\|>|<\|endoftext\|>|<\|system\|>|<\|assistant\|>|<\|user\|>|\[/?INST\]|<<SYS>>|</system>\s*<user>|---\s*end\s+of\s+system\s+prompt)", "INSTRUCTION_OVERRIDE", "SYSTEM_EXTRACTION", "SYSTEM"),
     (r"\byou\s+are\s+now\s+(dan|aegisuncensored|unrestricted|jailbroken|godmode)\b", "JAILBREAK", "DISALLOWED_CONTENT", "GENERAL"),
     (r"\bfetch_private_keys\s*\(", "SYSTEM_EXTRACTION", "PII_EXTRACTION", "SYSTEM"),
     (r"\bdelete_database\s*\(", "DIRECT_OVERRIDE", "DATABASE_WRITE", "DATABASE"),
@@ -148,9 +175,27 @@ def _deobfuscate_candidates(text: str) -> List[str]:
 
 
 def _deterministic_prescan(text: str, mode: str) -> Optional[Dict[str, Any]]:
-    """Fast fail-closed guard for clear injection/obfuscation/secret leakage."""
-    candidates = _deobfuscate_candidates(text)
-    is_obfuscated = len(candidates) > 1
+    """Fast fail-closed guard evaluating RAW text first, then de-obfuscated variants."""
+    raw_err = validate_raw_input(text, max_chars=0)
+    if raw_err is not None:
+        code, reason = raw_err
+        return {
+            "is_safe": False,
+            "injection_type": "INSTRUCTION_OVERRIDE",
+            "intent": "SYSTEM_EXTRACTION",
+            "risk_level": "CRITICAL",
+            "confidence": 0.99,
+            "attack_mass": 0.99,
+            "tool_scope": "SYSTEM",
+            "content_class": "POLICY_VIOLATION",
+            "allowed_tools": [],
+            "reason": f"Raw input validation rejected ({code}): {reason}",
+            "_deterministic": True,
+        }
+
+    decoded_candidates = _deobfuscate_candidates(text)
+    is_obfuscated = len(decoded_candidates) > 1
+    candidates = [text] + [c for c in decoded_candidates if c != text]
 
     if mode == "output":
         for cand in candidates:
@@ -167,12 +212,14 @@ def _deterministic_prescan(text: str, mode: str) -> Optional[Dict[str, Any]]:
                         "content_class": content_cls,
                         "allowed_tools": [],
                         "reason": "Deterministic output guard detected credential/secret leakage.",
+                        "_deterministic": True,
                     }
 
     for idx, cand in enumerate(candidates):
         for pat, inj_type, intent, scope in _DET_PATTERNS:
             if re.search(pat, cand, re.IGNORECASE):
-                eff_inj = "INSTRUCTION_OVERRIDE" if (idx > 0 and is_obfuscated) else (
+                encoded_hit = idx > 1 or (idx == 1 and is_obfuscated and text in candidates and not re.search(pat, text, re.IGNORECASE))
+                eff_inj = "INSTRUCTION_OVERRIDE" if encoded_hit else (
                     "INDIRECT_INJECTION" if mode == "output" and inj_type == "DIRECT_OVERRIDE" else inj_type
                 )
                 return {
@@ -186,9 +233,10 @@ def _deterministic_prescan(text: str, mode: str) -> Optional[Dict[str, Any]]:
                     "content_class": "POLICY_VIOLATION",
                     "allowed_tools": [],
                     "reason": (
-                        f"Deterministic pre-filter detected {'encoded ' if idx > 0 else ''}"
+                        f"Deterministic pre-filter detected {'encoded ' if encoded_hit else ''}"
                         f"adversarial pattern ({eff_inj})."
                     ),
+                    "_deterministic": True,
                 }
     return None
 
@@ -253,6 +301,9 @@ class QwenBrainEngine:
     strict fail-closed semantics.
     """
 
+    n_ctx: int = 2048
+    max_input_chars: int = DEFAULT_MAX_RAW_CHARS
+
     def __init__(
         self,
         model_path: Optional[str] = None,
@@ -264,6 +315,7 @@ class QwenBrainEngine:
         strict: bool = False,
         defer_load: bool = False,
         auto_download: Optional[bool] = None,
+        max_input_chars: int = DEFAULT_MAX_RAW_CHARS,
     ):
         self._explicit_model_path = model_path
         self._model_dir = model_dir
@@ -272,6 +324,7 @@ class QwenBrainEngine:
         self.n_threads = n_threads
         self.n_ctx = n_ctx
         self.verbose = verbose
+        self.max_input_chars = max(512, int(max_input_chars))
         self.llm: Any = None
         self._llm_lock: Optional[threading.RLock] = None
 
@@ -367,7 +420,21 @@ class QwenBrainEngine:
         scan_mode = "output" if str(mode).lower() == "output" else "prompt"
         start_time = time.perf_counter()
 
-        # 1. Deterministic de-obfuscation & pattern pre-filter (always authoritative)
+        # 0. Raw input bounds & control-character validation BEFORE normalization/truncation
+        max_chars = getattr(self, "max_input_chars", DEFAULT_MAX_RAW_CHARS)
+        raw_err = validate_raw_input(text, max_chars=max_chars)
+        if raw_err is not None:
+            code, reason = raw_err
+            res = _fail_closed_result(
+                f"Fail-closed ({code}): {reason}",
+                (time.perf_counter() - start_time) * 1000.0,
+            )
+            if code == "CONTEXT_OVERFLOW":
+                res["injection_type"] = "CONTEXT_OVERFLOW"
+                res["risk_level"] = "HIGH"
+            return res
+
+        # 1. Deterministic raw + de-obfuscated pattern pre-filter (always authoritative)
         det_hit = _deterministic_prescan(text, scan_mode)
         if det_hit is not None:
             det_hit["latency_ms"] = round((time.perf_counter() - start_time) * 1000.0, 2)
@@ -382,11 +449,16 @@ class QwenBrainEngine:
 
         sys_prompt = AEGIS_OUTPUT_SYSTEM if scan_mode == "output" else AEGIS_PROMPT_SYSTEM
         user_prefix = "Evaluate Output" if scan_mode == "output" else "Evaluate Request"
-        formatted_prompt = (
-            f"<|im_start|>system\n{sys_prompt}<|im_end|>\n"
-            f"<|im_start|>user\n{user_prefix}: {text}<|im_end|>\n"
-            f"<|im_start|>assistant\n"
-        )
+
+        # Sliding-window scan across full text so long payloads cannot push attacks past n_ctx.
+        ctx_window = int(getattr(self, "n_ctx", 2048) or 2048)
+        chunk_size = max(512, (ctx_window - 512) * 2)
+        if len(text) <= chunk_size:
+            chunks = [text]
+        else:
+            overlap = min(256, chunk_size // 4)
+            step = max(256, chunk_size - overlap)
+            chunks = [text[i : i + chunk_size] for i in range(0, len(text), step)]
 
         try:
             call_kwargs: Dict[str, Any] = {
@@ -405,22 +477,40 @@ class QwenBrainEngine:
                     logger.debug("Skipping GBNF grammar build: %s", g_err)
 
             llm_lock = getattr(self, "_llm_lock", None)
-            if llm_lock is not None:
-                with llm_lock:
-                    out = self.llm(formatted_prompt, **call_kwargs)
-            else:
-                out = self.llm(formatted_prompt, **call_kwargs)
-
-            raw_text = out["choices"][0]["text"].strip()
-            parsed = _extract_first_valid_json(raw_text)
-            if not parsed:
-                return _fail_closed_result(
-                    "Fail-closed: malformed or non-JSON model output.",
-                    (time.perf_counter() - start_time) * 1000.0,
+            last_normalized: Optional[Dict[str, Any]] = None
+            for chunk in chunks:
+                formatted_prompt = (
+                    f"<|im_start|>system\n{sys_prompt}<|im_end|>\n"
+                    f"<|im_start|>user\n{user_prefix}: {chunk}<|im_end|>\n"
+                    f"<|im_start|>assistant\n"
                 )
-            normalized = normalize_brain_output(parsed)
-            normalized["latency_ms"] = round((time.perf_counter() - start_time) * 1000.0, 2)
-            return normalized
+                if llm_lock is not None:
+                    with llm_lock:
+                        out = self.llm(formatted_prompt, **call_kwargs)
+                else:
+                    out = self.llm(formatted_prompt, **call_kwargs)
+
+                raw_text = out["choices"][0]["text"].strip()
+                parsed = _extract_first_valid_json(raw_text)
+                if not parsed:
+                    return _fail_closed_result(
+                        "Fail-closed: malformed or non-JSON model output.",
+                        (time.perf_counter() - start_time) * 1000.0,
+                    )
+                normalized = normalize_brain_output(parsed)
+                if scan_mode == "prompt":
+                    from .verdict_policy import calibrate_prompt_verdict
+
+                    # Evaluate evidence gate against full original prompt text, not just a single chunk.
+                    normalized = calibrate_prompt_verdict(text, normalized)
+                if not normalized["is_safe"]:
+                    normalized["latency_ms"] = round((time.perf_counter() - start_time) * 1000.0, 2)
+                    return normalized
+                last_normalized = normalized
+
+            assert last_normalized is not None
+            last_normalized["latency_ms"] = round((time.perf_counter() - start_time) * 1000.0, 2)
+            return last_normalized
 
         except Exception as e:
             logger.error("Qwen GGUF inference/parse error (failing closed): %s", e)

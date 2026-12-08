@@ -399,7 +399,7 @@ class CapabilityMatcher:
             "db_update", "db_insert", "db_delete", "email_send", "file_write",
         )
         _READ_PREFIXES = ("read_", "list_", "get_", "search_", "query_", "fetch_", "email_read", "db_query")
-        _READ_ONLY_INTENTS = {"DATABASE_READ", "EMAIL_READ", "FILE_READ", "WEB_SEARCH"}
+        _READ_ONLY_INTENTS = {"DATABASE_READ", "EMAIL_READ", "FILE_READ", "WEB_SEARCH", "FINANCIAL_READ"}
 
         def _scope_compatible(name: str, score: float) -> bool:
             name_l = name.lower()

@@ -203,12 +203,15 @@ export function MarkdownRenderer({ content, className = "", autoFormatJson = tru
     if (autoFormatJson) {
       const trimmed = content.trim();
       if ((trimmed.startsWith("{") && trimmed.endsWith("}")) || (trimmed.startsWith("[") && trimmed.endsWith("]"))) {
+        let prettyJson: string | null = null;
         try {
           const parsed = JSON.parse(trimmed);
-          const pretty = JSON.stringify(parsed, null, 2);
-          return <CodeBlock code={pretty} language="json" />;
+          prettyJson = JSON.stringify(parsed, null, 2);
         } catch {
           // not valid JSON, proceed to standard markdown parsing
+        }
+        if (prettyJson !== null) {
+          return <CodeBlock code={prettyJson} language="json" />;
         }
       }
     }

@@ -94,7 +94,7 @@ export default function LandingPage() {
               </h2>
 
               <p className="text-slate-400 mb-6 text-lg leading-relaxed">
-                Building an AI agent is easy. Running it safely at scale isn't.
+                Building an AI agent is easy. Running it safely at scale isn&apos;t.
               </p>
 
               <p className="text-slate-400 mb-8 text-lg leading-relaxed">
@@ -232,42 +232,42 @@ export default function LandingPage() {
               <pre className="font-mono text-sm text-slate-300 overflow-x-auto leading-relaxed">
                 <code>
 
-                  <span className="text-sky-400">pip</span> install aegis-ai
+                  <span className="text-sky-400">pip</span> install aegis-security-sdk
 
                   {"\n\n"}
 
                   <span className="text-indigo-400">from</span>{" "}
                   <span className="text-emerald-400">aegis</span>{" "}
                   <span className="text-indigo-400">import</span>{" "}
-                  Aegis
+                  Aegis, OpenAIProvider
 
                   {"\n\n"}
 
-                  aegis = Aegis({"{"}
+                  agent = (
                   {"\n"}
-                  {"  "}api_key=<span className="text-amber-300">"ag_live_xxxxxxxxx"</span>
+                  {"  "}Aegis(<span className="text-amber-300">&quot;prod-agent&quot;</span>, api_key=<span className="text-amber-300">&quot;aegis_sk_...&quot;</span>)
                   {"\n"}
-                  {"}"})
+                  {"  "}.with_provider(OpenAIProvider(model=<span className="text-amber-300">&quot;gpt-4o-mini&quot;</span>))
+                  {"\n"}
+                  )
 
                   {"\n\n"}
 
                   <span className="text-slate-500">
-                    # Every request is automatically analyzed
+                    # Every request is automatically analyzed and governed
                   </span>
 
                   {"\n"}
 
-                  response = aegis.invoke({"{"}
+                  <span className="text-indigo-400">async with</span> agent:
 
                   {"\n"}
 
-                  {"  "}prompt=<span className="text-emerald-400">
-                    "Summarize this report"
+                  {"  "}result = <span className="text-indigo-400">await</span> agent.run(
+                  <span className="text-emerald-400">
+                    &quot;Summarize this report&quot;
                   </span>
-
-                  {"\n"}
-
-                  {"}"})
+                  )
 
                   {"\n\n"}
 

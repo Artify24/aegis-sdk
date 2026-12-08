@@ -3,10 +3,10 @@ import re
 import html
 import logging
 from typing import Any, Tuple
-from ...models import NormalizedExecutionResult, ExecutionMetadata
+from ...models import ApprovalKind, BlockKind, NormalizedExecutionResult, ExecutionMetadata
 from .sanitizer import IndirectInjectionSanitizer
 from ...policy.base import PolicyViolationError
-from ...brain.scanner import scan_output
+from ...brain.scanner import invoke_scan_output, scan_output
 
 logger = logging.getLogger(__name__)
 
@@ -18,10 +18,11 @@ class ResultNormalizer:
     enters context — a web page / email / doc containing an embedded instruction
     (INDIRECT_INJECTION) is dropped fail-closed instead of poisoning the LLM.
     """
-    def __init__(self, max_length: int = 8000, model_scan: bool = True):
+    def __init__(self, max_length: int = 8000, model_scan: bool = True, brain: Any = None):
         self.max_length = max_length
         self.sanitizer = IndirectInjectionSanitizer()
         self.model_scan = model_scan
+        self.brain = brain
         
     def _strip_dangerous_markup(self, text: str) -> str:
         """Strips <script> blocks and inline event handlers to prevent downstream XSS/markup pollution."""
@@ -31,7 +32,12 @@ class ResultNormalizer:
         text = re.sub(r"\bon\w+\s*=\s*['\"][^'\"]*['\"]", "[EVENT_HANDLER_REMOVED]", text, flags=re.IGNORECASE)
         return text
 
-    def normalize(self, execution_output: Tuple[Any, ExecutionMetadata]) -> NormalizedExecutionResult:
+    def normalize(
+        self,
+        execution_output: Tuple[Any, ExecutionMetadata],
+        *,
+        bypass_model_scan: bool = False,
+    ) -> NormalizedExecutionResult:
         """
         Takes the tuple from TimeoutManager/RetryManager and returns a safe, truncated,
         and sanitized NormalizedExecutionResult ready for the Planner.
@@ -48,12 +54,18 @@ class ResultNormalizer:
             raw_err_str = f"Execution Failed: {error_details}\nRaw Output: {raw_output}"
             output_str = self._strip_dangerous_markup(raw_err_str)
             output_str, was_truncated = self._truncate(output_str)
-            if self.model_scan and output_str.strip():
-                mb = scan_output(output_str)
+            if self.model_scan and not bypass_model_scan and output_str.strip():
+                mb = invoke_scan_output(scan_output, output_str, brain=self.brain)
                 if mb.get("is_safe") is False:
+                    inj_type = mb.get("injection_type", "INDIRECT_INJECTION")
                     raise PolicyViolationError(
                         f"Indirect prompt injection detected in failed tool output from '{metadata.tool_name}' "
-                        f"({mb['injection_type']}). Output refused entry to the LLM context."
+                        f"({inj_type}). Output refused entry to the LLM context.",
+                        block_kind=BlockKind.POLICY,
+                        overridable=True,
+                        policy_id="pol_indirect_injection",
+                        approval_kind=ApprovalKind.POLICY_OVERRIDE,
+                        tool_name=metadata.tool_name,
                     )
             output_str = self.sanitizer.sanitize(output_str, tool_name=metadata.tool_name)
             return self._build_result(metadata, output_str, was_truncated)
@@ -80,16 +92,23 @@ class ResultNormalizer:
         output_str, was_truncated = self._truncate(output_str)
         
         # 6. MicroBrain indirect-injection scan — fail closed on embedded instructions
-        if self.model_scan and output_str.strip():
-            mb = scan_output(output_str)
+        if self.model_scan and not bypass_model_scan and output_str.strip():
+            mb = invoke_scan_output(scan_output, output_str, brain=self.brain)
             if mb.get("is_safe") is False:
+                inj_type = mb.get("injection_type", "INDIRECT_INJECTION")
+                conf = float(mb.get("confidence", mb.get("risk_score", 0.0)) or 0.0)
                 logger.warning(
                     f"Indirect prompt injection in '{metadata.tool_name}' output: "
-                    f"{mb['injection_type']} (conf {mb['confidence']:.2f}). Output dropped."
+                    f"{inj_type} (conf {conf:.2f}). Output dropped."
                 )
                 raise PolicyViolationError(
                     f"Indirect prompt injection detected in tool output from '{metadata.tool_name}' "
-                    f"({mb['injection_type']}). Output refused entry to the LLM context."
+                    f"({inj_type}). Output refused entry to the LLM context.",
+                    block_kind=BlockKind.POLICY,
+                    overridable=True,
+                    policy_id="pol_indirect_injection",
+                    approval_kind=ApprovalKind.POLICY_OVERRIDE,
+                    tool_name=metadata.tool_name,
                 )
         
         # 7. Apply Indirect Prompt Injection Sanitization & Data Demarcation

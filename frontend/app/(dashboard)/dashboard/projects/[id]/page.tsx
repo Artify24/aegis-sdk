@@ -9,7 +9,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Project, ApiKey } from "@/lib/db";
+import { Project, ApiKey } from "@/lib/types";
+import { useWorkspacePermissions } from "@/hooks/use-workspace-permissions";
 import { cn } from "@/lib/utils";
 
 export default function ProjectDetailsPage({ params }: { params: Promise<{ id: string }> }) {
@@ -33,7 +34,8 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
       return {
         ...data,
         id: data.project_id || data._id || data.id,
-        requestCount: data.requestCount || 0
+        requestCount: data.requestCount || 0,
+        securityOverrideEnabled: Boolean(data.security_override_enabled),
       };
     }
   });
@@ -97,6 +99,20 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
     }
   });
 
+  const permissions = useWorkspacePermissions();
+
+  const toggleSecurityOverride = useMutation({
+    mutationFn: async (enabled: boolean) => {
+      const { data } = await api.put(`/projects/${projectId}`, {
+        security_override_enabled: enabled,
+      });
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["project", projectId] });
+    },
+  });
+
   const deleteProject = useMutation({
     mutationFn: async () => {
       await api.delete(`/projects/${projectId}`);
@@ -112,6 +128,36 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
     setCopiedKey(id);
     setTimeout(() => setCopiedKey(null), 2000);
   };
+
+  const providerEnvVar = (() => {
+    const p = (project?.provider || "OpenAI").toLowerCase();
+    if (p.includes("groq")) return { env: "GROQ_API_KEY", cls: "GroqProvider", model: "llama-3.3-70b-versatile" };
+    if (p.includes("anthropic") || p.includes("claude")) return { env: "ANTHROPIC_API_KEY", cls: "AnthropicProvider", model: "claude-3-5-sonnet-20241022" };
+    if (p.includes("google") || p.includes("gemini")) return { env: "GEMINI_API_KEY", cls: "GeminiProvider", model: "gemini-2.5-flash" };
+    return { env: "OPENAI_API_KEY", cls: "OpenAIProvider", model: "gpt-4o-mini" };
+  })();
+
+  const buildQuickstartCode = (apiKeyPlaceholder: string) => `# 1. pip install aegis-security-sdk
+# 2. Set only your Aegis API key + your LLM provider key:
+#    AEGIS_API_KEY=${apiKeyPlaceholder}
+#    ${providerEnvVar.env}=your-external-llm-key
+
+import asyncio, os
+from aegis import Aegis
+from aegis.packages.providers import ${providerEnvVar.cls}
+
+async def main():
+    agent = (
+        Aegis("${project?.name || "my-agent"}", api_key=os.environ["AEGIS_API_KEY"])
+        .with_provider(${providerEnvVar.cls}(model_id="${providerEnvVar.model}"))
+    )
+    # Cloud telemetry, dashboard HITL approvals, Ed25519 receipt keys,
+    # encrypted parked ledger, and dashboard policies configure automatically.
+    async with agent:
+        result = await agent.run("Hello!")
+        print(result.output)
+
+asyncio.run(main())`;
 
   if (isProjectLoading) {
     return (
@@ -194,6 +240,32 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                 
                 <h3 className="text-lg font-semibold text-slate-200 mb-1">Total Requests</h3>
                 <p className="font-mono text-2xl text-slate-100">{(project.requestCount ?? 0).toLocaleString()}</p>
+              </div>
+
+              <div className="p-6 rounded-2xl border border-slate-800/60 bg-slate-900/40 backdrop-blur-xl flex flex-col justify-between gap-4">
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-lg font-semibold text-slate-200">Zero-Config SDK Quickstart</h3>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 text-xs border-slate-700"
+                      onClick={() => handleCopy(buildQuickstartCode("agk_live_your_key"), "quickstart-overview")}
+                    >
+                      {copiedKey === "quickstart-overview" ? (
+                        <><Check className="w-3.5 h-3.5 mr-1 text-emerald-400" /> Copied</>
+                      ) : (
+                        <><Copy className="w-3.5 h-3.5 mr-1" /> Copy Code</>
+                      )}
+                    </Button>
+                  </div>
+                  <p className="text-xs text-slate-400 mb-3">
+                    Pass only your Aegis API key and external LLM key ({providerEnvVar.env}). Everything else configures automatically.
+                  </p>
+                  <pre className="p-3 rounded-xl bg-slate-950/90 border border-slate-800 text-[11px] font-mono text-sky-200 overflow-x-auto leading-relaxed">
+                    {buildQuickstartCode("agk_live_your_key")}
+                  </pre>
+                </div>
               </div>
             </div>
           )}
@@ -301,6 +373,35 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
 
           {activeTab === "settings" && (
             <div className="max-w-2xl space-y-8">
+              <div className="p-6 rounded-2xl border border-slate-800/70 bg-slate-900/50 backdrop-blur-xl space-y-4">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="text-lg font-semibold text-slate-100 flex items-center gap-2">
+                      <Shield className="w-5 h-5 text-rose-400" /> Admin Security Override
+                    </h3>
+                    <p className="text-sm text-slate-400 mt-1">
+                      Disabled by default. When enabled, workspace admins/owners may override false-positive security blocks for isolated single-execution inspection.
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant={project.securityOverrideEnabled ? "destructive" : "outline"}
+                    disabled={!permissions.canToggleSecurityOverride || toggleSecurityOverride.isPending}
+                    onClick={() =>
+                      toggleSecurityOverride.mutate(!project.securityOverrideEnabled)
+                    }
+                    className="shrink-0"
+                  >
+                    {project.securityOverrideEnabled ? "Disable Override" : "Enable Override"}
+                  </Button>
+                </div>
+                {!permissions.canToggleSecurityOverride && (
+                  <p className="text-xs text-amber-400">
+                    Only workspace owners or admins can change this setting.
+                  </p>
+                )}
+              </div>
+
               <div className="p-6 rounded-2xl border border-red-900/30 bg-red-950/10 backdrop-blur-xl">
                 <h3 className="text-lg font-semibold text-red-400 mb-2 flex items-center gap-2">
                   <AlertTriangle className="w-5 h-5" /> Danger Zone
@@ -378,7 +479,7 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                   <h2 className="text-2xl font-bold text-white mb-2 text-center">API Key Created</h2>
                   <p className="text-slate-400 text-sm mb-8 text-center leading-relaxed">Please copy this key now. For your security, you won&apos;t be able to see it again after closing this drawer.</p>
                   
-                  <div className="p-5 rounded-xl bg-slate-950 border border-slate-800 mb-8 flex flex-col gap-4">
+                  <div className="p-5 rounded-xl bg-slate-950 border border-slate-800 mb-4 flex flex-col gap-4">
                     <code className="text-sky-300 font-mono text-sm break-all text-center">{newlyCreatedKey.key}</code>
                     <Button 
                       variant="outline" 
@@ -391,6 +492,23 @@ export default function ProjectDetailsPage({ params }: { params: Promise<{ id: s
                         <><Copy className="w-4 h-4 mr-2" /> Copy to clipboard</>
                       )}
                     </Button>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 mb-6 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-slate-300">Ready-to-Run Code (Add only {providerEnvVar.env})</span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-7 px-2 text-xs text-sky-400"
+                        onClick={() => handleCopy(buildQuickstartCode(newlyCreatedKey.key), "modal-snippet")}
+                      >
+                        {copiedKey === "modal-snippet" ? "Copied!" : "Copy snippet"}
+                      </Button>
+                    </div>
+                    <pre className="text-[10px] font-mono text-slate-300 overflow-x-auto max-h-36">
+                      {buildQuickstartCode(newlyCreatedKey.key)}
+                    </pre>
                   </div>
 
                   <Button 

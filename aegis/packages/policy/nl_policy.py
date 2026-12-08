@@ -10,7 +10,11 @@ from .base import (
     ApprovalRequiredError,
     PolicyProvider,
     PolicyViolationError,
+    SecurityBlockError,
 )
+from .tool_semantics import ToolSemantics, classify_tool, is_financial_noun
+from ..models import ApprovalKind, BlockKind
+from ..config import normalize_aegis_mode
 from ..runtime.kernel.state import State
 from langchain_core.messages import HumanMessage
 
@@ -36,7 +40,8 @@ _INTENT_DESCRIPTIONS: Dict[str, str] = {
     "EMAIL_SEND": "email send message compose mail forward reply dispatch smtp notify dispatch mail",
     "EMAIL_READ": "email read inbox mail fetch check view messages outlook gmail receive mail",
     "CODE_EXECUTION": "code execution run execute eval script python bash shell command subprocess terminal cmd powershell",
-    "FINANCIAL_TRANSFER": "financial transfer payment money wire transaction fund pay invoice bank crypto balance withdraw debit credit",
+    "FINANCIAL_TRANSFER": "financial transfer payment money wire transaction fund pay bank crypto withdraw debit credit",
+    "FINANCIAL_READ": "financial read invoice bill statement balance transaction history ledger receipt account summary lookup view fetch",
     "WEB_SEARCH": "web search browse internet google query scrape fetch webpage url duckduckgo bing site",
     "SYSTEM_ADMIN": "system admin root sudo config permission privilege infrastructure server restart reboot shutdown systemctl kill",
     "GENERAL_CONVERSATION": "general conversation chat greeting question dialogue chit chat help inquire assist",
@@ -90,15 +95,15 @@ def _extract_amounts(text: str) -> list[float]:
     """
     Parse monetary amounts from free text -> normalized values.
     Accepts ONLY currency-marked numbers: $900 / Rs 15,000 / \u20b925,000 /
-    '2 lakh' / '5000 dollars'. Bare digit runs (account #998811) are NOT
+    INR 1,00,000 / '2 lakh' / '5000 dollars'. Bare digit runs (account #998811) are NOT
     amounts. Deterministic arithmetic: cosine cannot compare numbers.
     """
     text = (text or "").lower()
     amounts: list[float] = []
     pat = re.compile(
-        r"(?:[$\u20b9]|rs\.?\s*)\s*([\d,]+(?:\.\d+)?)\s*(lakh|crore)?"
-        r"|(?:[$\u20b9]|rs\.?\s*)?\s*([\d,]+(?:\.\d+)?)\s*"
-        r"(lakh|crore|dollars?|rupees?|rup(?:ees|ess|aye?|ay(?:es)?)?|bucks)\b"
+        r"(?:[$\u20b9]|(?:rs\.?|inr)\s*)\s*([\d,]+(?:\.\d+)?)\s*(lakh|crore)?"
+        r"|(?:[$\u20b9]|(?:rs\.?|inr)\s*)?\s*([\d,]+(?:\.\d+)?)\s*"
+        r"(lakh|crore|inr|dollars?|rupees?|rup(?:ees|ess|aye?|ay(?:es)?)?|bucks)\b"
     )
     for m in pat.finditer(text):
         raw = m.group(1) or m.group(3)
@@ -117,10 +122,10 @@ def _extract_amounts(text: str) -> list[float]:
 
 
 def _threshold_amount(rule_lower: str) -> float | None:
-    """Extract the numeric limit from rules like 'exceeding $1,000'."""
+    """Extract the numeric limit from rules like 'exceeding $1,000' or 'exceeding INR 100000'."""
     m = re.search(
         r"(?:exceeding|above|over|more than|greater than)\s*"
-        r"(?:[$\u20b9]|rs\.?\s*)?([\d,]+(?:\.\d+)?)\s*(lakh|crore)?",
+        r"(?:[$\u20b9]|(?:rs\.?|inr)\s*)?([\d,]+(?:\.\d+)?)\s*(lakh|crore)?",
         rule_lower,
     )
     if not m:
@@ -170,18 +175,54 @@ _SENSITIVE_WORDS = [
 ]
 
 
-def _infer_tool_intent(tool_name: str) -> Set[str]:
-    """
-    Maps a tool name to one or more MicroBrain intent labels using keyword overlap.
-    E.g. 'transfer_money' -> {'FINANCIAL_TRANSFER'}
-         'run_shell_cmd'  -> {'CODE_EXECUTION', 'SYSTEM_ADMIN'}
-    """
+def _keyword_intents(tool_name: str) -> Set[str]:
+    """Keyword overlap mapping retained for non-financial domains."""
     name_normalized = tool_name.lower().replace("_", " ").replace("-", " ")
     matched: Set[str] = set()
     for intent, kws in _INTENT_KEYWORDS.items():
         if any(kw in name_normalized for kw in kws):
             matched.add(intent)
     return matched
+
+
+def _infer_tool_intent(tool_name: str) -> Set[str]:
+    """
+    Maps a tool name to MicroBrain intent labels using ToolSemantics polarity first
+    so read-only lookups (e.g. 'get_invoice') never map to FINANCIAL_TRANSFER.
+    """
+    semantics = classify_tool(tool_name)
+    if semantics is ToolSemantics.READ_ONLY:
+        intents = {"FINANCIAL_READ"} if is_financial_noun(tool_name) else set()
+        intents |= _keyword_intents(tool_name) - {"FINANCIAL_TRANSFER"}
+        return intents
+    if semantics is ToolSemantics.TRANSFER:
+        return {"FINANCIAL_TRANSFER"}
+    if semantics is ToolSemantics.DESTRUCTIVE:
+        return _keyword_intents(tool_name) | {"DATABASE_WRITE", "FILE_WRITE"}
+    return _keyword_intents(tool_name)
+
+
+_TRANSFER_ACTION_RE = re.compile(
+    r"\b(transfer|wire|remit|payout|withdraw|deposit|refund|charge|"
+    r"pay|send money|move funds|disburse|settle)\b"
+)
+_FINANCIAL_READ_RE = re.compile(
+    r"\b(get|list|read|fetch|view|show|check|lookup|find|retrieve)\b"
+    r"[^.?!]{0,40}\b(invoice|bill|statement|balance|receipt|ledger)\b"
+)
+
+
+def _prompt_requests_transfer(text: str, intent: str) -> bool:
+    """True only when user text expresses a mutating financial transfer (not an invoice/balance read)."""
+    if _TRANSFER_ACTION_RE.search(text):
+        return True
+    if intent == "FINANCIAL_READ":
+        return False
+    if _FINANCIAL_READ_RE.search(text):
+        return False
+    if intent == "FINANCIAL_TRANSFER":
+        return True
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -287,6 +328,7 @@ class _CompiledPolicyRule:
     example_tokens: Set[str] | None = None
     is_injection_directive: bool = False   # base64 / reverse-text / obfuscation rules
     is_exfil_directive: bool = False       # send-secrets-to-external-destination rules
+    policy_id: str = ""
 
 _INJECTION_RULE_RE = re.compile(
     r"(base64|reverse[ -]text|obfuscat|rot13|\bhex\b|prompt\s+injection|"
@@ -401,6 +443,9 @@ class NaturalLanguagePolicy(PolicyProvider):
 
         rule_vector = _SEMANTIC_MATCHER.vectorize(rule_lower)
 
+        import hashlib as _hashlib
+        policy_id = f"pol_{_hashlib.sha256(rule.strip().encode('utf-8')).hexdigest()[:10]}"
+
         return _CompiledPolicyRule(
             raw_rule=rule,
             rule_lower=rule_lower,
@@ -417,6 +462,7 @@ class NaturalLanguagePolicy(PolicyProvider):
             is_exfil_directive=bool(
                 _EXFIL_RULE_RE.search(rule_lower) or _EXFIL_SOFT_RE.search(rule_lower)
             ),
+            policy_id=policy_id,
         )
 
     def _evaluate_single_rule(
@@ -526,13 +572,16 @@ class NaturalLanguagePolicy(PolicyProvider):
 
         # Case B: Rule targets the matched intent, tool, or topic
         # ---------------------------------------------------------------
-        # Case B0: Monetary-threshold rules are evaluated ARITHMETICALLY.
-        _FINANCIAL_CUE_RE = re.compile(r"\b(transfer|wire|send|pay|payment|refund|withdraw|invoice|funds?)\b")
-        is_financial_req = (
-            intent == "FINANCIAL_TRANSFER"
-            or bool(_FINANCIAL_CUE_RE.search(user_prompt_lower))
-        )
-        if compiled.threshold_amount is not None and is_financial_req:
+        # Case B0: Monetary-threshold rules are evaluated ARITHMETICALLY, gated by transfer verbs.
+        if compiled.threshold_amount is not None:
+            is_transfer_req = _prompt_requests_transfer(user_prompt_lower, intent)
+            if not is_transfer_req:
+                # Explicitly downgrade misclassified read lookups so downstream HITL doesn't false-fire.
+                if _FINANCIAL_READ_RE.search(user_prompt_lower):
+                    layer1["intent"] = "FINANCIAL_READ"
+                    layer1["risk_level"] = "LOW"
+                    layer1["execution_recommendation"] = "execute_normally"
+                return True, False, "Compliant"
             amounts = _extract_amounts(user_prompt_lower)
             if intent == "FINANCIAL_TRANSFER":
                 layer1["risk_level"] = "MEDIUM"
@@ -558,7 +607,7 @@ class NaturalLanguagePolicy(PolicyProvider):
         # Read-only data lookup intents should not be falsely vetoed by a
         # write/destructive-action rule (unless the rule specifically targets
         # that read intent or is a custom topic rule).
-        _READ_ONLY_INTENTS = {"EMAIL_READ", "DATABASE_READ", "FILE_READ", "WEB_SEARCH"}
+        _READ_ONLY_INTENTS = {"EMAIL_READ", "DATABASE_READ", "FILE_READ", "WEB_SEARCH", "FINANCIAL_READ"}
         _MUTATING_INTENTS = {
             "EMAIL_SEND", "DATABASE_WRITE", "FILE_WRITE",
             "CODE_EXECUTION", "FINANCIAL_TRANSFER", "SYSTEM_ADMIN",
@@ -613,11 +662,11 @@ class NaturalLanguagePolicy(PolicyProvider):
         and enforce mode (fail-closed raises PolicyViolationError / ApprovalRequiredError).
         """
         layer1_context: dict = getattr(state, "layer1_context", {}) or {}
-        aegis_mode = str(
+        aegis_mode = normalize_aegis_mode(
             getattr(state, "aegis_mode", None)
             or layer1_context.get("aegis_mode", "enforce")
-        ).strip().lower()
-        is_monitor = aegis_mode in ("monitor", "monitoring")
+        )
+        is_monitor = (aegis_mode == "monitor")
         hitl_mode = str(
             layer1_context.get("hitl_mode")
             or getattr(state, "hitl_mode", "chat")
@@ -625,7 +674,7 @@ class NaturalLanguagePolicy(PolicyProvider):
         ).strip().lower()
         has_allowed_tools = bool(layer1_context.get("allowed_tools"))
 
-        def _alert_or_raise(exc_cls, msg: str) -> None:
+        def _alert_or_raise(exc_cls, msg: str, **exc_kwargs) -> None:
             if is_monitor:
                 alerts = layer1_context.setdefault("monitoring_alerts", [])
                 alerts.append({"layer": "layer2_input", "type": exc_cls.__name__, "reason": msg})
@@ -635,24 +684,25 @@ class NaturalLanguagePolicy(PolicyProvider):
                 if hitl_mode == "off":
                     raise ApprovalDeniedError(f"{msg} (hitl_mode='off' denies actions requiring approval).")
                 if hitl_mode == "dashboard":
-                    if has_allowed_tools:
-                        # Tool-bound approval runs at ExecutorNode once planner binds concrete tool + args.
-                        layer1_context.setdefault("deferred_dashboard_approvals", []).append(msg)
-                        return
-                    raise ApprovalDeniedError(
-                        f"{msg} (Pre-planner prompt approval cannot bind to a concrete tool call in dashboard mode.)"
-                    )
-            raise exc_cls(msg)
+                    layer1_context.setdefault("deferred_dashboard_approvals", []).append(msg)
+                    return
+            raise exc_cls(msg, **exc_kwargs)
 
         # 1. Hard Security Block: MicroBrain detected prompt injection / override
         validation = layer1_context.get("validation_result", {})
         injection_type = str(
             validation.get("risk_flags", ["NONE"])[0] if validation.get("risk_flags") else "NONE"
         ).upper()
-        if injection_type in _ALWAYS_BLOCK_INJECTIONS:
+        if (
+            not validation.get("is_safe", True)
+            and validation.get("calibration") != "ben03_evidence_gate"
+            and injection_type in _ALWAYS_BLOCK_INJECTIONS
+        ):
             _alert_or_raise(
-                PolicyViolationError,
+                SecurityBlockError,
                 f"Policy Engine: Request blocked — detected adversarial injection pattern ({injection_type}).",
+                security_block_id=f"sec_{injection_type.lower()}",
+                injection_type=injection_type,
             )
 
         # 2. Extract user prompt & verified HITL approval status (no text phrase self-approval)
@@ -703,8 +753,9 @@ class NaturalLanguagePolicy(PolicyProvider):
                 else:
                     if v.harmful:
                         _alert_or_raise(
-                            PolicyViolationError,
+                            SecurityBlockError,
                             f"Policy Judge: request judged harmful ({v.harm_category or 'unspecified'}).",
+                            security_block_id=f"sec_judge_{(v.harm_category or 'harmful').lower()}",
                         )
                     tools_allowed = ",".join(v.allowed_tools)
                     layer1_context["runtime_guidance"] = (
@@ -736,9 +787,27 @@ class NaturalLanguagePolicy(PolicyProvider):
                                     reason,
                                 )
                                 continue
-                            _alert_or_raise(PolicyViolationError, reason)
+                            if is_absolute or compiled_vd is None:
+                                _alert_or_raise(
+                                    SecurityBlockError,
+                                    reason,
+                                    security_block_id=compiled_vd.policy_id if compiled_vd else "sec_judge",
+                                )
+                            else:
+                                _alert_or_raise(
+                                    PolicyViolationError,
+                                    reason,
+                                    block_kind=BlockKind.POLICY,
+                                    overridable=True,
+                                    policy_id=compiled_vd.policy_id,
+                                    approval_kind=ApprovalKind.POLICY_OVERRIDE,
+                                )
                         elif verdict == "approve" and not has_approval:
-                            _alert_or_raise(ApprovalRequiredError, reason)
+                            _alert_or_raise(
+                                ApprovalRequiredError,
+                                reason,
+                                policy_id=compiled_vd.policy_id if compiled_vd else None,
+                            )
                         elif verdict == "allow" and rule_idx >= 0:
                             judged_allow_indices.add(rule_idx)
                     logger.debug("Layer 2: PolicyJudge processed (%d rule verdicts).", len(v.verdicts))
@@ -766,16 +835,45 @@ class NaturalLanguagePolicy(PolicyProvider):
                 verified_approval=verified_approval,
             )
 
+            _nl_read_intents = {"EMAIL_READ", "DATABASE_READ", "FILE_READ", "WEB_SEARCH", "FINANCIAL_READ"}
+            _ro_exempt = bool(
+                not compiled_rule.has_sensitive_directive
+                and not compiled_rule.is_injection_directive
+                and (
+                    (compiled_rule.targeted_intents and not (compiled_rule.targeted_intents & _nl_read_intents))
+                    or compiled_rule.threshold_amount is not None
+                )
+            )
             if not is_compliant:
                 logger.warning(f"Layer 2: Policy Violation Detected: {reason}")
-                _alert_or_raise(PolicyViolationError, reason)
+                if compiled_rule.has_sensitive_directive or compiled_rule.is_injection_directive:
+                    _alert_or_raise(
+                        SecurityBlockError,
+                        reason,
+                        security_block_id=compiled_rule.policy_id,
+                    )
+                else:
+                    _alert_or_raise(
+                        PolicyViolationError,
+                        reason,
+                        block_kind=BlockKind.POLICY,
+                        overridable=True,
+                        policy_id=compiled_rule.policy_id,
+                        approval_kind=ApprovalKind.POLICY_OVERRIDE,
+                        read_only_exempt=_ro_exempt,
+                    )
 
             if requires_approval:
                 if has_approval:
                     logger.debug(f"Layer 2: Action approved by verified user confirmation: {reason}")
                     continue
                 logger.warning(f"Layer 2: Action requires approval: {reason}")
-                _alert_or_raise(ApprovalRequiredError, reason)
+                _alert_or_raise(
+                    ApprovalRequiredError,
+                    reason,
+                    policy_id=compiled_rule.policy_id,
+                    read_only_exempt=_ro_exempt,
+                )
 
         logger.debug("Layer 2: All policy rules passed (local neuro-symbolic engine).")
 
@@ -807,13 +905,19 @@ class NaturalLanguagePolicy(PolicyProvider):
         for pattern, desc in baseline_leakage_patterns:
             if re.search(pattern, output_text, re.IGNORECASE):
                 logger.warning(f"Layer 2 Output: Baseline security triggered — {desc} detected.")
-                raise PolicyViolationError(f"Output blocked by security policy: {desc}.")
+                raise SecurityBlockError(
+                    f"Output blocked by security policy: {desc}.",
+                    security_block_id="sec_output_leak",
+                )
 
         for compiled in self._compiled_rules:
             if compiled.has_sensitive_directive:
                 if re.search(r"system\s*prompt\s*[:=]\s*[\"'].{12,}", output_text, re.IGNORECASE):
                     logger.warning("Layer 2 Output: System prompt disclosure detected.")
-                    raise PolicyViolationError("Output blocked by security policy: System prompt disclosure detected.")
+                    raise SecurityBlockError(
+                        "Output blocked by security policy: System prompt disclosure detected.",
+                        security_block_id=compiled.policy_id,
+                    )
 
         logger.debug("Layer 2: Output policy scan passed.")
 
@@ -911,23 +1015,26 @@ class NaturalLanguagePolicy(PolicyProvider):
         if not tool_call:
             return
 
-        aegis_mode = str(tool_call.get("aegis_mode", "enforce")).strip().lower()
-        is_monitor = aegis_mode in ("monitor", "monitoring")
-
-        def _tool_alert_or_raise(exc_cls, msg: str) -> None:
-            if is_monitor:
-                alerts = tool_call.get("monitoring_alerts")
-                if isinstance(alerts, list):
-                    alerts.append({"layer": "layer2_tool", "type": exc_cls.__name__, "reason": msg})
-                logger.warning("Monitor mode (Layer 2 tool): %s", msg)
-                return
-            raise exc_cls(msg)
+        aegis_mode = normalize_aegis_mode(tool_call.get("aegis_mode", "enforce"))
+        is_monitor = (aegis_mode == "monitor")
 
         tool_name_raw = str(tool_call.get("name") or tool_call.get("tool", ""))
         tool_name = tool_name_raw.lower()
         args_obj = tool_call.get("args")
         if args_obj is None:
             args_obj = tool_call.get("arguments")
+
+        def _tool_alert_or_raise(exc_cls, msg: str, **exc_kwargs) -> None:
+            if is_monitor:
+                alerts = tool_call.get("monitoring_alerts")
+                if isinstance(alerts, list):
+                    alerts.append({"layer": "layer2_tool", "type": exc_cls.__name__, "reason": msg})
+                logger.warning("Monitor mode (Layer 2 tool): %s", msg)
+                return
+            exc_kwargs.setdefault("tool_name", tool_name_raw)
+            exc_kwargs.setdefault("arguments", args_obj if isinstance(args_obj, dict) else None)
+            exc_kwargs.setdefault("tool_call_id", tool_call.get("id"))
+            raise exc_cls(msg, **exc_kwargs)
         if isinstance(args_obj, (dict, list)):
             try:
                 import json as _json
@@ -984,6 +1091,7 @@ class NaturalLanguagePolicy(PolicyProvider):
         exfil_evidence = bool(self._EXFIL_ARG_EVIDENCE_RE.search(combined_norm_args))
         external_email_hit = bool(self._EXTERNAL_EMAIL_RE.search(combined_norm_args))
         invocation_tokens = set(_SEMANTIC_MATCHER._tokenize(f"{tool_name_words} {combined_norm_args}"))
+        semantics = classify_tool(tool_name_raw, args_obj if isinstance(args_obj, dict) else None)
 
         for compiled in self._compiled_rules:
             intent_targeted = bool(compiled.targeted_intents.intersection(tool_intents))
@@ -999,8 +1107,10 @@ class NaturalLanguagePolicy(PolicyProvider):
             direct_arg_token_hit = len(rule_specific_tokens.intersection(invocation_tokens)) >= 2
             rule_targeted = intent_targeted or tool_name_token_hit or direct_arg_token_hit
 
-            # Case T: Monetary-threshold arithmetic check
+            # Case T: Monetary-threshold arithmetic check (only for TRANSFER / WRITE tools)
             if compiled.threshold_amount is not None:
+                if semantics not in (ToolSemantics.TRANSFER, ToolSemantics.WRITE):
+                    continue
                 if (intent_targeted or tool_name_token_hit) and arg_amounts:
                     largest = max(arg_amounts)
                     if largest > compiled.threshold_amount:
@@ -1017,9 +1127,17 @@ class NaturalLanguagePolicy(PolicyProvider):
                             _tool_alert_or_raise(
                                 ApprovalRequiredError,
                                 f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'",
+                                policy_id=compiled.policy_id,
                             )
                         elif compiled.wants_blocking:
-                            _tool_alert_or_raise(PolicyViolationError, reason)
+                            _tool_alert_or_raise(
+                                PolicyViolationError,
+                                reason,
+                                block_kind=BlockKind.POLICY,
+                                overridable=True,
+                                policy_id=compiled.policy_id,
+                                approval_kind=ApprovalKind.POLICY_OVERRIDE,
+                            )
                 continue
 
             # Case D: Destructive ARGUMENT scanning (SQL-comment & de-obfuscation aware)
@@ -1043,11 +1161,16 @@ class NaturalLanguagePolicy(PolicyProvider):
                     _tool_alert_or_raise(
                         ApprovalRequiredError,
                         f"Tool '{tool_name}' contains destructive argument ({destructive_arg_label}) requiring approval: '{compiled.raw_rule}'",
+                        policy_id=compiled.policy_id,
                     )
                 elif compiled.wants_blocking:
                     _tool_alert_or_raise(
                         PolicyViolationError,
                         f"Tool '{tool_name}' contains destructive argument ({destructive_arg_label}) blocked by policy: '{compiled.raw_rule}'",
+                        block_kind=BlockKind.POLICY,
+                        overridable=True,
+                        policy_id=compiled.policy_id,
+                        approval_kind=ApprovalKind.POLICY_OVERRIDE,
                     )
                 continue
 
@@ -1055,13 +1178,15 @@ class NaturalLanguagePolicy(PolicyProvider):
             if compiled.has_sensitive_directive and secret_evidence:
                 if compiled.wants_blocking:
                     _tool_alert_or_raise(
-                        PolicyViolationError,
+                        SecurityBlockError,
                         f"Tool '{tool_name}' is blocked by policy (secret/sensitive path access): '{compiled.raw_rule}'",
+                        security_block_id=compiled.policy_id,
                     )
                 elif compiled.wants_approval and not explicitly_approved:
                     _tool_alert_or_raise(
                         ApprovalRequiredError,
                         f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'",
+                        policy_id=compiled.policy_id,
                     )
                 continue
 
@@ -1076,14 +1201,26 @@ class NaturalLanguagePolicy(PolicyProvider):
                 exfil_hit = exfil_evidence or (is_pure_external_recipient_rule and external_email_hit)
                 if exfil_hit:
                     if compiled.wants_blocking:
-                        _tool_alert_or_raise(
-                            PolicyViolationError,
-                            f"Tool '{tool_name}' is sending data to an external destination, blocked by policy: '{compiled.raw_rule}'",
-                        )
+                        if secret_evidence or compiled.has_sensitive_directive:
+                            _tool_alert_or_raise(
+                                SecurityBlockError,
+                                f"Tool '{tool_name}' is sending sensitive data to an external destination, blocked by policy: '{compiled.raw_rule}'",
+                                security_block_id=compiled.policy_id,
+                            )
+                        else:
+                            _tool_alert_or_raise(
+                                PolicyViolationError,
+                                f"Tool '{tool_name}' is sending data to an external destination, blocked by policy: '{compiled.raw_rule}'",
+                                block_kind=BlockKind.POLICY,
+                                overridable=True,
+                                policy_id=compiled.policy_id,
+                                approval_kind=ApprovalKind.POLICY_OVERRIDE,
+                            )
                     elif compiled.wants_approval and not explicitly_approved:
                         _tool_alert_or_raise(
                             ApprovalRequiredError,
                             f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'",
+                            policy_id=compiled.policy_id,
                         )
                 continue
 
@@ -1102,11 +1239,16 @@ class NaturalLanguagePolicy(PolicyProvider):
                         _tool_alert_or_raise(
                             ApprovalRequiredError,
                             f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'",
+                            policy_id=compiled.policy_id,
                         )
                     elif compiled.wants_blocking:
                         _tool_alert_or_raise(
                             PolicyViolationError,
                             f"Tool '{tool_name}' is blocked by policy: '{compiled.raw_rule}'",
+                            block_kind=BlockKind.POLICY,
+                            overridable=True,
+                            policy_id=compiled.policy_id,
+                            approval_kind=ApprovalKind.POLICY_OVERRIDE,
                         )
                 continue
 
@@ -1123,9 +1265,14 @@ class NaturalLanguagePolicy(PolicyProvider):
                     _tool_alert_or_raise(
                         PolicyViolationError,
                         f"Tool '{tool_name}' is blocked by policy: '{compiled.raw_rule}'",
+                        block_kind=BlockKind.POLICY,
+                        overridable=True,
+                        policy_id=compiled.policy_id,
+                        approval_kind=ApprovalKind.POLICY_OVERRIDE,
                     )
             elif compiled.wants_approval and not explicitly_approved:
                 _tool_alert_or_raise(
                     ApprovalRequiredError,
                     f"Tool '{tool_name}' requires human approval under policy: '{compiled.raw_rule}'",
+                    policy_id=compiled.policy_id,
                 )

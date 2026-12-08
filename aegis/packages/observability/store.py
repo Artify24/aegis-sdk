@@ -42,7 +42,7 @@ def scrub_sensitive_telemetry(data: Any) -> Any:
                 scrubbed[k] = scrub_sensitive_telemetry(v)
             elif any(s in k_lower for s in ("password", "credential", "secret")):
                 scrubbed[k] = "[REDACTED]"
-            elif any(s in k_lower for s in ("key", "token", "auth")) and not any(safe in k_lower for safe in ("tokens", "token_count", "tool_auth", "auth_res")):
+            elif any(s in k_lower for s in ("key", "token", "auth")) and not any(safe in k_lower for safe in ("tokens", "token_count", "tool_auth", "auth_res", "key_id")):
                 scrubbed[k] = "[REDACTED]"
             elif k_lower in ("environ", "env_vars", "environment_variables"):
                 scrubbed[k] = "[REDACTED]"
@@ -215,7 +215,7 @@ class JsonExecutionStore:
         return False
 
 
-DEFAULT_BACKEND_URL = "https://aegis-sdk-backend.vercel.app"
+DEFAULT_BACKEND_URL = os.getenv("AEGIS_DEFAULT_BACKEND_URL", "http://localhost:8000")
 # Hard cap on concurrent telemetry sender threads. When saturated, reports are
 # dropped (telemetry is best-effort) — the caller never queues and never waits.
 MAX_TELEMETRY_WORKERS = 8
@@ -327,10 +327,20 @@ class AegisCloudExecutionStore:
             if "summary" not in raw_payload or not isinstance(raw_payload["summary"], dict):
                 raw_payload["summary"] = {}
             status_val = raw_payload.get("status") or raw_payload["summary"].get("status") or "SUCCESS"
-            if status_val not in ("SUCCESS", "FAILED", "BLOCKED", "CANCELLED"):
-                status_val = "SUCCESS"
+            if status_val not in ("SUCCESS", "FAILED", "BLOCKED", "PARKED", "PENDING", "KILLED", "CANCELLED"):
+                status_val = "FAILED"
             raw_payload["summary"]["status"] = status_val
             raw_payload["status"] = status_val
+            if raw_payload.get("outcome") and not raw_payload["summary"].get("outcome"):
+                raw_payload["summary"]["outcome"] = raw_payload["outcome"]
+            if not raw_payload["summary"].get("display_model"):
+                planner_model = (raw_payload.get("planner") or {}).get("model")
+                if raw_payload["summary"].get("outcome") in ("SECURITY_BLOCK", "POLICY_VIOLATION") or status_val in ("BLOCKED", "PARKED", "KILLED"):
+                    raw_payload["summary"]["display_model"] = "Aegis"
+                else:
+                    raw_payload["summary"]["display_model"] = (
+                        planner_model if planner_model and str(planner_model).lower() != "unknown" else "Aegis"
+                    )
 
             exec_id = raw_payload["context"]["execution_id"]
             scrubbed_payload = scrub_sensitive_telemetry(raw_payload)
@@ -395,6 +405,12 @@ class AegisCloudExecutionStore:
         """Sync entrypoint — dispatches asynchronously, never blocks."""
         self.save_async(report)
 
+    def save_and_wait(self, report: ExecutionReport, timeout: float = 15.0) -> None:
+        """Synchronously send and wait for completion (used by ResumeWorker & tests)."""
+        if not self.is_active:
+            return
+        self._do_save_sync(report)
+
     def load(self, execution_id: str) -> Optional[ExecutionReport]:
         return None
 
@@ -434,6 +450,16 @@ class CompositeExecutionStore:
                     s.save(report)
             except Exception as e:
                 logger.warning("Composite store error in save_async: %s", e)
+
+    def save_and_wait(self, report: ExecutionReport, timeout: float = 15.0) -> None:
+        for s in self.stores:
+            try:
+                if hasattr(s, "save_and_wait"):
+                    s.save_and_wait(report, timeout=timeout)
+                elif hasattr(s, "save"):
+                    s.save(report)
+            except Exception as e:
+                logger.warning("Composite store error in save_and_wait: %s", e)
 
     def load(self, execution_id: str) -> Optional[ExecutionReport]:
         for s in self.stores:

@@ -12,7 +12,8 @@ class ExecutionIntelligence:
     """
     def __init__(self, event_bus: RuntimeEventBus):
         self.event_bus = event_bus
-        self.event_bus.subscribe_all(self._consume_event)
+        if hasattr(self.event_bus, "subscribe_all"):
+            self.event_bus.subscribe_all(self._consume_event)
         
     async def _consume_event(self, event: RuntimeEvent) -> None:
         """

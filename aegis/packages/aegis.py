@@ -245,12 +245,8 @@ class Aegis:
 
     @staticmethod
     def _normalize_mode(mode: str) -> str:
-        m = str(mode or "enforce").strip().lower()
-        if m in ("monitor", "monitoring"):
-            return "monitor"
-        if m == "enforce":
-            return "enforce"
-        raise ValueError(f"Unsupported Aegis mode {mode!r}. Supported modes: 'enforce', 'monitor'.")
+        from .config import normalize_aegis_mode
+        return normalize_aegis_mode(mode)
 
     @staticmethod
     def _normalize_hitl_mode(mode: str | None) -> str:
@@ -269,19 +265,32 @@ class Aegis:
         version: str = _AEGIS_VERSION,
         mode: str = "enforce",
         hitl_mode: str | None = None,
-        hitl_timeout_seconds: float = 300.0,
+        hitl_timeout_seconds: float = 900.0,
         hitl_poll_interval_seconds: float = 1.0,
         verbose: bool = False,
         config: ConfigProvider | None = None,
         metadata: dict[str, Any] | None = None,
         api_key: Optional[str] = None,
         backend_url: Optional[str] = None,
+        approval_public_keys: dict[str, str] | None = None,
+        provider: LLMProvider | None = None,
+        tools: list[Any] | None = None,
+        policy: PolicyProvider | str | list[PolicyProvider | str] | None = None,
+        memory: MemoryProvider | Any | None = None,
+        system_prompt: str | None = None,
+        temperature: float = 0.5,
+        max_tokens: int | None = 1024,
+        timeout_seconds: int = 45,
+        fallback_model: Any | None = None,
         **kwargs: Any,
     ) -> None:
         # Identity & Mode
         self._name: str = name
         self._version: str = version
         self._mode: str = self._normalize_mode(mode)  # "monitor" or "enforce"
+        self._hitl_mode_explicit: bool = (
+            hitl_mode is not None or bool(os.getenv("AEGIS_HITL_MODE", "").strip())
+        )
         self._hitl_mode: str = self._normalize_hitl_mode(hitl_mode)
         self._hitl_timeout_seconds: float = float(hitl_timeout_seconds)
         self._hitl_poll_interval_seconds: float = float(hitl_poll_interval_seconds)
@@ -308,23 +317,52 @@ class Aegis:
         # Subsystem slots — all optional until initialize()
         self._config: ConfigProvider | None = config
         self._runtime: RuntimeProvider | None = None
-        self._provider: LLMProvider | None = None
-        self._memory: MemoryProvider | None = None
+        self._provider: LLMProvider | None = provider
+        self._memory: MemoryProvider | None = memory
         self._policies: list[PolicyProvider] = []
-        self._tools: list[ToolProvider] = []
+        self._tools: list[ToolProvider] = list(tools) if tools else []
         self._event_bus: EventBus | None = None
         self._auth: AuthProvider | None = None
-        self._system_prompt: str | None = None
+        self._system_prompt: str | None = system_prompt
         self._execution_store: Any | None = None
         self._brain: Any | None = None
         self._approval_client: Any | None = None
         self._owns_approval_client: bool = False
-        self._session_state: dict[str, Any] = {}
+        self._approval_public_keys: dict[str, str] | None = (
+            dict(approval_public_keys) if approval_public_keys is not None else None
+        )
+        self._temperature: float = float(temperature)
+        self._max_tokens: int | None = max_tokens
+        self._timeout_seconds: int = int(timeout_seconds)
+        self._fallback_model: Any | None = fallback_model
+        self._last_report: Any | None = None
+        from .config import env_flag
+        self._parking_enabled: bool = env_flag("AEGIS_PARKING_ENABLED", True)
+        self._security_override_explicit: bool = bool(os.getenv("AEGIS_SECURITY_OVERRIDE_ENABLED", "").strip())
+        self._security_override_enabled: bool = env_flag("AEGIS_SECURITY_OVERRIDE_ENABLED", True)
+        self._security_override_require_admin: bool = env_flag("AEGIS_SECURITY_OVERRIDE_REQUIRE_ADMIN", True)
+        self._parked_ledger: Any | None = None
+        self._session_transcript: Any | None = None
+        self._session_states: dict[str, dict[str, Any]] = {}
+        self._default_correlation_id: str | None = None
+        self._global_killed: bool = False
 
         # Session budget limits (set via .with_budget)
         self._budget_max_tool_calls: int | None = None
         self._budget_max_total_tokens: int | None = None
         self._budget_max_executions: int | None = None
+        self._budget_window_seconds: float = 0.0
+
+        # Distributed multi-node state backend settings
+        self._state_backend: str = os.getenv("AEGIS_STATE_BACKEND", "memory")
+        self._state_url: Optional[str] = os.getenv("AEGIS_STATE_URL") or None
+        self._state_encryption_key: Optional[str] = None
+        self._state_lease_ttl_seconds: int = 60
+        self._state_session_ttl_seconds: int = 86400 * 7
+        self._state_redis_client: Any = None
+
+        if policy is not None:
+            self.with_policy(policy)
 
         logger.debug("Aegis instance '%s' created (v%s, mode=%s).", name, version, self._mode)
 
@@ -360,12 +398,37 @@ class Aegis:
 
     @property
     def mode(self) -> str:
-        """Current execution mode ('monitoring' or 'enforce')."""
+        """Current execution mode ('monitor' or 'enforce')."""
         return self._mode
+
+    @property
+    def last_report(self) -> Any | None:
+        """Most recent ``ExecutionReport`` captured from this agent's last run (if available)."""
+        return self._last_report
 
     # ------------------------------------------------------------------ #
     # Builder-style registration (fluent API)
     # ------------------------------------------------------------------ #
+
+    def with_llm_config(
+        self,
+        *,
+        temperature: float | None = None,
+        max_tokens: int | None = None,
+        timeout_seconds: int | None = None,
+        fallback_model: Any | None = None,
+    ) -> Self:
+        """Configure LLM invocation parameters and optional fallback model."""
+        self._assert_state(AegisState.CREATED, "with_llm_config")
+        if temperature is not None:
+            self._temperature = float(temperature)
+        if max_tokens is not None:
+            self._max_tokens = int(max_tokens)
+        if timeout_seconds is not None:
+            self._timeout_seconds = int(timeout_seconds)
+        if fallback_model is not None:
+            self._fallback_model = fallback_model
+        return self
 
     def with_mode(self, mode: str) -> Self:
         """Set the security enforcement mode ('monitor' or 'enforce')."""
@@ -616,9 +679,11 @@ class Aegis:
         api_key: Optional[str] = None,
         backend_url: Optional[str] = None,
         client: Any | None = None,
+        public_keys: dict[str, str] | None = None,
     ) -> Self:
         """Configure Human-in-the-Loop approval mode ('chat', 'dashboard', or 'off')."""
         self._assert_state(AegisState.CREATED, "with_hitl")
+        self._hitl_mode_explicit = True
         self._hitl_mode = self._normalize_hitl_mode(mode)
         if timeout_seconds is not None:
             self._hitl_timeout_seconds = float(timeout_seconds)
@@ -631,6 +696,14 @@ class Aegis:
         if client is not None:
             self._approval_client = client
             self._owns_approval_client = False
+        if public_keys is not None:
+            self._approval_public_keys = dict(public_keys)
+        return self
+
+    def with_approval_public_keys(self, public_keys: dict[str, str]) -> Self:
+        """Configure `{key_id: public_key}` Ed25519 keys for verifying dashboard approval receipts."""
+        self._assert_state(AegisState.CREATED, "with_approval_public_keys")
+        self._approval_public_keys = dict(public_keys)
         return self
 
     def with_budget(
@@ -638,6 +711,8 @@ class Aegis:
         max_tool_calls: int | None = None,
         max_total_tokens: int | None = None,
         max_executions: int | None = None,
+        *,
+        window_seconds: float = 0.0,
     ) -> Self:
         """Enforce per-session resource budgets.
 
@@ -663,10 +738,50 @@ class Aegis:
         self._budget_max_tool_calls = max_tool_calls
         self._budget_max_total_tokens = max_total_tokens
         self._budget_max_executions = max_executions
+        self._budget_window_seconds = float(window_seconds or 0.0)
         logger.debug(
-            "Budget registered (tool_calls=%s, tokens=%s, executions=%s).",
-            max_tool_calls, max_total_tokens, max_executions,
+            "Budget registered (tool_calls=%s, tokens=%s, executions=%s, window=%ss).",
+            max_tool_calls, max_total_tokens, max_executions, self._budget_window_seconds,
         )
+        return self
+
+    def with_state_backend(
+        self,
+        backend: str = "redis",
+        *,
+        url: Optional[str] = None,
+        encryption_key: Optional[str] = None,
+        lease_ttl_seconds: int = 60,
+        session_ttl_seconds: int = 86400 * 7,
+        redis_client: Any = None,
+    ) -> Self:
+        """Configure shared multi-node state ('memory', 'redis', or 'postgres')."""
+        self._assert_state(AegisState.CREATED, "with_state_backend")
+        self._state_backend = str(backend or "memory").strip().lower()
+        if url is not None:
+            self._state_url = str(url).strip() or None
+        if encryption_key is not None:
+            self._state_encryption_key = encryption_key
+        self._state_lease_ttl_seconds = max(5, int(lease_ttl_seconds))
+        self._state_session_ttl_seconds = max(60, int(session_ttl_seconds))
+        if redis_client is not None:
+            self._state_redis_client = redis_client
+        return self
+
+    def with_parking(self, enabled: bool = True, *, ledger: Any | None = None) -> Self:
+        """Enable or disable non-blocking parked executions in dashboard HITL mode."""
+        self._assert_state(AegisState.CREATED, "with_parking")
+        self._parking_enabled = bool(enabled)
+        if ledger is not None:
+            self._parked_ledger = ledger
+        return self
+
+    def with_security_override(self, enabled: bool = True, *, require_admin: bool = True) -> Self:
+        """Configure whether admin-only SECURITY_OVERRIDE parking is permitted."""
+        self._assert_state(AegisState.CREATED, "with_security_override")
+        self._security_override_explicit = True
+        self._security_override_enabled = bool(enabled)
+        self._security_override_require_admin = bool(require_admin)
         return self
 
     # ------------------------------------------------------------------ #
@@ -726,14 +841,25 @@ class Aegis:
             # TODO: Instantiate default EventBus from
             #       packages.control.events when self._event_bus is None.
             
+            has_cloud_key = bool(
+                self._api_key
+                or os.getenv("AEGIS_PROJECT_KEY")
+                or os.getenv("AEGIS_API_KEY")
+                or os.getenv("AEGIS_BACKEND_KEY")
+                or os.getenv("AEGIS_KEY")
+            )
+            telemetry_enabled = os.getenv("AEGIS_TELEMETRY_ENABLED", "").strip().lower() not in ("false", "0")
+            if not self._hitl_mode_explicit and has_cloud_key and telemetry_enabled:
+                self._hitl_mode = "dashboard"
+
+            if self._parked_ledger is None and self._parking_enabled:
+                ledger_key = os.getenv("AEGIS_PARK_LEDGER_KEY", "").strip()
+                if ledger_key:
+                    from .hitl.parked import FileParkedLedger
+                    ledger_path = os.getenv("AEGIS_PARK_LEDGER_PATH", "./aegis_audit/parked_ledger.enc")
+                    self._parked_ledger = FileParkedLedger(ledger_path, encryption_key=ledger_key)
+
             if self._execution_store is None:
-                has_cloud_key = bool(
-                    self._api_key
-                    or os.getenv("AEGIS_PROJECT_KEY")
-                    or os.getenv("AEGIS_API_KEY")
-                    or os.getenv("AEGIS_BACKEND_KEY")
-                    or os.getenv("AEGIS_KEY")
-                )
                 from .observability.store import JsonExecutionStore
                 local_store = JsonExecutionStore()
                 if has_cloud_key:
@@ -760,6 +886,7 @@ class Aegis:
                     max_tool_calls=self._budget_max_tool_calls,
                     max_total_tokens=self._budget_max_total_tokens,
                     max_executions=self._budget_max_executions,
+                    window_seconds=self._budget_window_seconds,
                 )
 
             # Policy precedence: enforce developer-supplied policies when given;
@@ -772,25 +899,92 @@ class Aegis:
             else:
                 logger.info("Aegis '%s': enforcing %d developer-supplied policy provider(s).", self._name, len(effective_policies))
 
-            if self._hitl_mode == "dashboard" and self._approval_client is None:
+            effective_public_keys: dict[str, str] | None = None
+            bootstrap_data: dict[str, Any] = {}
+            if self._hitl_mode == "dashboard":
+                from .hitl.binding import load_approval_public_keys
                 from .hitl.client import ApprovalClient
                 from .observability.store import DEFAULT_BACKEND_URL
 
-                effective_url = (
-                    self._backend_url
-                    if self._backend_url is not None
-                    else (os.getenv("AEGIS_BACKEND_URL") or DEFAULT_BACKEND_URL)
-                )
-                if not self._api_key or not str(effective_url).strip():
-                    raise AegisError(
-                        "hitl_mode='dashboard' requires both a valid API key and backend_url "
-                        "(pass via Aegis(api_key=..., backend_url=...), .with_cloud(...), or .with_hitl(...))."
+                if self._approval_client is None:
+                    effective_url = (
+                        self._backend_url
+                        if self._backend_url is not None
+                        else (os.getenv("AEGIS_BACKEND_URL") or DEFAULT_BACKEND_URL)
                     )
-                self._approval_client = ApprovalClient(
-                    api_key=self._api_key,
-                    base_url=str(effective_url),
-                )
-                self._owns_approval_client = True
+                    if not self._api_key or not str(effective_url).strip():
+                        raise AegisError(
+                            "hitl_mode='dashboard' requires both a valid API key and backend_url "
+                            "(pass via Aegis(api_key=..., backend_url=...), .with_cloud(...), or .with_hitl(...))."
+                        )
+                    self._approval_client = ApprovalClient(
+                        api_key=self._api_key,
+                        base_url=str(effective_url),
+                        approval_public_keys=self._approval_public_keys,
+                    )
+                    self._owns_approval_client = True
+
+                if hasattr(self._approval_client, "fetch_bootstrap"):
+                    try:
+                        bootstrap_data = await self._approval_client.fetch_bootstrap()
+                    except Exception as boot_err:
+                        logger.debug("Automatic SDK bootstrap failed: %s", boot_err)
+
+                if (
+                    not self._security_override_explicit
+                    and isinstance(bootstrap_data.get("security_override_enabled"), bool)
+                ):
+                    self._security_override_enabled = bool(bootstrap_data["security_override_enabled"])
+
+                boot_ledger_key = str(bootstrap_data.get("park_ledger_key") or "").strip()
+                if boot_ledger_key:
+                    if self._parked_ledger is None and self._parking_enabled:
+                        from .hitl.parked import FileParkedLedger
+                        ledger_path = os.getenv("AEGIS_PARK_LEDGER_PATH", "./aegis_audit/parked_ledger.enc")
+                        self._parked_ledger = FileParkedLedger(ledger_path, encryption_key=boot_ledger_key)
+                    if not self._state_encryption_key and not os.getenv("AEGIS_PARK_LEDGER_KEY", "").strip():
+                        self._state_encryption_key = boot_ledger_key
+
+                boot_policies = bootstrap_data.get("policies") or []
+                if boot_policies:
+                    from .policy.nl_policy import NaturalLanguagePolicy
+                    remote_rules = [
+                        f"{p.get('name')}: {p.get('description')}".strip(": ")
+                        for p in boot_policies
+                        if isinstance(p, dict) and (p.get("description") or p.get("name"))
+                    ]
+                    if remote_rules:
+                        if self._policies:
+                            effective_policies = list(self._policies) + [NaturalLanguagePolicy(rule=remote_rules)]
+                        else:
+                            effective_policies = [NaturalLanguagePolicy(rule=remote_rules)]
+
+                client_keys = getattr(self._approval_client, "approval_public_keys", None)
+                boot_keys = bootstrap_data.get("approval_public_keys") if isinstance(bootstrap_data, dict) else None
+                merged_explicit: dict[str, str] | None = None
+                if client_keys or self._approval_public_keys or boot_keys:
+                    merged_explicit = {
+                        **(boot_keys or {}),
+                        **(client_keys or {}),
+                        **(self._approval_public_keys or {}),
+                    }
+                effective_public_keys = load_approval_public_keys(merged_explicit)
+                if not effective_public_keys and hasattr(self._approval_client, "fetch_approval_public_keys"):
+                    try:
+                        fetched_keys = await self._approval_client.fetch_approval_public_keys()
+                        if fetched_keys:
+                            effective_public_keys = fetched_keys
+                    except Exception as fetch_err:
+                        logger.debug("Automatic approval public key discovery failed: %s", fetch_err)
+
+                if not effective_public_keys:
+                    raise AegisError(
+                        "hitl_mode='dashboard' requires Ed25519 approval verification public keys "
+                        "(pass via .with_approval_public_keys({key_id: public_key}), "
+                        "AEGIS_APPROVAL_PUBLIC_KEYS, or AEGIS_APPROVAL_PUBLIC_KEYS_FILE)."
+                    )
+                if hasattr(self._approval_client, "set_approval_public_keys"):
+                    self._approval_client.set_approval_public_keys(effective_public_keys)
 
             self._runtime = RuntimeFactory.build(
                 provider=self._provider,
@@ -806,7 +1000,26 @@ class Aegis:
                 hitl_timeout_seconds=self._hitl_timeout_seconds,
                 hitl_poll_interval_seconds=self._hitl_poll_interval_seconds,
                 approval_client=self._approval_client,
+                approval_public_keys=effective_public_keys,
+                event_bus=self._event_bus,
+                temperature=self._temperature,
+                max_tokens=self._max_tokens,
+                timeout_seconds=self._timeout_seconds,
+                fallback_model=self._fallback_model,
+                parking_enabled=self._parking_enabled,
+                security_override_enabled=self._security_override_enabled,
+                security_override_require_admin=self._security_override_require_admin,
+                parked_ledger=self._parked_ledger,
+                session_transcript=self._session_transcript,
+                state_backend=self._state_backend,
+                state_url=self._state_url,
+                state_encryption_key=self._state_encryption_key,
+                state_lease_ttl_seconds=self._state_lease_ttl_seconds,
+                state_session_ttl_seconds=self._state_session_ttl_seconds,
+                state_redis_client=self._state_redis_client,
             )
+            self._parked_ledger = getattr(self._runtime, "parked_ledger", self._parked_ledger)
+            self._session_transcript = getattr(self._runtime, "session_transcript", self._session_transcript)
 
             self._transition_to(AegisState.INITIALIZED)
             logger.info("Aegis '%s' initialized.", self._name)
@@ -852,7 +1065,7 @@ class Aegis:
         return self
 
     async def run(self, prompt: str, allowed_tools: list[str] | None = None, **kwargs: Any) -> Any:
-        """Submit a prompt to the agent and return the result."""
+        """Submit a prompt to the agent and return the result (non-blocking PARKED when gated)."""
         # H6 Fix: Type-safe input validation
         if not isinstance(prompt, str):
             raise TypeError(f"prompt must be a string, got {type(prompt).__name__}")
@@ -869,14 +1082,20 @@ class Aegis:
         # and session budgets. Explicit kwargs always win.
         correlation_id = kwargs.get('correlation_id')
         if not correlation_id:
-            correlation_id = self._session_state.get("session_correlation_id")
+            correlation_id = self._default_correlation_id
             if not correlation_id:
                 correlation_id = str(uuid.uuid4())
-                self._session_state["session_correlation_id"] = correlation_id
+                self._default_correlation_id = correlation_id
+        session_state = self._session_states.setdefault(correlation_id, {})
+        if self._global_killed:
+            session_state["session_killed"] = True
         request = AgentRequest(prompt=prompt, stream=kwargs.get('stream', False))
 
         metadata = dict(kwargs.get('metadata', {}))
-        metadata['aegis_mode'] = self._mode
+        if 'mode' in kwargs and 'aegis_mode' not in metadata:
+            metadata['aegis_mode'] = kwargs['mode']
+        metadata.setdefault('aegis_mode', self._mode)
+        metadata['aegis_mode'] = self._normalize_mode(metadata['aegis_mode'])
         metadata['hitl_mode'] = self._hitl_mode
         if 'is_approved' in kwargs:
             metadata['is_approved'] = kwargs['is_approved']
@@ -898,18 +1117,28 @@ class Aegis:
             project_name=kwargs.get('project_name', 'aegis-default'),
             environment=kwargs.get('environment', 'development'),
             metadata=metadata,
-            state=self._session_state
+            state=session_state
         )
 
         # Kernel handles non-blocking 'monitor' mode inside Layer 1, PolicyHook,
         # Governance, and ExecutionReport while keeping SessionKilledException fatal.
-        return await self._runtime.execute(context)
+        try:
+            res = await self._runtime.execute(context)
+            self._last_report = getattr(res, "report", None) or getattr(self._runtime, "_last_report", None)
+            return res
+        except Exception:
+            self._last_report = getattr(self._runtime, "_last_report", None)
+            raise
 
     async def kill(self, reason: str = "Manual kill switch activated", session_id: str | None = None) -> None:
         """Immediately activate the Aegis kill switch to halt current and future execution."""
-        target_session = session_id or self._session_state.get("session_correlation_id")
-        if session_id is None:
-            self._session_state["session_killed"] = True
+        target_session = session_id or self._default_correlation_id
+        if target_session is not None:
+            self._session_states.setdefault(target_session, {})["session_killed"] = True
+        else:
+            self._global_killed = True
+            for sess_state in self._session_states.values():
+                sess_state["session_killed"] = True
         if self._runtime is not None and hasattr(self._runtime, "kill_switch"):
             await self._runtime.kill_switch.trigger(
                 source="DeveloperAPI",
@@ -919,7 +1148,42 @@ class Aegis:
             )
         if self._hitl_mode == "dashboard" and self._approval_client is not None and target_session:
             await self._approval_client.cancel_session(session_id=target_session, reason=reason)
+        ledger = self._parked_ledger or getattr(self._runtime, "parked_ledger", None)
+        if ledger is not None:
+            for batch in ledger.list_active(session_id=target_session):
+                await self.cancel_parked(batch.execution_id, reason=reason)
 
+    async def submit(self, prompt: str, allowed_tools: list[str] | None = None, **kwargs: Any) -> Any:
+        """Explicit non-blocking submission alias for ``run()``."""
+        return await self.run(prompt, allowed_tools=allowed_tools, **kwargs)
+
+    @property
+    def parked_requests(self) -> list[dict[str, Any]]:
+        """Return active parked execution summaries without exposing raw secrets."""
+        ledger = self._parked_ledger or getattr(self._runtime, "parked_ledger", None)
+        if ledger is None:
+            return []
+        return [b.to_summary() for b in ledger.list_active()]
+
+    async def cancel_parked(self, execution_id: str, reason: str = "Cancelled by caller") -> bool:
+        """Cancel a parked execution locally and best-effort upstream."""
+        worker = getattr(self._runtime, "resume_worker", None)
+        if worker is not None:
+            batch = await worker.cancel_batch(execution_id, reason=reason)
+            return batch is not None
+        ledger = self._parked_ledger or getattr(self._runtime, "parked_ledger", None)
+        if ledger is None or ledger.get(execution_id) is None:
+            return False
+        from .models import ParkedState
+        ledger.update_state(execution_id, ParkedState.CANCELLED.value, resume_error=reason)
+        return True
+
+    async def resume_parked(self, execution_id: str) -> Any:
+        """Poll and attempt immediate resume of a specific parked execution."""
+        worker = getattr(self._runtime, "resume_worker", None)
+        if worker is None:
+            return None
+        return await worker.resume_once(execution_id)
 
     async def shutdown(self) -> None:
         """Gracefully stop the agent and release all resources.
@@ -1142,119 +1406,73 @@ class Aegis:
         return f"<Aegis '{self._name}' [{self._state.value}]>"
 
 
-class _ProtectedAgent:
-    """Lightweight standalone security wrapper returned by ``protect(callable, ...)``."""
+class _ProtectedAegisProxy:
+    """Thin async proxy delegating directly to an ``Aegis`` instance."""
 
-    def __init__(
-        self,
-        target: Any,
-        *,
-        mode: str = "enforce",
-        policy: Any = None,
-        name: str = "protected-agent",
-    ) -> None:
-        self.target = target
-        self.name = name
-        self.mode = Aegis._normalize_mode(mode)
-        self._killed = False
-        self._kill_reason: str | None = None
+    def __init__(self, agent: Aegis) -> None:
+        self._agent = agent
         self.last_alerts: list[dict[str, Any]] = []
+        self.last_result: Any | None = None
 
-        from .policy.nl_policy import DEFAULT_GENERIC_POLICIES, NaturalLanguagePolicy
-        from .policy.compliance import ResponseComplianceValidator
-        from .layers.layer1.stages.request_analyzer import RequestAnalyzerStage
+    @property
+    def agent(self) -> Aegis:
+        return self._agent
 
-        if policy:
-            if isinstance(policy, (str, list)):
-                self._policies: list[Any] = [NaturalLanguagePolicy(rule=policy)]
-            else:
-                self._policies = [policy]
-        else:
-            self._policies = [NaturalLanguagePolicy(rule=DEFAULT_GENERIC_POLICIES)]
-        self._compliance = ResponseComplianceValidator()
-        self._l1 = RequestAnalyzerStage(available_tools=[])
+    @property
+    def last_report(self) -> Any | None:
+        return self._agent.last_report
 
-    def kill(self, reason: str = "Manual kill switch activated") -> None:
-        self._killed = True
-        self._kill_reason = reason
+    async def _ensure_running(self) -> None:
+        if self._agent.state is AegisState.CREATED:
+            await self._agent.initialize()
+        if self._agent.state is AegisState.INITIALIZED:
+            await self._agent.start()
 
     async def arun(self, prompt: str, *args: Any, **kwargs: Any) -> Any:
-        from .policy.base import SessionKilledException, PolicyViolationError, ApprovalRequiredError
-        from .layers.layer1.exceptions import PromptValidationError
-        from .runtime.kernel.state import State
-        from langchain_core.messages import HumanMessage
-
-        if self._killed:
-            raise SessionKilledException(self._kill_reason or "Protected agent session killed.")
-
-        is_monitor = (self.mode == "monitor")
-        self.last_alerts = []
-        ctx = ExecutionContext(
-            request=AgentRequest(prompt=prompt),
-            metadata={"aegis_mode": self.mode, "is_approved": bool(kwargs.get("is_approved", False))},
-            state={},
-        )
-
-        # Layer 1 check
+        await self._ensure_running()
         try:
-            await self._l1.process(ctx)
-        except PromptValidationError as exc:
-            alert = {"layer": "layer1", "type": "PromptValidationError", "reason": str(exc)}
-            self.last_alerts.append(alert)
-            if not is_monitor:
-                raise
-        for al in ctx.state.get("monitoring_alerts", []):
-            if al not in self.last_alerts:
-                self.last_alerts.append(al)
+            res = await self._agent.run(prompt, *args, **kwargs)
+            self.last_result = res
+            self.last_alerts = list((getattr(res, "metadata", None) or {}).get("monitoring_alerts", []))
+            return res
+        except Exception:
+            rep = self._agent.last_report
+            if rep is not None:
+                self.last_alerts = [
+                    {"layer": "runtime", "type": "PolicyViolation", "reason": str(v)}
+                    for v in (getattr(getattr(rep, "security", None), "policy_violations", None) or [])
+                ]
+            raise
 
-        # Layer 2 input policy check
-        st = State(
-            messages=[HumanMessage(content=prompt)],
-            layer1_context={
-                "intent": ctx.layer1.intent,
-                "risk_level": ctx.layer1.risk_level,
-                "allowed_tools": ctx.layer1.allowed_tools,
-                "validation_result": ctx.layer1.validation_result,
-                "is_approved": ctx.layer1.is_approved,
-                "aegis_mode": self.mode,
-            },
-            is_approved=bool(ctx.layer1.is_approved),
-            aegis_mode=self.mode,
-        )
-        for p in self._policies:
-            if hasattr(p, "evaluate_input"):
-                try:
-                    await p.evaluate_input(st)
-                except (PolicyViolationError, ApprovalRequiredError) as exc:
-                    self.last_alerts.append({"layer": "layer2_input", "type": type(exc).__name__, "reason": str(exc)})
-                    if not is_monitor:
-                        raise
-        for al in st.layer1_context.get("monitoring_alerts", []) + list(st.monitoring_alerts):
-            if al not in self.last_alerts:
-                self.last_alerts.append(al)
+    async def run(self, prompt: str, *args: Any, **kwargs: Any) -> Any:
+        return await self.arun(prompt, *args, **kwargs)
 
-        # Invoke wrapped callable / runnable
-        if hasattr(self.target, "ainvoke"):
-            out = await self.target.ainvoke(prompt, *args, **kwargs)
-        elif hasattr(self.target, "invoke"):
-            out = self.target.invoke(prompt, *args, **kwargs)
-        elif callable(self.target):
-            out = self.target(prompt, *args, **kwargs)
-            if hasattr(out, "__await__"):
-                out = await out
-        else:
-            raise TypeError(f"Protected target {self.target!r} is not callable.")
+    async def submit(self, prompt: str, *args: Any, **kwargs: Any) -> Any:
+        return await self.arun(prompt, *args, **kwargs)
 
-        # Layer 2 output check
-        for p in [self._compliance] + list(self._policies):
-            if hasattr(p, "evaluate_output"):
-                try:
-                    await p.evaluate_output(out)
-                except (PolicyViolationError, ApprovalRequiredError) as exc:
-                    self.last_alerts.append({"layer": "layer2_output", "type": type(exc).__name__, "reason": str(exc)})
-                    if not is_monitor:
-                        raise
-        return out
+    @property
+    def parked_requests(self) -> list[dict[str, Any]]:
+        return self._agent.parked_requests
+
+    async def cancel_parked(self, execution_id: str, reason: str = "Cancelled by caller") -> bool:
+        return await self._agent.cancel_parked(execution_id, reason=reason)
+
+    async def resume_parked(self, execution_id: str) -> Any:
+        return await self._agent.resume_parked(execution_id)
+
+    async def kill(self, reason: str = "Manual kill switch activated", session_id: str | None = None) -> None:
+        await self._agent.kill(reason=reason, session_id=session_id)
+
+    async def shutdown(self) -> None:
+        await self._agent.shutdown()
+
+    async def __aenter__(self) -> "_ProtectedAegisProxy":
+        await self._ensure_running()
+        return self
+
+    async def __aexit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:
+        await self._agent.shutdown()
+        return False
 
     def __call__(self, prompt: str, *args: Any, **kwargs: Any) -> Any:
         import asyncio
@@ -1264,41 +1482,37 @@ class _ProtectedAgent:
         except RuntimeError:
             return asyncio.run(self.arun(prompt, *args, **kwargs))
 
+    def __getattr__(self, item: str) -> Any:
+        return getattr(self._agent, item)
+
 
 def protect(
     agent: Any = None,
-    mode: str = "enforce",
+    mode: str | None = None,
     policy: Any = None,
-    verbose: bool = False,
-    name: str = "protected-agent",
-    **kwargs: Any
-) -> Any:
-    """
-    1-Line Drop-In Wrapper & Decorator for Aegis Agents and Python Callables.
+    verbose: bool | None = None,
+    **_kwargs: Any,
+) -> _ProtectedAegisProxy:
+    """Wrap an :class:`Aegis` instance in a thin async proxy delegating to ``agent.run(...)``.
 
-    Usage:
-        guarded = protect(my_fn, policy=["Never leak secrets"], mode="enforce")
-        @protect(policy=["Block transfers exceeding $1,000"])
-        async def my_agent(prompt: str): ...
+    In 2.1.0+, ``protect()`` accepts ``Aegis`` instances only so all security layers
+    (Layer 1, Layer 2, IFC, memory validation, budgets, HITL, and execution stores) apply.
     """
-    if agent is None or isinstance(agent, (str, list)):
-        actual_policy = agent if isinstance(agent, (str, list)) else policy
-        def decorator(target_callable_or_agent: Any):
-            return protect(
-                agent=target_callable_or_agent,
-                mode=mode,
-                policy=actual_policy,
-                verbose=verbose,
-                name=name,
-                **kwargs,
+    if not isinstance(agent, Aegis):
+        raise AegisError(
+            "protect() only accepts Aegis instances (raw callables and decorators are unsupported in 2.1.0). "
+            "Construct an Aegis instance via Aegis(...).with_provider(...).with_tools(...).with_policy(...)."
+        )
+    if mode is not None:
+        agent.with_mode(mode)
+    if verbose is not None:
+        agent.with_verbose(verbose)
+    if policy is not None:
+        if agent.state is not AegisState.CREATED:
+            raise AegisError(
+                "Cannot attach new policies to an already-initialized Aegis instance via protect(). "
+                "Call .with_policy(...) before initialize(), or pass policy=None."
             )
-        return decorator
-
-    if isinstance(agent, Aegis):
-        instance = agent.with_mode(mode).with_verbose(verbose)
-        if policy:
-            instance = instance.with_policy(policy)
-        return instance
-
-    return _ProtectedAgent(agent, mode=mode, policy=policy, name=name)
+        agent.with_policy(policy)
+    return _ProtectedAegisProxy(agent)
 
