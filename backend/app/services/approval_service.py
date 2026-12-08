@@ -17,7 +17,7 @@ from fastapi import HTTPException
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
-from app.config import settings
+from app.config import settings, strip_outer_quotes
 from app.models import (
     ApprovalDecisionRequest,
     ApprovalResumeStateRequest,
@@ -148,15 +148,19 @@ def validate_approval_signing_config() -> tuple[Ed25519PrivateKey, str]:
     """Validate backend Ed25519 signing configuration; fail fast when missing/invalid."""
     enabled_env = os.environ.get("APPROVAL_DASHBOARD_HITL_ENABLED")
     enabled = (
-        enabled_env.strip().lower() not in ("0", "false", "no")
-        if enabled_env is not None
+        strip_outer_quotes(enabled_env).lower() not in ("0", "false", "no")
+        if enabled_env is not None and strip_outer_quotes(enabled_env) != ""
         else settings.APPROVAL_DASHBOARD_HITL_ENABLED
     )
     if not enabled:
         raise RuntimeError("Dashboard HITL signing disabled")
 
-    raw_priv = os.environ.get("APPROVAL_RECEIPT_PRIVATE_KEY") or settings.APPROVAL_RECEIPT_PRIVATE_KEY
-    key_id = (os.environ.get("APPROVAL_RECEIPT_KEY_ID") or settings.APPROVAL_RECEIPT_KEY_ID or "").strip()
+    raw_priv = strip_outer_quotes(os.environ.get("APPROVAL_RECEIPT_PRIVATE_KEY")) or strip_outer_quotes(
+        settings.APPROVAL_RECEIPT_PRIVATE_KEY
+    )
+    key_id = strip_outer_quotes(os.environ.get("APPROVAL_RECEIPT_KEY_ID")) or strip_outer_quotes(
+        settings.APPROVAL_RECEIPT_KEY_ID
+    )
     if not raw_priv or not key_id:
         raise RuntimeError(
             "Dashboard HITL requires APPROVAL_RECEIPT_PRIVATE_KEY and APPROVAL_RECEIPT_KEY_ID "

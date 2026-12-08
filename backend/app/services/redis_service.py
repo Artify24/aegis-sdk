@@ -12,9 +12,11 @@ import threading
 import time
 from typing import Any, Optional
 
-from app.config import settings
+from app.config import settings, strip_outer_quotes
 
 logger = logging.getLogger(__name__)
+
+_VALID_REDIS_SCHEMES = ("redis://", "rediss://", "unix://")
 
 _redis_client: Optional[Any] = None
 _redis_url_bound: Optional[str] = None
@@ -38,7 +40,13 @@ def _prune_mem_locked(now: float) -> None:
 
 
 def effective_redis_url() -> str:
-    return (os.environ.get("REDIS_URL") or settings.REDIS_URL or "").strip()
+    raw = strip_outer_quotes(os.environ.get("REDIS_URL")) or strip_outer_quotes(settings.REDIS_URL)
+    if not raw:
+        return ""
+    if not raw.startswith(_VALID_REDIS_SCHEMES):
+        logger.warning("Ignoring invalid REDIS_URL scheme (expected redis://, rediss://, or unix://)")
+        return ""
+    return raw
 
 
 def _current_loop_id() -> Optional[int]:

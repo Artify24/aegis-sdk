@@ -100,3 +100,32 @@ def test_validate_deployment_environment_allows_single_worker_prod_and_multiwork
     monkeypatch.setenv("ENVIRONMENT", "development")
     monkeypatch.setenv("WEB_CONCURRENCY", "4")
     validate_deployment_environment()
+
+
+def test_quoted_empty_redis_url_and_quoted_settings_fall_back_safely(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from app.config import Settings
+    from app.middleware.rate_limit import _create_limiter, _resolve_storage_uri
+    from app.services.redis_service import effective_redis_url
+
+    monkeypatch.setenv("REDIS_URL", '""')
+    assert effective_redis_url() == ""
+    assert _resolve_storage_uri() == "memory://"
+    assert _create_limiter() is not None
+
+    s = Settings(
+        _env_file=None,
+        JWT_SECRET='"test-secret"',
+        ENVIRONMENT='"production"',
+        COOKIE_SECURE='"true"',
+        COOKIE_SAMESITE='"none"',
+        REDIS_URL='""',
+        CORS_ORIGINS='\'["https://aegis-sdk-pi.vercel.app"]\'',
+    )
+    assert s.JWT_SECRET == "test-secret"
+    assert s.ENVIRONMENT == "production"
+    assert s.COOKIE_SECURE is True
+    assert s.COOKIE_SAMESITE == "none"
+    assert s.REDIS_URL is None
+    assert s.CORS_ORIGINS == ["https://aegis-sdk-pi.vercel.app"]

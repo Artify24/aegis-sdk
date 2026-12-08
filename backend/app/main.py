@@ -18,7 +18,7 @@ from app.services.redis_service import (
     get_redis_client,
     init_redis_pool,
 )
-from app.config import settings
+from app.config import settings, strip_outer_quotes
 from app.middleware.csrf import CSRFMiddleware
 from app.middleware.request_id import RequestIDMiddleware
 from app.middleware.rate_limit import limiter
@@ -57,24 +57,24 @@ def validate_deployment_environment() -> bool:
             )
             break
 
-    env_name = str(
-        os.environ.get("ENVIRONMENT")
-        or os.environ.get("AEGIS_ENV")
-        or getattr(settings, "ENVIRONMENT", "development")
-    ).strip().lower()
+    env_name = (
+        strip_outer_quotes(os.environ.get("ENVIRONMENT"))
+        or strip_outer_quotes(os.environ.get("AEGIS_ENV"))
+        or strip_outer_quotes(getattr(settings, "ENVIRONMENT", "development"))
+    ).lower()
     is_prod = env_name in ("production", "prod")
 
     workers = 1
     for w_var in ("WEB_CONCURRENCY", "UVICORN_WORKERS", "APP_WORKERS"):
-        raw_w = os.environ.get(w_var)
-        if raw_w and str(raw_w).strip():
+        raw_w = strip_outer_quotes(os.environ.get(w_var))
+        if raw_w:
             try:
-                workers = max(workers, int(str(raw_w).strip()))
+                workers = max(workers, int(raw_w))
             except ValueError:
                 pass
     workers = max(workers, int(getattr(settings, "WEB_CONCURRENCY", 1) or 1))
 
-    redis_url = (os.environ.get("REDIS_URL") or settings.REDIS_URL or "").strip()
+    redis_url = effective_redis_url()
     if is_prod and not is_serverless and workers > 1 and not redis_url:
         raise RuntimeError(
             f"Multi-worker production deployment ({workers} workers) requires REDIS_URL "
