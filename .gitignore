@@ -75,3 +75,15 @@ generate_architecture_pdf.py
 redteam_results.json
 testPrompts
 
+# Workflows, docs, changelogs & notebooks
+.github/
+docs/
+CHANGELOG.md
+aegis_qwen_brain_colab.ipynb
+
+# Keep only packages/ and tests/ inside aegis/ on GitHub
+aegis/*
+!aegis/packages/
+!aegis/tests/
+
+
