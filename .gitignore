@@ -77,7 +77,7 @@ testPrompts
 
 # Workflows, docs, changelogs & notebooks
 .github/
-docs/
+/docs/
 CHANGELOG.md
 aegis_qwen_brain_colab.ipynb
 
