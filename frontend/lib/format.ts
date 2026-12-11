@@ -37,6 +37,7 @@ export function formatPercent(n: number | null | undefined, digits = 1): string 
 
 export function formatDuration(ms: number | null | undefined): string {
   const v = Math.max(0, Number(ms ?? 0))
+  if (v > 0 && v < 1) return `${v.toFixed(1)} ms`
   if (v < 1000) return `${Math.round(v)} ms`
   if (v < 60_000) return `${(v / 1000).toFixed(v < 10_000 ? 1 : 0)} s`
   const m = Math.floor(v / 60_000)

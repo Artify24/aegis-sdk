@@ -77,7 +77,10 @@ export function DecisionPanel({
   const rules = approval.policy_rules.filter((r) => plain(r) !== plain(approval.reason ?? ""))
   const reasonIsRule = rules.length < approval.policy_rules.length
   // a security override holds a prompt, which people wrote: show it as prose
-  const rawPrompt = approval.tool_name ? undefined : approval.args_preview?.prompt
+  const rawPrompt =
+    approval.tool_name && approval.tool_name !== "AEGIS_PROMPT_GATE"
+      ? undefined
+      : approval.args_preview?.prompt
   const prompt = typeof rawPrompt === "string" ? rawPrompt : null
   // the run’s summary is often the prompt itself; say it once
   const summary =

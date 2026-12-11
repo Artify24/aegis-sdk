@@ -887,6 +887,29 @@ Backend Control Plane (`backend/`):
 
 ## 21. Quick Start
 
+### Option A — Easy-Integrate Bootstrap (Recommended)
+
+Initialize Aegis once with a declarative wildcard policy file and wrap your existing LLM or tool runner with `data_mode="metadata_only"` by default (no raw prompts, args, or outputs sent to the backend):
+
+```python
+from aegis import Aegis
+
+aegis = Aegis.init(
+    policy_file="aegis.policy.json",  # wildcard rules: "*", "finance-*"
+    data_mode="metadata_only",        # default: hashes/IDs/timings only in cloud
+    mode="enforce",                   # "enforce" | "shadow"
+)
+
+safe_llm = aegis.wrap_llm(my_llm, agent="finance-analyst")
+safe_tools = aegis.wrap_tool_runner(my_tool_runner, agent="finance-analyst")
+
+# Call with the exact same interface; Layer 1 minimizes tools per prompt
+response = safe_llm.invoke("Check quarterly ledger")
+aegis.flush()  # guarantees durable outbox upload before exit
+```
+
+### Option B — Classic Agent Builder (Migrating from `Aegis(...)`)
+
 ```python
 from aegis import Aegis, GroqProvider, HuggingFaceProvider, OpenAIProvider
 

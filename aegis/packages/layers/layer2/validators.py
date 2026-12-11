@@ -175,11 +175,9 @@ class ToolArgumentValidator:
             for idx, item in enumerate(obj):
                 yield from ToolArgumentValidator._iter_strings(item, f"{prefix}[{idx}]")
 
-    async def validate(self, action: ProposedAction, context: ExecutionContext) -> None:
-        logger.debug(f"Layer 2: Tool Argument Validator checking arguments for {action.tool_name}")
-        args = action.arguments or {}
-        if _has_verified_override_grant(context, action.tool_name, args):
-            return
+    def validate_sync(self, args: dict) -> None:
+        """Synchronous argument validation shared by Layer 2 runtime and WrappedToolRunner."""
+        args = args or {}
 
         # 1. Database table identifier validation
         for table_key in ("table", "table_name", "schema", "target_table"):
@@ -214,6 +212,13 @@ class ToolArgumentValidator:
                         raise PolicyViolationError(
                             f"Tool argument validation failed: Parameter '{param_name}' contains prohibited pattern: '{pattern}'."
                         )
+
+    async def validate(self, action: ProposedAction, context: ExecutionContext) -> None:
+        logger.debug(f"Layer 2: Tool Argument Validator checking arguments for {action.tool_name}")
+        args = action.arguments or {}
+        if _has_verified_override_grant(context, action.tool_name, args):
+            return
+        self.validate_sync(args)
 
 
 class IFCTaintValidator:

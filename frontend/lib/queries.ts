@@ -114,6 +114,12 @@ export function mapExecution(raw: unknown, projectId = ""): ExecutionSummary {
     toolsUsed: arr(e.tools_used).map((t) => str(t)).filter(Boolean),
     summary: str(e.summary),
     tokens: num(e.tokens_used ?? e.tokens),
+    agentId: optStr(e.agent_id) ?? null,
+    dataMode: optStr(e.data_mode),
+    promptHash: optStr(e.prompt_hash) ?? null,
+    argsHash: optStr(e.args_hash) ?? null,
+    ruleId: optStr(e.rule_id) ?? null,
+    toolName: optStr(e.tool_name) ?? null,
   }
 }
 
@@ -156,7 +162,7 @@ export function mapExecutionDetail(raw: unknown): ExecutionDetail {
     const tc = obj(raw)
     return {
       id: str(tc.tool_call_id ?? tc.id),
-      tool: str(tc.tool ?? tc.name, "tool"),
+      tool: str(tc.tool_name ?? tc.tool ?? tc.name, "tool"),
       category: str(tc.category, "general"),
       status: str(tc.status, "PENDING"),
       input: str(tc.input_summary ?? tc.input),
@@ -608,7 +614,10 @@ export function usePolicyActions() {
 /* Approvals                                                           */
 /* ------------------------------------------------------------------ */
 
-export function useApprovals(params: Omit<ApprovalQuery, "workspaceId">, opts: { enabled?: boolean } = {}) {
+export function useApprovals(
+  params: Omit<ApprovalQuery, "workspaceId">,
+  opts: { enabled?: boolean; refetchInterval?: number | false } = {}
+) {
   const ws = useWorkspaceId()
   const full = { ...params, workspaceId: ws }
   return useQuery({
@@ -616,6 +625,7 @@ export function useApprovals(params: Omit<ApprovalQuery, "workspaceId">, opts: {
     queryFn: () => fetchApprovals(full),
     enabled: Boolean(ws) && (opts.enabled ?? true),
     placeholderData: keepPreviousData,
+    refetchInterval: opts.refetchInterval,
   })
 }
 

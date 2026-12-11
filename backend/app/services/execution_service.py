@@ -5,6 +5,19 @@ from datetime import datetime, timezone
 import uuid
 
 ALLOWED_STATUSES = {"SUCCESS", "FAILED", "BLOCKED", "PARKED", "CANCELLED", "KILLED", "PENDING"}
+METADATA_ONLY_FORBIDDEN_FIELDS = {
+    "prompt",
+    "raw_prompt",
+    "response",
+    "output",
+    "raw_output",
+    "tool_args",
+    "raw_args",
+    "tool_output",
+    "messages",
+    "traceback",
+    "db_rows",
+}
 ALLOWED_OUTCOMES = {
     "PENDING",
     "SUCCESS",
@@ -86,6 +99,26 @@ def derive_display_model(report: dict, outcome: str) -> str:
 
 
 def validate_report(report: dict, project_id: str) -> None:
+    if str(report.get("data_mode") or "").strip().lower() == "metadata_only":
+        found_forbidden: list[str] = []
+        for field in METADATA_ONLY_FORBIDDEN_FIELDS:
+            val = report.get(field)
+            if val not in (None, "", [], {}):
+                found_forbidden.append(field)
+        err_obj = report.get("error")
+        if isinstance(err_obj, dict) and err_obj.get("traceback") not in (None, ""):
+            found_forbidden.append("error.traceback")
+        for idx, tc in enumerate(report.get("tool_calls") or []):
+            if isinstance(tc, dict):
+                for raw_tc_field in ("arguments", "args", "output", "tool_output"):
+                    if tc.get(raw_tc_field) not in (None, "", [], {}):
+                        found_forbidden.append(f"tool_calls[{idx}].{raw_tc_field}")
+        if found_forbidden:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Metadata-only contract violation: forbidden raw field(s) {sorted(set(found_forbidden))}",
+            )
+
     context = report.get("context")
     if not isinstance(context, dict):
         context = {}
@@ -93,6 +126,13 @@ def validate_report(report: dict, project_id: str) -> None:
 
     # Always enforce the authenticated project_id from JWT token context
     context["project_id"] = project_id
+
+    audit = report.get("audit")
+    if not isinstance(audit, dict):
+        audit = {}
+        report["audit"] = audit
+    if not audit.get("created_at"):
+        audit["created_at"] = datetime.now(timezone.utc).isoformat()
 
     execution_id = context.get("execution_id")
     if not execution_id:
@@ -176,7 +216,16 @@ def get_report_summary(report: dict) -> dict:
     security = report.get("security", {}) or {}
     gov_score = report.get("governance_score")
 
-    prompt_str = report.get("prompt") or layer1.get("detected_intent") or (f"Execution: {context.get('execution_id', '')[:8]}" if context.get('execution_id') else "Agent Execution")
+    prompt_str = (
+        report.get("prompt")
+        or layer1.get("detected_intent")
+        or (f"Agent {context.get('agent_id')}" if context.get("agent_id") else None)
+        or (f"Execution: {context.get('execution_id', '')[:8]}" if context.get('execution_id') else "Agent Execution")
+    )
+    tool_calls = report.get("tool_calls") or []
+    first_tool = tool_calls[0] if tool_calls and isinstance(tool_calls[0], dict) else {}
+    args_hash = first_tool.get("args_hash") or report.get("args_hash")
+    rule_id = governance.get("rule_id") or first_tool.get("rule_id")
     outcome = derive_outcome(report)
     status_val = report.get("status") or summary.get("status") or "SUCCESS"
     display_model = derive_display_model(report, outcome)
@@ -186,8 +235,24 @@ def get_report_summary(report: dict) -> dict:
         else (summary.get("governance") if isinstance(summary.get("governance"), (int, float)) else 100)
     )
 
+    raw_tools_used = summary.get("tools_used")
+    if isinstance(raw_tools_used, list):
+        tools_used_list = [str(t) for t in raw_tools_used if t]
+    else:
+        tools_used_list = [
+            str(tc.get("tool_name") or tc.get("name") or tc.get("tool"))
+            for tc in tool_calls
+            if isinstance(tc, dict) and (tc.get("tool_name") or tc.get("name") or tc.get("tool"))
+        ]
+
     return {
         "execution_id": context.get("execution_id"),
+        "agent_id": context.get("agent_id"),
+        "data_mode": report.get("data_mode") or "full",
+        "prompt_hash": report.get("prompt_hash"),
+        "args_hash": args_hash,
+        "rule_id": rule_id,
+        "tool_name": first_tool.get("tool_name"),
         "status": status_val,
         "outcome": outcome,
         "block_kind": summary.get("block_kind") or report.get("block_kind") or "NONE",
@@ -207,7 +272,7 @@ def get_report_summary(report: dict) -> dict:
         "risk_level": layer1.get("risk_level") or summary.get("risk_level") or "LOW",
         "governance": score_val,
         "duration_ms": metrics.get("performance", {}).get("total_latency_ms") or summary.get("duration_ms") or 0,
-        "tools_used": summary.get("tools_used") or [],
+        "tools_used": tools_used_list,
         "created_at": audit.get("created_at") or report.get("created_at") or datetime.now(timezone.utc).isoformat(),
         "summary": prompt_str,
         "tokens_used": planner.get("total_tokens") or metrics.get("cost", {}).get("total_tokens") or 0,

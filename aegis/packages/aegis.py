@@ -368,6 +368,24 @@ class Aegis:
 
         logger.debug("Aegis instance '%s' created (v%s, mode=%s).", name, version, self._mode)
 
+    @classmethod
+    def init(cls, **kwargs: Any) -> Any:
+        """One-bootstrap entry point returning an AegisBootstrap wrapper runtime."""
+        from .integrations.bootstrap import AegisBootstrap
+        return AegisBootstrap.init(**kwargs)
+
+    @classmethod
+    def from_policy_file(cls, path: str, **kwargs: Any) -> Any:
+        """Initialize an AegisBootstrap runtime from a declarative JSON policy file."""
+        from .integrations.bootstrap import AegisBootstrap
+        return AegisBootstrap.from_policy_file(path, **kwargs)
+
+    @classmethod
+    def from_env(cls, **kwargs: Any) -> Any:
+        """Initialize an AegisBootstrap runtime from environment variables."""
+        from .integrations.bootstrap import AegisBootstrap
+        return AegisBootstrap.from_env(**kwargs)
+
 
     # ------------------------------------------------------------------ #
     # Read-only properties
@@ -849,13 +867,14 @@ class Aegis:
             # TODO: Instantiate default EventBus from
             #       packages.control.events when self._event_bus is None.
             
-            has_cloud_key = bool(
+            effective_api_key = (
                 self._api_key
                 or os.getenv("AEGIS_PROJECT_KEY")
                 or os.getenv("AEGIS_API_KEY")
                 or os.getenv("AEGIS_BACKEND_KEY")
                 or os.getenv("AEGIS_KEY")
             )
+            has_cloud_key = bool(effective_api_key)
             telemetry_enabled = os.getenv("AEGIS_TELEMETRY_ENABLED", "").strip().lower() not in ("false", "0")
             if not self._hitl_mode_explicit and has_cloud_key and telemetry_enabled:
                 self._hitl_mode = "dashboard"
@@ -870,10 +889,10 @@ class Aegis:
             if self._execution_store is None:
                 from .observability.store import JsonExecutionStore
                 local_store = JsonExecutionStore()
-                if has_cloud_key:
+                if has_cloud_key and telemetry_enabled:
                     from .observability.store import AegisCloudExecutionStore, CompositeExecutionStore
                     cloud_store = AegisCloudExecutionStore(
-                        api_key=self._api_key,
+                        api_key=effective_api_key,
                         base_url=self._backend_url,
                     )
                     self._execution_store = CompositeExecutionStore([local_store, cloud_store])

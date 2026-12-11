@@ -240,7 +240,7 @@ class SDKApprovalCreate(BaseModel):
     risk_score: float = Field(default=0.8, ge=0.0, le=1.0)
     reason: str = ""
     policy_rules: List[str] = Field(default_factory=list)
-    ttl_seconds: int = Field(default=900, ge=1, le=900)
+    ttl_seconds: int = Field(default=3600, ge=1, le=3600)
     batch_id: Optional[str] = None
     approval_kind: str = "TOOL_APPROVAL"
     action_scope: str = "TOOL"

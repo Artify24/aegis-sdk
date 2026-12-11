@@ -37,6 +37,9 @@ function spansOf(d: ExecutionDetail): { spans: Span[]; total: number } {
     at = Math.max(at, start + tc.durationMs)
   })
   const total = Math.max(d.latency.total || d.durationMs || 0, at, 1)
+  if (spans.length > 0 && total - at >= 0.5) {
+    spans.push({ key: "overhead", label: "Runtime / SDK", start: at, ms: total - at })
+  }
   return { spans, total }
 }
 

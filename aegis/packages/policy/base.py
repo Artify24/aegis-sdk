@@ -77,7 +77,9 @@ class ApprovalRequiredError(PolicyViolationError):
         arguments: Optional[dict[str, Any]] = None,
         tool_call_id: Optional[str] = None,
         read_only_exempt: bool = False,
+        ticket: Optional[dict[str, Any]] = None,
     ):
+        self.ticket: dict[str, Any] = dict(ticket or {})
         super().__init__(
             message,
             block_kind=BlockKind.APPROVAL,

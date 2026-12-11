@@ -126,7 +126,7 @@ export function ApprovalsScreen() {
     page,
     limit: LIMIT,
   }
-  const q = useApprovals(query)
+  const q = useApprovals(query, { refetchInterval: 4000 })
   const rows = q.data?.data ?? []
   const fresh = useArrivals(JSON.stringify(query), q.isPlaceholderData ? undefined : q.data?.data)
 

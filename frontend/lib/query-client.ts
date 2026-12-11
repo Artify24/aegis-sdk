@@ -7,7 +7,7 @@ function makeQueryClient() {
     defaultOptions: {
       queries: {
         staleTime: 30_000,
-        refetchOnWindowFocus: true,
+        refetchOnWindowFocus: false,
         retry: (count, err) => {
           // Auth and not-found errors won't fix themselves on a retry.
           if (err instanceof ApiError && [400, 401, 403, 404, 410, 422].includes(err.status)) {

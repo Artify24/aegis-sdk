@@ -1634,6 +1634,9 @@ class RuntimeKernel:
                 report.compute_governance_score()
 
                 # §1 Summary (last — reflects final consistent state)
+                if not getattr(report.audit, "created_at", None):
+                    from datetime import datetime, timezone
+                    report.audit.created_at = datetime.now(timezone.utc).isoformat()
                 report.compute_summary()
 
                 report.add_timeline_event("Runtime", "Report Finalised")
@@ -1692,7 +1695,7 @@ class RuntimeKernel:
             else {"prompt_hash": p_hash, "security_block_id": sec_block_id}
         )
         tc_id = getattr(sec_err, "tool_call_id", None) or f"tc_sec_{secrets.token_hex(6)}"
-        ttl_seconds = min(900, max(1, int(getattr(self.config, "hitl_timeout_seconds", 900) or 900)))
+        ttl_seconds = min(3600, max(1, int(getattr(self.config, "hitl_timeout_seconds", 3600) or 3600)))
         prompt_preview = str(scrub_args_preview((context.request.prompt or "").strip()[:240]))
 
         ticket = ApprovalTicketRequest(
@@ -1817,7 +1820,7 @@ class RuntimeKernel:
             ApprovalKind.SECURITY_OVERRIDE.value,
         }:
             approval_kind_val = ApprovalKind.POLICY_OVERRIDE.value
-        ttl_seconds = min(900, max(1, int(getattr(self.config, "hitl_timeout_seconds", 900) or 900)))
+        ttl_seconds = min(3600, max(1, int(getattr(self.config, "hitl_timeout_seconds", 3600) or 3600)))
         action_scope = ActionScope.TOOL.value if getattr(policy_err, "tool_name", None) else ActionScope.PROMPT.value
         p_hash = hashlib.sha256(context.request.prompt.encode("utf-8")).hexdigest()
         prompt_preview = str(scrub_args_preview((context.request.prompt or "").strip()[:240]))
@@ -2516,6 +2519,11 @@ class RuntimeKernel:
                 await self.resume_worker.stop()
             except Exception:
                 logger.debug("ResumeWorker stop error", exc_info=True)
+        if self.execution_store is not None and hasattr(self.execution_store, "flush"):
+            try:
+                await asyncio.to_thread(self.execution_store.flush, 10.0)
+            except Exception:
+                logger.warning("Execution store flush error on shutdown", exc_info=True)
         self.graph = None
         self.memory = None
         self.initialized = False

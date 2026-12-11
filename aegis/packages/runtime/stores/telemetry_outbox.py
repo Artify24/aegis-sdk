@@ -130,12 +130,23 @@ class InMemoryTelemetryOutboxStore:
             self._records[record.event_id] = record
             return record
 
-    def claim_due(self, now: Optional[datetime] = None, limit: int = 20) -> list[OutboxRecord]:
+    def claim_due(
+        self,
+        now: Optional[datetime] = None,
+        limit: int = 20,
+        *,
+        inflight_timeout_seconds: float = 60.0,
+    ) -> list[OutboxRecord]:
         ref = now or _utc_now()
         claimed: list[OutboxRecord] = []
         with self._lock:
             for rec in self._records.values():
-                if rec.status not in (OUTBOX_PENDING, OUTBOX_FAILED):
+                if rec.status == OUTBOX_INFLIGHT:
+                    upd_dt = _parse_iso(rec.updated_at)
+                    if upd_dt is None or (ref - upd_dt).total_seconds() < inflight_timeout_seconds:
+                        continue
+                    rec.status = OUTBOX_FAILED
+                elif rec.status not in (OUTBOX_PENDING, OUTBOX_FAILED):
                     continue
                 due_dt = _parse_iso(rec.next_retry_at)
                 if due_dt is not None and due_dt > ref:
@@ -147,6 +158,19 @@ class InMemoryTelemetryOutboxStore:
                 if len(claimed) >= limit:
                     break
         return claimed
+
+    def stats(self) -> dict[str, int]:
+        counts = {
+            OUTBOX_PENDING: 0,
+            OUTBOX_INFLIGHT: 0,
+            OUTBOX_SENT: 0,
+            OUTBOX_FAILED: 0,
+            OUTBOX_DEAD_LETTER: 0,
+        }
+        with self._lock:
+            for rec in self._records.values():
+                counts[rec.status] = counts.get(rec.status, 0) + 1
+        return counts
 
     def mark_sent(self, event_id: str) -> Optional[OutboxRecord]:
         with self._lock:
@@ -220,6 +244,12 @@ class FileTelemetryOutboxStore(InMemoryTelemetryOutboxStore):
 
     def _flush(self) -> None:
         with self._lock:
+            # Keep already-sent history bounded so telemetry_outbox.json stays tiny and fast.
+            sent_recs = [r for r in self._records.values() if r.status == OUTBOX_SENT]
+            if len(sent_recs) > 25:
+                sent_recs.sort(key=lambda r: r.updated_at)
+                for old in sent_recs[:-25]:
+                    self._records.pop(old.event_id, None)
             payload = {"records": [r.to_dict() for r in self._records.values()]}
             tmp = self._path.with_suffix(self._path.suffix + ".tmp")
             tmp.write_text(json.dumps(payload, ensure_ascii=False, default=str), encoding="utf-8")
@@ -231,9 +261,19 @@ class FileTelemetryOutboxStore(InMemoryTelemetryOutboxStore):
             self._flush()
             return res
 
-    def claim_due(self, now: Optional[datetime] = None, limit: int = 20) -> list[OutboxRecord]:
+    def claim_due(
+        self,
+        now: Optional[datetime] = None,
+        limit: int = 20,
+        *,
+        inflight_timeout_seconds: float = 60.0,
+    ) -> list[OutboxRecord]:
         with self._lock:
-            res = super().claim_due(now=now, limit=limit)
+            res = super().claim_due(
+                now=now,
+                limit=limit,
+                inflight_timeout_seconds=inflight_timeout_seconds,
+            )
             if res:
                 self._flush()
             return res

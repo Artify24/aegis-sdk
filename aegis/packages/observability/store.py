@@ -1,9 +1,13 @@
+import atexit
+import hashlib
 import json
 import os
 import re
 import copy
 import logging
 import threading
+import time
+import weakref
 from typing import Any, Protocol, List, Optional
 from .models import ExecutionReport
 
@@ -77,6 +81,146 @@ def scrub_sensitive_telemetry(data: Any) -> Any:
     elif isinstance(data, str):
         return _scrub_string_value(data)
     return data
+
+def _sha256_text(val: str) -> str:
+    return hashlib.sha256(val.encode("utf-8", errors="replace")).hexdigest()
+
+
+def build_metadata_only_report(
+    raw_payload: dict[str, Any],
+    *,
+    allowlisted_fields: Optional[set[str]] = None,
+) -> dict[str, Any]:
+    """Project an ExecutionReport dict onto the A5 metadata-only allowlist.
+
+    Strips raw prompt, model response/output, tool arguments, tool outputs,
+    reasoning, execution plan steps, and raw tracebacks while preserving IDs,
+    hashes, timings, counts, governance decisions, and security metadata.
+    """
+    extra_allow = set(allowlisted_fields or ())
+    if not extra_allow:
+        raw_env = os.getenv("AEGIS_METADATA_ALLOWLIST_FIELDS", "").strip()
+        if raw_env:
+            extra_allow = {f.strip() for f in raw_env.split(",") if f.strip()}
+
+    ctx_in = raw_payload.get("context") if isinstance(raw_payload.get("context"), dict) else {}
+    summary_in = raw_payload.get("summary") if isinstance(raw_payload.get("summary"), dict) else {}
+    layer1_in = raw_payload.get("layer1") if isinstance(raw_payload.get("layer1"), dict) else {}
+    planner_in = raw_payload.get("planner") if isinstance(raw_payload.get("planner"), dict) else {}
+    gov_in = raw_payload.get("governance") if isinstance(raw_payload.get("governance"), dict) else {}
+    sec_in = raw_payload.get("security") if isinstance(raw_payload.get("security"), dict) else {}
+    metrics_in = raw_payload.get("metrics") if isinstance(raw_payload.get("metrics"), dict) else {}
+    audit_in = raw_payload.get("audit") if isinstance(raw_payload.get("audit"), dict) else {}
+    err_in = raw_payload.get("error") if isinstance(raw_payload.get("error"), dict) else None
+
+    prompt_val = raw_payload.get("prompt")
+    prompt_hash = raw_payload.get("prompt_hash") or ctx_in.get("prompt_hash")
+    if not prompt_hash and isinstance(prompt_val, str) and prompt_val:
+        prompt_hash = _sha256_text(prompt_val)
+
+    safe_tool_calls: list[dict[str, Any]] = []
+    for tc in raw_payload.get("tool_calls") or []:
+        if not isinstance(tc, dict):
+            continue
+        args_hash = tc.get("args_hash")
+        if not args_hash and tc.get("arguments") is not None:
+            args_hash = _sha256_text(json.dumps(tc.get("arguments"), sort_keys=True, default=str))
+        safe_tool_calls.append({
+            "tool_name": tc.get("tool_name") or tc.get("name"),
+            "args_hash": args_hash,
+            "rule_id": tc.get("rule_id"),
+            "decision": tc.get("decision") or tc.get("status"),
+            "status": tc.get("status"),
+            "duration_ms": tc.get("duration_ms"),
+        })
+
+    safe_timeline: list[dict[str, Any]] = []
+    for ev in raw_payload.get("timeline") or []:
+        if not isinstance(ev, dict):
+            continue
+        safe_timeline.append({
+            "layer": ev.get("layer"),
+            "event": ev.get("event"),
+            "timestamp": ev.get("timestamp"),
+        })
+
+    safe_error: Optional[dict[str, Any]] = None
+    if err_in:
+        safe_error = {
+            "type": err_in.get("type"),
+            "code": err_in.get("code"),
+            "failure_reason": _scrub_string_value(str(err_in.get("failure_reason") or "")) if err_in.get("failure_reason") else None,
+        }
+
+    projected: dict[str, Any] = {
+        "data_mode": "metadata_only",
+        "status": raw_payload.get("status") or summary_in.get("status") or "SUCCESS",
+        "outcome": raw_payload.get("outcome") or summary_in.get("outcome") or "SUCCESS",
+        "block_kind": raw_payload.get("block_kind") or summary_in.get("block_kind") or "NONE",
+        "approval_kind": raw_payload.get("approval_kind") or summary_in.get("approval_kind"),
+        "parked_batch_id": raw_payload.get("parked_batch_id") or summary_in.get("parked_batch_id"),
+        "resumed_from_parked_id": raw_payload.get("resumed_from_parked_id"),
+        "prompt_hash": prompt_hash,
+        "context": {
+            "execution_id": ctx_in.get("execution_id"),
+            "project_id": ctx_in.get("project_id"),
+            "workspace_id": ctx_in.get("workspace_id"),
+            "session_id": ctx_in.get("session_id"),
+            "agent_id": ctx_in.get("agent_id"),
+            "environment": ctx_in.get("environment"),
+        },
+        "summary": dict(summary_in),
+        "layer1": {
+            "detected_intent": layer1_in.get("detected_intent"),
+            "task_category": layer1_in.get("task_category"),
+            "capability_detection": list(layer1_in.get("capability_detection") or []),
+            "allowed_tools": list(layer1_in.get("allowed_tools") or []),
+            "risk_level": layer1_in.get("risk_level"),
+            "risk_score": layer1_in.get("risk_score"),
+            "tool_scope": layer1_in.get("tool_scope"),
+            "content_class": layer1_in.get("content_class"),
+        },
+        "planner": {
+            "model": planner_in.get("model"),
+            "provider": planner_in.get("provider"),
+            "input_tokens": planner_in.get("input_tokens"),
+            "output_tokens": planner_in.get("output_tokens"),
+            "total_tokens": planner_in.get("total_tokens"),
+            "tool_schema_retries": planner_in.get("tool_schema_retries"),
+        },
+        "governance": {
+            "decision": gov_in.get("decision"),
+            "policy_result": gov_in.get("policy_result"),
+            "approval_required": gov_in.get("approval_required"),
+            "approval_status": gov_in.get("approval_status"),
+            "authorization_result": gov_in.get("authorization_result"),
+            "rule_id": gov_in.get("rule_id"),
+        },
+        "security": {
+            "security_block": sec_in.get("security_block"),
+            "security_block_id": sec_in.get("security_block_id"),
+            "risk_level": sec_in.get("risk_level"),
+            "risk_score": sec_in.get("risk_score"),
+            "policy_violations": list(sec_in.get("policy_violations") or []),
+        },
+        "metrics": copy.deepcopy(metrics_in),
+        "audit": dict(audit_in),
+        "tool_calls": safe_tool_calls,
+        "timeline": safe_timeline,
+        "error": safe_error,
+        "privacy": {"contains_pii": False, "redacted": True},
+    }
+    if raw_payload.get("governance_score") is not None:
+        projected["governance_score"] = copy.deepcopy(raw_payload["governance_score"])
+    if raw_payload.get("policy_version"):
+        projected["policy_version"] = raw_payload.get("policy_version")
+    if raw_payload.get("policy_hash"):
+        projected["policy_hash"] = raw_payload.get("policy_hash")
+    for field_name in extra_allow:
+        if field_name in raw_payload and field_name not in projected:
+            projected[field_name] = copy.deepcopy(raw_payload[field_name])
+    return projected
+
 
 class ExecutionStore(Protocol):
     def save(self, report: ExecutionReport) -> None:
@@ -263,11 +407,16 @@ class AegisCloudExecutionStore:
         outbox_store: Optional[Any] = None,
         outbox_path: Optional[str] = None,
         max_retries: int = 5,
+        data_mode: Optional[str] = None,
+        allowlisted_fields: Optional[set[str]] = None,
+        register_atexit: bool = True,
     ):
         self.api_key = (
             api_key
             or os.getenv("AEGIS_PROJECT_KEY")
             or os.getenv("AEGIS_API_KEY")
+            or os.getenv("AEGIS_BACKEND_KEY")
+            or os.getenv("AEGIS_KEY")
         )
         # On by default whenever a key exists; explicit env var can force on/off.
         raw_flag = os.getenv("AEGIS_TELEMETRY_ENABLED")
@@ -280,13 +429,33 @@ class AegisCloudExecutionStore:
             or os.getenv("AEGIS_BACKEND_URL")
             or DEFAULT_BACKEND_URL
         ).rstrip("/")
+        raw_mode = (data_mode or os.getenv("AEGIS_DATA_MODE") or "metadata_only").strip().lower()
+        self.data_mode = raw_mode if raw_mode in ("metadata_only", "full") else "metadata_only"
+        self.allowlisted_fields = set(allowlisted_fields or ())
         self.sdk_token: Optional[str] = None
         self.project_id: Optional[str] = None
         self._auth_lock = threading.Lock()
         self._worker_slots = threading.BoundedSemaphore(MAX_TELEMETRY_WORKERS)
+        self._threads_lock = threading.Lock()
+        self._active_threads: list[threading.Thread] = []
         self.max_retries = max(1, int(max_retries))
         self._outbox_store = outbox_store
         self._outbox_path = outbox_path or os.getenv("AEGIS_OUTBOX_PATH")
+        self.last_auth_error: Optional[str] = None
+        self.last_upload_error: Optional[str] = None
+        self.last_http_status: Optional[int] = None
+        self.total_sent: int = 0
+        self.total_failed: int = 0
+        self._http_client: Optional[Any] = None
+        if register_atexit:
+            ref = weakref.ref(self)
+            atexit.register(lambda r=ref: r() is not None and r().flush(timeout=5.0))
+
+    def _get_http(self) -> Any:
+        if self._http_client is None:
+            import httpx
+            self._http_client = httpx.Client(timeout=15.0)
+        return self._http_client
 
     @property
     def outbox(self) -> Any:
@@ -311,30 +480,44 @@ class AegisCloudExecutionStore:
 
     def _sync_authenticate(self) -> None:
         """Blocking SDK auth. Must be called with self._auth_lock held."""
-        import httpx
         if not self.sdk_token:
             try:
-                with httpx.Client(timeout=10) as client:
-                    response = client.post(
-                        f"{self.base_url}/api/sdk/auth",
-                        headers={"Authorization": f"Bearer {self.api_key}"},
-                    )
+                client = self._get_http()
+                response = client.post(
+                    f"{self.base_url}/api/sdk/auth",
+                    headers={"Authorization": f"Bearer {self.api_key}"},
+                )
                 if response.status_code != 200:
-                    logger.debug(f"SDK Auth failed (status {response.status_code})")
+                    self.last_auth_error = f"HTTP {response.status_code}: {response.text[:300]}"
+                    logger.warning(
+                        "Aegis SDK auth failed against %s/api/sdk/auth (%s)",
+                        self.base_url,
+                        self.last_auth_error,
+                    )
                     return
                 data = response.json()
                 self.sdk_token = data.get("sdk_token")
                 self.project_id = data.get("project_id")
+                self.last_auth_error = None
                 logger.debug(f"SDK Auth success for project_id: {self.project_id}")
             except Exception as e:
-                logger.debug(f"SDK Auth error: {e}")
+                self.last_auth_error = str(e)
+                logger.warning(
+                    "Aegis SDK auth error against %s/api/sdk/auth: %s",
+                    self.base_url,
+                    e,
+                )
 
     def _prepare_payload(self, report: Any) -> tuple[str, dict[str, Any]]:
         from datetime import datetime, timezone
         import uuid
 
-        if hasattr(report, "audit") and hasattr(report.audit, "stored_at"):
-            report.audit.stored_at = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(timezone.utc).isoformat()
+        if hasattr(report, "audit"):
+            if not getattr(report.audit, "created_at", None):
+                report.audit.created_at = now_iso
+            if hasattr(report.audit, "stored_at"):
+                report.audit.stored_at = now_iso
 
         if isinstance(report, dict):
             raw_payload = copy.deepcopy(report)
@@ -342,6 +525,13 @@ class AegisCloudExecutionStore:
             raw_payload = report.to_dict()
         else:
             raw_payload = dict(report)
+
+        if "audit" not in raw_payload or not isinstance(raw_payload["audit"], dict):
+            raw_payload["audit"] = {}
+        if not raw_payload["audit"].get("created_at"):
+            raw_payload["audit"]["created_at"] = now_iso
+        if not raw_payload["audit"].get("stored_at"):
+            raw_payload["audit"]["stored_at"] = now_iso
 
         if "context" not in raw_payload or not isinstance(raw_payload["context"], dict):
             raw_payload["context"] = {}
@@ -369,6 +559,11 @@ class AegisCloudExecutionStore:
                 )
 
         exec_id = str(raw_payload["context"]["execution_id"])
+        if self.data_mode == "metadata_only":
+            raw_payload = build_metadata_only_report(
+                raw_payload,
+                allowlisted_fields=self.allowlisted_fields,
+            )
         scrubbed_payload = scrub_sensitive_telemetry(raw_payload)
         if self.project_id:
             scrubbed_payload["context"]["project_id"] = self.project_id
@@ -410,36 +605,43 @@ class AegisCloudExecutionStore:
             "X-Request-ID": str(_uuid.uuid4()),
         }
         try:
-            with httpx.Client(timeout=15) as client:
+            client = self._get_http()
+            res = client.post(
+                f"{self.base_url}/api/sdk/executions",
+                headers=headers,
+                json=scrubbed_payload,
+            )
+            if res.status_code == 401:
+                with self._auth_lock:
+                    self.sdk_token = None
+                    self._sync_authenticate()
+                    token = self.sdk_token
+                if not token:
+                    return False, "SDK re-authentication failed"
                 res = client.post(
                     f"{self.base_url}/api/sdk/executions",
-                    headers=headers,
+                    headers={
+                        "Authorization": f"Bearer {token}",
+                        "Idempotency-Key": exec_id,
+                        "X-Idempotency-Key": exec_id,
+                        "X-Request-ID": headers["X-Request-ID"],
+                    },
                     json=scrubbed_payload,
                 )
-                if res.status_code == 401:
-                    with self._auth_lock:
-                        self.sdk_token = None
-                        self._sync_authenticate()
-                        token = self.sdk_token
-                    if not token:
-                        return False, "SDK re-authentication failed"
-                    res = client.post(
-                        f"{self.base_url}/api/sdk/executions",
-                        headers={
-                            "Authorization": f"Bearer {token}",
-                            "Idempotency-Key": exec_id,
-                            "X-Idempotency-Key": exec_id,
-                            "X-Request-ID": headers["X-Request-ID"],
-                        },
-                        json=scrubbed_payload,
-                    )
+            self.last_http_status = res.status_code
             if res.status_code in (200, 201, 409):
+                self.last_upload_error = None
+                self.total_sent += 1
                 logger.debug(f"Telemetry recorded for execution {exec_id}")
                 return True, None
-            err = f"status {res.status_code}: {res.text}"
+            err = f"status {res.status_code}: {res.text[:500]}"
+            self.last_upload_error = err
+            self.total_failed += 1
             logger.warning(f"Telemetry failed for {exec_id} ({err})")
             return False, err
         except Exception as e:
+            self.last_upload_error = str(e)
+            self.total_failed += 1
             logger.warning(f"Telemetry transmission error: {e}")
             return False, str(e)
 
@@ -474,19 +676,158 @@ class AegisCloudExecutionStore:
             return
 
         def _runner() -> None:
+            current = threading.current_thread()
             try:
                 self.flush_outbox()
             except Exception as e:
-                logger.debug(f"Telemetry background error: {e}")
+                logger.warning(f"Telemetry background error: {e}")
             finally:
+                with self._threads_lock:
+                    if current in self._active_threads:
+                        self._active_threads.remove(current)
                 try:
                     self._worker_slots.release()
                 except ValueError:
                     pass
 
-        threading.Thread(
+        t = threading.Thread(
             target=_runner, daemon=True, name="aegis-telemetry-send"
-        ).start()
+        )
+        with self._threads_lock:
+            self._active_threads.append(t)
+        t.start()
+
+    def flush(self, timeout: float = 10.0) -> dict[str, Any]:
+        """Wait for active flush threads and synchronously drain due outbox records."""
+        deadline = time.monotonic() + max(0.0, float(timeout))
+        while True:
+            with self._threads_lock:
+                threads = [t for t in self._active_threads if t.is_alive()]
+            if not threads:
+                break
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            threads[0].join(timeout=min(remaining, 0.25))
+
+        sent_now = 0
+        if self.is_active:
+            try:
+                sent_now = self.flush_outbox()
+            except Exception as e:
+                logger.warning("Telemetry flush_outbox error: %s", e)
+        status = self.get_status()
+        status["flushed_now"] = sent_now
+        return status
+
+    def close(self, timeout: float = 10.0) -> dict[str, Any]:
+        return self.flush(timeout=timeout)
+
+    def shutdown(self, timeout: float = 10.0) -> dict[str, Any]:
+        return self.flush(timeout=timeout)
+
+    def submit_approval_sync(self, ticket: dict[str, Any]) -> Optional[dict[str, Any]]:
+        """Submit a metadata-only approval ticket to POST /api/sdk/approvals."""
+        if not self.is_active:
+            return None
+        import httpx
+        import secrets
+
+        with self._auth_lock:
+            if not self.sdk_token:
+                self._sync_authenticate()
+            token = self.sdk_token
+        if not token:
+            return None
+
+        exec_id = str(ticket.get("execution_id") or "")
+        tool_name = str(ticket.get("tool_name") or "AEGIS_PROMPT_GATE")
+        args_hash = str(ticket.get("args_hash") or ticket.get("prompt_hash") or hashlib.sha256(exec_id.encode()).hexdigest())
+        if len(args_hash) != 64:
+            args_hash = hashlib.sha256(args_hash.encode()).hexdigest()
+
+        args_preview = ticket.get("args_preview")
+        if not isinstance(args_preview, dict):
+            args_preview = {}
+        exec_summary = ticket.get("execution_summary")
+
+        payload = {
+            "execution_id": exec_id,
+            "session_id": str(ticket.get("session_id") or exec_id),
+            "tool_call_id": str(ticket.get("tool_call_id") or f"tc_{secrets.token_hex(6)}"),
+            "tool_name": tool_name,
+            "args_hash": args_hash,
+            "args_preview": args_preview,
+            "client_nonce": str(ticket.get("client_nonce") or secrets.token_hex(12)),
+            "idempotency_key": str(ticket.get("idempotency_key") or f"apr:{exec_id}:{tool_name}:{args_hash[:12]}"),
+            "risk_level": str(ticket.get("risk_level") or "HIGH"),
+            "risk_score": float(ticket.get("risk_score") or 0.9),
+            "reason": str(ticket.get("reason") or "Approval required by Aegis"),
+            "policy_rules": list(ticket.get("policy_rules") or []),
+            "ttl_seconds": min(3600, max(1, int(ticket.get("ttl_seconds") or 3600))),
+            "batch_id": ticket.get("batch_id"),
+            "approval_kind": str(ticket.get("approval_kind") or "TOOL_APPROVAL"),
+            "action_scope": str(ticket.get("action_scope") or "TOOL"),
+            "security_block_id": ticket.get("security_block_id"),
+            "prompt_hash": ticket.get("prompt_hash"),
+            "execution_summary": str(exec_summary)[:240] if exec_summary else None,
+        }
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Idempotency-Key": payload["idempotency_key"],
+        }
+        try:
+            client = self._get_http()
+            res = client.post(f"{self.base_url}/api/sdk/approvals", headers=headers, json=payload)
+            if res.status_code == 401:
+                with self._auth_lock:
+                    self.sdk_token = None
+                    self._sync_authenticate()
+                    token = self.sdk_token
+                if token:
+                    headers["Authorization"] = f"Bearer {token}"
+                    res = client.post(f"{self.base_url}/api/sdk/approvals", headers=headers, json=payload)
+            if res.status_code in (200, 201):
+                return res.json()
+            logger.warning("SDK approval submit failed (%s): %s", res.status_code, res.text[:300])
+        except Exception as exc:
+            logger.warning("SDK approval submit error: %s", exc)
+        return None
+
+    def submit_approval_async(self, ticket: dict[str, Any]) -> None:
+        """Submit metadata-only approval ticket on a tracked background thread."""
+        if not self.is_active:
+            return
+
+        def _runner() -> None:
+            current = threading.current_thread()
+            try:
+                self.submit_approval_sync(ticket)
+            finally:
+                with self._threads_lock:
+                    if current in self._active_threads:
+                        self._active_threads.remove(current)
+
+        t = threading.Thread(target=_runner, daemon=True, name="aegis-approval-send")
+        with self._threads_lock:
+            self._active_threads.append(t)
+        t.start()
+
+    def get_status(self) -> dict[str, Any]:
+        outbox_stats = self.outbox.stats() if hasattr(self.outbox, "stats") else {}
+        return {
+            "active": self.is_active,
+            "data_mode": self.data_mode,
+            "base_url": self.base_url,
+            "authenticated": bool(self.sdk_token),
+            "project_id": self.project_id,
+            "last_auth_error": self.last_auth_error,
+            "last_upload_error": self.last_upload_error,
+            "last_http_status": self.last_http_status,
+            "total_sent": self.total_sent,
+            "total_failed": self.total_failed,
+            "outbox": outbox_stats,
+        }
 
     def save_async(self, report: ExecutionReport) -> None:
         """Persists to durable outbox synchronously, then flushes asynchronously."""
@@ -557,6 +898,39 @@ class CompositeExecutionStore:
                     s.save(report)
             except Exception as e:
                 logger.warning("Composite store error in save_and_wait: %s", e)
+
+    def flush(self, timeout: float = 10.0) -> list[Any]:
+        results: list[Any] = []
+        for s in self.stores:
+            if hasattr(s, "flush"):
+                try:
+                    results.append(s.flush(timeout=timeout))
+                except Exception as e:
+                    logger.warning("Composite store error in flush: %s", e)
+        return results
+
+    def close(self, timeout: float = 10.0) -> list[Any]:
+        return self.flush(timeout=timeout)
+
+    def shutdown(self, timeout: float = 10.0) -> list[Any]:
+        return self.flush(timeout=timeout)
+
+    def submit_approval_sync(self, ticket: dict[str, Any]) -> Optional[dict[str, Any]]:
+        for s in self.stores:
+            if hasattr(s, "submit_approval_sync"):
+                res = s.submit_approval_sync(ticket)
+                if res is not None:
+                    return res
+        return None
+
+    def submit_approval_async(self, ticket: dict[str, Any]) -> None:
+        for s in self.stores:
+            if hasattr(s, "submit_approval_async"):
+                s.submit_approval_async(ticket)
+                return
+
+    def get_status(self) -> list[Any]:
+        return [s.get_status() for s in self.stores if hasattr(s, "get_status")]
 
     def load(self, execution_id: str) -> Optional[ExecutionReport]:
         for s in self.stores:

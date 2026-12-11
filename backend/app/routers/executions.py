@@ -149,8 +149,12 @@ async def list_executions(
         escaped = re.escape(search.strip())
         search_or = [
             {"context.execution_id": {"$regex": escaped, "$options": "i"}},
+            {"context.agent_id": {"$regex": escaped, "$options": "i"}},
             {"prompt": {"$regex": escaped, "$options": "i"}},
+            {"prompt_hash": {"$regex": escaped, "$options": "i"}},
             {"layer1.detected_intent": {"$regex": escaped, "$options": "i"}},
+            {"tool_calls.tool_name": {"$regex": escaped, "$options": "i"}},
+            {"tool_calls.args_hash": {"$regex": escaped, "$options": "i"}},
         ]
         if "$or" in query:
             query = {"$and": [query, {"$or": search_or}]}

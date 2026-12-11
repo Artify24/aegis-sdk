@@ -83,6 +83,12 @@ export interface ExecutionSummary {
   toolsUsed: string[]
   summary: string
   tokens: number
+  agentId?: string | null
+  dataMode?: string
+  promptHash?: string | null
+  argsHash?: string | null
+  ruleId?: string | null
+  toolName?: string | null
 }
 
 export interface ToolCallDetail {

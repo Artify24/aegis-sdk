@@ -60,8 +60,11 @@ export function RequestsScreen() {
     [pathname]
   )
 
-  const q = useExecutions({ projectId, outcome: outcome ?? undefined, risk: risk ?? undefined, search, page, limit: LIMIT })
   const live = useLiveExecutions(projectId)
+  const q = useExecutions(
+    { projectId, outcome: outcome ?? undefined, risk: risk ?? undefined, search, page, limit: LIMIT },
+    { refetchInterval: live.status === "live" ? false : 4000 }
+  )
   const rows = q.data?.data ?? []
 
   const clearFilters = () => setParams({ outcome: null, risk: null, q: null })
@@ -132,7 +135,7 @@ export function RequestsScreen() {
             ) : null}
             {projectId && live.status !== "live" && live.status !== "connecting" ? (
               <p className="type-small text-muted-ink sm:ml-auto" role="status">
-                Live updates paused. Reload to see new requests.
+                Auto-refreshing every 4s.
               </p>
             ) : null}
           </div>
