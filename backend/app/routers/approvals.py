@@ -13,6 +13,11 @@ from app.models import (
     ApprovalResumeStateRequest,
     SDKApprovalCreate,
 )
+from app.services.idempotency_service import (
+    compute_request_hash,
+    get_idempotent_response,
+    record_idempotent_response,
+)
 from app.services.approval_service import (
     cancel_approval,
     cancel_approval_for_user,
@@ -119,15 +124,37 @@ async def submit_approval_decision(
 async def cancel_dashboard_approval(
     approval_id: str,
     body: Optional[_CancelBody] = Body(default=None),
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
     user: dict = Depends(get_current_user),
 ):
     db = get_database()
-    return await cancel_approval_for_user(
+    req_hash = compute_request_hash({"approval_id": approval_id, "reason": body.reason if body else None})
+    if idempotency_key:
+        cached = await get_idempotent_response(
+            db,
+            scope_id=user["user_id"],
+            resource=f"cancel_approval:{approval_id}",
+            idempotency_key=idempotency_key,
+            request_hash=req_hash,
+        )
+        if cached is not None:
+            return cached
+    res = await cancel_approval_for_user(
         db,
         approval_id=approval_id,
         user=user,
         reason=body.reason if body else None,
     )
+    if idempotency_key:
+        await record_idempotent_response(
+            db,
+            scope_id=user["user_id"],
+            resource=f"cancel_approval:{approval_id}",
+            idempotency_key=idempotency_key,
+            request_hash=req_hash,
+            response_body=res,
+        )
+    return res
 
 
 # --- SDK Endpoints ---
@@ -137,8 +164,11 @@ async def cancel_dashboard_approval(
 async def sdk_create_approval(
     payload: SDKApprovalCreate,
     response: Response,
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
     sdk_context: dict = Depends(get_sdk_context),
 ):
+    if idempotency_key and not payload.idempotency_key:
+        payload.idempotency_key = idempotency_key.strip()
     db = get_database()
     record, created = await create_approval_request(db, payload=payload, sdk_context=sdk_context)
     response.status_code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
@@ -148,9 +178,21 @@ async def sdk_create_approval(
 @sdk_router.post("/cancel-session")
 async def sdk_cancel_session_approvals(
     body: _CancelSessionBody,
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
     sdk_context: dict = Depends(get_sdk_context),
 ):
     db = get_database()
+    req_hash = compute_request_hash(body.model_dump() if hasattr(body, "model_dump") else {"execution_id": body.execution_id, "session_id": body.session_id, "reason": body.reason})
+    if idempotency_key:
+        cached = await get_idempotent_response(
+            db,
+            scope_id=sdk_context["project_id"],
+            resource="cancel_session_approvals",
+            idempotency_key=idempotency_key,
+            request_hash=req_hash,
+        )
+        if cached is not None:
+            return cached
     cancelled = await cancel_session_approvals(
         db,
         project_id=sdk_context["project_id"],
@@ -158,7 +200,17 @@ async def sdk_cancel_session_approvals(
         session_id=body.session_id,
         reason=body.reason,
     )
-    return {"cancelled": cancelled}
+    res = {"cancelled": cancelled}
+    if idempotency_key:
+        await record_idempotent_response(
+            db,
+            scope_id=sdk_context["project_id"],
+            resource="cancel_session_approvals",
+            idempotency_key=idempotency_key,
+            request_hash=req_hash,
+            response_body=res,
+        )
+    return res
 
 
 @sdk_router.get("/public-keys")
@@ -183,27 +235,71 @@ async def sdk_get_approval(
 async def sdk_cancel_approval(
     approval_id: str,
     body: Optional[_CancelBody] = Body(default=None),
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
     sdk_context: dict = Depends(get_sdk_context),
 ):
     db = get_database()
-    return await cancel_approval(
+    req_hash = compute_request_hash({"approval_id": approval_id, "reason": body.reason if body else None})
+    if idempotency_key:
+        cached = await get_idempotent_response(
+            db,
+            scope_id=sdk_context["project_id"],
+            resource=f"sdk_cancel_approval:{approval_id}",
+            idempotency_key=idempotency_key,
+            request_hash=req_hash,
+        )
+        if cached is not None:
+            return cached
+    res = await cancel_approval(
         db,
         approval_id=approval_id,
         sdk_context=sdk_context,
         reason=body.reason if body else None,
     )
+    if idempotency_key:
+        await record_idempotent_response(
+            db,
+            scope_id=sdk_context["project_id"],
+            resource=f"sdk_cancel_approval:{approval_id}",
+            idempotency_key=idempotency_key,
+            request_hash=req_hash,
+            response_body=res,
+        )
+    return res
 
 
 @sdk_router.post("/{approval_id}/resume-state")
 async def sdk_update_resume_state(
     approval_id: str,
     body: ApprovalResumeStateRequest,
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
     sdk_context: dict = Depends(get_sdk_context),
 ):
     db = get_database()
-    return await mark_resume_state(
+    req_hash = compute_request_hash({"approval_id": approval_id, "state": body.state, "error": body.error})
+    if idempotency_key:
+        cached = await get_idempotent_response(
+            db,
+            scope_id=sdk_context["project_id"],
+            resource=f"resume_state:{approval_id}",
+            idempotency_key=idempotency_key,
+            request_hash=req_hash,
+        )
+        if cached is not None:
+            return cached
+    res = await mark_resume_state(
         db,
         approval_id=approval_id,
         state_req=body,
         sdk_context=sdk_context,
     )
+    if idempotency_key:
+        await record_idempotent_response(
+            db,
+            scope_id=sdk_context["project_id"],
+            resource=f"resume_state:{approval_id}",
+            idempotency_key=idempotency_key,
+            request_hash=req_hash,
+            response_body=res,
+        )
+    return res

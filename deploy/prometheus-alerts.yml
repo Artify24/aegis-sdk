@@ -1,0 +1,46 @@
+groups:
+  - name: aegis-reliability-alerts
+    rules:
+      - alert: AegisMongoDown
+        expr: up{job="aegis-backend"} == 0 or probe_success{job="aegis-readyz"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Aegis backend readiness degraded (MongoDB/Redis unavailable)"
+          runbook: "docs/runbooks/mongo-failover.md"
+
+      - alert: AegisHighHttpErrorRate
+        expr: sum(rate(http_errors_total[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 1) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Aegis HTTP 5xx error rate above 5%"
+          runbook: "docs/runbooks/incident-rollback.md"
+
+      - alert: AegisStuckParkedBatches
+        expr: aegis_parked_queue_depth > 50
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Parked approval queue depth elevated beyond TTL threshold"
+          runbook: "docs/runbooks/approval-stuck.md"
+
+      - alert: AegisOutboxLagHigh
+        expr: aegis_outbox_pending > 100 or increase(aegis_outbox_dead_letter_total[10m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Telemetry outbox lag or dead-letter growth detected"
+          runbook: "docs/runbooks/outbox-replay.md"
+
+      - alert: AegisHighDenySpike
+        expr: increase(execution_outcome{outcome="SECURITY_BLOCK"}[5m]) > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Unusual spike in SECURITY_BLOCK outcomes"

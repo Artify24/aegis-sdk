@@ -310,6 +310,216 @@ class RedisParkedLedger:
         if owner is not None and _decode_str(owner) == self._worker_id:
             self._redis.delete(self._lease_key(execution_id))
 
+    def claim_lease(
+        self,
+        execution_id: str,
+        owner: Optional[str] = None,
+        ttl_seconds: int = 60,
+    ) -> bool:
+        eff_owner = owner or self._worker_id
+        eff_ttl = max(5, int(ttl_seconds))
+        lease_acquired = bool(
+            self._redis.set(
+                self._lease_key(execution_id),
+                _encode_str(eff_owner),
+                nx=True,
+                ex=eff_ttl,
+            )
+        )
+        if not lease_acquired:
+            return False
+        batch = self.get(execution_id)
+        if batch is None or batch.is_terminal():
+            if _decode_str(self._redis.get(self._lease_key(execution_id)) or b"") == eff_owner:
+                self._redis.delete(self._lease_key(execution_id))
+            return False
+        from datetime import datetime, timedelta, timezone
+
+        now = datetime.now(timezone.utc)
+        batch.state = ParkedState.RESUMING.value
+        batch.lease_owner = eff_owner
+        batch.lease_until = (now + timedelta(seconds=eff_ttl)).isoformat()
+        batch.resume_attempts = int(batch.resume_attempts or 0) + 1
+        self._write_batch(batch)
+        return True
+
+    def release_lease(self, execution_id: str, owner: Optional[str] = None) -> None:
+        if owner is None:
+            self.release_resume_lease(execution_id)
+            return
+        cur = self._redis.get(self._lease_key(execution_id))
+        if cur is not None and _decode_str(cur) == owner:
+            self._redis.delete(self._lease_key(execution_id))
+
+    def renew_lease(
+        self,
+        execution_id: str,
+        owner: Optional[str] = None,
+        ttl_seconds: Optional[int] = None,
+    ) -> bool:
+        eff_owner = owner or self._worker_id
+        eff_ttl = max(5, int(ttl_seconds if ttl_seconds is not None else self._lease_ttl))
+        cur = self._redis.get(self._lease_key(execution_id))
+        if cur is None or _decode_str(cur) != eff_owner:
+            return False
+        return bool(self._redis.expire(self._lease_key(execution_id), eff_ttl))
+
+    def list_due(self, now: Optional[Any] = None, limit: int = 100) -> list[ParkedBatch]:
+        from datetime import datetime, timezone
+        from ..hitl.parked import _parse_iso_dt
+
+        ref = now or datetime.now(timezone.utc)
+        due: list[ParkedBatch] = []
+        for batch in self.list_active():
+            exp = _parse_iso_dt(batch.expires_at)
+            if (exp is not None and exp <= ref) or batch.state in (
+                ParkedState.PENDING.value,
+                "PARTIALLY_APPROVED",
+                "APPROVED",
+            ):
+                due.append(batch)
+            if len(due) >= limit:
+                break
+        return due
+
+    def mark_resumed(
+        self, execution_id: str, owner: Optional[str] = None
+    ) -> Optional[ParkedBatch]:
+        res = self.update_state(execution_id, ParkedState.RESUMED.value)
+        if res is not None:
+            self.release_lease(execution_id, owner=owner)
+        return res
+
+    def mark_expired(
+        self, execution_id: str, reason: Optional[str] = None
+    ) -> Optional[ParkedBatch]:
+        with self._local_lock:
+            batch = self.get(execution_id)
+            if batch is None:
+                return None
+            if batch.is_terminal():
+                return batch
+            for action in batch.actions:
+                if action.state == "PENDING_APPROVAL":
+                    action.state = "EXPIRED"
+            batch.state = ParkedState.EXPIRED.value
+            batch.resume_error = reason or "Parked approval batch expired before human decision."
+            batch.resumed_at = batch.resumed_at or _utc_now_iso()
+            batch.lease_owner = None
+            batch.lease_until = None
+            self._write_batch(batch)
+            self.release_resume_lease(execution_id)
+            return batch
+
+
+# ---------------------------------------------------------------------------
+# Distributed PendingHitlStore (Redis + TTL + atomic CAS)
+# ---------------------------------------------------------------------------
+
+
+class RedisPendingHitlStore:
+    """Multi-node PendingHitlStore backed by Redis with TTL and atomic status transitions."""
+
+    def __init__(
+        self,
+        redis_client: Any,
+        *,
+        key_prefix: str = "aegis:pending_hitl",
+        default_ttl_seconds: int = 900,
+    ) -> None:
+        self._redis = redis_client
+        self._prefix = key_prefix.rstrip(":")
+        self._default_ttl = max(1, int(default_ttl_seconds))
+        self._local_lock = threading.RLock()
+
+    def _key(self, session_key: str) -> str:
+        return f"{self._prefix}:{session_key}"
+
+    def _active_key(self) -> str:
+        return f"{self._prefix}:__active__"
+
+    def put(self, record: Any) -> Any:
+        from datetime import datetime, timedelta, timezone
+        from ..hitl.parked import _parse_iso_dt, _utc_now_iso
+
+        now = datetime.now(timezone.utc)
+        exp_dt = _parse_iso_dt(record.expires_at)
+        if exp_dt is None:
+            exp_dt = now + timedelta(seconds=self._default_ttl)
+            record.expires_at = exp_dt.isoformat()
+        ttl = max(1, int((exp_dt - now).total_seconds()))
+        record.updated_at = _utc_now_iso()
+        payload = json.dumps(record.to_dict(), ensure_ascii=False, sort_keys=True)
+        with self._local_lock:
+            self._redis.set(self._key(record.session_key), _encode_str(payload), ex=ttl)
+            if record.status == "PENDING":
+                self._redis.sadd(self._active_key(), record.session_key)
+            else:
+                self._redis.srem(self._active_key(), record.session_key)
+        return record
+
+    def get(self, session_key: str) -> Any:
+        from ..hitl.pending_store import PendingHitlRecord
+
+        raw = self._redis.get(self._key(session_key))
+        if not raw:
+            self._redis.srem(self._active_key(), session_key)
+            return None
+        rec = PendingHitlRecord.from_dict(json.loads(_decode_str(raw)))
+        if rec.status == "PENDING" and rec.is_expired():
+            self.update_status(session_key, "EXPIRED", expected_status="PENDING")
+            return None
+        if rec.status != "PENDING":
+            return None
+        return rec
+
+    def update_status(
+        self,
+        session_key: str,
+        new_status: str,
+        *,
+        expected_status: str = "PENDING",
+    ) -> Any:
+        from ..hitl.parked import _utc_now_iso
+        from ..hitl.pending_store import PendingHitlRecord
+
+        norm_new = str(new_status or "").strip().upper()
+        norm_exp = str(expected_status or "PENDING").strip().upper()
+        with self._local_lock:
+            raw = self._redis.get(self._key(session_key))
+            if not raw:
+                return None
+            rec = PendingHitlRecord.from_dict(json.loads(_decode_str(raw)))
+            if rec.status != norm_exp:
+                return None
+            rec.status = norm_new
+            rec.pending_approval = norm_new == "PENDING"
+            rec.updated_at = _utc_now_iso()
+            self.put(rec)
+            return rec
+
+    def delete(self, session_key: str) -> bool:
+        with self._local_lock:
+            self._redis.srem(self._active_key(), session_key)
+            return bool(self._redis.delete(self._key(session_key)))
+
+    def cleanup_expired(self, now: Optional[Any] = None) -> int:
+        removed = 0
+        for raw_key in self._redis.smembers(self._active_key()) or ():
+            sk = _decode_str(raw_key)
+            if self.get(sk) is None:
+                removed += 1
+        return removed
+
+    def list_active(self) -> list[Any]:
+        out: list[Any] = []
+        for raw_key in self._redis.smembers(self._active_key()) or ():
+            sk = _decode_str(raw_key)
+            rec = self.get(sk)
+            if rec is not None:
+                out.append(rec)
+        return out
+
 
 # ---------------------------------------------------------------------------
 # Distributed SessionTranscript (Redis List + TTL)
@@ -851,9 +1061,34 @@ class DistributedStateBundle:
     backend: str
     checkpointer: Any = None
     parked_ledger: Any = None
+    pending_hitl_store: Any = None
     session_transcript: Any = None
+    telemetry_outbox: Any = None
+    effect_ledger: Any = None
     budget_manager: Any = None
     redis_client: Any = None
+    mongo_db: Any = None
+
+
+def check_state_health(bundle: DistributedStateBundle) -> dict[str, Any]:
+    """Run startup/readyz health check against the configured state backend."""
+    backend = bundle.backend
+    if backend in ("memory", "local", "inmemory"):
+        return {"ok": True, "backend": "memory"}
+    if backend == "redis" and bundle.redis_client is not None:
+        try:
+            ok = bool(bundle.redis_client.ping()) if hasattr(bundle.redis_client, "ping") else True
+            return {"ok": ok, "backend": "redis"}
+        except Exception as exc:
+            return {"ok": False, "backend": "redis", "error": str(exc)}
+    if backend == "mongo" and bundle.mongo_db is not None:
+        try:
+            if hasattr(bundle.mongo_db, "command"):
+                bundle.mongo_db.command("ping")
+            return {"ok": True, "backend": "mongo"}
+        except Exception as exc:
+            return {"ok": False, "backend": "mongo", "error": str(exc)}
+    return {"ok": True, "backend": backend}
 
 
 def build_distributed_state_bundle(
@@ -861,15 +1096,88 @@ def build_distributed_state_bundle(
     backend: str,
     url: Optional[str] = None,
     redis_client: Any = None,
+    mongo_db: Any = None,
+    mongo_db_name: str = "aegis_runtime",
     encryption_key: Optional[str] = None,
     budget_limits: Optional[BudgetLimits] = None,
     lease_ttl_seconds: int = 60,
     session_ttl_seconds: int = 86400 * 7,
+    checkpoint_max_bytes: int = 4 * 1024 * 1024,
+    workspace_id: str = "",
+    project_id: str = "",
+    agent_id: str = "",
+    environment: str = "development",
 ) -> DistributedStateBundle:
-    """Build shared checkpointer, ledger, transcript, and budget instances for *backend*."""
+    """Build shared checkpointer, ledger, HITL, transcript, outbox, and budget instances."""
     norm = str(backend or "memory").strip().lower()
+    norm_env = str(environment or "development").strip().lower()
     if norm in ("memory", "local", "inmemory"):
+        if norm_env in ("prod", "production"):
+            raise ValueError(
+                "Production environment requires a durable state_backend ('mongo', 'redis', or 'postgres'), not 'memory'."
+            )
         return DistributedStateBundle(backend="memory")
+
+    if norm in ("mongo", "mongodb"):
+        from .stores.mongo_parked_ledger import MongoParkedLedger, create_mongo_database
+        from .stores.mongo_pending_hitl import MongoPendingHitlStore
+        from .stores.mongo_transcript import MongoSessionTranscript
+        from .stores.telemetry_outbox import MongoTelemetryOutboxStore
+        from .stores.mongo_checkpointer import MongoCheckpointSaver
+        from .stores.effect_ledger import MongoEffectLedger
+
+        db = mongo_db
+        if db is None:
+            eff_url = (url or os.getenv("AEGIS_MONGO_URI") or os.getenv("AEGIS_STATE_URL") or "").strip()
+            if not eff_url:
+                raise ValueError("Distributed 'mongo' state backend requires a MongoDB URI or mongo_db.")
+            db = create_mongo_database(eff_url, db_name=mongo_db_name)
+
+        enc_key = encryption_key if encryption_key is not None else os.getenv("AEGIS_PARK_LEDGER_KEY", "")
+        checkpointer = MongoCheckpointSaver(
+            db,
+            ttl_seconds=session_ttl_seconds,
+            max_checkpoint_bytes=checkpoint_max_bytes,
+            encryption_key=enc_key or None,
+            workspace_id=workspace_id,
+            project_id=project_id,
+            agent_id=agent_id,
+        )
+        parked_ledger = MongoParkedLedger(
+            db["aegis_parked_batches"],
+            encryption_key=enc_key or None,
+            lease_ttl_seconds=lease_ttl_seconds,
+            batch_ttl_seconds=session_ttl_seconds,
+        )
+        pending_hitl_store = MongoPendingHitlStore(
+            db["aegis_pending_hitl"],
+            default_ttl_seconds=min(session_ttl_seconds, 900),
+        )
+        session_transcript = MongoSessionTranscript(
+            db["aegis_transcript_events"],
+            workspace_id=workspace_id,
+            project_id=project_id,
+            agent_id=agent_id,
+            session_ttl_seconds=session_ttl_seconds,
+        )
+        telemetry_outbox = MongoTelemetryOutboxStore(
+            db["aegis_telemetry_outbox"],
+            sent_ttl_seconds=session_ttl_seconds,
+        )
+        effect_ledger = MongoEffectLedger(
+            db["aegis_effect_ledger"],
+            ttl_seconds=session_ttl_seconds,
+        )
+        return DistributedStateBundle(
+            backend="mongo",
+            checkpointer=checkpointer,
+            parked_ledger=parked_ledger,
+            pending_hitl_store=pending_hitl_store,
+            session_transcript=session_transcript,
+            telemetry_outbox=telemetry_outbox,
+            effect_ledger=effect_ledger,
+            mongo_db=db,
+        )
 
     if norm == "redis":
         client = redis_client
@@ -894,9 +1202,19 @@ def build_distributed_state_bundle(
             lease_ttl_seconds=lease_ttl_seconds,
             batch_ttl_seconds=session_ttl_seconds,
         )
+        pending_hitl_store = RedisPendingHitlStore(
+            client,
+            default_ttl_seconds=min(session_ttl_seconds, 900),
+        )
         session_transcript = RedisSessionTranscript(
             client,
             session_ttl_seconds=session_ttl_seconds,
+        )
+        from .stores.effect_ledger import RedisEffectLedger
+
+        effect_ledger = RedisEffectLedger(
+            client,
+            ttl_seconds=session_ttl_seconds,
         )
         budget_manager = (
             RedisBudgetManager(client, budget_limits) if budget_limits is not None else None
@@ -905,7 +1223,9 @@ def build_distributed_state_bundle(
             backend="redis",
             checkpointer=checkpointer,
             parked_ledger=parked_ledger,
+            pending_hitl_store=pending_hitl_store,
             session_transcript=session_transcript,
+            effect_ledger=effect_ledger,
             budget_manager=budget_manager,
             redis_client=client,
         )
@@ -926,4 +1246,6 @@ def build_distributed_state_bundle(
             saver.setup()
         return DistributedStateBundle(backend="postgres", checkpointer=saver)
 
-    raise ValueError(f"Unsupported Aegis state backend {backend!r}. Expected 'memory', 'redis', or 'postgres'.")
+    raise ValueError(
+        f"Unsupported Aegis state backend {backend!r}. Expected 'memory', 'mongo', 'redis', or 'postgres'."
+    )

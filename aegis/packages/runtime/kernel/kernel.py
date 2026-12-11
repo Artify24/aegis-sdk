@@ -102,6 +102,8 @@ class RuntimeKernel:
         brain: Optional[Any] = None,
         event_bus: Optional[Any] = None,
         parked_ledger: Optional[Any] = None,
+        pending_hitl_store: Optional[Any] = None,
+        effect_ledger: Optional[Any] = None,
         session_transcript: Optional[Any] = None,
         resume_worker: Optional[Any] = None,
         distributed_redis_client: Optional[Any] = None,
@@ -125,10 +127,20 @@ class RuntimeKernel:
 
             # Parking & isolated session lanes (Phase 5)
             from ...hitl.parked import InMemoryParkedLedger
+            from ...hitl.pending_store import InMemoryPendingHitlStore
+            from ..stores.effect_ledger import InMemoryEffectLedger
             from ..transcript import SessionTranscript
             self.parking_enabled: bool = bool(getattr(config, "parking_enabled", True))
             self.security_override_enabled: bool = bool(getattr(config, "security_override_enabled", True))
             self.parked_ledger = parked_ledger if parked_ledger is not None else InMemoryParkedLedger()
+            self.pending_hitl_store = (
+                pending_hitl_store
+                if pending_hitl_store is not None
+                else InMemoryPendingHitlStore(
+                    default_ttl_seconds=int(getattr(config, "hitl_timeout_seconds", 900) or 900)
+                )
+            )
+            self.effect_ledger = effect_ledger if effect_ledger is not None else InMemoryEffectLedger()
             self.session_transcript = session_transcript if session_transcript is not None else SessionTranscript()
             self.resume_worker = resume_worker
             self._session_taints: dict[str, dict[str, str]] = {}
@@ -145,15 +157,20 @@ class RuntimeKernel:
             self.layer1_stages = []
             self.initialized = False
 
-            # Cryptographic secret and per-session store for HITL approvals
+            # Cryptographic secret for HITL approvals
             env_secret = os.environ.get("AEGIS_HITL_SECRET", "")
             self._hitl_secret: bytes = env_secret.encode("utf-8") if env_secret else os.urandom(32)
+            # Legacy compatibility cache (short-lived; source of truth is self.pending_hitl_store)
             self._pending_hitl: dict[str, dict[str, Any]] = {}
 
             # Serializes dynamic-registry mutations (register/unregister/rebind)
             # and HITL store access against concurrent callers.
             import threading as _threading
             self._registry_lock = _threading.RLock()
+            max_conc = int(getattr(config, "max_concurrent_runs", 0) or 0)
+            self._concurrency_sem: Optional[asyncio.Semaphore] = (
+                asyncio.Semaphore(max_conc) if max_conc > 0 else None
+            )
 
 
     async def initialize(self) -> None:
@@ -162,6 +179,8 @@ class RuntimeKernel:
             Tools are NOT pre-bound onto self.llm here; PlannerNode binds strictly
             the Layer-1-approved subset per request.
             """
+            from ...config import validate_sdk_config
+            validate_sdk_config(self.config)
             if hasattr(self.config, "provider") and self.config.provider and hasattr(self.config.provider, "get_chat_model"):
                 self.llm = self.config.provider.get_chat_model(
                     temperature=self.config.temperature,
@@ -198,8 +217,14 @@ class RuntimeKernel:
                     )
             self.fallback_llm = fallback_llm
 
-            # 2. Initialize LangGraph memory
+            # 2. Initialize LangGraph memory (MemorySaver is dev-only)
             if self.memory is None:
+                env_norm = str(getattr(self.config, "environment", "development") or "development").strip().lower()
+                backend_norm = str(getattr(self.config, "state_backend", "memory") or "memory").strip().lower()
+                if env_norm in ("prod", "production") and backend_norm in ("memory", "local", "inmemory"):
+                    raise RuntimeError(
+                        "Production environment requires a durable checkpointer/state_backend; MemorySaver is dev-only."
+                    )
                 self.memory = MemorySaver()
 
             # 3. Build the Agent Graph
@@ -250,6 +275,43 @@ class RuntimeKernel:
                 self.kill_switch.start_listener()
 
             self.initialized = True
+
+    def readyz(self) -> dict[str, Any]:
+        """Startup/readiness health check for the runtime and its configured state backend."""
+        backend = str(getattr(self.config, "state_backend", "memory") or "memory").strip().lower()
+        status: dict[str, Any] = {
+            "ok": bool(self.initialized),
+            "initialized": bool(self.initialized),
+            "state_backend": backend,
+        }
+        if backend in ("mongo", "mongodb"):
+            col = getattr(self.parked_ledger, "_col", None)
+            db = getattr(col, "database", None)
+            if db is not None and hasattr(db, "command"):
+                try:
+                    db.command("ping")
+                    status["state_ok"] = True
+                except Exception as exc:
+                    status["ok"] = False
+                    status["state_ok"] = False
+                    status["error"] = str(exc)
+            else:
+                status["state_ok"] = True
+        elif backend == "redis":
+            r = getattr(self.parked_ledger, "_redis", None) or getattr(self.config, "state_redis_client", None)
+            if r is not None and hasattr(r, "ping"):
+                try:
+                    status["state_ok"] = bool(r.ping())
+                    status["ok"] = status["ok"] and status["state_ok"]
+                except Exception as exc:
+                    status["ok"] = False
+                    status["state_ok"] = False
+                    status["error"] = str(exc)
+            else:
+                status["state_ok"] = True
+        else:
+            status["state_ok"] = True
+        return status
 
     # ------------------------------------------------------------------ #
     # Dynamic tool registry (hot-plug at any lifecycle stage)
@@ -344,6 +406,19 @@ class RuntimeKernel:
 
             if not self.initialized:
                 raise RuntimeError("Kernel has not been initialized.")
+
+            max_prompt = int(getattr(self.config, "max_prompt_chars", 0) or 0)
+            if max_prompt > 0 and len(context.request.prompt or "") > max_prompt:
+                raise ValueError(
+                    f"Prompt length ({len(context.request.prompt or '')} chars) exceeds max_prompt_chars ({max_prompt})."
+                )
+
+            if self._concurrency_sem is not None:
+                async with self._concurrency_sem:
+                    return await self._execute_inner(context)
+            return await self._execute_inner(context)
+
+    async def _execute_inner(self, context: ExecutionContext) -> ExecutionResult:
 
             # ── §2 Context + §10 SDK + §12 Audit ────────────────────────
             now_iso = datetime.now(timezone.utc).isoformat()
@@ -503,11 +578,18 @@ class RuntimeKernel:
                         pass
 
                 with self._registry_lock:
-                    stored_hitl = self._pending_hitl.get(session_key)
-                if stored_hitl:
+                    stored_rec = self.pending_hitl_store.get(session_key)
+                if stored_rec is not None:
                     context.state["pending_approval"] = True
-                    context.state["pending_prompt"] = stored_hitl.get("pending_prompt")
-                    context.state["pending_sig"] = stored_hitl.get("pending_sig")
+                    context.state["pending_prompt"] = stored_rec.pending_prompt
+                    context.state["pending_sig"] = stored_rec.pending_sig
+                elif getattr(self.config, "state_shadow_read", False):
+                    with self._registry_lock:
+                        stored_hitl = self._pending_hitl.get(session_key)
+                    if stored_hitl:
+                        context.state["pending_approval"] = True
+                        context.state["pending_prompt"] = stored_hitl.get("pending_prompt")
+                        context.state["pending_sig"] = stored_hitl.get("pending_sig")
 
                 # ── Layer 1: Request Intelligence ────────────────────────
                 report.add_timeline_event("Layer1", "Analysis Started")
@@ -666,16 +748,36 @@ class RuntimeKernel:
                         return hashlib.sha256(self._hitl_secret + b"\x00" + payload).hexdigest()
 
                     def _park_pending_hitl(prompt_text: str) -> None:
+                        from datetime import datetime, timedelta, timezone
+                        from ...hitl.pending_store import PendingHitlRecord
+
                         sig = _prompt_signature(prompt_text)
                         context.state["pending_approval"] = True
                         context.state["pending_prompt"] = prompt_text
                         context.state["pending_sig"] = sig
+                        ttl_s = int(getattr(self.config, "hitl_timeout_seconds", 900) or 900)
+                        exp_iso = (datetime.now(timezone.utc) + timedelta(seconds=max(1, ttl_s))).isoformat()
+                        rec = PendingHitlRecord(
+                            session_key=session_key,
+                            session_id=str(getattr(context, "session_id", None) or session_key),
+                            workspace_id=str(getattr(self.config, "workspace_id", "") or ""),
+                            project_id=str(getattr(self.config, "project_id", "") or ""),
+                            agent_id=str(getattr(self.config, "agent_id", "") or ""),
+                            execution_id=str(getattr(context, "execution_id", "") or ""),
+                            pending_approval=True,
+                            pending_prompt=prompt_text,
+                            pending_sig=sig,
+                            status="PENDING",
+                            expires_at=exp_iso,
+                        )
                         with self._registry_lock:
-                            self._pending_hitl[session_key] = {
-                                "pending_approval": True,
-                                "pending_prompt": prompt_text,
-                                "pending_sig": sig,
-                            }
+                            self.pending_hitl_store.put(rec)
+                            if getattr(self.config, "state_dual_write", False):
+                                self._pending_hitl[session_key] = {
+                                    "pending_approval": True,
+                                    "pending_prompt": prompt_text,
+                                    "pending_sig": sig,
+                                }
                         try:
                             self.graph.update_state(thread_config, {
                                 "pending_approval": True,
@@ -685,11 +787,14 @@ class RuntimeKernel:
                         except Exception:
                             pass
 
-                    def _clear_pending_hitl() -> None:
+                    def _clear_pending_hitl(new_status: str = "APPROVED") -> None:
                         context.state["pending_approval"] = False
                         context.state.pop("pending_prompt", None)
                         context.state.pop("pending_sig", None)
                         with self._registry_lock:
+                            self.pending_hitl_store.update_status(
+                                session_key, new_status, expected_status="PENDING"
+                            )
                             self._pending_hitl.pop(session_key, None)
                         try:
                             self.graph.update_state(thread_config, {
@@ -2297,6 +2402,23 @@ class RuntimeKernel:
                 results.append(ToolMessage(content=action_rec.output, name=tc_name, tool_call_id=tc_id))
                 continue
 
+            effect_claimed, existing_effect = self.effect_ledger.try_begin(
+                batch.batch_id, tc_id, owner=batch.execution_id
+            )
+            if not effect_claimed and existing_effect is not None:
+                if existing_effect.status == "COMPLETED" and existing_effect.output is not None:
+                    results.append(ToolMessage(content=existing_effect.output, name=tc_name, tool_call_id=tc_id))
+                    continue
+                if existing_effect.status == "IN_PROGRESS":
+                    results.append(
+                        ToolMessage(
+                            content=f"Tool call '{tc_name}' ({tc_id}) is already executing on another worker.",
+                            name=tc_name,
+                            tool_call_id=tc_id,
+                        )
+                    )
+                    continue
+
             grant = grants_by_tc_id.get(tc_id)
             self.parked_ledger.update_action(batch.execution_id, tc_id, state="EXECUTING")
             msg, entry, abort_batch = await tool_runner.execute_one(
@@ -2316,6 +2438,10 @@ class RuntimeKernel:
             )
             results.append(msg)
             telemetry_entries.append(entry)
+            if entry.get("status") != "FAILED":
+                self.effect_ledger.mark_completed(batch.batch_id, tc_id, output=str(msg.content))
+            else:
+                self.effect_ledger.mark_failed(batch.batch_id, tc_id, error=str(entry.get("error") or ""))
             self.parked_ledger.update_action(
                 batch.execution_id,
                 tc_id,

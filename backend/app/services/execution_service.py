@@ -139,30 +139,28 @@ async def store_report(report: dict, workspace_id: str, key_id: str) -> str:
         "context.project_id": project_id,
         "context.execution_id": execution_id,
     }
-    existing = await db.execution_reports.find_one(scope_filter)
     outcome_val = derive_outcome(report)
     block_kind_val = (report.get("summary") or {}).get("block_kind") or report.get("block_kind") or "NONE"
     schema_retries = int((report.get("planner") or {}).get("tool_schema_retries") or 0)
-    if existing:
-        report["_updated_at"] = datetime.now(timezone.utc).isoformat() + "Z"
-        await db.execution_reports.update_one(
-            scope_filter,
-            {"$set": report},
-        )
+    now_iso = datetime.now(timezone.utc).isoformat() + "Z"
+
+    set_fields = dict(report)
+    set_fields["_updated_at"] = now_iso
+    result = await db.execution_reports.update_one(
+        scope_filter,
+        {
+            "$set": set_fields,
+            "$setOnInsert": {
+                "_ingested_at": now_iso,
+                "_ingested_by": key_id,
+            },
+        },
+        upsert=True,
+    )
+    if getattr(result, "upserted_id", None) is not None:
         increment_outcome(outcome_val, block_kind=block_kind_val, status=top_status)
         if schema_retries > 0:
             record_metric("planner.tool_schema_retries", value=schema_retries)
-        return execution_id
-
-    # Inject backend metadata
-    report["_ingested_at"] = datetime.now(timezone.utc).isoformat() + "Z"
-    report["_ingested_by"] = key_id
-
-    # Store
-    await db.execution_reports.insert_one(report)
-    increment_outcome(outcome_val, block_kind=block_kind_val, status=top_status)
-    if schema_retries > 0:
-        record_metric("planner.tool_schema_retries", value=schema_retries)
 
     return execution_id
 

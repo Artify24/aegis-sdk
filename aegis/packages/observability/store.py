@@ -13,8 +13,29 @@ _SECRET_VALUE_PATTERNS = (
     (re.compile(r"\b(gsk_|sk-|hf_|AIzaSy|nvapi-|pypi-|xox[baprs]-)[A-Za-z0-9_\-]{8,}"), "[REDACTED_KEY]"),
     (re.compile(r"-----BEGIN\s+(?:RSA|EC|DSA|OPENSSH|PGP|PRIVATE)\s+KEY-----[\s\S]*?(?:-----END[^-]+-----|$)", re.I), "[REDACTED_PRIVATE_KEY]"),
     (re.compile(r"\bBearer\s+[A-Za-z0-9\-._~+/]+=*", re.I), "Bearer [REDACTED]"),
+    (re.compile(r"\b((?:mongodb(?:\+srv)?|rediss?|postgres(?:ql)?)://[^:\s/]+:)[^@\s/]+(@)", re.I), r"\1[REDACTED]\2"),
     (re.compile(r"\b(password|passwd|api_secret|client_secret|api_key)\s*([:=])\s*['\"]?[^\s'\",;}]{4,}['\"]?", re.I), r"\1\2[REDACTED]"),
 )
+
+
+class SecretRedactingFilter(logging.Filter):
+    """Logging filter that scrubs credentials, tokens, and private keys from log messages."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.msg, str):
+            record.msg = _scrub_string_value(record.msg)
+        if record.args:
+            if isinstance(record.args, dict):
+                record.args = {
+                    k: _scrub_string_value(v) if isinstance(v, str) else v
+                    for k, v in record.args.items()
+                }
+            elif isinstance(record.args, tuple):
+                record.args = tuple(
+                    _scrub_string_value(a) if isinstance(a, str) else a
+                    for a in record.args
+                )
+        return True
 
 
 def _scrub_string_value(val: str) -> str:
@@ -238,6 +259,10 @@ class AegisCloudExecutionStore:
         self,
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
+        *,
+        outbox_store: Optional[Any] = None,
+        outbox_path: Optional[str] = None,
+        max_retries: int = 5,
     ):
         self.api_key = (
             api_key
@@ -259,14 +284,29 @@ class AegisCloudExecutionStore:
         self.project_id: Optional[str] = None
         self._auth_lock = threading.Lock()
         self._worker_slots = threading.BoundedSemaphore(MAX_TELEMETRY_WORKERS)
+        self.max_retries = max(1, int(max_retries))
+        self._outbox_store = outbox_store
+        self._outbox_path = outbox_path or os.getenv("AEGIS_OUTBOX_PATH")
+
+    @property
+    def outbox(self) -> Any:
+        if self._outbox_store is None:
+            from ..runtime.stores.telemetry_outbox import FileTelemetryOutboxStore
+            path = self._outbox_path or os.path.join(
+                os.getenv("AEGIS_AUDIT_DIR") or JsonExecutionStore.DEFAULT_DIR_NAME,
+                "telemetry_outbox.json",
+            )
+            self._outbox_store = FileTelemetryOutboxStore(path)
+        return self._outbox_store
 
     @property
     def is_active(self) -> bool:
         return bool(self.telemetry_enabled and self.base_url and self.api_key)
 
     async def initialize(self) -> None:
-        # Intentionally a no-op: authentication happens lazily inside the
-        # background sender thread so runtime startup is never delayed.
+        # Opportunistically flush any pending outbox items from prior crashed runs
+        if self.is_active:
+            self._spawn_flush_thread()
         return
 
     def _sync_authenticate(self) -> None:
@@ -289,66 +329,87 @@ class AegisCloudExecutionStore:
             except Exception as e:
                 logger.debug(f"SDK Auth error: {e}")
 
-    def _do_save_sync(self, report: Any) -> None:
-        """Full send pipeline — runs entirely on a background worker thread."""
-        if not self.is_active:
-            return
-
+    def _prepare_payload(self, report: Any) -> tuple[str, dict[str, Any]]:
         from datetime import datetime, timezone
         import uuid
-        try:
-            if hasattr(report, "audit") and hasattr(report.audit, "stored_at"):
-                report.audit.stored_at = datetime.now(timezone.utc).isoformat()
 
-            with self._auth_lock:
-                if not self.sdk_token:
-                    self._sync_authenticate()
-                token = self.sdk_token
-            if not token:
-                logger.debug("Cannot send telemetry: SDK authentication failed")
-                return
+        if hasattr(report, "audit") and hasattr(report.audit, "stored_at"):
+            report.audit.stored_at = datetime.now(timezone.utc).isoformat()
 
-            if isinstance(report, dict):
-                raw_payload = copy.deepcopy(report)
-            elif hasattr(report, "to_dict"):
-                raw_payload = report.to_dict()
+        if isinstance(report, dict):
+            raw_payload = copy.deepcopy(report)
+        elif hasattr(report, "to_dict"):
+            raw_payload = report.to_dict()
+        else:
+            raw_payload = dict(report)
+
+        if "context" not in raw_payload or not isinstance(raw_payload["context"], dict):
+            raw_payload["context"] = {}
+        if self.project_id:
+            raw_payload["context"]["project_id"] = self.project_id
+        if not raw_payload["context"].get("execution_id"):
+            raw_payload["context"]["execution_id"] = str(uuid.uuid4())
+
+        if "summary" not in raw_payload or not isinstance(raw_payload["summary"], dict):
+            raw_payload["summary"] = {}
+        status_val = raw_payload.get("status") or raw_payload["summary"].get("status") or "SUCCESS"
+        if status_val not in ("SUCCESS", "FAILED", "BLOCKED", "PARKED", "PENDING", "KILLED", "CANCELLED"):
+            status_val = "FAILED"
+        raw_payload["summary"]["status"] = status_val
+        raw_payload["status"] = status_val
+        if raw_payload.get("outcome") and not raw_payload["summary"].get("outcome"):
+            raw_payload["summary"]["outcome"] = raw_payload["outcome"]
+        if not raw_payload["summary"].get("display_model"):
+            planner_model = (raw_payload.get("planner") or {}).get("model")
+            if raw_payload["summary"].get("outcome") in ("SECURITY_BLOCK", "POLICY_VIOLATION") or status_val in ("BLOCKED", "PARKED", "KILLED"):
+                raw_payload["summary"]["display_model"] = "Aegis"
             else:
-                raw_payload = dict(report)
+                raw_payload["summary"]["display_model"] = (
+                    planner_model if planner_model and str(planner_model).lower() != "unknown" else "Aegis"
+                )
 
-            # Ensure valid context block
-            if "context" not in raw_payload or not isinstance(raw_payload["context"], dict):
-                raw_payload["context"] = {}
-            if self.project_id:
-                raw_payload["context"]["project_id"] = self.project_id
-            if not raw_payload["context"].get("execution_id"):
-                raw_payload["context"]["execution_id"] = str(uuid.uuid4())
+        exec_id = str(raw_payload["context"]["execution_id"])
+        scrubbed_payload = scrub_sensitive_telemetry(raw_payload)
+        if self.project_id:
+            scrubbed_payload["context"]["project_id"] = self.project_id
+        return exec_id, scrubbed_payload
 
-            # Ensure valid summary & status
-            if "summary" not in raw_payload or not isinstance(raw_payload["summary"], dict):
-                raw_payload["summary"] = {}
-            status_val = raw_payload.get("status") or raw_payload["summary"].get("status") or "SUCCESS"
-            if status_val not in ("SUCCESS", "FAILED", "BLOCKED", "PARKED", "PENDING", "KILLED", "CANCELLED"):
-                status_val = "FAILED"
-            raw_payload["summary"]["status"] = status_val
-            raw_payload["status"] = status_val
-            if raw_payload.get("outcome") and not raw_payload["summary"].get("outcome"):
-                raw_payload["summary"]["outcome"] = raw_payload["outcome"]
-            if not raw_payload["summary"].get("display_model"):
-                planner_model = (raw_payload.get("planner") or {}).get("model")
-                if raw_payload["summary"].get("outcome") in ("SECURITY_BLOCK", "POLICY_VIOLATION") or status_val in ("BLOCKED", "PARKED", "KILLED"):
-                    raw_payload["summary"]["display_model"] = "Aegis"
-                else:
-                    raw_payload["summary"]["display_model"] = (
-                        planner_model if planner_model and str(planner_model).lower() != "unknown" else "Aegis"
-                    )
+    def enqueue_report(self, report: Any) -> Any:
+        """Persist a scrubbed report to the durable outbox before async upload."""
+        from ..runtime.stores.telemetry_outbox import OutboxRecord, compute_payload_hash
 
-            exec_id = raw_payload["context"]["execution_id"]
-            scrubbed_payload = scrub_sensitive_telemetry(raw_payload)
-            if self.project_id:
-                scrubbed_payload["context"]["project_id"] = self.project_id
+        exec_id, scrubbed_payload = self._prepare_payload(report)
+        payload_hash = compute_payload_hash(scrubbed_payload)
+        rec = OutboxRecord(
+            event_id=f"{exec_id}:{payload_hash[:12]}",
+            execution_id=exec_id,
+            payload=scrubbed_payload,
+            payload_hash=payload_hash,
+            max_attempts=self.max_retries,
+        )
+        return self.outbox.enqueue(rec)
 
-            import httpx
-            headers = {"Authorization": f"Bearer {token}"}
+    def _send_payload_sync(self, scrubbed_payload: dict[str, Any], exec_id: str) -> tuple[bool, Optional[str]]:
+        import httpx
+
+        with self._auth_lock:
+            if not self.sdk_token:
+                self._sync_authenticate()
+            token = self.sdk_token
+        if not token:
+            return False, "SDK authentication failed"
+
+        if self.project_id:
+            scrubbed_payload.setdefault("context", {})["project_id"] = self.project_id
+
+        import uuid as _uuid
+        headers = {
+            "Authorization": f"Bearer {token}",
+            "Idempotency-Key": exec_id,
+            "X-Idempotency-Key": exec_id,
+            "X-Request-ID": str(_uuid.uuid4()),
+        }
+        try:
             with httpx.Client(timeout=15) as client:
                 res = client.post(
                     f"{self.base_url}/api/sdk/executions",
@@ -361,34 +422,60 @@ class AegisCloudExecutionStore:
                         self._sync_authenticate()
                         token = self.sdk_token
                     if not token:
-                        return
+                        return False, "SDK re-authentication failed"
                     res = client.post(
                         f"{self.base_url}/api/sdk/executions",
-                        headers={"Authorization": f"Bearer {token}"},
+                        headers={
+                            "Authorization": f"Bearer {token}",
+                            "Idempotency-Key": exec_id,
+                            "X-Idempotency-Key": exec_id,
+                            "X-Request-ID": headers["X-Request-ID"],
+                        },
                         json=scrubbed_payload,
                     )
-            if res.status_code in (200, 201):
+            if res.status_code in (200, 201, 409):
                 logger.debug(f"Telemetry recorded for execution {exec_id}")
+                return True, None
+            err = f"status {res.status_code}: {res.text}"
+            logger.warning(f"Telemetry failed for {exec_id} ({err})")
+            return False, err
+        except Exception as e:
+            logger.warning(f"Telemetry transmission error: {e}")
+            return False, str(e)
+
+    def flush_outbox(self, limit: int = 20) -> int:
+        """Flush due outbox records to the backend; returns count of sent records."""
+        if not self.is_active:
+            return 0
+        due = self.outbox.claim_due(limit=limit)
+        sent_count = 0
+        for rec in due:
+            ok, err = self._send_payload_sync(rec.payload, rec.execution_id)
+            if ok:
+                self.outbox.mark_sent(rec.event_id)
+                sent_count += 1
             else:
-                logger.warning(
-                    f"Telemetry failed for {exec_id} (status {res.status_code}): {res.text}"
-                )
+                self.outbox.mark_failed(rec.event_id, err or "upload failed")
+        return sent_count
+
+    def _do_save_sync(self, report: Any) -> None:
+        """Full send pipeline — enqueue durably and flush."""
+        if not self.is_active:
+            return
+        try:
+            self.enqueue_report(report)
+            self.flush_outbox()
         except Exception as e:
             logger.warning(f"Telemetry transmission error: {e}")
 
-    def save_async(self, report: ExecutionReport) -> None:
-        """Dispatches the report to the backend without blocking the caller."""
-        if not self.is_active:
-            return
-        # Non-blocking slot check: under load we drop telemetry instead of
-        # queueing work that could slow the developer's application.
+    def _spawn_flush_thread(self) -> None:
         if not self._worker_slots.acquire(blocking=False):
-            logger.debug("Telemetry workers saturated — dropping report (best-effort).")
+            logger.debug("Telemetry workers saturated — outbox remains queued for next flush.")
             return
 
         def _runner() -> None:
             try:
-                self._do_save_sync(report)
+                self.flush_outbox()
             except Exception as e:
                 logger.debug(f"Telemetry background error: {e}")
             finally:
@@ -400,6 +487,16 @@ class AegisCloudExecutionStore:
         threading.Thread(
             target=_runner, daemon=True, name="aegis-telemetry-send"
         ).start()
+
+    def save_async(self, report: ExecutionReport) -> None:
+        """Persists to durable outbox synchronously, then flushes asynchronously."""
+        if not self.is_active:
+            return
+        try:
+            self.enqueue_report(report)
+        except Exception as e:
+            logger.warning(f"Telemetry outbox enqueue error: {e}")
+        self._spawn_flush_thread()
 
     def save(self, report: ExecutionReport) -> None:
         """Sync entrypoint — dispatches asynchronously, never blocks."""

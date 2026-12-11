@@ -77,6 +77,9 @@ def _match_op(actual: Any, cond: dict[str, Any]) -> bool:
         elif op == "$in":
             if actual not in expected:
                 return False
+        elif op == "$nin":
+            if actual in expected:
+                return False
         elif op == "$ne":
             if actual == expected:
                 return False
@@ -208,14 +211,38 @@ class FakeCollection:
         async with self._lock:
             return sum(1 for d in self._docs if _matches(d, query))
 
-    async def update_one(self, query: dict[str, Any], update: dict[str, Any]) -> _FakeUpdateResult:
+    async def update_one(
+        self,
+        query: dict[str, Any],
+        update: dict[str, Any],
+        upsert: bool = False,
+    ) -> _FakeUpdateResult:
         async with self._lock:
             for d in self._docs:
                 if _matches(d, query):
                     for k, v in update.get("$set", {}).items():
                         d[k] = copy.deepcopy(v)
-                    return _FakeUpdateResult(1, 1)
-            return _FakeUpdateResult(0, 0)
+                    res = _FakeUpdateResult(1, 1)
+                    res.upserted_id = None
+                    return res
+            if upsert:
+                stored: dict[str, Any] = {}
+                for k, v in query.items():
+                    if not k.startswith("$") and not isinstance(v, dict) and "." not in k:
+                        stored[k] = copy.deepcopy(v)
+                for k, v in update.get("$setOnInsert", {}).items():
+                    stored[k] = copy.deepcopy(v)
+                for k, v in update.get("$set", {}).items():
+                    stored[k] = copy.deepcopy(v)
+                if "_id" not in stored:
+                    stored["_id"] = f"fake_{len(self._docs) + 1}"
+                self._docs.append(stored)
+                res = _FakeUpdateResult(0, 1)
+                res.upserted_id = stored["_id"]
+                return res
+            res = _FakeUpdateResult(0, 0)
+            res.upserted_id = None
+            return res
 
     async def update_many(self, query: dict[str, Any], update: dict[str, Any]) -> _FakeUpdateResult:
         async with self._lock:
@@ -266,6 +293,9 @@ class FakeDatabase:
         self.approvals = FakeCollection("approvals")
         self.email_tokens = FakeCollection("email_tokens")
         self.sso_configs = FakeCollection("sso_configs")
+        self.idempotency_records = FakeCollection("idempotency_records")
+        self.effect_ledger = FakeCollection("effect_ledger")
+        self.leader_locks = FakeCollection("leader_locks")
 
 
 @pytest.fixture()

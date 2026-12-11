@@ -1,105 +1,1085 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "lenis/dist/lenis.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Tokens: see DESIGN.md. Hex values are the source of truth. */
+:root {
+  --canvas: #f2f3ef;
+  --surface: #ffffff;
+  --surface-2: #f7f8f5;
+  --ink: #111310;
+  --body: #3b3f38;
+  --muted-ink: #656a60;
+  --hairline: #e3e5df;
+  --hairline-strong: #d3d6ce;
+  --wash: #eceee8;
+
+  --signal: #d6f26b;
+  --signal-ink: #111310;
+  --signal-wash: #ecf8c0;
+  --held: #f5b544;
+  --held-tint: #fcebc4;
+  --held-ink: #7a4e00;
+  --held-ring: #a86f08;
+  --blocked: #e5484d;
+  --blocked-tint: #fbdddd;
+  --blocked-ink: #a61e24;
+  --dot-neutral: #8e9488;
+
+  /* Hero field (read by the WebGL scene) */
+  --field-neutral: #111310;
+  --field-neutral-alpha: 0.4;
+  --field-line: #111310;
+  --field-line-alpha: 0.85;
+  --field-signal: #d6f26b;
+
+  --elev-float: 0 1px 2px rgb(17 19 16 / 0.06), 0 18px 44px -14px rgb(17 19 16 / 0.2);
+
+  /* Dashboard icon rail: ink pill in light mode (DESIGN.md, Components) */
+  --rail: #111310;
+  --rail-icon: rgb(242 243 239 / 0.62);
+  --rail-icon-hover: #f2f3ef;
+  --rail-hover: rgb(242 243 239 / 0.09);
+  --rail-mark: #f2f3ef;
+  --rail-mark-line: #111310;
+}
+
+.dark {
+  --canvas: #0d0f0c;
+  --surface: #151813;
+  --surface-2: #1c1f1a;
+  --ink: #f1f3ec;
+  --body: #c3c8bc;
+  --muted-ink: #8a9083;
+  --hairline: #262a23;
+  --hairline-strong: #343930;
+  --wash: #23271f;
+
+  --signal-wash: rgb(214 242 107 / 0.1);
+  --held-tint: rgb(245 181 68 / 0.14);
+  --held-ink: #f7c766;
+  --held-ring: #f5b544;
+  --blocked: #f0565b;
+  --blocked-tint: rgb(229 72 77 / 0.16);
+  --blocked-ink: #ff8d90;
+  --dot-neutral: #6b7166;
+
+  --field-neutral: #f1f3ec;
+  --field-neutral-alpha: 0.34;
+  --field-line: #f1f3ec;
+  --field-line-alpha: 0.7;
+  --field-signal: #d6f26b;
+
+  --elev-float: 0 0 0 1px #343930, 0 24px 48px -16px rgb(0 0 0 / 0.6);
+
+  /* ...and a surface-2 pill in dark mode */
+  --rail: #1c1f1a;
+  --rail-icon: #8a9083;
+  --rail-icon-hover: #f1f3ec;
+  --rail-hover: rgb(241 243 236 / 0.07);
+  --rail-mark: #f1f3ec;
+  --rail-mark-line: #0d0f0c;
+}
+
+/*
+ * shadcn roles. Declared on .dark as well as :root so a nested .dark scope
+ * (the quickstart band) resolves them against its own tokens.
+ */
+:root,
+.dark {
+  --background: var(--canvas);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: #f7f8f5;
+  --secondary: var(--surface);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-2);
+  --muted-foreground: var(--muted-ink);
+  --accent: var(--wash);
+  --accent-foreground: var(--ink);
+  --destructive: #c2262d;
+  --border: var(--hairline);
+  --input: var(--hairline);
+  --ring: var(--ink);
+  --chart-1: var(--ink);
+  --chart-2: var(--dot-neutral);
+  --chart-3: var(--held);
+  --chart-4: var(--blocked);
+  --chart-5: var(--field-signal);
+  --radius: 0.625rem;
+  --sidebar: var(--ink);
+  --sidebar-foreground: #c9cdc3;
+  --sidebar-primary: var(--signal);
+  --sidebar-primary-foreground: var(--signal-ink);
+  --sidebar-accent: #23261f;
+  --sidebar-accent-foreground: #f1f3ec;
+  --sidebar-border: #23261f;
+  --sidebar-ring: var(--signal);
+}
+
+.dark {
+  --primary-foreground: #111310;
+  --secondary: var(--surface-2);
+  --popover: var(--surface-2);
+  --destructive: #f0565b;
+  --input: var(--hairline-strong);
+  --sidebar: var(--surface-2);
+  --sidebar-foreground: #a3a99c;
+  --sidebar-accent: #262a23;
+  --sidebar-border: #262a23;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-display: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted-ink: var(--muted-ink);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-wash: var(--wash);
+  --color-signal: var(--signal);
+  --color-signal-ink: var(--signal-ink);
+  --color-signal-wash: var(--signal-wash);
+  --color-held: var(--held);
+  --color-held-tint: var(--held-tint);
+  --color-held-ink: var(--held-ink);
+  --color-held-ring: var(--held-ring);
+  --color-blocked: var(--blocked);
+  --color-blocked-tint: var(--blocked-tint);
+  --color-blocked-ink: var(--blocked-ink);
+  --color-dot: var(--dot-neutral);
+  --color-rail: var(--rail);
+  --color-rail-icon: var(--rail-icon);
+  --color-rail-icon-hover: var(--rail-icon-hover);
+  --color-rail-hover: var(--rail-hover);
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  /* Radius hierarchy (DESIGN.md): menu item 8, control 10, card 16, pill for buttons and chips. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 16px;
+  --radius-4xl: 16px;
+
+  --shadow-float: var(--elev-float);
+}
 
 @theme {
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, Menlo, Monaco, Consolas, monospace;
-  --color-background: #020617;
-  --color-foreground: #f8fafc;
-  --color-primary: #0ea5e9;
-  --color-primary-foreground: #020617;
-  --color-muted: #0f172a;
-  --color-muted-foreground: #94a3b8;
-  --color-border: #1e293b;
-  --color-ring: #38bdf8;
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 1px 2px rgb(17 19 16 / 0.05), 0 6px 16px -6px rgb(17 19 16 / 0.12);
+  --shadow-lg: 0 1px 2px rgb(17 19 16 / 0.06), 0 18px 44px -14px rgb(17 19 16 / 0.2);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.font-display {
-  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+/* Type scale (DESIGN.md). Utilities, not --text-* keys, so cn() never mistakes them for colours.
+   Two faces: Instrument Sans for the landing page (display-xl / display-lg and the .marketing
+   scope), Inter for the product (display-md and below). JetBrains Mono for IDs and code. */
+@utility type-display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 4.6vw + 0.9rem, 5.6rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  word-spacing: 0.02em;
+  text-wrap: balance;
+}
+@utility type-display-lg {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 2.6vw + 0.8rem, 3.5rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.026em;
+  text-wrap: balance;
+}
+@utility type-display-md {
+  font-family: var(--font-sans);
+  font-size: clamp(1.5rem, 0.9vw + 0.95rem, 1.875rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+@utility type-metric {
+  font-family: var(--font-sans);
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+@utility type-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+@utility type-body-lg {
+  font-size: 1.1875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.011em;
+  text-wrap: pretty;
+}
+@utility type-body {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  letter-spacing: -0.006em;
+  text-wrap: pretty;
+}
+@utility type-small {
+  font-size: 0.8125rem;
+  font-weight: 450;
+  line-height: 1.45;
+}
+@utility type-mono {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  font-variant-ligatures: none;
 }
 
-.font-mono {
-  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+/* The landing page speaks in its own face; the product keeps Inter. */
+.marketing {
+  font-family: var(--font-display);
+  font-stretch: 100%;
 }
 
-.font-sans {
-  font-family: var(--font-sans, 'Inter', sans-serif);
-}
-
-@layer base {
-  :root {
-    --background: 222 47% 5%;
-    --foreground: 210 40% 98%;
-    
-    --card: 222 47% 5%;
-    --card-foreground: 210 40% 98%;
-    
-    --popover: 222 47% 5%;
-    --popover-foreground: 210 40% 98%;
-    
-    --primary: 199 89% 48%;
-    --primary-foreground: 222 47% 5%;
-    
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-    
-    --muted: 222 47% 11%;
-    --muted-foreground: 215 20% 65%;
-    
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 98%;
-    
-    --destructive: 0 62% 30%;
-    --destructive-foreground: 210 40% 98%;
-    
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 199 89% 48%;
-    
-    --radius: 0.75rem;
-  }
+/* Wide page shell: equal left and right edges. */
+@utility shell {
+  width: 100%;
+  max-width: calc(1240px + 2 * clamp(20px, 4vw, 56px));
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 56px);
 }
 
 @layer base {
   * {
-    border-color: hsl(var(--border));
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
   body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
-    font-feature-settings: "rlig" 1, "calt" 1;
+    @apply bg-background text-foreground;
+  }
+  ::selection {
+    background: var(--signal);
+    color: var(--signal-ink);
   }
 }
 
-/* Blueprint Grid Background */
-.bg-grid-pattern {
-  background-image: 
-    linear-gradient(#0f172a 1px, transparent 1px),
-    linear-gradient(90deg, #0f172a 1px, transparent 1px);
-  background-size: 64px 64px;
+/* Sections that receive focus after an in-page jump are not controls. */
+section[tabindex="-1"]:focus {
+  outline: none;
 }
 
-/* Subtle Glow Effect */
-.glow-effect {
-  position: relative;
+/* Focus: 2px solid outline with offset on every action (DESIGN.md). */
+:is(
+  button,
+  a[href],
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="switch"],
+  [role="slider"]
+):focus-visible {
+  /* --focus-ring lets dark surfaces (the icon rail) swap in a visible colour. */
+  outline: 2px solid var(--focus-ring, var(--ring));
+  outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000;
 }
-.glow-effect::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 120%;
-  height: 120%;
-  background: radial-gradient(circle at 50% 50%, rgba(56,189,248,0.08), transparent 70%);
-  z-index: -1;
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hero entrance: hidden until GSAP plays it, only when JS runs and motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-enter] {
+    visibility: hidden;
+  }
+}
+
+/* Dashboard: a live row slides in once, then settles (DESIGN.md, Motion). */
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+    background-color: var(--wash);
+  }
+  60% {
+    opacity: 1;
+    transform: none;
+    background-color: var(--wash);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+.row-fresh {
+  animation: row-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .row-fresh {
+    animation: none;
+  }
+}
+
+/* Receipts: a perforated top edge (DESIGN.md, Components). */
+.receipt-edge {
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  -webkit-mask:
+    radial-gradient(circle 4px at 7px 0, #0000 96%, #000) 0 0 / 14px 8px repeat-x,
+    linear-gradient(#000 0 0) 0 8px / 100% calc(100% - 8px) no-repeat;
+  mask:
+    radial-gradient(circle 4px at 7px 0, #0000 96%, #000) 0 0 / 14px 8px repeat-x,
+    linear-gradient(#000 0 0) 0 8px / 100% calc(100% - 8px) no-repeat;
+}
+
+.receipt-edge-both {
+  -webkit-mask:
+    radial-gradient(circle 4px at 7px 0, #0000 96%, #000) 0 0 / 14px 8px repeat-x,
+    linear-gradient(#000 0 0) 0 8px / 100% calc(100% - 16px) no-repeat,
+    radial-gradient(circle 4px at 7px 100%, #0000 96%, #000) 0 100% / 14px 8px repeat-x;
+  mask:
+    radial-gradient(circle 4px at 7px 0, #0000 96%, #000) 0 0 / 14px 8px repeat-x,
+    linear-gradient(#000 0 0) 0 8px / 100% calc(100% - 16px) no-repeat,
+    radial-gradient(circle 4px at 7px 100%, #0000 96%, #000) 0 100% / 14px 8px repeat-x;
+}
+
+/* Theme switch: the new theme is revealed in a circle from the click (see lib/theme-transition.ts). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 0;
+}
+::view-transition-new(root) {
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+/* Page to page (landing to sign-in to dashboard): the old page lifts away fast, the new one
+   rises in a beat later (React <ViewTransition> in app/page.tsx and app/(auth)/layout.tsx). */
+::view-transition {
   pointer-events: none;
 }
+::view-transition-old(.page-exit) {
+  animation: vt-out 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(.page-enter) {
+  animation: vt-in 560ms var(--ease-out-expo) 110ms both;
+}
+@keyframes vt-out {
+  to { opacity: 0; transform: translateY(-10px) scale(0.99); }
+}
+@keyframes vt-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(.page-exit),
+  ::view-transition-new(.page-enter) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
 
-/* Glassmorphism */
-.glass {
-  background: rgba(15, 23, 42, 0.4);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(30, 41, 59, 0.5);
+/* Hero gate label: the dot and status take the colour of the decision. */
+.gate-label .gate-dot { background: var(--held); }
+.gate-label .gate-state { color: var(--held); }
+.gate-label[data-kind="approved"] .gate-dot { background: var(--signal); }
+.gate-label[data-kind="approved"] .gate-state { color: var(--signal); }
+.gate-label[data-kind="blocked"] .gate-dot { background: var(--blocked); }
+.gate-label[data-kind="blocked"] .gate-state { color: var(--blocked); }
+
+/* Dashboard page entrance: the header, then each block, rise in once. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-in > * {
+  animation: page-in 0.6s var(--ease-out-expo) both;
+}
+.page-in > *:nth-child(2) { animation-delay: 70ms; }
+.page-in > *:nth-child(3) { animation-delay: 140ms; }
+.page-in > *:nth-child(n + 4) { animation-delay: 200ms; }
+/* A grid whose cards rise one by one (.rise, --i) instead of as one block. */
+.page-in > .stagger { animation: none; }
+.page-in .rise {
+  animation: rise-in 0.9s var(--spring-soft) both;
+  animation-delay: calc(var(--i, 0) * 80ms + 90ms);
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.985);
+  }
+  40% { opacity: 1; }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Page title: each word slides up out of its own line, once per page. */
+.title-in .w {
+  display: inline-block;
+  overflow: clip;
+  vertical-align: top;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+.title-in .w > span {
+  display: inline-block;
+  animation: word-up 0.75s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 45ms + 30ms);
+}
+@keyframes word-up {
+  from { transform: translateY(108%); }
+}
+
+/*
+ * The calm bounce. Springs written as CSS easing curves: they overshoot a few
+ * percent and settle, so things land softly instead of stopping dead.
+ * --spring-soft  ~4% overshoot: card lifts, pills, menus.
+ * --spring-pop   ~9% overshoot: small things that should feel cute (dots, badges, ticks).
+ */
+:root {
+  --spring-soft: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1);
+  --spring-pop: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.1 28.2%, 1.067 31.7%, 0.988 39.3%, 0.979 42.5%, 0.981 47.1%, 1.002 57.5%, 1.007 66.2%, 1 87%, 1);
+}
+
+@layer components {
+  /* Live cards: a soft lime light follows the pointer (GlowField in components/motion/glow.tsx),
+     the edge firms up and the card lifts 2px with a soft spring. Layered, so utilities like
+     `sticky` on a card still win over `relative`. */
+  .card-live {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition:
+      translate 0.6s var(--spring-soft),
+      box-shadow 0.3s var(--ease-out-quart);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .card-live:hover {
+      --tw-ring-color: var(--hairline-strong);
+      translate: 0 -2px;
+      box-shadow: 0 10px 30px -18px rgb(17 19 16 / 0.22);
+    }
+    /* tiles that share hairlines with neighbours, and cards that are themselves a big chart, stay put */
+    .card-live.card-still:hover,
+    .card-live:has(.card-live):hover {
+      translate: none;
+      box-shadow: none;
+    }
+  }
+  .dark .card-live:hover { box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.6); }
+}
+.glow-spot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 9999px;
+  opacity: 0;
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--signal) 34%, transparent), transparent);
+  transition: opacity 0.45s var(--ease-out-quart);
+  will-change: transform, opacity;
+}
+.dark .glow-spot {
+  background: radial-gradient(closest-side, color-mix(in oklch, var(--signal) 11%, transparent), transparent);
+}
+
+/* Press feedback for every button: a ripple from the point you pressed (see components/ui/button.tsx).
+   The pressed scale itself is a Tailwind utility; the release bounces back on --spring-pop. */
+@layer components {
+  /* layered so a button placed with `absolute` or `fixed` keeps that */
+  [data-slot="button"] {
+    position: relative;
+    isolation: isolate;
+  }
+}
+.press-ripple {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.press-ripple > span {
+  position: absolute;
+  left: var(--px);
+  top: var(--py);
+  width: var(--pr);
+  height: var(--pr);
+  margin: calc(var(--pr) / -2);
+  border-radius: 9999px;
+  background: var(--ripple, color-mix(in oklch, var(--ink) 12%, transparent));
+  animation: press-ripple 0.65s var(--ease-out-expo) forwards;
+}
+@keyframes press-ripple {
+  from { transform: scale(0); opacity: 1; }
+  to { transform: scale(1); opacity: 0; }
+}
+/* the lime sweep on big filled buttons */
+.press-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.press-sweep::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, color-mix(in oklch, var(--signal) 70%, transparent), transparent);
+  transform: translateX(-110%) skewX(-12deg);
+  animation: press-sweep 0.7s var(--ease-out-quart) forwards;
+}
+@keyframes press-sweep {
+  to { transform: translateX(260%) skewX(-12deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .press-ripple,
+  .press-sweep { display: none; }
+}
+
+/* Chart bars grow from the baseline on first paint; later value changes glide. */
+.bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bar-grow 0.9s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 28ms + 160ms);
+  transition: d 0.55s var(--ease-out-expo), fill 0.25s ease, opacity 0.25s ease;
+}
+@keyframes bar-grow {
+  from { transform: scaleY(0); }
+}
+/* Bars hop when pointed at: a short squash and stretch from the baseline, and the bars beside
+   it hop a little less, like jelly. It sits on a wrapper, so it never replays the grow-in. */
+.hop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.hop[data-hop="on"] { animation: bar-hop 0.66s var(--ease-out-quart); }
+.hop[data-hop="near"] { animation: bar-hop-near 0.6s var(--ease-out-quart); }
+@keyframes bar-hop {
+  0% { scale: 1 1; }
+  24% { scale: 0.9 1.13; }
+  50% { scale: 1.05 0.94; }
+  74% { scale: 0.985 1.025; }
+  100% { scale: 1 1; }
+}
+@keyframes bar-hop-near {
+  0% { scale: 1 1; }
+  34% { scale: 0.97 1.05; }
+  68% { scale: 1.01 0.985; }
+  100% { scale: 1 1; }
+}
+/* a detail panel that swaps to another item: its sections settle in one after another */
+.panel-swap > * { animation: panel-child-in 0.6s var(--spring-soft) backwards; }
+.panel-swap > *:nth-child(2) { animation-delay: 45ms; }
+.panel-swap > *:nth-child(3) { animation-delay: 90ms; }
+.panel-swap > *:nth-child(n + 4) { animation-delay: 130ms; }
+@keyframes panel-child-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+/* a chart caption that swaps to the day under the pointer rises into place */
+.caption-in { animation: caption-in 0.34s var(--ease-out-quart); }
+@keyframes caption-in {
+  from { opacity: 0; transform: translateY(5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hop[data-hop],
+  .caption-in,
+  .panel-swap > * { animation: none; }
+}
+
+.bar-x {
+  transform-origin: 0 50%;
+  animation: bar-grow-x 0.9s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i, 0) * 45ms + 160ms);
+}
+@keyframes bar-grow-x {
+  from { transform: scaleX(0); }
+}
+/*
+ * Horizontal bar rows (Most used tools, Governance score): the same feel as the
+ * day bars. The row under the pointer turns lime at once and springs its bar
+ * longer and thicker; the rows beside it stretch a little; a row the pointer
+ * just left fades back to ink slowly, through olive, so a trail follows it.
+ */
+.hbar {
+  transition:
+    width 0.7s var(--ease-out-expo),
+    scale 0.6s var(--spring-pop),
+    background-color 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.hname,
+.hval { transition: translate 0.5s var(--spring-pop), color 0.2s ease; }
+.hrow:hover .hbar { background-color: var(--signal); transition-duration: 0.7s, 0.6s, 0.16s; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hrow:hover .hbar { scale: 1.05 1.9; }
+  .hrow:hover + .hrow .hbar,
+  .hrow:has(+ .hrow:hover) .hbar { scale: 1.015 1.3; }
+  .hrow:hover .hname { translate: 3px 0; }
+  .hrow:hover .hval { color: var(--ink); translate: 4px 0; }
+}
+
+/*
+ * Pricing cards (landing). The card under the pointer lifts on a spring, its shadow
+ * deepens and a faint lime glow follows the pointer; the other cards step back a
+ * touch; the price settles with a small hop and the checks pop in turn. A tap on a
+ * phone sinks the card.
+ */
+.price-card {
+  transition:
+    translate 0.6s var(--spring-pop),
+    scale 0.6s var(--spring-pop),
+    opacity 0.4s ease,
+    box-shadow 0.5s var(--ease-out-quart);
+}
+.price-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    24rem circle at var(--mx, 50%) var(--my, 0%),
+    color-mix(in oklch, var(--signal) 14%, transparent),
+    transparent 70%
+  );
+  transition: opacity 0.5s ease;
+}
+.price-card:active { scale: 0.985; transition-duration: 0.12s; }
+.price-amount { transform-origin: 0 100%; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .price-card:hover {
+    translate: 0 -6px;
+    box-shadow: 0 30px 60px -30px rgb(17 19 16 / 0.4);
+  }
+  .price-card:hover::before { opacity: 1; }
+  .price-grid:has(.price-card:hover) .price-card:not(:hover) { scale: 0.985; }
+  .price-card:hover .price-amount { animation: bar-hop-near 0.6s var(--ease-out-quart) both; }
+  .price-card:hover .price-check {
+    animation: check-pop 0.5s var(--spring-pop) both;
+    animation-delay: calc(var(--i, 0) * 55ms + 60ms);
+  }
+}
+/* On the dark theme the dark Business card would sink into the page: lift it a step and outline it in lime. */
+html.dark .price-featured {
+  background-color: color-mix(in oklch, var(--surface) 92%, var(--signal) 8%);
+  outline: 1px solid color-mix(in oklch, var(--signal) 35%, transparent);
+  outline-offset: -1px;
+}
+@keyframes check-pop {
+  0% { scale: 0.3; opacity: 0.4; }
+  100% { scale: 1; opacity: 1; }
+}
+
+/*
+ * Quickstart steps (landing). Pointing at a step lights every badge up to it in
+ * lime, fills the line to it on a spring, hops its number with a soft halo and
+ * nudges its title; the other steps fade back a little.
+ */
+.qs-fill {
+  transform-origin: 0 0;
+  scale: 1 var(--p, 0);
+  transition: scale 0.75s var(--spring-soft);
+}
+@media (min-width: 640px) {
+  .qs-fill { scale: var(--p, 0) 1; }
+}
+.qs-steps:has(.qs-step:nth-of-type(2):hover) { --p: 0.5; }
+.qs-steps:has(.qs-step:nth-of-type(3):hover) { --p: 1; }
+.qs-badge {
+  transform-origin: 50% 100%;
+  transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.4s var(--ease-out-quart);
+}
+.qs-title,
+.qs-text { transition: translate 0.5s var(--spring-pop), opacity 0.3s ease; }
+.qs-step:hover .qs-badge,
+.qs-step:has(~ .qs-step:hover) .qs-badge {
+  background-color: var(--signal);
+  color: var(--signal-ink);
+  box-shadow: 0 0 0 1px var(--signal);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .qs-step:hover .qs-badge {
+    animation: bar-hop 0.66s var(--ease-out-quart);
+    box-shadow: 0 0 0 1px var(--signal), 0 0 0 7px color-mix(in oklch, var(--signal) 20%, transparent);
+  }
+  .qs-step:hover .qs-title { translate: 4px 0; }
+  .qs-steps:has(.qs-step:hover) .qs-step:not(:hover) .qs-text { opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qs-fill { transition: none; }
+}
+
+/* Icon rail: the icon lifts and grows a touch under the pointer, sinks when pressed. */
+.rail-icon {
+  transition: translate 0.5s var(--spring-pop), scale 0.5s var(--spring-pop);
+}
+@media (hover: hover) {
+  .rail-link:hover .rail-icon { translate: 0 -1px; scale: 1.12; }
+}
+.rail-link:active .rail-icon { scale: 0.88; transition-duration: 0.1s; }
+/* the waiting dot breathes: a soft ring swells out of it and fades */
+.held-breathe {
+  animation: held-breathe 2.4s var(--ease-out-quart) infinite;
+}
+@keyframes held-breathe {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(2.4); opacity: 0; }
+}
+/* Waiting card: the time-left ring drains smoothly between the once-a-second ticks */
+.drain-arc { transition: stroke-dashoffset 1s linear, stroke 0.3s ease; }
+.held-breathe-soft {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: held-breathe-soft 2.4s ease-in-out infinite;
+}
+@keyframes held-breathe-soft {
+  50% { transform: scale(0.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drain-arc { transition: none; }
+  .held-breathe-soft { animation: none; }
+}
+
+/* Menus: items settle in one after another as the menu opens. */
+/* Menus and selects: items settle in one after another as the list opens. */
+.menu-pop[data-open] :is([role^="menuitem"], [role="option"], [data-slot="dropdown-menu-label"], [data-slot="select-label"], [data-slot="dropdown-menu-separator"]) {
+  animation: menu-item-in 0.5s var(--spring-soft) backwards;
+}
+.menu-pop[data-open] :is([role^="menuitem"], [role="option"], [data-slot="dropdown-menu-label"]):nth-child(2) { animation-delay: 35ms; }
+.menu-pop[data-open] :is([role^="menuitem"], [role="option"], [data-slot="dropdown-menu-label"]):nth-child(3) { animation-delay: 70ms; }
+.menu-pop[data-open] :is([role^="menuitem"], [role="option"], [data-slot="dropdown-menu-label"]):nth-child(4) { animation-delay: 105ms; }
+.menu-pop[data-open] :is([role^="menuitem"], [role="option"], [data-slot="dropdown-menu-label"]):nth-child(5) { animation-delay: 140ms; }
+.menu-pop[data-open] :is([role^="menuitem"], [role="option"], [data-slot="dropdown-menu-label"]):nth-child(n + 6) { animation-delay: 170ms; }
+@keyframes menu-item-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+/* Live chip: every event over the feed sends out a ring and gives the chip a small bump. */
+.live-ping {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  box-shadow: 0 0 0 2px var(--signal);
+  pointer-events: none;
+  animation: live-ping 1.3s var(--ease-out-quart) forwards;
+}
+@keyframes live-ping {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.55, 1.9); opacity: 0; }
+}
+.live-bump { animation: live-bump 0.6s ease-out; }
+@keyframes live-bump {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.1, 0.92); }
+  60% { transform: scale(0.97, 1.04); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-ping { display: none; }
+  .live-bump { animation: none; }
+}
+
+/* Workspace switch: a lime line sweeps across the bottom of the top bar. */
+.ws-sweep {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--signal) 30%, var(--signal) 70%, transparent);
+  transform-origin: 0 50%;
+  animation: ws-sweep 1.1s var(--ease-out-expo) forwards;
+}
+@keyframes ws-sweep {
+  0% { transform: scaleX(0); opacity: 1; }
+  60% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+/* small things that arrive (toast icons, chips) pop in */
+.pop-in {
+  animation: pop-in 0.55s var(--spring-pop) backwards;
+  animation-delay: var(--pop-delay, 0ms);
+}
+@keyframes pop-in {
+  from { transform: scale(0.4); opacity: 0; }
+}
+[data-slot="toast-icon"] {
+  animation: pop-in 0.55s var(--spring-pop) 0.15s backwards;
+}
+
+/* Landing, five checks. Each step draws its own connector down to the next number, so the
+   line ends on 5. Pinned (desktop), the fill follows the scroll exactly (--checks-progress);
+   otherwise it springs to the chosen step (--checks-active). */
+.check-link {
+  position: absolute;
+  left: 11.5px;
+  top: 22px;
+  width: 1px;
+  height: calc(100% + 4px);
+  background: var(--hairline);
+  pointer-events: none;
+}
+.check-link > span {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: 50% 0;
+  transform: scaleY(clamp(0, calc(var(--checks-progress, var(--checks-active)) * 5 - var(--seg) - 0.5), 1));
+  transition: transform 0.7s var(--spring-soft);
+}
+.checks-steps.is-pinned .check-link > span { transition: transform 0.12s linear; }
+.check-dot {
+  background: var(--canvas);
+  color: var(--muted-ink);
+  --tw-ring-color: var(--hairline-strong);
+  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, scale 0.55s var(--spring-pop);
+}
+.check-step[data-done] .check-dot {
+  background: var(--surface);
+  color: var(--ink);
+  --tw-ring-color: var(--ink);
+}
+.check-step[aria-selected="true"] .check-dot {
+  background: var(--ink);
+  color: var(--canvas);
+  --tw-ring-color: var(--ink);
+  scale: 1.14;
+}
+/* a soft ring leaves the number each time a step becomes the current one */
+.check-step[aria-selected="true"] .check-dot::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 1.5px solid var(--ink);
+  pointer-events: none;
+  animation: dot-ring 0.9s var(--ease-out-quart) forwards;
+}
+@keyframes dot-ring {
+  from { transform: scale(1); opacity: 0.45; }
+  to { transform: scale(2.1); opacity: 0; }
+}
+.check-body {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.55s var(--ease-out-expo), opacity 0.25s ease;
+}
+.check-body .block {
+  translate: 0 -4px;
+  transition: translate 0.6s var(--spring-soft);
+}
+.check-step[aria-selected="true"] .check-body {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 0.65s var(--ease-out-expo), opacity 0.5s ease 0.12s;
+}
+.check-step[aria-selected="true"] .check-body .block { translate: 0 0; }
+/* the demo on the right: the old one lifts away, the new one rises in and its rows follow */
+.check-panel {
+  opacity: 0;
+  translate: 0 22px;
+  scale: 0.985;
+  transition: opacity 0.3s ease, translate 0.55s var(--ease-out-expo), scale 0.55s var(--ease-out-expo);
+}
+.check-panel[data-side="before"] { translate: 0 -22px; }
+.check-panel[data-active] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  transition: opacity 0.45s ease 0.08s, translate 0.85s var(--spring-soft) 0.04s, scale 0.85s var(--spring-soft) 0.04s;
+}
+.check-panel[data-active] .frame-body > * {
+  animation: check-rise 0.65s var(--spring-soft) backwards;
+  animation-delay: 140ms;
+}
+.check-panel[data-active] .frame-body > :nth-child(2) { animation-delay: 190ms; }
+.check-panel[data-active] .frame-body > :nth-child(3) { animation-delay: 240ms; }
+.check-panel[data-active] .frame-body > :nth-child(4) { animation-delay: 290ms; }
+.check-panel[data-active] .frame-body > :nth-child(n + 5) { animation-delay: 340ms; }
+.check-panel[data-active] .frame-body li {
+  animation: check-rise 0.6s var(--spring-soft) backwards;
+  animation-delay: calc(160ms + var(--row, 0) * 45ms);
+}
+.check-panel[data-active] .frame-body li:nth-child(2) { --row: 1; }
+.check-panel[data-active] .frame-body li:nth-child(3) { --row: 2; }
+.check-panel[data-active] .frame-body li:nth-child(4) { --row: 3; }
+.check-panel[data-active] .frame-body li:nth-child(5) { --row: 4; }
+.check-panel[data-active] .frame-body li:nth-child(n + 6) { --row: 5; }
+@keyframes check-rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .check-link > span,
+  .check-dot,
+  .check-body,
+  .check-body .block,
+  .check-panel { transition: none !important; }
+  .check-step[aria-selected="true"] .check-dot::after,
+  .check-panel[data-active] .frame-body > *,
+  .check-panel[data-active] .frame-body li { animation: none; }
+  .check-panel { translate: none !important; scale: none !important; }
+}
+
+/* Landing decision line: pointing at a call (or a legend chip) dims the rest;
+   the call under the pointer grows with a small bounce. */
+.dl-dot,
+.dl-mark,
+.dl-link {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.3s ease, scale 0.45s var(--spring-pop);
+}
+.dl-link { opacity: 0.7; }
+/* while the intro timeline runs, GSAP owns these marks: no CSS transitions, and its SVG
+   origin maths expects the view box */
+[data-playing] :is(.dl-dot, .dl-mark, .dl-link) { transition: none; transform-box: view-box; }
+.dl-plot[data-dim] :is(.dl-dot, .dl-mark, .dl-link):not(.is-lit) { opacity: 0.18; }
+.dl-dot.is-hot { scale: 1.8; }
+
+/* Recent requests chart: dots pop in left to right (--d), dim while one is pointed at,
+   and fade away when their kind is switched off in the legend. */
+.dc-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.3s ease, transform 0.45s var(--spring-soft);
+  animation: dot-in 0.75s var(--spring-pop) backwards;
+  animation-delay: calc(var(--d, 0ms) + 140ms);
+}
+@keyframes dot-in {
+  from { transform: scale(0); opacity: 0; }
+}
+/* a request that just arrived drops into place, and a ring spreads from it */
+.dc-dots .dc-dot.dc-new {
+  animation: dot-drop 0.85s var(--spring-pop) backwards;
+  animation-delay: 60ms;
+}
+@keyframes dot-drop {
+  from { transform: translateY(-22px) scale(0.4); opacity: 0; }
+}
+.dc-ripple {
+  fill: none;
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: dc-ripple 1.6s var(--ease-out-quart) 0.35s forwards;
+}
+@keyframes dc-ripple {
+  0% { transform: scale(0.7); opacity: 0.85; }
+  100% { transform: scale(4.2); opacity: 0; }
+}
+.dc-dots[data-dim] .dc-dot { opacity: 0.3; }
+.dc-dots .dc-dot.dc-off { opacity: 0; transform: scale(0.3); }
+.dc-focus .dc-dot {
+  animation: dot-focus 0.5s var(--spring-pop) forwards;
+}
+@keyframes dot-focus {
+  from { transform: scale(1); }
+  to { transform: scale(1.7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-in > *,
+  .page-in .rise,
+  .title-in .w > span,
+  .bar,
+  .bar-x,
+  .dc-dot,
+  .held-breathe,
+  .menu-pop[data-open] :is([role^="menuitem"], [role="option"], [data-slot="dropdown-menu-label"], [data-slot="select-label"], [data-slot="dropdown-menu-separator"]),
+  .ws-sweep,
+  .pop-in,
+  [data-slot="toast-icon"] { animation: none; }
+  .ws-sweep { display: none; }
+  .rail-icon { transition: none; }
+  .dc-focus .dc-dot { animation: none; transform: scale(1.5); }
+  .dc-dots .dc-dot.dc-new { animation: none; }
+  .dc-ripple { display: none; }
+  .glow-spot { display: none; }
 }

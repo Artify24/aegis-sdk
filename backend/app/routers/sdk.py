@@ -5,6 +5,7 @@ import os
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from app.middleware.rate_limit import sdk_limiter
 
 from app.config import settings
 from app.database import get_database
@@ -57,6 +58,7 @@ async def _build_bootstrap_payload(db: Any, project: dict[str, Any]) -> dict[str
 
 
 @router.post("/auth")
+@sdk_limiter.limit(os.getenv("AEGIS_RATE_LIMIT_SDK_AUTH", "120/minute"))
 async def sdk_auth(request: Request):
     auth_header = request.headers.get("Authorization")
     if not auth_header or not auth_header.startswith("Bearer "):

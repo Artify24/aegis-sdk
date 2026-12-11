@@ -6,6 +6,7 @@ import asyncio
 from datetime import datetime, timezone
 import logging
 from typing import Any, Awaitable, Callable, Optional
+import uuid
 
 from ..hitl.binding import ApprovalGrant, ApprovalTicketRequest
 from ..hitl.parked import ParkedBatch, ParkedLedger
@@ -93,6 +94,8 @@ class ResumeWorker:
         session_transcript: Optional[SessionTranscript] = None,
         poll_interval_seconds: float = 2.0,
         max_concurrent_resumes: int = 8,
+        lease_ttl_seconds: int = 60,
+        worker_id: Optional[str] = None,
         security_override_enabled: bool = True,
         resume_handler: Optional[
             Callable[[ParkedBatch, dict[str, ApprovalGrant]], Awaitable[dict[str, Any]]]
@@ -106,6 +109,8 @@ class ResumeWorker:
         self.session_transcript = session_transcript
         self.poll_interval_seconds = max(0.05, float(poll_interval_seconds))
         self.max_concurrent_resumes = max(1, int(max_concurrent_resumes))
+        self.lease_ttl_seconds = max(5, int(lease_ttl_seconds))
+        self._worker_id = worker_id or f"resume-worker-{uuid.uuid4().hex[:10]}"
         self.security_override_enabled = bool(security_override_enabled)
         self.resume_handler = resume_handler
         self.on_terminal = on_terminal
@@ -153,10 +158,29 @@ class ResumeWorker:
             except asyncio.TimeoutError:
                 continue
 
+    def _log_batch(self, level: int, msg: str, batch: ParkedBatch, *, approval_id: str = "", state: Optional[str] = None) -> None:
+        eff_approval_id = approval_id or (batch.actions[0].approval_id if batch.actions else "")
+        logger.log(
+            level,
+            "%s workspace_id=%s project_id=%s session_id=%s execution_id=%s batch_id=%s approval_id=%s state=%s",
+            msg,
+            getattr(batch, "workspace_id", "") or "-",
+            getattr(batch, "project_id", "") or "-",
+            batch.session_id or "-",
+            batch.execution_id,
+            batch.batch_id,
+            eff_approval_id or "-",
+            state or batch.state,
+        )
+
     async def tick(self) -> int:
         """Poll all non-terminal parked batches concurrently (bounded) and drive transitions."""
         async with self._tick_lock:
-            active = self.ledger.list_active()
+            active = (
+                self.ledger.list_due()
+                if hasattr(self.ledger, "list_due")
+                else self.ledger.list_active()
+            )
             if not active:
                 return 0
             sem = asyncio.Semaphore(self.max_concurrent_resumes)
@@ -228,16 +252,23 @@ class ResumeWorker:
             return False
 
         now = datetime.now(timezone.utc)
-        exp_dt = _parse_iso_utc(batch.expires_at)
+        exp_dt = _parse_iso_dt(batch.expires_at) if False else _parse_iso_utc(batch.expires_at)
         if exp_dt is not None and exp_dt <= now:
-            for action in batch.actions:
-                if action.state == "PENDING_APPROVAL":
-                    self.ledger.update_action(batch.execution_id, action.tool_call_id, state="EXPIRED")
-            self.ledger.update_state(
-                batch.execution_id,
-                ParkedState.EXPIRED.value,
-                resume_error="Parked approval batch expired before human decision.",
-            )
+            if hasattr(self.ledger, "mark_expired"):
+                self.ledger.mark_expired(
+                    batch.execution_id,
+                    reason="Parked approval batch expired before human decision.",
+                )
+            else:
+                for action in batch.actions:
+                    if action.state == "PENDING_APPROVAL":
+                        self.ledger.update_action(batch.execution_id, action.tool_call_id, state="EXPIRED")
+                self.ledger.update_state(
+                    batch.execution_id,
+                    ParkedState.EXPIRED.value,
+                    resume_error="Parked approval batch expired before human decision.",
+                )
+            self._log_batch(logging.INFO, "Parked batch expired", batch, state=ParkedState.EXPIRED.value)
             await self._finalize_terminal(
                 batch,
                 outcome=ExecutionOutcome.APPROVAL_EXPIRED,
@@ -337,9 +368,18 @@ class ResumeWorker:
                 return True
             return False
 
-        if not self.ledger.claim_for_resume(batch.execution_id):
+        if hasattr(self.ledger, "claim_lease"):
+            claimed = self.ledger.claim_lease(
+                batch.execution_id,
+                owner=self._worker_id,
+                ttl_seconds=self.lease_ttl_seconds,
+            )
+        else:
+            claimed = self.ledger.claim_for_resume(batch.execution_id)
+        if not claimed:
             return False
 
+        self._log_batch(logging.INFO, "Claimed parked batch lease", batch, state=ParkedState.RESUMING.value)
         return await self._execute_claimed_resume(batch, grants_by_tc)
 
     def _verify_action_grant(
@@ -397,12 +437,29 @@ class ResumeWorker:
             logger.debug("ResumeWorker claimed %s but no resume_handler is attached yet", batch.execution_id)
             return True
 
+        async def _heartbeat() -> None:
+            interval = max(1.0, self.lease_ttl_seconds / 3.0)
+            while True:
+                await asyncio.sleep(interval)
+                if hasattr(self.ledger, "renew_lease"):
+                    try:
+                        self.ledger.renew_lease(
+                            batch.execution_id,
+                            owner=self._worker_id,
+                            ttl_seconds=self.lease_ttl_seconds,
+                        )
+                    except Exception:
+                        logger.debug("Lease heartbeat failed for %s", batch.execution_id, exc_info=True)
+
+        hb_task = asyncio.create_task(_heartbeat())
         try:
             outcome_data = await self.resume_handler(batch, grants_by_tc)
         except Exception as exc:
             err_msg = str(exc) or type(exc).__name__
             logger.warning("Resume handler failed for %s: %s", batch.execution_id, err_msg, exc_info=True)
             self.ledger.update_state(batch.execution_id, ParkedState.RESUME_FAILED.value, resume_error=err_msg)
+            if hasattr(self.ledger, "release_lease"):
+                self.ledger.release_lease(batch.execution_id, owner=self._worker_id)
             await self._report_resume_state(batch, "FAILED", error=err_msg)
             await self._finalize_terminal(
                 batch,
@@ -411,6 +468,12 @@ class ResumeWorker:
                 error_message=err_msg,
             )
             return True
+        finally:
+            hb_task.cancel()
+            try:
+                await hb_task
+            except asyncio.CancelledError:
+                pass
 
         result_state = str(outcome_data.get("state") or ParkedState.RESUMED.value)
         if result_state == "CHILD_PENDING":
@@ -420,12 +483,18 @@ class ResumeWorker:
                 self.ledger.save(next_batch)
             else:
                 self.ledger.update_state(batch.execution_id, ParkedState.PENDING.value)
+            if hasattr(self.ledger, "release_lease"):
+                self.ledger.release_lease(batch.execution_id, owner=self._worker_id)
             report_ids = outcome_data.get("parent_approval_ids") or parent_approval_ids
             await self._report_resume_state(batch, "CHILD_PENDING", approval_ids=report_ids)
             return True
 
         if result_state in {ParkedState.RESUMED.value, "COMPLETED"}:
-            self.ledger.update_state(batch.execution_id, ParkedState.RESUMED.value)
+            if hasattr(self.ledger, "mark_resumed"):
+                self.ledger.mark_resumed(batch.execution_id, owner=self._worker_id)
+            else:
+                self.ledger.update_state(batch.execution_id, ParkedState.RESUMED.value)
+            self._log_batch(logging.INFO, "Parked batch resumed", batch, state=ParkedState.RESUMED.value)
             await self._report_resume_state(batch, "COMPLETED")
             output = outcome_data.get("output")
             if self.session_transcript is not None and batch.prompt:
@@ -442,6 +511,8 @@ class ResumeWorker:
 
         err_msg = str(outcome_data.get("error") or "Resumed execution failed.")
         self.ledger.update_state(batch.execution_id, ParkedState.RESUME_FAILED.value, resume_error=err_msg)
+        if hasattr(self.ledger, "release_lease"):
+            self.ledger.release_lease(batch.execution_id, owner=self._worker_id)
         await self._report_resume_state(batch, "FAILED", error=err_msg)
         await self._finalize_terminal(
             batch,

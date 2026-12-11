@@ -133,7 +133,16 @@ class ApprovalClient:
     async def _authed_request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
         token = await self._ensure_sdk_token()
         url = f"{self.base_url}{path}"
+        import uuid as _uuid
+
         headers = {**(kwargs.pop("headers", None) or {}), "Authorization": f"Bearer {token}"}
+        headers.setdefault("X-Request-ID", str(_uuid.uuid4()))
+        if method.upper() in ("POST", "PUT", "PATCH") and "Idempotency-Key" not in headers:
+            json_body = kwargs.get("json")
+            if isinstance(json_body, dict) and json_body.get("idempotency_key"):
+                headers["Idempotency-Key"] = str(json_body["idempotency_key"])
+            else:
+                headers["Idempotency-Key"] = headers["X-Request-ID"]
         try:
             resp = await self._client.request(method, url, headers=headers, **kwargs)
         except Exception as exc:

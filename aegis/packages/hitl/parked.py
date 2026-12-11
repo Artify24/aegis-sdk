@@ -50,6 +50,19 @@ def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _parse_iso_dt(raw: Optional[str]) -> Optional[datetime]:
+    val = str(raw or "").strip()
+    if not val:
+        return None
+    try:
+        dt = datetime.fromisoformat(val.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except Exception:
+        return None
+
+
 @dataclass(slots=True)
 class ParkedAction:
     """Single staged tool call or prompt-gate waiting on a signed approval receipt."""
@@ -145,6 +158,12 @@ class ParkedBatch:
     user_id: Optional[str] = None
     aegis_mode: str = "enforce"
     resumed_at: Optional[str] = None
+    workspace_id: str = ""
+    project_id: str = ""
+    agent_id: str = ""
+    resume_attempts: int = 0
+    lease_owner: Optional[str] = None
+    lease_until: Optional[str] = None
 
     def is_terminal(self) -> bool:
         return self.state in PARKED_TERMINAL_STATES
@@ -174,6 +193,12 @@ class ParkedBatch:
             "expires_at": self.expires_at,
             "state": self.state,
             "resume_error": self.resume_error,
+            "workspace_id": self.workspace_id,
+            "project_id": self.project_id,
+            "agent_id": self.agent_id,
+            "resume_attempts": self.resume_attempts,
+            "lease_owner": self.lease_owner,
+            "lease_until": self.lease_until,
             "approval_ids": [a.approval_id for a in self.actions if a.approval_id],
             "actions": [
                 {
@@ -213,6 +238,12 @@ class ParkedBatch:
             "user_id": self.user_id,
             "aegis_mode": self.aegis_mode,
             "resumed_at": self.resumed_at,
+            "workspace_id": self.workspace_id,
+            "project_id": self.project_id,
+            "agent_id": self.agent_id,
+            "resume_attempts": self.resume_attempts,
+            "lease_owner": self.lease_owner,
+            "lease_until": self.lease_until,
         }
 
     @classmethod
@@ -241,6 +272,12 @@ class ParkedBatch:
             user_id=data.get("user_id"),
             aegis_mode=str(data.get("aegis_mode") or "enforce"),
             resumed_at=data.get("resumed_at"),
+            workspace_id=str(data.get("workspace_id") or ""),
+            project_id=str(data.get("project_id") or ""),
+            agent_id=str(data.get("agent_id") or ""),
+            resume_attempts=int(data.get("resume_attempts") or 0),
+            lease_owner=data.get("lease_owner"),
+            lease_until=data.get("lease_until"),
         )
 
 
@@ -251,6 +288,7 @@ class ParkedLedger(Protocol):
     def get(self, execution_id: str) -> Optional[ParkedBatch]: ...
     def get_by_approval(self, approval_id: str) -> Optional[ParkedBatch]: ...
     def list_active(self, session_id: Optional[str] = None) -> list[ParkedBatch]: ...
+    def list_due(self, now: Optional[datetime] = None, limit: int = 100) -> list[ParkedBatch]: ...
     def list_all(self, session_id: Optional[str] = None) -> list[ParkedBatch]: ...
     def update_state(
         self, execution_id: str, new_state: str, *, resume_error: Optional[str] = None
@@ -259,6 +297,16 @@ class ParkedLedger(Protocol):
         self, execution_id: str, tool_call_id: str, **updates: Any
     ) -> Optional[ParkedAction]: ...
     def claim_for_resume(self, execution_id: str) -> bool: ...
+    def claim_lease(
+        self, execution_id: str, owner: Optional[str] = None, ttl_seconds: int = 60
+    ) -> bool: ...
+    def release_lease(self, execution_id: str, owner: Optional[str] = None) -> None: ...
+    def mark_resumed(
+        self, execution_id: str, owner: Optional[str] = None
+    ) -> Optional[ParkedBatch]: ...
+    def mark_expired(
+        self, execution_id: str, reason: Optional[str] = None
+    ) -> Optional[ParkedBatch]: ...
 
 
 class InMemoryParkedLedger:
@@ -358,14 +406,111 @@ class InMemoryParkedLedger:
             return action
 
     def claim_for_resume(self, execution_id: str) -> bool:
+        return self.claim_lease(execution_id)
+
+    def claim_lease(
+        self,
+        execution_id: str,
+        owner: Optional[str] = None,
+        ttl_seconds: int = 60,
+    ) -> bool:
+        from datetime import timedelta
+
         with self._lock:
             batch = self._batches.get(execution_id)
             if batch is None or batch.is_terminal():
                 return False
+            now = datetime.now(timezone.utc)
+            lease_exp = _parse_iso_dt(batch.lease_until)
             if batch.state == ParkedState.RESUMING.value:
+                if lease_exp is None or lease_exp > now:
+                    return False
+            elif lease_exp is not None and lease_exp > now and batch.lease_owner not in (None, owner):
                 return False
             batch.state = ParkedState.RESUMING.value
+            batch.lease_owner = owner or "local-worker"
+            batch.lease_until = (now + timedelta(seconds=max(5, int(ttl_seconds)))).isoformat()
+            batch.resume_attempts = int(batch.resume_attempts or 0) + 1
             return True
+
+    def release_lease(self, execution_id: str, owner: Optional[str] = None) -> None:
+        with self._lock:
+            batch = self._batches.get(execution_id)
+            if batch is None:
+                return
+            if owner is None or batch.lease_owner == owner:
+                batch.lease_owner = None
+                batch.lease_until = None
+
+    def renew_lease(
+        self,
+        execution_id: str,
+        owner: Optional[str] = None,
+        ttl_seconds: int = 60,
+    ) -> bool:
+        from datetime import timedelta
+
+        with self._lock:
+            batch = self._batches.get(execution_id)
+            if batch is None or batch.is_terminal():
+                return False
+            if owner is not None and batch.lease_owner != owner:
+                return False
+            batch.lease_until = (
+                datetime.now(timezone.utc) + timedelta(seconds=max(5, int(ttl_seconds)))
+            ).isoformat()
+            return True
+
+    def list_due(self, now: Optional[datetime] = None, limit: int = 100) -> list[ParkedBatch]:
+        ref = now or datetime.now(timezone.utc)
+        with self._lock:
+            due: list[ParkedBatch] = []
+            for batch in self._batches.values():
+                if batch.is_terminal():
+                    continue
+                exp = _parse_iso_dt(batch.expires_at)
+                if exp is not None and exp <= ref:
+                    due.append(batch)
+                elif batch.state in (ParkedState.PENDING.value, "PARTIALLY_APPROVED", "APPROVED"):
+                    due.append(batch)
+                if len(due) >= limit:
+                    break
+            return due
+
+    def mark_resumed(
+        self, execution_id: str, owner: Optional[str] = None
+    ) -> Optional[ParkedBatch]:
+        with self._lock:
+            batch = self._batches.get(execution_id)
+            if batch is None:
+                return None
+            if batch.is_terminal():
+                return batch
+            batch.state = ParkedState.RESUMED.value
+            batch.resumed_at = batch.resumed_at or _utc_now_iso()
+            if owner is None or batch.lease_owner == owner:
+                batch.lease_owner = None
+                batch.lease_until = None
+            return batch
+
+    def mark_expired(
+        self, execution_id: str, reason: Optional[str] = None
+    ) -> Optional[ParkedBatch]:
+        with self._lock:
+            batch = self._batches.get(execution_id)
+            if batch is None:
+                return None
+            if batch.is_terminal():
+                return batch
+            for action in batch.actions:
+                if action.state == "PENDING_APPROVAL":
+                    action.state = "EXPIRED"
+            batch.state = ParkedState.EXPIRED.value
+            batch.resume_error = reason or "Parked approval batch expired before human decision."
+            batch.resumed_at = batch.resumed_at or _utc_now_iso()
+            batch.lease_owner = None
+            batch.lease_until = None
+            return batch
 
 
 class FileParkedLedger(InMemoryParkedLedger):

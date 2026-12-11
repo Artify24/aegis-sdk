@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 import re
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response, status
 
 from app.database import get_database
 from app.middleware.sdk_auth_middleware import get_sdk_context
@@ -11,6 +11,11 @@ from app.services.access_service import (
     verify_project_access,
 )
 from app.services.auth_service import get_current_user
+from app.services.idempotency_service import (
+    compute_request_hash,
+    get_idempotent_response,
+    record_idempotent_response,
+)
 from app.services.execution_service import (
     derive_display_model,
     derive_outcome,
@@ -25,13 +30,35 @@ sdk_router = APIRouter(prefix="/api/sdk/executions", tags=["sdk_executions"])
 # --- SDK Endpoints ---
 
 @sdk_router.post("", status_code=status.HTTP_201_CREATED)
-async def upload_execution_report(report: dict, sdk_context: dict = Depends(get_sdk_context)):
+async def upload_execution_report(
+    report: dict,
+    response: Response,
+    idempotency_key: Optional[str] = Header(default=None, alias="Idempotency-Key"),
+    x_idempotency_key: Optional[str] = Header(default=None, alias="X-Idempotency-Key"),
+    sdk_context: dict = Depends(get_sdk_context),
+):
     project_id = sdk_context["project_id"]
     workspace_id = sdk_context["workspace_id"]
     key_id = sdk_context["key_id"]
-    
+    eff_idem_key = (idempotency_key or x_idempotency_key or "").strip() or None
+
+    db = get_database()
+    req_hash = compute_request_hash(report)
+    if eff_idem_key:
+        cached = await get_idempotent_response(
+            db,
+            scope_id=project_id,
+            resource="execution_ingest",
+            idempotency_key=eff_idem_key,
+            request_hash=req_hash,
+        )
+        if cached is not None:
+            response.status_code = status.HTTP_200_OK
+            return cached
+        report["idempotency_key"] = eff_idem_key
+
     validate_report(report, project_id)
-    
+
     execution_id = await store_report(report, workspace_id, key_id)
     
     # Broadcast to dashboard via websocket (Phase 9 integration)
@@ -60,7 +87,18 @@ async def upload_execution_report(report: dict, sdk_context: dict = Depends(get_
     except Exception:
         pass
     
-    return {"execution_id": execution_id, "stored_at": datetime.now(timezone.utc).isoformat() + "Z"}
+    res_body = {"execution_id": execution_id, "stored_at": datetime.now(timezone.utc).isoformat() + "Z"}
+    if eff_idem_key:
+        await record_idempotent_response(
+            db,
+            scope_id=project_id,
+            resource="execution_ingest",
+            idempotency_key=eff_idem_key,
+            request_hash=req_hash,
+            response_body=res_body,
+            status_code=status.HTTP_201_CREATED,
+        )
+    return res_body
 
 # --- Dashboard Endpoints ---
 

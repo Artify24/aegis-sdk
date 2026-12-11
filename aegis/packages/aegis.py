@@ -355,11 +355,13 @@ class Aegis:
 
         # Distributed multi-node state backend settings
         self._state_backend: str = os.getenv("AEGIS_STATE_BACKEND", "memory")
-        self._state_url: Optional[str] = os.getenv("AEGIS_STATE_URL") or None
+        self._state_url: Optional[str] = os.getenv("AEGIS_STATE_URL") or os.getenv("AEGIS_MONGO_URI") or None
         self._state_encryption_key: Optional[str] = None
         self._state_lease_ttl_seconds: int = 60
         self._state_session_ttl_seconds: int = 86400 * 7
         self._state_redis_client: Any = None
+        self._state_mongo_db: Any = None
+        self._environment: Optional[str] = None
 
         if policy is not None:
             self.with_policy(policy)
@@ -754,8 +756,10 @@ class Aegis:
         lease_ttl_seconds: int = 60,
         session_ttl_seconds: int = 86400 * 7,
         redis_client: Any = None,
+        mongo_db: Any = None,
+        environment: Optional[str] = None,
     ) -> Self:
-        """Configure shared multi-node state ('memory', 'redis', or 'postgres')."""
+        """Configure shared multi-node state ('memory', 'mongo', 'redis', or 'postgres')."""
         self._assert_state(AegisState.CREATED, "with_state_backend")
         self._state_backend = str(backend or "memory").strip().lower()
         if url is not None:
@@ -766,6 +770,10 @@ class Aegis:
         self._state_session_ttl_seconds = max(60, int(session_ttl_seconds))
         if redis_client is not None:
             self._state_redis_client = redis_client
+        if mongo_db is not None:
+            self._state_mongo_db = mongo_db
+        if environment is not None:
+            self._environment = str(environment).strip().lower()
         return self
 
     def with_parking(self, enabled: bool = True, *, ledger: Any | None = None) -> Self:
@@ -1017,6 +1025,9 @@ class Aegis:
                 state_lease_ttl_seconds=self._state_lease_ttl_seconds,
                 state_session_ttl_seconds=self._state_session_ttl_seconds,
                 state_redis_client=self._state_redis_client,
+                state_mongo_db=self._state_mongo_db,
+                environment=self._environment,
+                agent_id=self._name,
             )
             self._parked_ledger = getattr(self._runtime, "parked_ledger", self._parked_ledger)
             self._session_transcript = getattr(self._runtime, "session_transcript", self._session_transcript)

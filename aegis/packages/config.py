@@ -54,18 +54,65 @@ class AegisConfig:
     security_override_require_admin: bool = True
     planner_schema_retry_enabled: bool = field(default_factory=lambda: env_flag("AEGIS_PLANNER_SCHEMA_RETRY_ENABLED", True))
 
-    # Session budget enforcement (None = unlimited for that dimension).
+    # Session budget & backpressure limits (None / 0 = unlimited for that dimension).
     budget_max_tool_calls: int | None = None
     budget_max_total_tokens: int | None = None
     budget_max_executions: int | None = None
+    max_prompt_chars: int = field(default_factory=lambda: int(os.getenv("AEGIS_MAX_PROMPT_CHARS", "32768") or "32768"))
+    max_tool_args_bytes: int = field(default_factory=lambda: int(os.getenv("AEGIS_MAX_TOOL_ARGS_BYTES", "65536") or "65536"))
+    max_concurrent_runs: int = field(default_factory=lambda: int(os.getenv("AEGIS_MAX_CONCURRENT_RUNS", "0") or "0"))
+    max_steps: int = field(default_factory=lambda: int(os.getenv("AEGIS_MAX_STEPS", "25") or "25"))
 
-    # Distributed multi-node state backend ("memory" | "redis" | "postgres")
+    # Distributed multi-node state backend ("memory" | "mongo" | "redis" | "postgres")
+    environment: str = field(default_factory=lambda: os.getenv("AEGIS_ENV", "development"))
+    workspace_id: str = field(default_factory=lambda: os.getenv("AEGIS_WORKSPACE_ID", ""))
+    project_id: str = field(default_factory=lambda: os.getenv("AEGIS_PROJECT_ID", ""))
+    agent_id: str = field(default_factory=lambda: os.getenv("AEGIS_AGENT_ID", ""))
     state_backend: str = field(default_factory=lambda: os.getenv("AEGIS_STATE_BACKEND", "memory"))
-    state_url: str | None = field(default_factory=lambda: os.getenv("AEGIS_STATE_URL") or None)
+    state_url: str | None = field(default_factory=lambda: os.getenv("AEGIS_STATE_URL") or os.getenv("AEGIS_MONGO_URI") or None)
+    state_mongo_db: str = field(default_factory=lambda: os.getenv("AEGIS_MONGO_DB", "aegis_runtime"))
+    state_mongo_db_client: Any = None
     state_encryption_key: str | None = None
     state_lease_ttl_seconds: int = 60
     state_session_ttl_seconds: int = 86400 * 7
+    state_checkpoint_max_bytes: int = 4 * 1024 * 1024
+    state_dual_write: bool = field(default_factory=lambda: env_flag("AEGIS_DUAL_WRITE", False))
+    state_shadow_read: bool = field(default_factory=lambda: env_flag("AEGIS_SHADOW_READ", False))
+    telemetry_outbox_max_retries: int = 5
     state_redis_client: Any = None
+
+
+def validate_sdk_config(config: AegisConfig) -> None:
+    """Fail fast on unsafe or incomplete SDK configuration in staging/production."""
+    env_norm = str(getattr(config, "environment", "development") or "development").strip().lower()
+    if env_norm not in ("staging", "prod", "production"):
+        return
+
+    errors: list[str] = []
+    backend = str(getattr(config, "state_backend", "memory") or "memory").strip().lower()
+    if backend in ("memory", "local", "inmemory"):
+        errors.append("state_backend cannot be 'memory' in staging/production; configure 'mongo', 'redis', or 'postgres'.")
+
+    has_conn = bool(
+        getattr(config, "state_url", None)
+        or getattr(config, "state_redis_client", None)
+        or getattr(config, "state_mongo_db_client", None)
+    )
+    if backend not in ("memory", "local", "inmemory") and not has_conn:
+        errors.append(f"state_backend={backend!r} requires state_url (or an injected client) in staging/production.")
+
+    if backend in ("redis", "mongo", "mongodb"):
+        enc = getattr(config, "state_encryption_key", None) or os.getenv("AEGIS_PARK_LEDGER_KEY", "")
+        if not str(enc or "").strip():
+            errors.append(f"state_backend={backend!r} requires state_encryption_key / AEGIS_PARK_LEDGER_KEY in staging/production.")
+
+    if env_norm in ("prod", "production"):
+        hitl_mode = str(getattr(config, "hitl_mode", "chat") or "chat").strip().lower()
+        if hitl_mode == "chat" and not str(os.getenv("AEGIS_HITL_SECRET", "")).strip():
+            errors.append("AEGIS_HITL_SECRET must be explicitly set in production when hitl_mode='chat'.")
+
+    if errors:
+        raise ValueError("Invalid production SDK configuration: " + " | ".join(errors))
     
     
 

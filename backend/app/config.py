@@ -93,4 +93,62 @@ class Settings(BaseSettings):
         env_file = ".env"
         extra = "ignore"
 
+
+_WEAK_JWT_SECRETS = frozenset({
+    "secret",
+    "changeme",
+    "password",
+    "dev-secret",
+    "test-secret",
+    "test-jwt-secret-key-for-backend-tests-only",
+})
+
+
+def validate_production_config(cfg: "Settings", *, env_override: Optional[str] = None) -> None:
+    """Fail fast on unsafe or missing configuration in staging/production profiles."""
+    env_name = strip_outer_quotes(env_override or cfg.ENVIRONMENT or "development").lower()
+    if env_name not in ("staging", "production", "prod"):
+        return
+
+    errors: list[str] = []
+    jwt_sec = strip_outer_quotes(cfg.JWT_SECRET)
+    if len(jwt_sec) < 32 or jwt_sec.lower() in _WEAK_JWT_SECRETS:
+        errors.append("JWT_SECRET must be at least 32 characters and not a known weak/default value.")
+
+    cors = [str(o).strip() for o in (cfg.CORS_ORIGINS or []) if str(o).strip()]
+    if not cors or "*" in cors:
+        errors.append("CORS_ORIGINS must be explicitly configured without wildcard '*'.")
+
+    mongo_url = strip_outer_quotes(cfg.MONGODB_URL)
+    if not (mongo_url.startswith("mongodb://") or mongo_url.startswith("mongodb+srv://")):
+        errors.append("MONGODB_URL must use 'mongodb://' or 'mongodb+srv://'.")
+
+    allow_insecure_local = strip_outer_quotes(
+        __import__("os").environ.get("ALLOW_INSECURE_LOCAL_TLS", "false")
+    ).lower() in ("1", "true", "yes")
+    if env_name in ("production", "prod") and not allow_insecure_local:
+        if "localhost" not in mongo_url and "127.0.0.1" not in mongo_url:
+            if not (mongo_url.startswith("mongodb+srv://") or "tls=true" in mongo_url.lower() or "ssl=true" in mongo_url.lower()):
+                errors.append("Production MONGODB_URL must enable TLS (mongodb+srv:// or tls=true).")
+
+    redis_url = strip_outer_quotes(cfg.REDIS_URL)
+    if redis_url:
+        if not redis_url.startswith(("redis://", "rediss://", "unix://")):
+            errors.append("REDIS_URL must start with 'redis://', 'rediss://', or 'unix://'.")
+        elif (
+            env_name in ("production", "prod")
+            and not allow_insecure_local
+            and "localhost" not in redis_url
+            and "127.0.0.1" not in redis_url
+            and not redis_url.startswith(("rediss://", "unix://"))
+        ):
+            errors.append("Production REDIS_URL must use TLS ('rediss://').")
+
+    if cfg.COOKIE_SECURE is False:
+        errors.append("COOKIE_SECURE cannot be False in staging/production.")
+
+    if errors:
+        raise RuntimeError("Invalid production configuration: " + " | ".join(errors))
+
+
 settings = Settings()

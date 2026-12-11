@@ -4,7 +4,7 @@ import logging
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from app.database import connect_to_mongo, close_mongo_connection, get_database, setup_indexes
 from app.routers import auth, projects, executions, websocket, policies, logs, risk, analytics, workspaces, api_keys, sdk, approvals, sso
 from app.routers.executions import sdk_router as executions_sdk_router
@@ -13,15 +13,17 @@ from app.services.approval_service import (
     validate_approval_signing_config,
 )
 from app.services.redis_service import (
+    acquire_leader_lease,
     close_redis_pool,
     effective_redis_url,
     get_redis_client,
     init_redis_pool,
+    release_leader_lease,
 )
-from app.config import settings, strip_outer_quotes
+from app.config import settings, strip_outer_quotes, validate_production_config
 from app.middleware.csrf import CSRFMiddleware
 from app.middleware.request_id import RequestIDMiddleware
-from app.middleware.rate_limit import limiter
+from app.middleware.rate_limit import MaxBodySizeMiddleware, limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi import _rate_limit_exceeded_handler
 
@@ -30,13 +32,23 @@ logger = logging.getLogger(__name__)
 
 
 async def _approval_expiry_sweeper() -> None:
+    import uuid
+
     interval = max(1.0, float(getattr(settings, "APPROVAL_SWEEPER_INTERVAL_SECONDS", 10.0)))
+    owner_id = f"sweeper-{uuid.uuid4().hex[:10]}"
+    lock_name = "aegis:sweeper:approval_expiry"
+    lease_ttl = max(15, int(interval * 3))
     while True:
         await asyncio.sleep(interval)
         try:
             db = get_database()
+            is_leader = await acquire_leader_lease(lock_name, owner_id, ttl_seconds=lease_ttl, db=db)
+            if not is_leader:
+                continue
             await expire_stale_approvals(db)
         except asyncio.CancelledError:
+            with suppress(Exception):
+                await release_leader_lease(lock_name, owner_id, db=get_database())
             raise
         except Exception:
             pass
@@ -62,6 +74,7 @@ def validate_deployment_environment() -> bool:
         or strip_outer_quotes(os.environ.get("AEGIS_ENV"))
         or strip_outer_quotes(getattr(settings, "ENVIRONMENT", "development"))
     ).lower()
+    validate_production_config(settings, env_override=env_name)
     is_prod = env_name in ("production", "prod")
 
     workers = 1
@@ -137,6 +150,7 @@ ALLOWED_ORIGINS = list(dict.fromkeys([
     "http://localhost:8501",
 ]))
 
+app.add_middleware(MaxBodySizeMiddleware)
 app.add_middleware(RequestIDMiddleware)
 app.add_middleware(CSRFMiddleware, allowed_origins=ALLOWED_ORIGINS)
 app.add_middleware(
@@ -179,6 +193,13 @@ async def root():
 @app.get("/healthz")
 async def healthz():
     return {"status": "ok"}
+
+
+@app.get("/metrics")
+async def prometheus_metrics():
+    from app.services.metrics_service import export_prometheus_text
+
+    return PlainTextResponse(export_prometheus_text(), media_type="text/plain; version=0.0.4")
 
 
 @app.get("/readyz")

@@ -1,103 +1,99 @@
-import { describe, expect, it } from "vitest";
-import { computeWorkspacePermissions } from "@/hooks/use-workspace-permissions";
-import {
-  deriveDisplayModel,
-  deriveExecutionOutcome,
-  getApprovalKindMeta,
-  getOutcomeMeta,
-} from "@/lib/outcomes";
+import { describe, expect, it } from "vitest"
+import { computePermissions } from "@/components/app/auth-provider"
+import { APPROVAL_KIND_META } from "@/lib/approvals"
+import { deriveModel, deriveOutcome, outcomeMeta } from "@/lib/outcomes"
 
 describe("outcome and displayModel derivation", () => {
   it("distinguishes SECURITY_BLOCK, POLICY_VIOLATION, APPROVAL_REQUIRED, and SUCCESS cleanly", () => {
     expect(
-      deriveExecutionOutcome({
+      deriveOutcome({
         status: "BLOCKED",
         errorType: "PromptValidationError",
       })
-    ).toBe("SECURITY_BLOCK");
+    ).toBe("SECURITY_BLOCK")
 
     expect(
-      deriveExecutionOutcome({
+      deriveOutcome({
         status: "BLOCKED",
         errorType: "PolicyViolationError",
         blockKind: "POLICY",
       })
-    ).toBe("POLICY_VIOLATION");
+    ).toBe("POLICY_VIOLATION")
 
     expect(
-      deriveExecutionOutcome({
+      deriveOutcome({
         status: "PARKED",
         outcome: "APPROVAL_REQUIRED",
         blockKind: "APPROVAL",
       })
-    ).toBe("APPROVAL_REQUIRED");
+    ).toBe("APPROVAL_REQUIRED")
 
     expect(
-      deriveExecutionOutcome({
+      deriveOutcome({
         status: "BLOCKED",
         errorType: "ApprovalDeniedError",
       })
-    ).toBe("APPROVAL_DENIED");
+    ).toBe("APPROVAL_DENIED")
 
     expect(
-      deriveExecutionOutcome({
+      deriveOutcome({
         status: "BLOCKED",
         errorType: "ApprovalTimeoutError",
       })
-    ).toBe("APPROVAL_EXPIRED");
+    ).toBe("APPROVAL_EXPIRED")
 
-    expect(deriveExecutionOutcome({ status: "SUCCESS" })).toBe("SUCCESS");
-  });
+    expect(deriveOutcome({ status: "SUCCESS" })).toBe("SUCCESS")
+  })
 
   it("never shows Unknown or llama3-70b-8192 fallback on blocked, parked, or killed reports", () => {
     expect(
-      deriveDisplayModel({
+      deriveModel({
         displayModel: null,
         model: "Unknown",
         status: "BLOCKED",
         outcome: "SECURITY_BLOCK",
       })
-    ).toBe("Aegis");
+    ).toBe("Aegis")
 
     expect(
-      deriveDisplayModel({
+      deriveModel({
         displayModel: "",
         model: "llama3-70b-8192",
         status: "PARKED",
         outcome: "POLICY_VIOLATION",
       })
-    ).toBe("Aegis");
+    ).toBe("Aegis")
 
     expect(
-      deriveDisplayModel({
+      deriveModel({
         displayModel: "gpt-4o-mini",
         model: "gpt-4o-mini",
         status: "SUCCESS",
         outcome: "SUCCESS",
       })
-    ).toBe("gpt-4o-mini");
-  });
+    ).toBe("gpt-4o-mini")
+  })
 
   it("provides human-readable labels for outcomes and approval kinds", () => {
-    expect(getOutcomeMeta("POLICY_VIOLATION").label).toBe("Policy Violation");
-    expect(getOutcomeMeta("SECURITY_BLOCK").label).toBe("Security Block");
-    expect(getApprovalKindMeta("SECURITY_OVERRIDE").adminOnly).toBe(true);
-    expect(getApprovalKindMeta("POLICY_OVERRIDE").adminOnly).toBe(false);
-  });
+    expect(outcomeMeta("POLICY_VIOLATION").chip).toBe("Rule")
+    expect(outcomeMeta("SECURITY_BLOCK").chip).toBe("Blocked")
+    expect(APPROVAL_KIND_META.SECURITY_OVERRIDE.adminOnly).toBe(true)
+    expect(APPROVAL_KIND_META.POLICY_OVERRIDE.adminOnly).toBe(false)
+  })
 
   it("enforces workspace role permissions accurately", () => {
-    const owner = computeWorkspacePermissions("owner");
-    expect(owner.canDecideApprovals).toBe(true);
-    expect(owner.canDecideSecurityOverride).toBe(true);
-    expect(owner.canToggleSecurityOverride).toBe(true);
+    const owner = computePermissions("owner")
+    expect(owner.canDecideApprovals).toBe(true)
+    expect(owner.canDecideSecurityOverride).toBe(true)
+    expect(owner.canToggleSecurityOverride).toBe(true)
 
-    const approver = computeWorkspacePermissions("approver");
-    expect(approver.canDecideApprovals).toBe(true);
-    expect(approver.canDecideSecurityOverride).toBe(false);
-    expect(approver.canToggleSecurityOverride).toBe(false);
+    const approver = computePermissions("approver")
+    expect(approver.canDecideApprovals).toBe(true)
+    expect(approver.canDecideSecurityOverride).toBe(false)
+    expect(approver.canToggleSecurityOverride).toBe(false)
 
-    const member = computeWorkspacePermissions("member");
-    expect(member.canDecideApprovals).toBe(false);
-    expect(member.canDecideSecurityOverride).toBe(false);
-  });
-});
+    const member = computePermissions("member")
+    expect(member.canDecideApprovals).toBe(false)
+    expect(member.canDecideSecurityOverride).toBe(false)
+  })
+})

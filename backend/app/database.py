@@ -36,7 +36,17 @@ def connect_to_mongo() -> None:
     if db_helper.client is not None:
         with suppress(Exception):
             db_helper.client.close()
-    kwargs = {}
+    kwargs: dict = {
+        "maxPoolSize": 50,
+        "minPoolSize": 5,
+        "serverSelectionTimeoutMS": 5000,
+        "connectTimeoutMS": 5000,
+        "socketTimeoutMS": 15000,
+        "retryWrites": True,
+        "retryReads": True,
+        "w": "majority",
+        "readPreference": "primaryPreferred",
+    }
     if "mongodb+srv" in settings.MONGODB_URL or "tls=true" in settings.MONGODB_URL.lower():
         kwargs["tlsCAFile"] = certifi.where()
     db_helper.client = AsyncIOMotorClient(settings.MONGODB_URL, **kwargs)
@@ -132,3 +142,21 @@ async def setup_indexes() -> None:
     # Enterprise SSO configurations (domain-scoped)
     await db.sso_configs.create_index("workspace_id")
     await db.sso_configs.create_index("domain", unique=True)
+
+    # Phase 2: Execution ingest idempotency, generic idempotency records, effect ledger, and leader locks
+    await db.execution_reports.create_index(
+        [("context.project_id", pymongo.ASCENDING), ("idempotency_key", pymongo.ASCENDING)],
+        unique=True,
+        partialFilterExpression={"idempotency_key": {"$type": "string"}},
+    )
+    await db.idempotency_records.create_index(
+        [("scope_id", pymongo.ASCENDING), ("resource", pymongo.ASCENDING), ("idempotency_key", pymongo.ASCENDING)],
+        unique=True,
+    )
+    await db.idempotency_records.create_index("expires_at", expireAfterSeconds=0)
+    await db.effect_ledger.create_index(
+        [("batch_id", pymongo.ASCENDING), ("tool_call_id", pymongo.ASCENDING)],
+        unique=True,
+    )
+    await db.leader_locks.create_index("lock_name", unique=True)
+    await db.leader_locks.create_index("expires_at", expireAfterSeconds=0)

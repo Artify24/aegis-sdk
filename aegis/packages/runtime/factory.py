@@ -58,6 +58,7 @@ class RuntimeFactory:
         security_override_enabled: Optional[bool] = None,
         security_override_require_admin: Optional[bool] = None,
         parked_ledger: Optional[Any] = None,
+        pending_hitl_store: Optional[Any] = None,
         session_transcript: Optional[Any] = None,
         state_backend: Optional[str] = None,
         state_url: Optional[str] = None,
@@ -65,6 +66,11 @@ class RuntimeFactory:
         state_lease_ttl_seconds: Optional[int] = None,
         state_session_ttl_seconds: Optional[int] = None,
         state_redis_client: Optional[Any] = None,
+        state_mongo_db: Optional[Any] = None,
+        environment: Optional[str] = None,
+        workspace_id: Optional[str] = None,
+        project_id: Optional[str] = None,
+        agent_id: Optional[str] = None,
     ) -> RuntimeKernel:
         model_id = getattr(provider, "model_id", "llama3-8b-8192")
         normalized_mode = normalize_aegis_mode(mode)
@@ -88,6 +94,16 @@ class RuntimeFactory:
             extra_cfg["state_session_ttl_seconds"] = int(state_session_ttl_seconds)
         if state_redis_client is not None:
             extra_cfg["state_redis_client"] = state_redis_client
+        if state_mongo_db is not None:
+            extra_cfg["state_mongo_db_client"] = state_mongo_db
+        if environment is not None:
+            extra_cfg["environment"] = str(environment)
+        if workspace_id is not None:
+            extra_cfg["workspace_id"] = str(workspace_id)
+        if project_id is not None:
+            extra_cfg["project_id"] = str(project_id)
+        if agent_id is not None:
+            extra_cfg["agent_id"] = str(agent_id)
 
         config = AegisConfig(
             model=model_id,
@@ -115,33 +131,54 @@ class RuntimeFactory:
 
         eff_memory = memory
         eff_parked_ledger = parked_ledger
+        eff_pending_hitl = pending_hitl_store
+        eff_effect_ledger: Optional[Any] = None
         eff_transcript = session_transcript
         eff_redis_client = config.state_redis_client
         budget_manager: Optional[Any] = None
 
         norm_backend = str(getattr(config, "state_backend", "memory") or "memory").strip().lower()
-        if norm_backend not in ("memory", "local", "inmemory"):
+        norm_env = str(getattr(config, "environment", "development") or "development").strip().lower()
+        if norm_backend not in ("memory", "local", "inmemory") or norm_env in ("prod", "production"):
             from .distributed import build_distributed_state_bundle
 
             bundle = build_distributed_state_bundle(
                 backend=norm_backend,
                 url=config.state_url,
                 redis_client=config.state_redis_client,
+                mongo_db=config.state_mongo_db_client,
+                mongo_db_name=config.state_mongo_db,
                 encryption_key=config.state_encryption_key,
                 budget_limits=budget_limits if has_budget_limits else None,
                 lease_ttl_seconds=config.state_lease_ttl_seconds,
                 session_ttl_seconds=config.state_session_ttl_seconds,
+                checkpoint_max_bytes=config.state_checkpoint_max_bytes,
+                workspace_id=config.workspace_id,
+                project_id=config.project_id,
+                agent_id=config.agent_id,
+                environment=norm_env,
             )
             if eff_memory is None and bundle.checkpointer is not None:
                 eff_memory = bundle.checkpointer
             if eff_parked_ledger is None and bundle.parked_ledger is not None:
                 eff_parked_ledger = bundle.parked_ledger
+            if eff_pending_hitl is None and bundle.pending_hitl_store is not None:
+                eff_pending_hitl = bundle.pending_hitl_store
             if eff_transcript is None and bundle.session_transcript is not None:
                 eff_transcript = bundle.session_transcript
+            if bundle.effect_ledger is not None:
+                eff_effect_ledger = bundle.effect_ledger
             if bundle.budget_manager is not None:
                 budget_manager = bundle.budget_manager
             if eff_redis_client is None and bundle.redis_client is not None:
                 eff_redis_client = bundle.redis_client
+            if (
+                bundle.telemetry_outbox is not None
+                and execution_store is not None
+                and getattr(execution_store, "_outbox_store", None) is None
+                and hasattr(execution_store, "_outbox_store")
+            ):
+                execution_store._outbox_store = bundle.telemetry_outbox
 
         if budget_manager is None and has_budget_limits:
             budget_manager = BudgetManager(budget_limits)
@@ -154,6 +191,8 @@ class RuntimeFactory:
             brain=brain,
             event_bus=event_bus,
             parked_ledger=eff_parked_ledger,
+            pending_hitl_store=eff_pending_hitl,
+            effect_ledger=eff_effect_ledger,
             session_transcript=eff_transcript,
             distributed_redis_client=eff_redis_client,
         )

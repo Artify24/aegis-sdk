@@ -10,6 +10,9 @@ from typing import Any, Optional
 
 _LOCK = threading.Lock()
 _COUNTERS: dict[str, int] = defaultdict(int)
+_GAUGES: dict[str, float] = {}
+_LATENCY_SUM: dict[str, float] = defaultdict(float)
+_LATENCY_COUNT: dict[str, int] = defaultdict(int)
 _OUTCOMES: dict[str, int] = defaultdict(int)
 _APPROVALS: dict[str, int] = defaultdict(int)
 _RESUMES: dict[str, int] = defaultdict(int)
@@ -27,6 +30,21 @@ def record_metric(name: str, value: int = 1, labels: Optional[dict[str, str]] = 
     key = _label_key(name, labels)
     with _LOCK:
         _COUNTERS[key] += int(value)
+
+
+def set_gauge(name: str, value: float, labels: Optional[dict[str, str]] = None) -> None:
+    """Set a labeled gauge metric."""
+    key = _label_key(name, labels)
+    with _LOCK:
+        _GAUGES[key] = float(value)
+
+
+def record_latency(name: str, duration_ms: float, labels: Optional[dict[str, str]] = None) -> None:
+    """Record a latency observation (sum + count) for Prometheus/JSON export."""
+    key = _label_key(name, labels)
+    with _LOCK:
+        _LATENCY_SUM[key] += float(duration_ms)
+        _LATENCY_COUNT[key] += 1
 
 
 def increment_outcome(outcome: str, *, block_kind: str = "NONE", status: str = "") -> None:
@@ -70,14 +88,49 @@ def get_metrics_snapshot() -> dict[str, Any]:
             "approvals": dict(_APPROVALS),
             "resumes": dict(_RESUMES),
             "counters": dict(_COUNTERS),
+            "gauges": dict(_GAUGES),
+            "latency_sum_ms": dict(_LATENCY_SUM),
+            "latency_count": dict(_LATENCY_COUNT),
             "updated_at": datetime.now(timezone.utc).isoformat(),
         }
+
+
+def export_prometheus_text() -> str:
+    """Render collected counters, gauges, and latency summaries in Prometheus text format."""
+    lines: list[str] = []
+    with _LOCK:
+        for k, v in sorted(_COUNTERS.items()):
+            prom_name = k.split("{", 1)[0].replace(".", "_")
+            suffix = k[len(k.split("{", 1)[0]):] if "{" in k else ""
+            if suffix:
+                # Quote label values for valid Prometheus exposition
+                inner = suffix[1:-1]
+                quoted = ",".join(
+                    f'{part.split("=", 1)[0]}="{part.split("=", 1)[1]}"'
+                    for part in inner.split(",")
+                    if "=" in part
+                )
+                lines.append(f"{prom_name}{{{quoted}}} {v}")
+            else:
+                lines.append(f"{prom_name} {v}")
+        for k, v in sorted(_GAUGES.items()):
+            prom_name = k.split("{", 1)[0].replace(".", "_")
+            lines.append(f"{prom_name} {v}")
+        for k, total in sorted(_LATENCY_SUM.items()):
+            base = k.split("{", 1)[0].replace(".", "_")
+            cnt = _LATENCY_COUNT.get(k, 0)
+            lines.append(f"{base}_sum {total:.3f}")
+            lines.append(f"{base}_count {cnt}")
+    return "\n".join(lines) + ("\n" if lines else "")
 
 
 def reset_metrics() -> None:
     """Reset in-process counters (intended for unit/integration tests)."""
     with _LOCK:
         _COUNTERS.clear()
+        _GAUGES.clear()
+        _LATENCY_SUM.clear()
+        _LATENCY_COUNT.clear()
         _OUTCOMES.clear()
         _APPROVALS.clear()
         _RESUMES.clear()

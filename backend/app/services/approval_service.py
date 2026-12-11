@@ -955,7 +955,13 @@ async def mark_resume_state(
 
     now = _utc_now()
     updated = await db.approvals.find_one_and_update(
-        {"approval_id": approval_id},
+        {
+            "approval_id": approval_id,
+            "$or": [
+                {"resume_state": {"$nin": list(RESUME_STATE_TERMINAL)}},
+                {"resume_state": target_state},
+            ],
+        },
         {
             "$set": {
                 "resume_state": target_state,
@@ -964,7 +970,12 @@ async def mark_resume_state(
             }
         },
         return_document=ReturnDocument.AFTER,
-    ) or doc
+    )
+    if updated is None:
+        current = await db.approvals.find_one({"approval_id": approval_id})
+        if current is None:
+            raise HTTPException(status_code=404, detail="Approval request not found")
+        return serialize_approval(current, now=now)
 
     await _write_audit(
         db,

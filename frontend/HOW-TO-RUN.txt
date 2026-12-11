@@ -1,0 +1,22 @@
+Aegis web dashboard: how to run it
+==================================
+
+You need Node.js 20 or newer (https://nodejs.org).
+
+1. Unzip this folder and open a terminal inside it.
+2. Install the packages (one time, takes a minute or two):
+
+       npm install
+
+3. Start it:
+
+       npm run dev
+
+4. Open http://localhost:3000 in your browser.
+
+To look around without a backend, click "Try the demo" on the home
+page (or on the login page). The demo runs on sample data inside your
+browser and nothing you do is saved.
+
+Signing in with a real account needs the Aegis backend running at
+http://localhost:8000 (or set NEXT_PUBLIC_API_URL to where it runs).

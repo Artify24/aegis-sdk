@@ -58,25 +58,35 @@ class _BaseRedisPubSubManager:
             return
 
         async def _listen() -> None:
-            pubsub = client.pubsub()
-            await pubsub.subscribe(self._channel(room_id))
-            try:
-                async for item in pubsub.listen():
-                    if item.get("type") != "message":
-                        continue
-                    try:
-                        payload = json.loads(item["data"])
-                    except Exception:
-                        continue
-                    await self._send_local(room_id, payload)
-            except asyncio.CancelledError:
-                raise
-            except Exception as exc:
-                logger.debug("WS Redis listener stopped for %s:%s: %s", self._channel_prefix, room_id, exc)
-            finally:
-                with suppress(Exception):
-                    await pubsub.unsubscribe(self._channel(room_id))
-                    await pubsub.close()
+            backoff = 1.0
+            while room_id in self.active_connections:
+                c = await get_redis_client()
+                if c is None:
+                    await asyncio.sleep(backoff)
+                    backoff = min(30.0, backoff * 2.0)
+                    continue
+                pubsub = c.pubsub()
+                try:
+                    await pubsub.subscribe(self._channel(room_id))
+                    backoff = 1.0
+                    async for item in pubsub.listen():
+                        if item.get("type") != "message":
+                            continue
+                        try:
+                            payload = json.loads(item["data"])
+                        except Exception:
+                            continue
+                        await self._send_local(room_id, payload)
+                except asyncio.CancelledError:
+                    raise
+                except Exception as exc:
+                    logger.debug("WS Redis listener stopped for %s:%s: %s", self._channel_prefix, room_id, exc)
+                    await asyncio.sleep(backoff)
+                    backoff = min(30.0, backoff * 2.0)
+                finally:
+                    with suppress(Exception):
+                        await pubsub.unsubscribe(self._channel(room_id))
+                        await pubsub.close()
 
         self._redis_tasks[room_id] = asyncio.create_task(_listen())
 
