@@ -244,6 +244,8 @@ aegis/
 
 Layer 1 is the **first and most critical security gate**. It runs before the LLM planner and before any tool is considered for invocation. Classification runs locally on CPU via `MicroBrainEngine` (`QwenBrainEngine`), powered by a quantized **Qwen2.5-0.5B-Instruct GGUF** (`Q4_K_M`, 397.8 MB) with GBNF grammar-constrained JSON output and deterministic de-obfuscation (Base64, hex, ROT13, URL encoding, Unicode NFKC).
 
+> **Observed Security Latency:** **~34 ms** median (`34.04 ms` across `n = 1,349` recorded Layer 1 runs in `aegis/aegis_audit/AG-*.json` — `0.56 ms` median on the deterministic fast path, `92.42 ms` median for local GGUF inference).
+
 ### 4.1 RequestAnalyzerStage
 
 **File**: `aegis/packages/layers/layer1/stages/request_analyzer.py`
