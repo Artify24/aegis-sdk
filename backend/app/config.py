@@ -57,7 +57,7 @@ class Settings(BaseSettings):
             "APPROVAL_RECEIPT_PRIVATE_KEY",
             "APPROVAL_RECEIPT_KEY_ID",
             "COOKIE_SECURE",
-            "COOKIE_DOMAIN",
+            # COOKIE_DOMAIN removed: empty string should remain "" for cross-origin cookies
             "ALLOW_WS_QUERY_TOKEN",
             "SMTP_HOST",
             "SMTP_USER",

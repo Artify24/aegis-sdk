@@ -121,6 +121,9 @@ export function refreshAccessToken(): Promise<boolean> {
   if (refreshInFlight) return refreshInFlight
   refreshInFlight = (async () => {
     try {
+      // Small delay to let login response cookies settle before refresh
+      await new Promise(r => setTimeout(r, 100))
+      
       const csrf = getCsrfToken()
       const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: "POST",
