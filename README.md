@@ -679,7 +679,37 @@ Aegis integrates with Python/LangGraph agents through two primary entry points (
 
 ### 15.2 Async Proxy Wrapper (`protect(agent)`)
 
-In `2.1.0+`, `aegis.protect(agent)` accepts configured `Aegis` instances only and returns a thin async proxy delegating directly to `agent.run(...)`, guaranteeing all security layers (Layer 1, Layer 2, IFC, memory validation, budgets, HITL, and execution stores) apply. Passing raw callables or decorators raises `AegisError`.
+In `2.1.0+`, `aegis.protect(agent)` accepts configured `Aegis` instances and returns a thin async proxy delegating directly to `agent.run(...)`, guaranteeing all security layers (Layer 1, Layer 2, IFC, memory validation, budgets, HITL, and execution stores) apply.
+
+**New in v2.1.0**: Legacy support for raw callables with full config:
+
+```python
+# Aegis instance (unchanged)
+agent = Aegis().with_provider("gpt-4o").with_policy("finance-strict")
+protected = protect(agent)
+
+# Raw callable with full config (NEW)
+@protect(
+    provider="gpt-4o",
+    tools=[search, email, db],
+    policy="finance-strict",
+    mode="enforce",
+    verbose=True
+)
+def my_agent(prompt: str) -> str:
+    return llm.invoke(prompt)
+
+# Or functional style
+protected = protect(
+    my_callable,
+    provider="gpt-4o",
+    tools=[search, email],
+    policy="pii-protection"
+)
+result = await protected.arun("Send report")
+```
+
+Passing `provider` (string or LLMProvider), `tools`, `policy` (preset or custom), `mode`, `verbose` to `protect()` auto-creates an `Aegis` instance with full security layers.
 
 ---
 
@@ -908,29 +938,137 @@ response = safe_llm.invoke("Check quarterly ledger")
 aegis.flush()  # guarantees durable outbox upload before exit
 ```
 
-### Option B — Classic Agent Builder (Migrating from `Aegis(...)`)
+### Option B — Classic Agent Builder (Full Control)
 
 ```python
-from aegis import Aegis, GroqProvider, HuggingFaceProvider, OpenAIProvider
+from aegis import Aegis
 
 async def main():
     # 1. Initialize Aegis with local security brain and a planner provider
     agent = (
         Aegis(name="my-secure-agent", mode="enforce")
-        .with_provider(OpenAIProvider(model="gpt-4o-mini"))
+        .with_provider("gpt-4o")                    # String provider shortcut
         .with_tools([github_list_prs, db_query])
-        .with_policy("Never allow access to another user's data")
-        .with_policy("Require approval for any destructive database operations")
+        .with_policy("finance-strict")              # Built-in policy preset
+        .with_policy("pii-protection")              # Stack multiple presets
+        .with_hitl("dashboard")                     # HITL via Aegis Dashboard
+        .with_cloud(api_key="...", backend_url="https://your-backend.render.com")
     )
 
     async with agent:
         # Standard call
-        result = await agent.run("List all open PRs")
+        result = await agent.run("Transfer $5000 to vendor")
+        # → Blocked, parked for approval in Dashboard
         print(result.output)
 
         # Restrict tool scope per-call (e.g. for a read-only caller)
         read_only_result = await agent.run("List all open PRs", allowed_tools=["github_list_prs"])
         print(read_only_result.output)
+```
+
+### Option C — Wrapper API (`protect()`) — Zero-Code Integration
+
+Wrap any existing callable (LangChain, AutoGen, custom) with full security:
+
+```python
+from aegis import protect
+
+# Legacy: wrap any callable with full config
+@protect(
+    provider="gpt-4o",
+    tools=[search, email, database],
+    policy="finance-strict",
+    mode="enforce",
+    verbose=True
+)
+def my_agent(prompt: str) -> str:
+    return llm.invoke(prompt)
+
+# Or wrap an Aegis instance
+agent = Aegis(name="my-agent").with_provider("groq-qwen").with_policy("pii-protection")
+protected = protect(agent)
+result = await protected.arun("Send quarterly report to CFO")
+```
+
+---
+
+## 22. New Features (v2.1.0+)
+
+### 22.1 String Provider Shortcuts
+
+Use human-readable strings instead of importing provider classes:
+
+```python
+agent = Aegis().with_provider("gpt-4o")
+agent = Aegis().with_provider("gpt-4o-mini")
+agent = Aegis().with_provider("claude-3-5-sonnet")
+agent = Aegis().with_provider("gemini-2.0-flash")
+agent = Aegis().with_provider("groq-qwen")
+agent = Aegis().with_provider("ollama-llama3")
+agent = Aegis().with_provider("nvidia-llama")
+
+# Available: gpt-4o, gpt-4o-mini, claude-3-5-sonnet, gemini-2.0-flash,
+# groq-qwen, ollama-llama3, nvidia-llama
+```
+
+### 22.2 Policy Presets
+
+One-liner compliance presets for common domains:
+
+```python
+agent = (
+    Aegis()
+    .with_provider("gpt-4o")
+    .with_policy("finance-strict")      # PCI, payments, transfers
+    .with_policy("pii-protection")      # SSN, credit cards, API keys
+    .with_policy("code-execution-safe") # Shell, python sandboxing
+    .with_policy("healthcare-hipaa")    # PHI, patient data, audit logs
+)
+```
+
+| Preset | Use Case |
+|--------|----------|
+| `finance-strict` | Payments, transfers, PCI compliance |
+| `pii-protection` | SSN, credit cards, API keys, emails |
+| `code-execution-safe` | Shell, python sandboxing |
+| `healthcare-hipaa` | PHI, patient data, audit logs |
+
+### 22.3 Enhanced `protect()` Wrapper
+
+```python
+# Full config for legacy callable wrapping
+protected = protect(
+    my_callable,
+    provider="gpt-4o",           # String shortcut
+    tools=[search, email, db],
+    policy="finance-strict",     # Preset or custom rules
+    mode="enforce",
+    verbose=True
+)
+
+# With Aegis instance (unchanged)
+agent = Aegis().with_provider("groq-qwen").with_policy("pii-protection")
+protected = protect(agent)
+```
+
+### 22.4 Legacy Callable Support
+
+`protect()` now auto-wraps raw callables (backward compatible):
+
+```python
+# Before: Only Aegis instances
+# After: Raw callables auto-wrapped with full config
+
+@protect(
+    provider="gpt-4o",
+    policy="finance-strict",
+    tools=[transfer, balance]
+)
+def legacy_agent(prompt: str) -> str:
+    return my_llm.invoke(prompt)
+
+# Works! Full security layers applied
+result = await legacy_agent("Transfer $100 to Alice")  # Blocked, requires approval
 ```
 
 ---
