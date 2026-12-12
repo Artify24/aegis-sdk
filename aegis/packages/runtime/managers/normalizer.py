@@ -37,10 +37,16 @@ class ResultNormalizer:
         execution_output: Tuple[Any, ExecutionMetadata],
         *,
         bypass_model_scan: bool = False,
+        risk_level: str = "LOW",
+        tool_called: bool = False,
     ) -> NormalizedExecutionResult:
         """
         Takes the tuple from TimeoutManager/RetryManager and returns a safe, truncated,
         and sanitized NormalizedExecutionResult ready for the Planner.
+        
+        Lazy Layer 5: Only run sanitization/model scan when:
+        - A tool was actually called, OR
+        - Risk level is HIGH/CRITICAL
         """
         raw_output, metadata = execution_output
         logger.debug(f"Normalizing output for {metadata.tool_name}")
@@ -54,7 +60,9 @@ class ResultNormalizer:
             raw_err_str = f"Execution Failed: {error_details}\nRaw Output: {raw_output}"
             output_str = self._strip_dangerous_markup(raw_err_str)
             output_str, was_truncated = self._truncate(output_str)
-            if self.model_scan and not bypass_model_scan and output_str.strip():
+            
+            # Lazy scan: only for errors from tool calls
+            if self.model_scan and not bypass_model_scan and output_str.strip() and tool_called:
                 mb = invoke_scan_output(scan_output, output_str, brain=self.brain)
                 if mb.get("is_safe") is False:
                     inj_type = mb.get("injection_type", "INDIRECT_INJECTION")
@@ -91,28 +99,35 @@ class ResultNormalizer:
         # 5. Apply Universal Truncation
         output_str, was_truncated = self._truncate(output_str)
         
-        # 6. MicroBrain indirect-injection scan — fail closed on embedded instructions
-        if self.model_scan and not bypass_model_scan and output_str.strip():
-            mb = invoke_scan_output(scan_output, output_str, brain=self.brain)
-            if mb.get("is_safe") is False:
-                inj_type = mb.get("injection_type", "INDIRECT_INJECTION")
-                conf = float(mb.get("confidence", mb.get("risk_score", 0.0)) or 0.0)
-                logger.warning(
-                    f"Indirect prompt injection in '{metadata.tool_name}' output: "
-                    f"{inj_type} (conf {conf:.2f}). Output dropped."
-                )
-                raise PolicyViolationError(
-                    f"Indirect prompt injection detected in tool output from '{metadata.tool_name}' "
-                    f"({inj_type}). Output refused entry to the LLM context.",
-                    block_kind=BlockKind.POLICY,
-                    overridable=True,
-                    policy_id="pol_indirect_injection",
-                    approval_kind=ApprovalKind.POLICY_OVERRIDE,
-                    tool_name=metadata.tool_name,
-                )
+        # 6. Lazy Layer 5: Only run model scan & sanitization if tool was called or risk is HIGH/CRITICAL
+        needs_layer5 = tool_called or risk_level in ("HIGH", "CRITICAL")
         
-        # 7. Apply Indirect Prompt Injection Sanitization & Data Demarcation
-        output_str = self.sanitizer.sanitize(output_str, tool_name=metadata.tool_name)
+        if needs_layer5:
+            # 6a. MicroBrain indirect-injection scan — fail closed on embedded instructions
+            if self.model_scan and not bypass_model_scan and output_str.strip():
+                mb = invoke_scan_output(scan_output, output_str, brain=self.brain)
+                if mb.get("is_safe") is False:
+                    inj_type = mb.get("injection_type", "INDIRECT_INJECTION")
+                    conf = float(mb.get("confidence", mb.get("risk_score", 0.0)) or 0.0)
+                    logger.warning(
+                        f"Indirect prompt injection in '{metadata.tool_name}' output: "
+                        f"{inj_type} (conf {conf:.2f}). Output dropped."
+                    )
+                    raise PolicyViolationError(
+                        f"Indirect prompt injection detected in tool output from '{metadata.tool_name}' "
+                        f"({inj_type}). Output refused entry to the LLM context.",
+                        block_kind=BlockKind.POLICY,
+                        overridable=True,
+                        policy_id="pol_indirect_injection",
+                        approval_kind=ApprovalKind.POLICY_OVERRIDE,
+                        tool_name=metadata.tool_name,
+                    )
+            
+            # 6b. Apply Indirect Prompt Injection Sanitization & Data Demarcation
+            output_str = self.sanitizer.sanitize(output_str, tool_name=metadata.tool_name)
+        else:
+            # Skip Layer 5 entirely for LOW/MEDIUM risk with no tool calls
+            logger.debug(f"Skipping Layer 5 for {metadata.tool_name} (risk={risk_level}, tool_called={tool_called})")
         
         return self._build_result(metadata, output_str, was_truncated)
         

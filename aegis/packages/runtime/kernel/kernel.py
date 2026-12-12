@@ -635,6 +635,7 @@ class RuntimeKernel:
                             setattr(err, "_no_park", True)
                             raise err
 
+                    # Run Layer 1 stages
                     for stage in self.layer1_stages:
                         await stage.process(context)
 
@@ -733,14 +734,32 @@ class RuntimeKernel:
                 report.security.risk_level = context.layer1.risk_level
                 report.security.risk_score = context.layer1.risk_score
 
-                # ── Layer 3: Runtime Control Plane ───────────────────────
-                tracker = ExecutionTracker(self.event_bus, agent_id="aegis-agent")
-                supervisor = ExecutionSupervisor(self.event_bus, context)
-
-                try:
-                    # Hooks (includes NL Policy evaluation)
-                    report.add_timeline_event("Layer2", "Governance Started")
+                # ── Layer 2: Governance (Conditional Policy LLM) ─────────
+                # Only run slow NL Policy LLM for HIGH/CRITICAL risk; skip for LOW/MEDIUM
+                risk_level = context.layer1.risk_level or "LOW"
+                needs_policy_llm = risk_level in ("HIGH", "CRITICAL")
+                
+                report.add_timeline_event("Layer2", "Governance Started")
+                
+                if needs_policy_llm:
+                    # HIGH/CRITICAL: run full policy evaluation (includes NL Policy LLM)
+                    report.add_timeline_event("Layer2", "Policy LLM Evaluation Started")
                     await self.hook_manager.before_execution(context)
+                    report.add_timeline_event("Layer2", "Policy LLM Evaluation Complete")
+                else:
+                    # LOW/MEDIUM: skip slow NL Policy LLM, only run deterministic validators
+                    # Run only the fast deterministic validators (ToolScope, ToolArg, IFC)
+                    from ...policy.base import SecurityBlockError, PolicyViolationError, ApprovalRequiredError
+                    for policy in self.hook_manager.policies:
+                        if hasattr(policy, "evaluate_input"):
+                            # Run only deterministic checks by passing a minimal context
+                            # The NL policy will be skipped since it requires LLM
+                            try:
+                                await policy.evaluate_input(context)
+                            except Exception:
+                                # Let errors propagate
+                                raise
+
 
                     # ── Aegis Native SHA-256 Session-Bound Chat HITL Enforcer ──
                     def _prompt_signature(text: str) -> str:

@@ -249,10 +249,15 @@ class ToolRunner:
                 and str(getattr(grant, "approval_kind", "") or "").upper() in {"POLICY_OVERRIDE", "SECURITY_OVERRIDE"}
                 and grant.tool_name == tool_name
             )
+            # Get risk level from context for lazy Layer 5
+            risk_level = getattr(context, "layer1", None) and getattr(context.layer1, "risk_level", "LOW") or "LOW"
+            
             try:
                 normalized: NormalizedExecutionResult = self.normalizer.normalize(
                     (result, metadata),
                     bypass_model_scan=bypass_output_scan,
+                    risk_level=risk_level,
+                    tool_called=True,  # We're in tool runner, so a tool was called
                 )
             except PolicyViolationError as norm_err:
                 if not is_monitor:

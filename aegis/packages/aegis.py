@@ -890,8 +890,12 @@ class Aegis:
             if brain is None:
                 from .brain.engine import MicroBrainEngine
                 brain = MicroBrainEngine(defer_load=True)
+            
+            # Pre-warm model in background (non-blocking) — first request waits only if not ready
+            self._brain_ready_task = None
             if hasattr(brain, "ensure_ready"):
-                await asyncio.to_thread(brain.ensure_ready)
+                self._brain_ready_task = asyncio.create_task(asyncio.to_thread(brain.ensure_ready))
+            
             self._brain = brain
             if type(brain).__name__ == "MicroBrainEngine":
                 from .brain.scanner import set_shared_engine
@@ -1139,6 +1143,11 @@ class Aegis:
             raise ValueError("prompt must be a non-empty string")
 
         self._assert_state(AegisState.RUNNING, "run")
+
+        # Wait for brain to be ready (pre-warmed in background during initialize)
+        if hasattr(self, "_brain_ready_task") and self._brain_ready_task is not None:
+            await self._brain_ready_task
+            self._brain_ready_task = None
 
         # Create execution context
         import time
