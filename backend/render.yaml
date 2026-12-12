@@ -86,7 +86,7 @@ services:
       - key: APPROVAL_SWEEPER_INTERVAL_SECONDS
         value: "10"
     # Restart on failure
-    restartPolicyType: ON_FAILURE
+    restartPolicy: ON_FAILURE
     autoDeploy: true
 
   # Redis for: WebSocket fan-out, rate limiting, leader election, caching
