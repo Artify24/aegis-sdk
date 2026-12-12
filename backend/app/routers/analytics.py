@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import json
 
 from fastapi import APIRouter, Depends
 
@@ -6,6 +7,7 @@ from app.database import get_database
 from app.services.access_service import verify_workspace_access as _verify_workspace_access
 from app.services.auth_service import get_current_user
 from app.services.metrics_service import get_metrics_snapshot
+from app.services.redis_service import get_redis_client
 
 router = APIRouter(prefix="/api/analytics", tags=["analytics"])
 metrics_router = APIRouter(tags=["metrics"])
@@ -23,6 +25,14 @@ async def verify_workspace_access(workspace_id: str, user: dict) -> dict:
 
 @router.get("/kpis")
 async def get_kpis(workspace_id: str, user: dict = Depends(get_current_user)):
+    # Try Redis cache first
+    redis = await get_redis_client()
+    cache_key = f"kpis:{workspace_id}"
+    if redis:
+        cached = await redis.get(cache_key)
+        if cached:
+            return json.loads(cached)
+    
     db = get_database()
     await verify_workspace_access(workspace_id, user)
     
@@ -73,7 +83,7 @@ async def get_kpis(workspace_id: str, user: dict = Depends(get_current_user)):
         blocked = 0
         total_tools = 0
         
-    return {
+    result = {
         "activeProjects": active_projects,
         "totalExecutions": total,
         "totalToolCalls": total_tools,
@@ -83,9 +93,23 @@ async def get_kpis(workspace_id: str, user: dict = Depends(get_current_user)):
         "successRate": success_rate,
         "blockedExecutions": blocked
     }
+    
+    # Cache for 30 seconds
+    if redis:
+        await redis.setex(cache_key, 30, json.dumps(result))
+    
+    return result
 
 @router.get("/charts")
 async def get_charts(workspace_id: str, days: int = 14, user: dict = Depends(get_current_user)):
+    # Try Redis cache first
+    redis = await get_redis_client()
+    cache_key = f"charts:{workspace_id}:{days}"
+    if redis:
+        cached = await redis.get(cache_key)
+        if cached:
+            return json.loads(cached)
+    
     db = get_database()
     await verify_workspace_access(workspace_id, user)
     
@@ -136,15 +160,29 @@ async def get_charts(workspace_id: str, days: int = 14, user: dict = Depends(get
         sessions_series.append({"date": d, "value": metrics.get("sessions", 0)})
         tools_series.append({"date": d, "value": metrics.get("tools", 0)})
         
-    return {
+    result = {
         "tokens": tokens_series,
         "cost": cost_series,
         "sessions": sessions_series,
         "tools": tools_series
     }
+    
+    # Cache for 30 seconds
+    if redis:
+        await redis.setex(cache_key, 30, json.dumps(result))
+    
+    return result
 
 @router.get("/tool-mix")
 async def get_tool_mix(workspace_id: str, user: dict = Depends(get_current_user)):
+    # Try Redis cache first
+    redis = await get_redis_client()
+    cache_key = f"tool-mix:{workspace_id}"
+    if redis:
+        cached = await redis.get(cache_key)
+        if cached:
+            return json.loads(cached)
+    
     db = get_database()
     await verify_workspace_access(workspace_id, user)
     
@@ -176,5 +214,9 @@ async def get_tool_mix(workspace_id: str, user: dict = Depends(get_current_user)
     db_mix = []
     async for doc in cursor:
         db_mix.append({"n": doc["_id"], "v": doc["value"]})
-        
+    
+    # Cache for 30 seconds
+    if redis:
+        await redis.setex(cache_key, 30, json.dumps(db_mix))
+    
     return db_mix

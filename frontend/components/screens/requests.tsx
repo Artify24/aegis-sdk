@@ -63,7 +63,7 @@ export function RequestsScreen() {
   const live = useLiveExecutions(projectId)
   const q = useExecutions(
     { projectId, outcome: outcome ?? undefined, risk: risk ?? undefined, search, page, limit: LIMIT },
-    { refetchInterval: live.status === "live" ? false : 4000 }
+    { refetchInterval: live.status === "live" ? false : 10_000 }
   )
   const rows = q.data?.data ?? []
 
