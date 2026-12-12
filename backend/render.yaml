@@ -62,10 +62,13 @@ services:
 
   # Redis for: WebSocket fan-out, rate limiting, leader election, caching
   # Free tier: 25MB, no persistence
+  # IP allow list required for free tier (0.0.0.0/0 = allow all for dev)
   - type: redis
     name: aegis-redis
     plan: free
     maxmemoryPolicy: allkeys-lru
+    ipAllowList:
+      - 0.0.0.0/0
 
 # DATABASES: Render doesn't offer MongoDB
 # Use MongoDB Atlas Free Tier (M0) instead:
