@@ -25,11 +25,9 @@ services:
       - key: ENVIRONMENT
         value: production
       # MONGODB: Use MongoDB Atlas FREE TIER (M0 cluster)
-      # 1. Create cluster at cloud.mongodb.com → Free M0
-      # 2. Get connection string: mongodb+srv://user:pass@cluster.mongodb.net/aegis_cloud?tls=true
-      # 3. Add as MONGODB_URL in Render Dashboard → aegis-backend → Environment
+      # If already set in Render dashboard, blueprint won't overwrite (sync: false)
       - key: MONGODB_URL
-        sync: false  # Set manually in dashboard (contains credentials)
+        sync: false
       # REDIS: Render free tier (25MB)
       - key: REDIS_URL
         fromService:
@@ -40,9 +38,9 @@ services:
       - key: JWT_SECRET
         generateValue: true
       # Auth & Cookies (CRITICAL for cross-origin Vercel frontend)
-      # UPDATE THESE in Render Dashboard after deploy:
+      # If already set in Render dashboard, blueprint won't overwrite (sync: false)
       - key: FRONTEND_URL
-        value: https://your-frontend.vercel.app  # CHANGE TO YOUR VERCEL URL
+        sync: false
       - key: COOKIE_SECURE
         value: "true"
       - key: COOKIE_SAMESITE
@@ -51,7 +49,7 @@ services:
         value: ""  # Empty = Render subdomain; set to ".yourdomain.com" for custom domain
       # CORS - must match FRONTEND_URL exactly (no wildcards in production)
       - key: CORS_ORIGINS
-        value: '["https://your-frontend.vercel.app"]'  # CHANGE TO YOUR VERCEL URL
+        sync: false
       # Concurrency (requires Redis for multi-worker)
       - key: WEB_CONCURRENCY
         value: "2"
