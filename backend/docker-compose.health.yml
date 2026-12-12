@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # Main backend service (your existing service)
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=production
+      - MONGODB_URL=${MONGODB_URL}
+      - REDIS_URL=${REDIS_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - FRONTEND_URL=${FRONTEND_URL}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Health tracker sidecar - keeps backend warm on Render free tier
+  health-tracker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python health_tracker.py
+    environment:
+      - BACKEND_URL=http://backend:8000
+      - PING_INTERVAL_SECONDS=600
+      - TIMEOUT_SECONDS=30
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    # No ports exposed - internal only

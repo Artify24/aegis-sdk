@@ -1,0 +1,19 @@
+[Unit]
+Description=Aegis Backend Health Tracker
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/aegis/backend
+Environment=BACKEND_URL=https://aegis-backend-zox5.onrender.com
+Environment=PING_INTERVAL_SECONDS=600
+Environment=TIMEOUT_SECONDS=30
+ExecStart=/opt/aegis/.venv313/bin/python health_tracker.py
+Restart=always
+RestartSec=30
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
