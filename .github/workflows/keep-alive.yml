@@ -1,0 +1,78 @@
+name: Keep Backend Warm
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'  # Every 10 minutes
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  ping-backend:
+    name: Ping Backend Health Endpoint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    
+    steps:
+      - name: Ping Backend Health Endpoint
+        id: ping
+        run: |
+          echo "🔄 Pinging backend health endpoint..."
+          START_TIME=$(date +%s%3N)
+          
+          # Ping with timeout and follow redirects
+          RESPONSE=$(curl -sSfL -w "\n%{http_code}\n%{time_total}\n%{time_connect}\n%{time_starttransfer}" \
+            --max-time 30 \
+            --connect-timeout 10 \
+            "https://aegis-backend-zox5.onrender.com/healthz" 2>&1) || {
+            echo "❌ Curl failed with exit code $?"
+            exit 1
+          }
+          
+          # Parse response
+          HTTP_CODE=$(echo "$RESPONSE" | tail -4 | head -1)
+          TIME_TOTAL=$(echo "$RESPONSE" | tail -3 | head -1)
+          TIME_CONNECT=$(echo "$RESPONSE" | tail -2 | head -1)
+          TIME_STARTTRANSFER=$(echo "$RESPONSE" | tail -1 | head -1)
+          BODY=$(echo "$RESPONSE" | head -n -4)
+          
+          END_TIME=$(date +%s%3N)
+          DURATION=$((END_TIME - START_TIME))
+          
+          echo "✅ Health check completed"
+          echo "   HTTP Status: $HTTP_CODE"
+          echo "   Total Time: ${TIME_TOTAL}s"
+          echo "   Connect Time: ${TIME_CONNECT}s"
+          echo "   Time to First Byte: ${TIME_STARTTRANSFER}s"
+          echo "   Script Duration: ${DURATION}ms"
+          echo "   Response: $BODY"
+          
+          # Validate response
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "❌ Unexpected HTTP status: $HTTP_CODE"
+            exit 1
+          fi
+          
+          if ! echo "$BODY" | grep -q '"status":"ok"'; then
+            echo "❌ Unexpected response body: $BODY"
+            exit 1
+          fi
+          
+          echo "✅ Backend is healthy!"
+          
+          # Set outputs for summary
+          echo "http_code=$HTTP_CODE" >> $GITHUB_OUTPUT
+          echo "duration_ms=$DURATION" >> $GITHUB_OUTPUT
+          echo "timestamp=$(date -u +"%Y-%m-%d %H:%M:%S UTC")" >> $GITHUB_OUTPUT
+          
+      - name: Summary
+        if: always()
+        run: |
+          echo "## Health Check Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Metric | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Status | ${{ steps.ping.outcome }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| HTTP Code | ${{ steps.ping.outputs.http_code }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Duration | ${{ steps.ping.outputs.duration_ms }}ms |" >> $GITHUB_STEP_SUMMARY
+          echo "| Timestamp | ${{ steps.ping.outputs.timestamp }} |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "> **Note**: This workflow runs every 10 minutes to keep the Render free tier backend warm." >> $GITHUB_STEP_SUMMARY
