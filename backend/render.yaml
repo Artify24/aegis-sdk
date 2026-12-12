@@ -65,7 +65,8 @@ services:
     name: aegis-redis
     plan: free
     maxmemoryPolicy: allkeys-lru
-    ipAllowList: ['0.0.0.0/0']
+    ipAllowList:
+      - source: "0.0.0.0/0"
 
 # DATABASES: Render doesn't offer MongoDB
 # Use MongoDB Atlas Free Tier (M0) instead:
