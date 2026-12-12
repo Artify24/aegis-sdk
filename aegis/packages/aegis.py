@@ -1557,6 +1557,8 @@ def protect(
     mode: str | None = None,
     policy: Any = None,
     verbose: bool | None = None,
+    provider: Any = None,
+    tools: list[Any] | None = None,
     **_kwargs: Any,
 ) -> _ProtectedAegisProxy:
     """Wrap an :class:`Aegis` instance in a thin async proxy delegating to ``agent.run(...)``.
@@ -1564,16 +1566,19 @@ def protect(
     In 2.1.0+, ``protect()`` accepts ``Aegis`` instances so all security layers
     (Layer 1, Layer 2, IFC, memory validation, budgets, HITL, and execution stores) apply.
     
-    Legacy: if a raw callable is passed, auto-wrap it in an Aegis instance.
+    **Legacy**: if a raw callable is passed, auto-wrap it in an Aegis instance.
+    **New**: pass ``provider`` (string or LLMProvider), ``tools``, ``policy``, ``mode``, ``verbose``
+    to configure the auto-created agent.
     """
-    # Legacy support: auto-wrap raw callables
+    # Legacy support: auto-wrap raw callables with full config
     if callable(agent) and not isinstance(agent, Aegis):
-        from .providers import GroqProvider  # Default provider
         legacy_agent = Aegis(name="legacy-wrapped")
-        # Try to infer provider from environment
-        legacy_agent.with_provider(GroqProvider(model_id="qwen/qwen3.6-27b"))
+        if provider:
+            legacy_agent.with_provider(provider)  # Supports string shortcuts
+        if tools:
+            legacy_agent.with_tools(tools)
         if policy:
-            legacy_agent.with_policy(policy)
+            legacy_agent.with_policy(policy)  # Supports presets like "finance-strict"
         if mode:
             legacy_agent.with_mode(mode)
         if verbose:
