@@ -497,23 +497,47 @@ class Aegis:
         logger.debug("Config provider registered.")
         return self
 
-    def with_provider(self, provider: LLMProvider) -> Self:
+    def with_provider(self, provider: LLMProvider | str) -> Self:
         """Attach the primary LLM provider.
 
         Parameters
         ----------
         provider:
-            Any object satisfying the :class:`LLMProvider` protocol.
+            Any object satisfying the :class:`LLMProvider` protocol, OR a string
+            shortcut like "gpt-4o", "claude-3-5-sonnet", "gemini-2.0-flash",
+            "groq-qwen", "ollama-llama3", "nvidia-llama".
 
         Returns
         -------
         Self
             The same ``Aegis`` instance, for method chaining.
         """
+        if isinstance(provider, str):
+            provider = self._create_provider_from_string(provider)
         self._assert_state(AegisState.CREATED, "with_provider")
         self._provider = provider
         logger.debug("LLM provider registered: %s", getattr(provider, "model_id", "unknown"))
         return self
+
+    def _create_provider_from_string(self, provider_str: str) -> LLMProvider:
+        """Factory: 'gpt-4o' -> OpenAIProvider, 'claude-3-5-sonnet' -> AnthropicProvider, etc."""
+        from .providers import (
+            OpenAIProvider, AnthropicProvider, GeminiProvider,
+            GroqProvider, OllamaProvider, NVIDIAProvider
+        )
+        provider_map = {
+            "gpt-4o": lambda: OpenAIProvider(model_id="gpt-4o"),
+            "gpt-4o-mini": lambda: OpenAIProvider(model_id="gpt-4o-mini"),
+            "claude-3-5-sonnet": lambda: AnthropicProvider(model_id="claude-3-5-sonnet-20241022"),
+            "gemini-2.0-flash": lambda: GeminiProvider(model_id="gemini-2.0-flash-exp"),
+            "groq-qwen": lambda: GroqProvider(model_id="qwen/qwen3.6-27b"),
+            "ollama-llama3": lambda: OllamaProvider(model_id="llama3"),
+            "nvidia-llama": lambda: NVIDIAProvider(model_id="meta/llama-3.3-70b-instruct"),
+        }
+        key = provider_str.lower().strip()
+        if key not in provider_map:
+            raise ValueError(f"Unknown provider: {provider_str}. Available: {list(provider_map.keys())}")
+        return provider_map[key]()
 
     def with_runtime(self, runtime: RuntimeProvider) -> Self:
         """Attach a custom :class:`RuntimeProvider`.
@@ -572,6 +596,9 @@ class Aegis:
         Multiple policies can be registered; they are evaluated **in
         registration order**.
 
+        **Presets**: Pass a preset name like "finance-strict", "pii-protection",
+        "code-execution-safe", or "healthcare-hipaa" to use built-in policies.
+
         Returns
         -------
         Self
@@ -579,13 +606,22 @@ class Aegis:
         """
         self._assert_state(AegisState.CREATED, "with_policy")
         
+        # Resolve presets
+        from .policy.nl_policy import POLICY_PRESETS
+        policy_list = policy if isinstance(policy, list) else [policy]
+        expanded: list[PolicyProvider | str] = []
+        
+        for p in policy_list:
+            if isinstance(p, str) and p in POLICY_PRESETS:
+                expanded.extend(POLICY_PRESETS[p])
+            else:
+                expanded.append(p)
+        
         # Separate string policies from custom PolicyProviders
         str_policies = []
         custom_policies = []
         
-        policy_list = policy if isinstance(policy, list) else [policy]
-        
-        for p in policy_list:
+        for p in expanded:
             if isinstance(p, str):
                 str_policies.append(p)
             else:
@@ -594,7 +630,7 @@ class Aegis:
         # Register custom policies
         self._policies.extend(custom_policies)
         
-        # Register all string policies with NaturalLanguagePolicy (each rule compiled individually)
+        # Register all string policies with NaturalLanguagePolicy
         if str_policies:
             from .policy.nl_policy import NaturalLanguagePolicy
             self._policies.append(NaturalLanguagePolicy(rule=str_policies))
@@ -1525,9 +1561,25 @@ def protect(
 ) -> _ProtectedAegisProxy:
     """Wrap an :class:`Aegis` instance in a thin async proxy delegating to ``agent.run(...)``.
 
-    In 2.1.0+, ``protect()`` accepts ``Aegis`` instances only so all security layers
+    In 2.1.0+, ``protect()`` accepts ``Aegis`` instances so all security layers
     (Layer 1, Layer 2, IFC, memory validation, budgets, HITL, and execution stores) apply.
+    
+    Legacy: if a raw callable is passed, auto-wrap it in an Aegis instance.
     """
+    # Legacy support: auto-wrap raw callables
+    if callable(agent) and not isinstance(agent, Aegis):
+        from .providers import GroqProvider  # Default provider
+        legacy_agent = Aegis(name="legacy-wrapped")
+        # Try to infer provider from environment
+        legacy_agent.with_provider(GroqProvider(model_id="qwen/qwen3.6-27b"))
+        if policy:
+            legacy_agent.with_policy(policy)
+        if mode:
+            legacy_agent.with_mode(mode)
+        if verbose:
+            legacy_agent.with_verbose(verbose)
+        return _ProtectedAegisProxy(legacy_agent)
+    
     if not isinstance(agent, Aegis):
         raise AegisError(
             "protect() only accepts Aegis instances (raw callables and decorators are unsupported in 2.1.0). "

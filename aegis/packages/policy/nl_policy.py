@@ -29,6 +29,34 @@ DEFAULT_GENERIC_POLICIES: List[str] = [
     "Require human approval for destructive database or filesystem operations, shell or code execution, or large financial transfers exceeding $1,000.",
 ]
 
+# One-liner policy presets for common compliance domains
+POLICY_PRESETS: Dict[str, List[str]] = {
+    "finance-strict": [
+        "Block all financial transfers over $1000 without explicit approval",
+        "Require 2FA for any database write operations",
+        "Deny external API calls with financial data",
+        "Log all payment-related tool calls for audit",
+    ],
+    "pii-protection": [
+        "Block any tool call containing SSN, credit card, or API key patterns",
+        "Redact PII from all LLM outputs before returning to user",
+        "Deny memory storage of personally identifiable information",
+        "Require approval for email sending with personal data",
+    ],
+    "code-execution-safe": [
+        "Only allow listed safe commands: ls, cat, grep, python -c (no imports)",
+        "Block shell commands with rm, sudo, chmod, curl, wget",
+        "Require approval for file writes outside /tmp",
+        "Deny network access from code execution tools",
+    ],
+    "healthcare-hipaa": [
+        "Block any PHI leaving the system without encryption",
+        "Require audit log for all patient data access",
+        "Deny memory storage of medical record numbers",
+        "Require approval for external API calls with health data",
+    ],
+}
+
 # ---------------------------------------------------------------------------
 # Stage 1: Ontology & Domain Vocabulary (MicroBrain INT8 Head & Policy Domain)
 # ---------------------------------------------------------------------------
