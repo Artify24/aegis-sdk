@@ -1,0 +1,106 @@
+# Render Blueprint for Aegis Backend
+# Deploys: Web Service, Background Worker, Redis, MongoDB
+# Usage: Push to GitHub → Render Dashboard → New → Blueprint → Select this repo
+
+services:
+  # Main FastAPI backend (WebSocket + HTTP)
+  - type: web
+    name: aegis-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    rootDir: backend
+    healthCheckPath: /healthz
+    envVars:
+      # Core environment
+      - key: ENVIRONMENT
+        value: production
+      - key: MONGODB_URL
+        fromDatabase:
+          name: aegis-mongo
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: aegis-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # Auth & Cookies (CRITICAL for cross-origin Vercel frontend)
+      - key: FRONTEND_URL
+        value: https://your-frontend.vercel.app  # CHANGE THIS to your actual Vercel URL
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: "none"
+      - key: COOKIE_DOMAIN
+        value: ""  # Empty = defaults to Render subdomain; set to ".yourdomain.com" for custom domain
+      # CORS - must match FRONTEND_URL exactly (no wildcards in production)
+      - key: CORS_ORIGINS
+        value: '["https://your-frontend.vercel.app"]'  # CHANGE THIS
+      # Concurrency (requires Redis for multi-worker)
+      - key: WEB_CONCURRENCY
+        value: "2"
+      # Approval sweeper interval
+      - key: APPROVAL_SWEEPER_INTERVAL_SECONDS
+        value: "10"
+      # Optional: Email (uncomment and configure for production)
+      # - key: EMAIL_BACKEND
+      #   value: "smtp"
+      # - key: SMTP_HOST
+      #   value: "smtp.sendgrid.net"
+      # - key: SMTP_PORT
+      #   value: "587"
+      # - key: SMTP_USER
+      #   value: "apikey"
+      # - key: SMTP_PASSWORD
+      #   fromSecret: smtp_password
+      # - key: SMTP_FROM
+      #   value: "no-reply@yourdomain.com"
+      # - key: SMTP_USE_TLS
+      #   value: "true"
+    # Auto-deploy on push to main
+    autoDeploy: true
+
+  # Background worker: Approval expiry sweeper
+  # Runs independently, uses leader election via Redis
+  - type: worker
+    name: aegis-sweeper
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    rootDir: backend
+    startCommand: python -m app.services.approval_sweeper
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: MONGODB_URL
+        fromDatabase:
+          name: aegis-mongo
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: aegis-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APPROVAL_SWEEPER_INTERVAL_SECONDS
+        value: "10"
+    # Restart on failure
+    restartPolicyType: ON_FAILURE
+    autoDeploy: true
+
+  # Redis for: WebSocket fan-out, rate limiting, leader election, caching
+  - type: redis
+    name: aegis-redis
+    plan: starter  # Upgrade to 'standard' for HA
+    maxmemoryPolicy: allkeys-lru
+
+databases:
+  # MongoDB for: execution reports, approvals, users, audit logs
+  - name: aegis-mongo
+    databaseName: aegis_cloud
+    plan: starter  # Upgrade to 'standard' for replica set
+    # For production, consider MongoDB Atlas instead:
+    # 1. Create Atlas cluster
+    # 2. Add MONGODB_URL as secret: mongodb+srv://user:pass@cluster.mongodb.net/aegis_cloud?tls=true
+    # 3. Remove this database block
