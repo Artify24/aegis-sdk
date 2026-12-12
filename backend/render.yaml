@@ -1,9 +1,19 @@
-# Render Blueprint for Aegis Backend
-# Deploys: Web Service, Background Worker, Redis, MongoDB
-# Usage: Push to GitHub → Render Dashboard → New → Blueprint → Select this repo
+# Render Blueprint for Aegis Backend — FREE TIER COMPATIBLE
+# 
+# FREE TIER LIMITATIONS:
+# - Web services spin down after 15 min inactivity (cold start ~30s)
+# - Background workers: NOT available on free tier
+# - Redis: Free tier available (25MB)
+# - PostgreSQL: 90-day free trial, then paid
+# - MongoDB: NOT offered by Render → USE MONGODB ATLAS FREE TIER (M0)
+#
+# DEPLOY: Push to GitHub → Render Dashboard → New → Blueprint → Select repo
+#
+# AFTER DEPLOY: Update FRONTEND_URL and CORS_ORIGINS in aegis-backend env vars
 
 services:
   # Main FastAPI backend (WebSocket + HTTP)
+  # Free tier: spins down after 15 min inactivity
   - type: web
     name: aegis-backend
     runtime: docker
@@ -14,93 +24,58 @@ services:
       # Core environment
       - key: ENVIRONMENT
         value: production
+      # MONGODB: Use MongoDB Atlas FREE TIER (M0 cluster)
+      # 1. Create cluster at cloud.mongodb.com → Free M0
+      # 2. Get connection string: mongodb+srv://user:pass@cluster.mongodb.net/aegis_cloud?tls=true
+      # 3. Add as MONGODB_URL in Render Dashboard → aegis-backend → Environment
       - key: MONGODB_URL
-        fromDatabase:
-          name: aegis-mongo
-          property: connectionString
+        sync: false  # Set manually in dashboard (contains credentials)
+      # REDIS: Render free tier (25MB)
       - key: REDIS_URL
         fromService:
           type: redis
           name: aegis-redis
           property: connectionString
+      # JWT secret (auto-generated)
       - key: JWT_SECRET
         generateValue: true
       # Auth & Cookies (CRITICAL for cross-origin Vercel frontend)
+      # UPDATE THESE in Render Dashboard after deploy:
       - key: FRONTEND_URL
-        value: https://your-frontend.vercel.app  # CHANGE THIS to your actual Vercel URL
+        value: https://your-frontend.vercel.app  # CHANGE TO YOUR VERCEL URL
       - key: COOKIE_SECURE
         value: "true"
       - key: COOKIE_SAMESITE
         value: "none"
       - key: COOKIE_DOMAIN
-        value: ""  # Empty = defaults to Render subdomain; set to ".yourdomain.com" for custom domain
+        value: ""  # Empty = Render subdomain; set to ".yourdomain.com" for custom domain
       # CORS - must match FRONTEND_URL exactly (no wildcards in production)
       - key: CORS_ORIGINS
-        value: '["https://your-frontend.vercel.app"]'  # CHANGE THIS
+        value: '["https://your-frontend.vercel.app"]'  # CHANGE TO YOUR VERCEL URL
       # Concurrency (requires Redis for multi-worker)
       - key: WEB_CONCURRENCY
         value: "2"
-      # Approval sweeper interval
+      # Approval sweeper interval (runs in web service lifespan on free tier)
       - key: APPROVAL_SWEEPER_INTERVAL_SECONDS
         value: "10"
-      # Optional: Email (uncomment and configure for production)
-      # - key: EMAIL_BACKEND
-      #   value: "smtp"
-      # - key: SMTP_HOST
-      #   value: "smtp.sendgrid.net"
-      # - key: SMTP_PORT
-      #   value: "587"
-      # - key: SMTP_USER
-      #   value: "apikey"
-      # - key: SMTP_PASSWORD
-      #   fromSecret: smtp_password
-      # - key: SMTP_FROM
-      #   value: "no-reply@yourdomain.com"
-      # - key: SMTP_USE_TLS
-      #   value: "true"
-    # Auto-deploy on push to main
-    autoDeploy: true
-
-  # Background worker: Approval expiry sweeper
-  # Runs independently, uses leader election via Redis
-  - type: worker
-    name: aegis-sweeper
-    runtime: docker
-    dockerfilePath: ./Dockerfile
-    rootDir: backend
-    startCommand: python -m app.services.approval_sweeper
-    envVars:
-      - key: ENVIRONMENT
-        value: production
-      - key: MONGODB_URL
-        fromDatabase:
-          name: aegis-mongo
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          type: redis
-          name: aegis-redis
-          property: connectionString
-      - key: JWT_SECRET
-        generateValue: true
-      - key: APPROVAL_SWEEPER_INTERVAL_SECONDS
-        value: "10"
-    # Restart on failure
-    restartPolicy: ON_FAILURE
     autoDeploy: true
 
   # Redis for: WebSocket fan-out, rate limiting, leader election, caching
+  # Free tier: 25MB, no persistence
   - type: redis
     name: aegis-redis
-    plan: starter  # Upgrade to 'standard' for HA
+    plan: free
     maxmemoryPolicy: allkeys-lru
 
-databases:
-  # MongoDB for: execution reports, approvals, users, audit logs
-  - name: aegis-mongo
-    databaseName: aegis_cloud
-    plan: starter  # Upgrade to 'standard' for replica set
-    # For production, consider MongoDB Atlas instead:
-    # 1. Create Atlas cluster
-    # 2. Add MONGODB_URL as secret: mongodb+srv://user:pass@cluster.mongodb.net/aegis_cloud?tls=true
-    # 3. Remove this database block
+# DATABASES: Render doesn't offer MongoDB
+# Use MongoDB Atlas Free Tier (M0) instead:
+# 1. Go to cloud.mongodb.com → Create M0 cluster (free forever)
+# 2. Database Access → Add user/password
+# 3. Network Access → Allow access from anywhere (0.0.0.0/0) for Render
+# 4. Clusters → Connect → Drivers → Copy connection string
+# 5. In Render Dashboard → aegis-backend → Environment → Add MONGODB_URL
+#    mongodb+srv://<user>:<pass>@<cluster>.mongodb.net/aegis_cloud?tls=true
+
+# BACKGROUND WORKER: Not available on free tier
+# The approval sweeper runs inside the web service lifespan instead
+# (see app/main.py lifespan - starts sweeper task when not serverless)
