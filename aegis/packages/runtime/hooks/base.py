@@ -44,6 +44,16 @@ class HookManager:
         """Register a new hook."""
         self._hooks.append(hook)
 
+    @property
+    def policies(self) -> list[Any]:
+        """Return all policy providers registered across attached hooks."""
+        collected: list[Any] = []
+        for hook in self._hooks:
+            hook_policies = getattr(hook, "policies", None)
+            if hook_policies:
+                collected.extend(hook_policies)
+        return collected
+
     async def before_execution(self, context: ExecutionContext) -> None:
         for hook in self._hooks:
             if hasattr(hook, "before_execution"):

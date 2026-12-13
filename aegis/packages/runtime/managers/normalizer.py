@@ -38,7 +38,7 @@ class ResultNormalizer:
         *,
         bypass_model_scan: bool = False,
         risk_level: str = "LOW",
-        tool_called: bool = False,
+        tool_called: bool = True,
     ) -> NormalizedExecutionResult:
         """
         Takes the tuple from TimeoutManager/RetryManager and returns a safe, truncated,

@@ -48,7 +48,7 @@ class ExecutorNode:
         budget_manager=None,
         *,
         hitl_mode: str = "chat",
-        hitl_timeout_seconds: float = 900.0,
+        hitl_timeout_seconds: float = 3600.0,
         hitl_poll_interval_seconds: float = 1.0,
         approval_client: Any = None,
         approval_public_keys: Optional[dict[str, str]] = None,
@@ -291,13 +291,22 @@ class ExecutorNode:
 
             gov_result: GovernanceResult = await self.governance_engine.evaluate(action, exec_ctx)
             from ...policy.base import SecurityBlockError
+            from ...models import ApprovalKind
 
             needs_approval = bool(gov_result.requires_approval) or scope_needs_override
             approval_reason = gov_result.approval_reason or scope_reason or ""
-            approval_kind = str(
-                getattr(gov_result, "approval_kind", None)
-                or ("POLICY_OVERRIDE" if scope_needs_override else "TOOL_APPROVAL")
-            ).upper()
+            raw_kind = getattr(gov_result, "approval_kind", None)
+            if raw_kind is not None:
+                # Handle enum members, enum classes, strings, etc.
+                if hasattr(raw_kind, "value"):
+                    approval_kind = str(raw_kind.value).upper()
+                else:
+                    approval_kind = str(raw_kind).upper()
+                    # If it looks like an enum member name (contains '.'), extract the last part
+                    if "." in approval_kind:
+                        approval_kind = approval_kind.split(".")[-1].upper()
+            else:
+                approval_kind = ("POLICY_OVERRIDE" if scope_needs_override else "TOOL_APPROVAL").upper()
             approval_policy_id: Optional[str] = getattr(gov_result, "policy_id", None) or (
                 "pol_tool_scope" if scope_needs_override else None
             )
@@ -450,7 +459,7 @@ class ExecutorNode:
                 if self.hitl_mode == "dashboard":
                     nonce = secrets.token_urlsafe(16)
                     pending_nonces[tool_call_id] = nonce
-                    raw_ttl = min(900, max(1, int(self.hitl_timeout_seconds or 900)))
+                    raw_ttl = min(3600, max(1, int(self.hitl_timeout_seconds or 3600)))
                     ticket_rules = list(policy_rules)
                     if approval_policy_id and approval_policy_id not in ticket_rules:
                         ticket_rules.append(approval_policy_id)
@@ -534,6 +543,10 @@ class ExecutorNode:
                         ).isoformat()
                     if not batch_expires_at:
                         batch_expires_at = exp_at
+                    # Defensively convert approval_kind to string value (handle enum members)
+                    ak = ticket.approval_kind
+                    if hasattr(ak, "value"):
+                        ak = ak.value
                     actions.append(
                         ParkedAction(
                             tool_call_id=ticket.tool_call_id,
@@ -542,7 +555,7 @@ class ExecutorNode:
                             args_hash=ticket.args_hash,
                             client_nonce=ticket.client_nonce,
                             approval_id=str(rec.get("approval_id") or ""),
-                            approval_kind=ticket.approval_kind,
+                            approval_kind=str(ak),
                             action_scope=ticket.action_scope,
                             policy_id=ticket.policy_id,
                             security_block_id=ticket.security_block_id,
@@ -657,7 +670,7 @@ class ExecutorNode:
                 post_pol_id = getattr(post_exc, "policy_id", None)
                 post_sec_id = getattr(post_exc, "security_block_id", None)
                 nonce = secrets.token_urlsafe(16)
-                raw_ttl = min(900, max(1, int(self.hitl_timeout_seconds or 900)))
+                raw_ttl = min(3600, max(1, int(self.hitl_timeout_seconds or 3600)))
                 post_rules = list(policy_rules)
                 if post_pol_id and post_pol_id not in post_rules:
                     post_rules.append(post_pol_id)

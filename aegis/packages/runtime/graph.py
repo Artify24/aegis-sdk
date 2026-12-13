@@ -24,7 +24,7 @@ def build_agent_graph(
     budget_manager=None,
     system_prompt: str = None,
     hitl_mode: str = "chat",
-    hitl_timeout_seconds: float = 900.0,
+    hitl_timeout_seconds: float = 3600.0,
     hitl_poll_interval_seconds: float = 1.0,
     approval_client: Any = None,
     approval_public_keys: dict[str, str] | None = None,

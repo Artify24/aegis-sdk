@@ -45,7 +45,7 @@ class RuntimeFactory:
         mode: str = "enforce",
         brain: Optional[Any] = None,
         hitl_mode: str = "chat",
-        hitl_timeout_seconds: float = 900.0,
+        hitl_timeout_seconds: float = 3600.0,
         hitl_poll_interval_seconds: float = 1.0,
         approval_client: Optional[Any] = None,
         approval_public_keys: Optional[dict[str, str]] = None,

@@ -137,7 +137,7 @@ class RuntimeKernel:
                 pending_hitl_store
                 if pending_hitl_store is not None
                 else InMemoryPendingHitlStore(
-                    default_ttl_seconds=int(getattr(config, "hitl_timeout_seconds", 900) or 900)
+                    default_ttl_seconds=int(getattr(config, "hitl_timeout_seconds", 3600) or 3600)
                 )
             )
             self.effect_ledger = effect_ledger if effect_ledger is not None else InMemoryEffectLedger()
@@ -239,7 +239,7 @@ class RuntimeKernel:
                 budget_manager=self.budget,
                 system_prompt=getattr(self.config, "system_prompt", None),
                 hitl_mode=getattr(self.config, "hitl_mode", "chat"),
-                hitl_timeout_seconds=getattr(self.config, "hitl_timeout_seconds", 900.0),
+                hitl_timeout_seconds=getattr(self.config, "hitl_timeout_seconds", 3600.0),
                 hitl_poll_interval_seconds=getattr(self.config, "hitl_poll_interval_seconds", 1.0),
                 approval_client=getattr(self.config, "approval_client", None),
                 approval_public_keys=getattr(self.config, "approval_public_keys", None),
@@ -385,7 +385,7 @@ class RuntimeKernel:
                 budget_manager=self.budget,
                 system_prompt=getattr(self.config, "system_prompt", None),
                 hitl_mode=getattr(self.config, "hitl_mode", "chat"),
-                hitl_timeout_seconds=getattr(self.config, "hitl_timeout_seconds", 900.0),
+                hitl_timeout_seconds=getattr(self.config, "hitl_timeout_seconds", 3600.0),
                 hitl_poll_interval_seconds=getattr(self.config, "hitl_poll_interval_seconds", 1.0),
                 approval_client=getattr(self.config, "approval_client", None),
                 approval_public_keys=getattr(self.config, "approval_public_keys", None),
@@ -464,8 +464,8 @@ class RuntimeKernel:
             caller_allowed_set = set(caller_allowed) if caller_allowed is not None else None
             hitl_mode = str(
                 (context.metadata or {}).get("hitl_mode")
-                or getattr(self.config, "hitl_mode", "chat")
-                or "chat"
+                or getattr(self.config, "hitl_mode", "dashboard")
+                or "dashboard"
             ).strip().lower()
             report.security.hitl_mode = hitl_mode
 
@@ -741,24 +741,8 @@ class RuntimeKernel:
                     needs_policy_llm = risk_level in ("HIGH", "CRITICAL")
                 
                     report.add_timeline_event("Layer2", "Governance Started")
-                
-                    if needs_policy_llm:
-                        # HIGH/CRITICAL: run full policy evaluation (includes NL Policy LLM)
-                        report.add_timeline_event("Layer2", "Policy LLM Evaluation Started")
-                        await self.hook_manager.before_execution(context)
-                        report.add_timeline_event("Layer2", "Policy LLM Evaluation Complete")
-                    else:
-                        # LOW/MEDIUM: skip slow NL Policy LLM, only run deterministic validators
-                        # Run only the fast deterministic validators (ToolScope, ToolArg, IFC)
-                        for policy in self.hook_manager.policies:
-                            if hasattr(policy, "evaluate_input"):
-                                # Run only deterministic checks by passing a minimal context
-                                # The NL policy will be skipped since it requires LLM
-                                try:
-                                    await policy.evaluate_input(context)
-                                except Exception:
-                                    # Let errors propagate
-                                    raise
+                    await self.hook_manager.before_execution(context)
+                    report.add_timeline_event("Layer2", "Governance Pre-Check Complete")
 
 
                     # ── Aegis Native SHA-256 Session-Bound Chat HITL Enforcer ──
@@ -774,7 +758,7 @@ class RuntimeKernel:
                         context.state["pending_approval"] = True
                         context.state["pending_prompt"] = prompt_text
                         context.state["pending_sig"] = sig
-                        ttl_s = int(getattr(self.config, "hitl_timeout_seconds", 900) or 900)
+                        ttl_s = int(getattr(self.config, "hitl_timeout_seconds", 3600) or 3600)
                         exp_iso = (datetime.now(timezone.utc) + timedelta(seconds=max(1, ttl_s))).isoformat()
                         rec = PendingHitlRecord(
                             session_key=session_key,
@@ -1655,21 +1639,17 @@ class RuntimeKernel:
 
                 report.add_timeline_event("Runtime", "Report Finalised")
 
-                # Always persist telemetry
+                # Always persist telemetry (non-blocking for low latency)
                 if self.execution_store:
                     try:
                         res = None
-                        if (
-                            report.status == ExecutionStatus.PARKED
-                            and hasattr(self.execution_store, "save_and_wait")
-                        ):
-                            res = self.execution_store.save_and_wait(report)
-                        elif hasattr(self.execution_store, "save_async"):
+                        if hasattr(self.execution_store, "save_async"):
                             res = self.execution_store.save_async(report)
                         elif hasattr(self.execution_store, "save"):
                             res = self.execution_store.save(report)
+                        # Fire-and-forget: don't await to keep run() latency low
                         if asyncio.iscoroutine(res):
-                            await res
+                            asyncio.create_task(res)
                     except Exception as store_err:
                         logger.warning("Telemetry save error: %s", store_err)
 
@@ -1686,7 +1666,10 @@ class RuntimeKernel:
         start_time: float,
         action_scope: str,
     ) -> ExecutionResult:
-        """Park a SECURITY_BLOCK into admin-gated SECURITY_OVERRIDE (fails closed on 403)."""
+        """Park a SECURITY_BLOCK into admin-gated SECURITY_OVERRIDE (fails closed on 403).
+        
+        Non-blocking: submits approval ticket in background, returns PARKED immediately.
+        """
         from datetime import timedelta
         from ...hitl.binding import ApprovalTicketRequest, scrub_args_preview
         from ...hitl.parked import ParkedAction, ParkedBatch
@@ -1703,14 +1686,14 @@ class RuntimeKernel:
         )
         tool_name = getattr(sec_err, "tool_name", None) or "AEGIS_PROMPT_GATE"
         raw_args = getattr(sec_err, "arguments", None)
+        prompt_preview = str(scrub_args_preview((context.request.prompt or "").strip()[:240]))
         tool_args = (
             dict(raw_args)
             if isinstance(raw_args, dict)
-            else {"prompt_hash": p_hash, "security_block_id": sec_block_id}
+            else {"prompt": prompt_preview, "prompt_hash": p_hash, "security_block_id": sec_block_id}
         )
         tc_id = getattr(sec_err, "tool_call_id", None) or f"tc_sec_{secrets.token_hex(6)}"
         ttl_seconds = min(3600, max(1, int(getattr(self.config, "hitl_timeout_seconds", 3600) or 3600)))
-        prompt_preview = str(scrub_args_preview((context.request.prompt or "").strip()[:240]))
 
         ticket = ApprovalTicketRequest(
             execution_id=context.execution_id,
@@ -1731,11 +1714,7 @@ class RuntimeKernel:
             prompt_hash=p_hash,
             execution_summary=prompt_preview or None,
         )
-        created = await submit_parked_tickets(approval_client, [ticket])
-        rec = created[0] if created and isinstance(created[0], dict) else {}
-        expires_at = str(rec.get("expires_at") or "")
-        if not expires_at:
-            expires_at = (datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)).isoformat()
+        expires_at = (datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)).isoformat()
 
         l1_ctx = getattr(context, "layer1", None)
         configured_tools = [
@@ -1759,13 +1738,14 @@ class RuntimeKernel:
             "risk_score": getattr(l1_ctx, "risk_score", 0.95),
             "original_prompt": context.request.prompt,
         }
+        # Pre-create action with empty approval_id (will be updated in background)
         action = ParkedAction(
             tool_call_id=tc_id,
             tool_name=tool_name,
             args=tool_args,
             args_hash=ticket.args_hash,
             client_nonce=nonce,
-            approval_id=str(rec.get("approval_id") or ""),
+            approval_id="",  # Will be populated by background task
             approval_kind=ApprovalKind.SECURITY_OVERRIDE.value,
             action_scope=action_scope,
             security_block_id=sec_block_id,
@@ -1791,6 +1771,37 @@ class RuntimeKernel:
             caller_allowed_tools=list(caller_allowed) if caller_allowed is not None else None,
             aegis_mode=aegis_mode,
         )
+        
+        # Save batch to ledger immediately (microseconds)
+        if self.parked_ledger is not None:
+            self.parked_ledger.save(batch)
+        
+        # Submit ticket in background — don't await, return PARKED immediately
+        async def _bg_submit_ticket():
+            try:
+                created = await submit_parked_tickets(approval_client, [ticket])
+                rec = created[0] if created and isinstance(created[0], dict) else {}
+                approval_id = str(rec.get("approval_id") or "")
+                if approval_id and self.parked_ledger is not None:
+                    # Update the action with the real approval_id
+                    self.parked_ledger.update_action(
+                        context.execution_id, tc_id, approval_id=approval_id
+                    )
+            except Exception as e:
+                logger.debug("Background ticket submission failed for %s: %s", context.execution_id, e)
+                # Mark as failed so ResumeWorker can handle it
+                if self.parked_ledger is not None:
+                    self.parked_ledger.update_action(
+                        context.execution_id, tc_id, state="FAILED", error=str(e)
+                    )
+                    self.parked_ledger.update_state(
+                        context.execution_id,
+                        ParkedState.RESUME_FAILED.value,
+                        resume_error=f"Ticket submission failed: {e}",
+                    )
+        
+        asyncio.create_task(_bg_submit_ticket())
+        
         return self._build_parked_result(
             batch=batch,
             report=report,
@@ -1810,7 +1821,10 @@ class RuntimeKernel:
         aegis_mode: str,
         start_time: float,
     ) -> ExecutionResult:
-        """Park an overridable PolicyViolationError into the dashboard override queue."""
+        """Park an overridable PolicyViolationError into the dashboard override queue.
+        
+        Non-blocking: submits approval ticket in background, returns PARKED immediately.
+        """
         from datetime import timedelta
         from ...hitl.binding import ApprovalTicketRequest, scrub_args_preview
         from ...hitl.parked import ParkedAction, ParkedBatch
@@ -1858,11 +1872,7 @@ class RuntimeKernel:
             prompt_hash=p_hash if action_scope == ActionScope.PROMPT.value else None,
             execution_summary=prompt_preview or None,
         )
-        created = await submit_parked_tickets(approval_client, [ticket])
-        rec = created[0] if created and isinstance(created[0], dict) else {}
-        expires_at = str(rec.get("expires_at") or "")
-        if not expires_at:
-            expires_at = (datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)).isoformat()
+        expires_at = (datetime.now(timezone.utc) + timedelta(seconds=ttl_seconds)).isoformat()
 
         l1_ctx = getattr(context, "layer1", None)
         configured_tools = [
@@ -1888,13 +1898,14 @@ class RuntimeKernel:
             "hitl_mode": str(getattr(self.config, "hitl_mode", "dashboard") or "dashboard").strip().lower(),
             "aegis_mode": aegis_mode,
         }
+        # Pre-create action with empty approval_id (will be updated in background)
         action = ParkedAction(
             tool_call_id=tc_id,
             tool_name=tool_name,
             args=tool_args,
             args_hash=ticket.args_hash,
             client_nonce=nonce,
-            approval_id=str(rec.get("approval_id") or ""),
+            approval_id="",  # Will be populated by background task
             approval_kind=approval_kind_val,
             action_scope=action_scope,
             policy_id=policy_id,
@@ -1925,6 +1936,37 @@ class RuntimeKernel:
             caller_allowed_tools=list(caller_allowed) if caller_allowed is not None else None,
             aegis_mode=aegis_mode,
         )
+        
+        # Save batch to ledger immediately (microseconds)
+        if self.parked_ledger is not None:
+            self.parked_ledger.save(batch)
+        
+        # Submit ticket in background — don't await, return PARKED immediately
+        async def _bg_submit_ticket():
+            try:
+                created = await submit_parked_tickets(approval_client, [ticket])
+                rec = created[0] if created and isinstance(created[0], dict) else {}
+                approval_id = str(rec.get("approval_id") or "")
+                if approval_id and self.parked_ledger is not None:
+                    # Update the action with the real approval_id
+                    self.parked_ledger.update_action(
+                        context.execution_id, tc_id, approval_id=approval_id
+                    )
+            except Exception as e:
+                logger.debug("Background ticket submission failed for %s: %s", context.execution_id, e)
+                # Mark as failed so ResumeWorker can handle it
+                if self.parked_ledger is not None:
+                    self.parked_ledger.update_action(
+                        context.execution_id, tc_id, state="FAILED", error=str(e)
+                    )
+                    self.parked_ledger.update_state(
+                        context.execution_id,
+                        ParkedState.RESUME_FAILED.value,
+                        resume_error=f"Ticket submission failed: {e}",
+                    )
+        
+        asyncio.create_task(_bg_submit_ticket())
+        
         return self._build_parked_result(
             batch=batch,
             report=report,
@@ -2239,7 +2281,7 @@ class RuntimeKernel:
             if needs_child:
                 nonce = secrets.token_urlsafe(16)
                 child_nonces[tc_id] = nonce
-                ttl = min(900, max(1, int(getattr(self.config, "hitl_timeout_seconds", 900) or 900)))
+                ttl = min(3600, max(1, int(getattr(self.config, "hitl_timeout_seconds", 3600) or 3600)))
                 child_tickets.append(
                     ApprovalTicketRequest(
                         execution_id=batch.execution_id,

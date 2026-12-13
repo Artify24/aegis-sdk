@@ -275,6 +275,9 @@ class ResumeWorker:
                 status=ExecutionStatus.BLOCKED,
                 error_message="Approval request expired before decision.",
             )
+            # Flush expired batch from ledger to prevent pile-up
+            if hasattr(self.ledger, "delete"):
+                self.ledger.delete(batch.execution_id)
             return True
 
         records: dict[str, dict[str, Any]] = {}

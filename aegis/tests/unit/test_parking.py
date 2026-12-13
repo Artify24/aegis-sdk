@@ -441,7 +441,8 @@ async def test_resume_worker_tick_expiry_denial_and_approved_commit() -> None:
     assert processed == 2
     assert handler_calls == ["exec_ok"]
     assert ledger.get("exec_ok").state == ParkedState.RESUMED.value  # type: ignore[union-attr]
-    assert ledger.get("exec_exp").state == ParkedState.EXPIRED.value  # type: ignore[union-attr]
+    # Expired batch should be flushed (deleted) from ledger after expiry
+    assert ledger.get("exec_exp") is None
     committed = transcript.get_messages("sess_w")
     assert len(committed) == 2
     assert committed[0].content == "Pay invoice now"

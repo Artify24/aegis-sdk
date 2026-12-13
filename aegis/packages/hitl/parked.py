@@ -307,6 +307,7 @@ class ParkedLedger(Protocol):
     def mark_expired(
         self, execution_id: str, reason: Optional[str] = None
     ) -> Optional[ParkedBatch]: ...
+    def delete(self, execution_id: str) -> bool: ...
 
 
 class InMemoryParkedLedger:
@@ -512,6 +513,19 @@ class InMemoryParkedLedger:
             batch.lease_until = None
             return batch
 
+    def delete(self, execution_id: str) -> bool:
+        with self._lock:
+            batch = self._batches.pop(execution_id, None)
+            if batch is None:
+                return False
+            for action in batch.actions:
+                if action.approval_id:
+                    self._approval_index.pop(action.approval_id, None)
+                for child_id in action.child_approval_ids:
+                    if child_id:
+                        self._approval_index.pop(child_id, None)
+            return True
+
 
 class FileParkedLedger(InMemoryParkedLedger):
     """Encrypted disk-backed parked ledger gated strictly by AEGIS_PARK_LEDGER_KEY."""
@@ -593,3 +607,9 @@ class FileParkedLedger(InMemoryParkedLedger):
         if claimed:
             self._flush_encrypted()
         return claimed
+
+    def delete(self, execution_id: str) -> bool:
+        deleted = super().delete(execution_id)
+        if deleted:
+            self._flush_encrypted()
+        return deleted

@@ -548,9 +548,8 @@ HITL is triggered when either:
 
 ### 10.2 Enforcement Modes (`2.1.0`)
 
-`RuntimeKernel` and `Aegis.with_hitl(...)` (`AEGIS_HITL_MODE`) enforce three explicit HITL modes:
-- **`"dashboard"` (Out-of-Band Enterprise Mode)**: Creates action-bound tickets (`POST /api/sdk/approvals`) binding `tool_name` + canonical SHA-256 `args_hash` + `execution_id` + `session_id` + `tool_call_id` + `client_nonce` with bounded TTL (`expires_at`). Operators approve or deny in the Next.js `/dashboard/approvals` queue (`Allow` / `Disallow` with `Idempotency-Key` and workspace RBAC enforcement); the backend signs `aegis.approval.receipt.v1` canonical bytes with an **Ed25519** private key (`APPROVAL_RECEIPT_PRIVATE_KEY`, `APPROVAL_RECEIPT_KEY_ID`) and the SDK verifies against configured public keys (`Aegis.with_approval_public_keys`, `AEGIS_APPROVAL_PUBLIC_KEYS`, or `AEGIS_APPROVAL_PUBLIC_KEYS_FILE`). Chat phrases (`"I approve"`) and `run(..., is_approved=True)` are rejected, and batch tool calls await approval before ANY tool executes. Expiry, denial, network unavailability, unknown `key_id`, or receipt mismatch raises `ApprovalTimeoutError`, `ApprovalDeniedError`, `ApprovalUnavailableError`, or `ApprovalIntegrityError` fail-closed.
-- **`"chat"` (Default Local Mode)**: Triggers `ApprovalRequiredError` and permits explicit interactive `"I approve"` confirmation when appropriate.
+`RuntimeKernel` and `Aegis.with_hitl(...)` (`AEGIS_HITL_MODE`) enforce two explicit HITL modes:
+- **`"dashboard"` (Default Cloud Mode)**: Creates action-bound tickets (`POST /api/sdk/approvals`) with a **1-hour (`3600s`)** non-blocking approval queue (unapproved requests are automatically flushed on expiry). Operators approve or deny in `/dashboard/approvals`; the backend signs `aegis.approval.receipt.v2` canonical bytes with **Ed25519** and the SDK verifies against discovered/configured public keys. Chat phrases (`"I approve"`) and `run(..., is_approved=True)` are rejected.
 - **`"off"` (Strict Fail-Closed)**: Rejects all actions requiring approval without interactive bypass.
 
 ---

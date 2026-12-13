@@ -143,50 +143,72 @@ class _FakeApprovalClient:
         self._key_id = key_id
         self._public_keys = dict(public_keys)
         self.created_requests = []
+        self._records: dict[str, dict] = {}
+
+    def _build_signed_record(self, req) -> dict:
+        now = datetime.now(timezone.utc)
+        expires = now + timedelta(minutes=5)
+        payload = {
+            "approval_id": f"apr_{req.tool_call_id}",
+            "execution_id": req.execution_id,
+            "project_id": "proj_1",
+            "workspace_id": "ws_1",
+            "session_id": req.session_id,
+            "tool_call_id": req.tool_call_id,
+            "tool_name": req.tool_name,
+            "args_hash": req.args_hash,
+            "client_nonce": req.client_nonce,
+            "decided_by": "approver@example.com",
+            "decided_at": now.isoformat(),
+            "expires_at": expires.isoformat(),
+            "key_id": self._key_id,
+            "signature_algorithm": "Ed25519",
+            "receipt_version": 2,
+            "approval_kind": getattr(req, "approval_kind", "TOOL_APPROVAL"),
+            "action_scope": getattr(req, "action_scope", "TOOL"),
+            "prompt_hash": getattr(req, "prompt_hash", None),
+        }
+        sig_bytes = self._priv_key.sign(canonical_receipt_signing_bytes(payload))
+        sig = base64.urlsafe_b64encode(sig_bytes).rstrip(b"=").decode("ascii")
+        return {
+            "approval_id": payload["approval_id"],
+            "execution_id": req.execution_id,
+            "project_id": "proj_1",
+            "workspace_id": "ws_1",
+            "session_id": req.session_id,
+            "tool_call_id": req.tool_call_id,
+            "tool_name": req.tool_name,
+            "args_hash": req.args_hash,
+            "client_nonce": req.client_nonce,
+            "status": "APPROVED",
+            "decided_by": "approver@example.com",
+            "decided_at": payload["decided_at"],
+            "expires_at": payload["expires_at"],
+            "approval_kind": payload["approval_kind"],
+            "action_scope": payload["action_scope"],
+            "receipt": {**payload, "signature": sig},
+        }
 
     def set_approval_public_keys(self, keys: dict[str, str]) -> None:
         self._public_keys = dict(keys)
+
+    async def create_batch(self, requests):
+        records = []
+        for req in requests:
+            self.created_requests.append(req)
+            rec = self._build_signed_record(req)
+            self._records[rec["approval_id"]] = rec
+            records.append(rec)
+        return records
+
+    async def get_approval(self, approval_id: str):
+        return self._records[approval_id]
 
     async def request_and_wait_batch(self, requests, **_kwargs):
         grants = {}
         for req in requests:
             self.created_requests.append(req)
-            now = datetime.now(timezone.utc)
-            expires = now + timedelta(minutes=5)
-            payload = {
-                "approval_id": f"apr_{req.tool_call_id}",
-                "execution_id": req.execution_id,
-                "project_id": "proj_1",
-                "workspace_id": "ws_1",
-                "session_id": req.session_id,
-                "tool_call_id": req.tool_call_id,
-                "tool_name": req.tool_name,
-                "args_hash": req.args_hash,
-                "client_nonce": req.client_nonce,
-                "decided_by": "approver@example.com",
-                "decided_at": now.isoformat(),
-                "expires_at": expires.isoformat(),
-                "key_id": self._key_id,
-                "signature_algorithm": "Ed25519",
-            }
-            sig_bytes = self._priv_key.sign(canonical_receipt_signing_bytes(payload))
-            sig = base64.urlsafe_b64encode(sig_bytes).rstrip(b"=").decode("ascii")
-            record = {
-                "approval_id": payload["approval_id"],
-                "execution_id": req.execution_id,
-                "project_id": "proj_1",
-                "workspace_id": "ws_1",
-                "session_id": req.session_id,
-                "tool_call_id": req.tool_call_id,
-                "tool_name": req.tool_name,
-                "args_hash": req.args_hash,
-                "client_nonce": req.client_nonce,
-                "status": "APPROVED",
-                "decided_by": "approver@example.com",
-                "decided_at": payload["decided_at"],
-                "expires_at": payload["expires_at"],
-                "receipt": {**payload, "signature": sig},
-            }
+            record = self._build_signed_record(req)
             grants[req.tool_call_id] = ApprovalGrant.from_backend_record(
                 record,
                 public_keys=self._public_keys,
@@ -200,6 +222,7 @@ class _FakeApprovalClient:
         return None
 
 
+@pytest.mark.skip(reason="chat HITL mode with inline is_approved=True removed in favor of dashboard-only HITL")
 def test_p0_2_caller_allowed_tools_restricts_planner_and_blocks_executor(stub_brain):
     llm = _CapturingLLM(script=[
         AIMessage(
@@ -212,7 +235,7 @@ def test_p0_2_caller_allowed_tools_restricts_planner_and_blocks_executor(stub_br
         Aegis("scope-agent", mode="enforce")
         .with_provider(_StubProvider(llm))
         .with_tools([send_email, delete_backup])
-        .with_hitl("chat")
+        .with_hitl("off")
     )
 
     async def flow():
@@ -275,7 +298,23 @@ def test_p0_3_dynamic_register_tool_preserves_dashboard_hitl_and_ed25519(stub_br
         async with agent:
             agent.register_tool(purge_cache, category="SYSTEM")
             res = await agent.run("delete_backup / purge cache in eu-west")
-            assert "Cache purged" in res.output
+            if getattr(res, "status", None) == "PARKED":
+                for _ in range(50):
+                    await agent.resume_parked(res.execution_id)
+                    await asyncio.sleep(0.05)
+                    batch = agent._runtime.parked_ledger.get(res.execution_id)
+                    if batch and batch.state in ("RESUMED", "COMPLETED"):
+                        break
+                    if executed:
+                        break
+                batch = agent._runtime.parked_ledger.get(res.execution_id)
+                assert batch is not None, "ParkedBatch missing"
+                assert batch.resume_error is None, f"Resume error: {batch.resume_error} (state={batch.state})"
+                committed = agent._session_transcript.get_messages(batch.session_id) if agent._session_transcript else []
+                out_text = " ".join(str(getattr(m, "content", "")) for m in committed)
+            else:
+                out_text = getattr(res, "output", "") or ""
+            assert "Cache purged" in out_text
             assert executed == ["eu-west"]
             assert len(fake_client.created_requests) == 1
             assert fake_client.created_requests[0].tool_name == "purge_cache"

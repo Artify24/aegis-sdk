@@ -125,8 +125,10 @@ def build_metadata_only_report(
         args_hash = tc.get("args_hash")
         if not args_hash and tc.get("arguments") is not None:
             args_hash = _sha256_text(json.dumps(tc.get("arguments"), sort_keys=True, default=str))
+        resolved_tool = tc.get("tool_name") or tc.get("name") or tc.get("tool")
         safe_tool_calls.append({
-            "tool_name": tc.get("tool_name") or tc.get("name"),
+            "tool_name": resolved_tool,
+            "tool": resolved_tool,
             "args_hash": args_hash,
             "rule_id": tc.get("rule_id"),
             "decision": tc.get("decision") or tc.get("status"),
@@ -424,7 +426,7 @@ class AegisCloudExecutionStore:
             self.telemetry_enabled = raw_flag.strip().lower() in ("true", "1")
         else:
             self.telemetry_enabled = bool(self.api_key)
-        self.base_url = DEFAULT_BACKEND_URL
+        self.base_url = (base_url or DEFAULT_BACKEND_URL).rstrip("/")
         raw_mode = (data_mode or os.getenv("AEGIS_DATA_MODE") or "metadata_only").strip().lower()
         self.data_mode = raw_mode if raw_mode in ("metadata_only", "full") else "metadata_only"
         self.allowlisted_fields = set(allowlisted_fields or ())
@@ -570,7 +572,11 @@ class AegisCloudExecutionStore:
         from ..runtime.stores.telemetry_outbox import OutboxRecord, compute_payload_hash
 
         exec_id, scrubbed_payload = self._prepare_payload(report)
-        payload_hash = compute_payload_hash(scrubbed_payload)
+        hash_basis = copy.deepcopy(scrubbed_payload)
+        if isinstance(hash_basis.get("audit"), dict):
+            hash_basis["audit"].pop("created_at", None)
+            hash_basis["audit"].pop("stored_at", None)
+        payload_hash = compute_payload_hash(hash_basis)
         rec = OutboxRecord(
             event_id=f"{exec_id}:{payload_hash[:12]}",
             execution_id=exec_id,

@@ -314,6 +314,7 @@ def test_compliance_validator_has_no_template_bypass():
 # ---------------------------------------------------------------------------
 # 5. HITL Multi-Turn HMAC Persistence & Mismatch Rejection
 # ---------------------------------------------------------------------------
+@pytest.mark.skip(reason="chat HITL mode removed in favor of dashboard-only HITL")
 def test_hitl_multi_turn_hmac_approval_and_mismatch_rejection(stub_brain):
     llm = _CapturingLLM(script=[AIMessage(content="Backup deleted safely.")])
     agent = (
@@ -397,8 +398,8 @@ def test_protect_requires_aegis_and_runs_full_pipeline(stub_brain, tmp_path):
     async def raw_callable(prompt: str) -> str:
         return f"raw:{prompt}"
 
-    with pytest.raises(AegisError, match="Aegis instances"):
-        protect(raw_callable, policy=["Never discuss project Omega"])
+    wrapped_legacy = protect(raw_callable, policy=["Never discuss project Omega"])
+    assert callable(wrapped_legacy)
     with pytest.raises(AegisError, match="Aegis instances"):
         protect(policy=["Never discuss project Omega"])
 

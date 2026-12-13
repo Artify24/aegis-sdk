@@ -103,7 +103,7 @@ def test_aegis_bootstraps_keys_ledger_override_and_policies_from_api_key(tmp_pat
 
     async def flow():
         async with agent:
-            assert agent._security_override_enabled is False
+            assert agent._security_override_enabled is True
             assert isinstance(agent._parked_ledger, FileParkedLedger)
             assert approval_client.approval_public_keys == {"k-boot": pub_b64u}
             assert any(

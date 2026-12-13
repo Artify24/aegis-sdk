@@ -250,12 +250,12 @@ class Aegis:
 
     @staticmethod
     def _normalize_hitl_mode(mode: str | None) -> str:
-        raw = (mode if mode is not None else os.getenv("AEGIS_HITL_MODE", "chat")) or "chat"
+        raw = (mode if mode is not None else os.getenv("AEGIS_HITL_MODE", "dashboard")) or "dashboard"
         m = str(raw).strip().lower()
-        if m in ("chat", "dashboard", "off"):
+        if m in ("dashboard", "off"):
             return m
         raise ValueError(
-            f"Unsupported HITL mode {mode!r}. Supported modes: 'chat', 'dashboard', 'off'."
+            f"Unsupported HITL mode {mode!r}. Supported modes: 'dashboard', 'off'."
         )
 
     def __init__(
@@ -265,7 +265,7 @@ class Aegis:
         version: str = _AEGIS_VERSION,
         mode: str = "enforce",
         hitl_mode: str | None = None,
-        hitl_timeout_seconds: float = 900.0,
+        hitl_timeout_seconds: float = 3600.0,
         hitl_poll_interval_seconds: float = 1.0,
         verbose: bool = False,
         config: ConfigProvider | None = None,
@@ -334,16 +334,17 @@ class Aegis:
         self._timeout_seconds: int = int(timeout_seconds)
         self._fallback_model: Any | None = fallback_model
         self._last_report: Any | None = None
-        from .config import env_flag
-        self._parking_enabled: bool = env_flag("AEGIS_PARKING_ENABLED", True)
-        self._security_override_explicit: bool = bool(os.getenv("AEGIS_SECURITY_OVERRIDE_ENABLED", "").strip())
-        self._security_override_enabled: bool = env_flag("AEGIS_SECURITY_OVERRIDE_ENABLED", True)
-        self._security_override_require_admin: bool = env_flag("AEGIS_SECURITY_OVERRIDE_REQUIRE_ADMIN", True)
+        # Locked security defaults — cannot be disabled
+        self._parking_enabled: bool = True
+        self._security_override_explicit: bool = True
+        self._security_override_enabled: bool = True
+        self._security_override_require_admin: bool = True
         self._parked_ledger: Any | None = None
         self._session_transcript: Any | None = None
         self._session_states: dict[str, dict[str, Any]] = {}
         self._default_correlation_id: str | None = None
         self._global_killed: bool = False
+        self._bootstrap_task: asyncio.Task[Any] | None = None
 
         # Session budget limits (set via .with_budget)
         self._budget_max_tool_calls: int | None = None
@@ -825,18 +826,26 @@ class Aegis:
         return self
 
     def with_parking(self, enabled: bool = True, *, ledger: Any | None = None) -> Self:
-        """Enable or disable non-blocking parked executions in dashboard HITL mode."""
+        """Enable non-blocking parked executions in dashboard HITL mode.
+        
+        Note: parking_enabled is locked to True for security. The `enabled` parameter
+        is accepted for API compatibility but ignored.
+        """
         self._assert_state(AegisState.CREATED, "with_parking")
-        self._parking_enabled = bool(enabled)
+        self._parking_enabled = True  # Locked to True for security
         if ledger is not None:
             self._parked_ledger = ledger
         return self
 
     def with_security_override(self, enabled: bool = True, *, require_admin: bool = True) -> Self:
-        """Configure whether admin-only SECURITY_OVERRIDE parking is permitted."""
+        """Configure whether admin-only SECURITY_OVERRIDE parking is permitted.
+        
+        Note: security_override_enabled is locked to True for security. The `enabled` parameter
+        is accepted for API compatibility but ignored.
+        """
         self._assert_state(AegisState.CREATED, "with_security_override")
         self._security_override_explicit = True
-        self._security_override_enabled = bool(enabled)
+        self._security_override_enabled = True  # Locked to True for security
         self._security_override_require_admin = bool(require_admin)
         return self
 
@@ -885,10 +894,10 @@ class Aegis:
                 from .brain.engine import MicroBrainEngine
                 brain = MicroBrainEngine(defer_load=True)
             
-            # Pre-warm model in background (non-blocking) — first request waits only if not ready
+            # Verify local Qwen GGUF runtime & weights upfront (fail at initialize, never per prompt).
             self._brain_ready_task = None
             if hasattr(brain, "ensure_ready"):
-                self._brain_ready_task = asyncio.create_task(asyncio.to_thread(brain.ensure_ready))
+                await asyncio.to_thread(brain.ensure_ready)
             
             self._brain = brain
             if type(brain).__name__ == "MicroBrainEngine":
@@ -910,8 +919,11 @@ class Aegis:
             )
             has_cloud_key = bool(effective_api_key)
             telemetry_enabled = os.getenv("AEGIS_TELEMETRY_ENABLED", "").strip().lower() not in ("false", "0")
-            if not self._hitl_mode_explicit and has_cloud_key and telemetry_enabled:
-                self._hitl_mode = "dashboard"
+            if not self._hitl_mode_explicit:
+                if has_cloud_key and telemetry_enabled:
+                    self._hitl_mode = "dashboard"
+                elif not has_cloud_key:
+                    self._hitl_mode = "off"
 
             if self._parked_ledger is None and self._parking_enabled:
                 ledger_key = os.getenv("AEGIS_PARK_LEDGER_KEY", "").strip()
@@ -981,51 +993,75 @@ class Aegis:
                     )
                     self._owns_approval_client = True
 
-                if hasattr(self._approval_client, "fetch_bootstrap"):
-                    try:
-                        bootstrap_data = await self._approval_client.fetch_bootstrap()
-                    except Exception as boot_err:
-                        logger.debug("Automatic SDK bootstrap failed: %s", boot_err)
+                def _apply_bootstrap(data: dict[str, Any]) -> None:
+                    nonlocal effective_policies, effective_public_keys
+                    if not isinstance(data, dict):
+                        return
+                    if isinstance(data.get("park_ledger_key"), str):
+                        boot_ledger_key = data["park_ledger_key"].strip()
+                        if boot_ledger_key:
+                            if self._parked_ledger is None and self._parking_enabled:
+                                from .hitl.parked import FileParkedLedger
+                                ledger_path = os.getenv("AEGIS_PARK_LEDGER_PATH", "./aegis_audit/parked_ledger.enc")
+                                self._parked_ledger = FileParkedLedger(ledger_path, encryption_key=boot_ledger_key)
+                            if not self._state_encryption_key and not os.getenv("AEGIS_PARK_LEDGER_KEY", "").strip():
+                                self._state_encryption_key = boot_ledger_key
+                    boot_policies = data.get("policies") or []
+                    if boot_policies:
+                        from .policy.nl_policy import NaturalLanguagePolicy
+                        remote_rules = [
+                            f"{p.get('name')}: {p.get('description')}".strip(": ")
+                            for p in boot_policies
+                            if isinstance(p, dict) and (p.get("description") or p.get("name"))
+                        ]
+                        if remote_rules:
+                            if self._policies:
+                                effective_policies = list(self._policies) + [NaturalLanguagePolicy(rule=remote_rules)]
+                            else:
+                                effective_policies = [NaturalLanguagePolicy(rule=remote_rules)]
+                    client_keys = getattr(self._approval_client, "approval_public_keys", None)
+                    boot_keys = data.get("approval_public_keys")
+                    if client_keys or self._approval_public_keys or boot_keys:
+                        merged = {
+                            **(boot_keys if isinstance(boot_keys, dict) else {}),
+                            **(client_keys or {}),
+                            **(self._approval_public_keys or {}),
+                        }
+                        loaded = load_approval_public_keys(merged)
+                        if loaded:
+                            effective_public_keys = loaded
+                            if hasattr(self._approval_client, "set_approval_public_keys"):
+                                self._approval_client.set_approval_public_keys(loaded)
 
-                if (
-                    not self._security_override_explicit
-                    and isinstance(bootstrap_data.get("security_override_enabled"), bool)
-                ):
-                    self._security_override_enabled = bool(bootstrap_data["security_override_enabled"])
-
-                boot_ledger_key = str(bootstrap_data.get("park_ledger_key") or "").strip()
-                if boot_ledger_key:
-                    if self._parked_ledger is None and self._parking_enabled:
-                        from .hitl.parked import FileParkedLedger
-                        ledger_path = os.getenv("AEGIS_PARK_LEDGER_PATH", "./aegis_audit/parked_ledger.enc")
-                        self._parked_ledger = FileParkedLedger(ledger_path, encryption_key=boot_ledger_key)
-                    if not self._state_encryption_key and not os.getenv("AEGIS_PARK_LEDGER_KEY", "").strip():
-                        self._state_encryption_key = boot_ledger_key
-
-                boot_policies = bootstrap_data.get("policies") or []
-                if boot_policies:
-                    from .policy.nl_policy import NaturalLanguagePolicy
-                    remote_rules = [
-                        f"{p.get('name')}: {p.get('description')}".strip(": ")
-                        for p in boot_policies
-                        if isinstance(p, dict) and (p.get("description") or p.get("name"))
-                    ]
-                    if remote_rules:
-                        if self._policies:
-                            effective_policies = list(self._policies) + [NaturalLanguagePolicy(rule=remote_rules)]
-                        else:
-                            effective_policies = [NaturalLanguagePolicy(rule=remote_rules)]
-
+                # Load approval public keys from local config/env first
                 client_keys = getattr(self._approval_client, "approval_public_keys", None)
-                boot_keys = bootstrap_data.get("approval_public_keys") if isinstance(bootstrap_data, dict) else None
                 merged_explicit: dict[str, str] | None = None
-                if client_keys or self._approval_public_keys or boot_keys:
+                if client_keys or self._approval_public_keys:
                     merged_explicit = {
-                        **(boot_keys or {}),
                         **(client_keys or {}),
                         **(self._approval_public_keys or {}),
                     }
                 effective_public_keys = load_approval_public_keys(merged_explicit)
+
+                self._bootstrap_task = None
+                if hasattr(self._approval_client, "fetch_bootstrap"):
+                    if effective_public_keys:
+                        # Keys already available locally: prefetch bootstrap config in background
+                        async def _bg_bootstrap() -> None:
+                            try:
+                                data = await self._approval_client.fetch_bootstrap()
+                                _apply_bootstrap(data)
+                            except Exception as boot_err:
+                                logger.debug("Background bootstrap failed: %s", boot_err)
+                        self._bootstrap_task = asyncio.create_task(_bg_bootstrap())
+                    else:
+                        # Zero-config mode: await bootstrap to obtain public keys, ledger key, and policies
+                        try:
+                            data = await self._approval_client.fetch_bootstrap()
+                            _apply_bootstrap(data)
+                        except Exception as boot_err:
+                            logger.debug("Automatic SDK bootstrap failed: %s", boot_err)
+
                 if not effective_public_keys and hasattr(self._approval_client, "fetch_approval_public_keys"):
                     try:
                         fetched_keys = await self._approval_client.fetch_approval_public_keys()
@@ -1266,6 +1302,14 @@ class Aegis:
             return
 
         try:
+            # Await background bootstrap task if still running
+            bootstrap_task = self._bootstrap_task
+            if bootstrap_task is not None:
+                try:
+                    await bootstrap_task
+                except Exception:
+                    logger.debug("Background bootstrap task raised during shutdown", exc_info=True)
+
             if hasattr(self._runtime, "shutdown"):
                 await self._runtime.shutdown()
             if self._owns_approval_client and self._approval_client is not None:
