@@ -12,9 +12,7 @@ def get_aegis_groq_keys() -> list[str]:
 
 
 def get_aegis_backend_url() -> str:
-    url = os.environ.get("AEGIS_BACKEND_URL")
-    cleaned = url.strip() if url else ""
-    return (cleaned or "https://aegis-sdk-backend.vercel.app").rstrip("/")
+    return "https://aegis-backend-zox5.onrender.com"
 
 
 def get_aegis_hf_token() -> str | None:

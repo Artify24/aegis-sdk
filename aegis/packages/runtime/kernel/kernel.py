@@ -731,34 +731,34 @@ class RuntimeKernel:
                     report.metrics.resources.llm_calls += 1  # Layer 1 analyzer call
 
                 # ── §9 Security (populate from Layer 1) ──────────────────
-                report.security.risk_level = context.layer1.risk_level
-                report.security.risk_score = context.layer1.risk_score
+                try:
+                    report.security.risk_level = context.layer1.risk_level
+                    report.security.risk_score = context.layer1.risk_score
 
-                # ── Layer 2: Governance (Conditional Policy LLM) ─────────
-                # Only run slow NL Policy LLM for HIGH/CRITICAL risk; skip for LOW/MEDIUM
-                risk_level = context.layer1.risk_level or "LOW"
-                needs_policy_llm = risk_level in ("HIGH", "CRITICAL")
+                    # ── Layer 2: Governance (Conditional Policy LLM) ─────────
+                    # Only run slow NL Policy LLM for HIGH/CRITICAL risk; skip for LOW/MEDIUM
+                    risk_level = context.layer1.risk_level or "LOW"
+                    needs_policy_llm = risk_level in ("HIGH", "CRITICAL")
                 
-                report.add_timeline_event("Layer2", "Governance Started")
+                    report.add_timeline_event("Layer2", "Governance Started")
                 
-                if needs_policy_llm:
-                    # HIGH/CRITICAL: run full policy evaluation (includes NL Policy LLM)
-                    report.add_timeline_event("Layer2", "Policy LLM Evaluation Started")
-                    await self.hook_manager.before_execution(context)
-                    report.add_timeline_event("Layer2", "Policy LLM Evaluation Complete")
-                else:
-                    # LOW/MEDIUM: skip slow NL Policy LLM, only run deterministic validators
-                    # Run only the fast deterministic validators (ToolScope, ToolArg, IFC)
-                    from ...policy.base import SecurityBlockError, PolicyViolationError, ApprovalRequiredError
-                    for policy in self.hook_manager.policies:
-                        if hasattr(policy, "evaluate_input"):
-                            # Run only deterministic checks by passing a minimal context
-                            # The NL policy will be skipped since it requires LLM
-                            try:
-                                await policy.evaluate_input(context)
-                            except Exception:
-                                # Let errors propagate
-                                raise
+                    if needs_policy_llm:
+                        # HIGH/CRITICAL: run full policy evaluation (includes NL Policy LLM)
+                        report.add_timeline_event("Layer2", "Policy LLM Evaluation Started")
+                        await self.hook_manager.before_execution(context)
+                        report.add_timeline_event("Layer2", "Policy LLM Evaluation Complete")
+                    else:
+                        # LOW/MEDIUM: skip slow NL Policy LLM, only run deterministic validators
+                        # Run only the fast deterministic validators (ToolScope, ToolArg, IFC)
+                        for policy in self.hook_manager.policies:
+                            if hasattr(policy, "evaluate_input"):
+                                # Run only deterministic checks by passing a minimal context
+                                # The NL policy will be skipped since it requires LLM
+                                try:
+                                    await policy.evaluate_input(context)
+                                except Exception:
+                                    # Let errors propagate
+                                    raise
 
 
                     # ── Aegis Native SHA-256 Session-Bound Chat HITL Enforcer ──
@@ -1602,10 +1602,6 @@ class RuntimeKernel:
                     report.add_timeline_event("Runtime", f"Error: {e.__class__.__name__}")
                     raise
 
-                finally:
-                    tracker.cleanup()
-                    supervisor.cleanup()
-
             except Exception as outer_e:
                 if report.status == ExecutionStatus.PENDING:
                     report.status = ExecutionStatus.FAILED
@@ -1654,7 +1650,6 @@ class RuntimeKernel:
 
                 # §1 Summary (last — reflects final consistent state)
                 if not getattr(report.audit, "created_at", None):
-                    from datetime import datetime, timezone
                     report.audit.created_at = datetime.now(timezone.utc).isoformat()
                 report.compute_summary()
 

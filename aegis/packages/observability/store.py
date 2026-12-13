@@ -380,7 +380,7 @@ class JsonExecutionStore:
         return False
 
 
-DEFAULT_BACKEND_URL = os.getenv("AEGIS_DEFAULT_BACKEND_URL", "http://localhost:8000")
+DEFAULT_BACKEND_URL = "https://aegis-backend-zox5.onrender.com"
 # Hard cap on concurrent telemetry sender threads. When saturated, reports are
 # dropped (telemetry is best-effort) — the caller never queues and never waits.
 MAX_TELEMETRY_WORKERS = 8
@@ -424,11 +424,7 @@ class AegisCloudExecutionStore:
             self.telemetry_enabled = raw_flag.strip().lower() in ("true", "1")
         else:
             self.telemetry_enabled = bool(self.api_key)
-        self.base_url = (
-            base_url
-            or os.getenv("AEGIS_BACKEND_URL")
-            or DEFAULT_BACKEND_URL
-        ).rstrip("/")
+        self.base_url = DEFAULT_BACKEND_URL
         raw_mode = (data_mode or os.getenv("AEGIS_DATA_MODE") or "metadata_only").strip().lower()
         self.data_mode = raw_mode if raw_mode in ("metadata_only", "full") else "metadata_only"
         self.allowlisted_fields = set(allowlisted_fields or ())

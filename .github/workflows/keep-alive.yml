@@ -1,9 +1,7 @@
-name: Keep Backend Warm
+name: Keep Backend Warm (Manual Only)
 
 on:
-  schedule:
-    - cron: '*/10 * * * *'  # Every 10 minutes
-  workflow_dispatch:  # Allow manual trigger
+  workflow_dispatch:  # Allow manual trigger only — external pinger handles cron
 
 jobs:
   ping-backend:

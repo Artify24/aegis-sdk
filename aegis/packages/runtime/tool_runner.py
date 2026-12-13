@@ -250,7 +250,11 @@ class ToolRunner:
                 and grant.tool_name == tool_name
             )
             # Get risk level from context for lazy Layer 5
-            risk_level = getattr(context, "layer1", None) and getattr(context.layer1, "risk_level", "LOW") or "LOW"
+            risk_level = (
+                getattr(layer1_ctx, "risk_level", None)
+                or (getattr(exec_ctx, "layer1", None) and getattr(exec_ctx.layer1, "risk_level", None))
+                or "LOW"
+            )
             
             try:
                 normalized: NormalizedExecutionResult = self.normalizer.normalize(
@@ -279,7 +283,7 @@ class ToolRunner:
                     success=metadata.success,
                     output=str(result),
                     truncated=False,
-                    execution_metadata=metadata,
+                    metadata=metadata,
                 )
 
             if any(tool_name.lower().startswith(p) for p in _UNTRUSTED_READ_PREFIXES):

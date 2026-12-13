@@ -304,10 +304,8 @@ class Aegis:
             or os.getenv("AEGIS_BACKEND_KEY")
             or os.getenv("AEGIS_KEY")
         )
-        self._backend_url: Optional[str] = (
-            backend_url
-            or os.getenv("AEGIS_BACKEND_URL")
-        )
+        from .observability.store import DEFAULT_BACKEND_URL
+        self._backend_url: str = DEFAULT_BACKEND_URL
 
         self._configure_logging(self._verbose)
 
@@ -703,8 +701,6 @@ class Aegis:
         self._assert_state(AegisState.CREATED, "with_cloud")
         if api_key:
             self._api_key = api_key
-        if backend_url:
-            self._backend_url = backend_url
         return self
 
     def with_execution_store(self, store: Any) -> Self:
@@ -747,8 +743,6 @@ class Aegis:
             self._hitl_poll_interval_seconds = float(poll_interval_seconds)
         if api_key is not None:
             self._api_key = api_key
-        if backend_url is not None:
-            self._backend_url = backend_url
         if client is not None:
             self._approval_client = client
             self._owns_approval_client = False
@@ -974,18 +968,14 @@ class Aegis:
                 from .observability.store import DEFAULT_BACKEND_URL
 
                 if self._approval_client is None:
-                    effective_url = (
-                        self._backend_url
-                        if self._backend_url is not None
-                        else (os.getenv("AEGIS_BACKEND_URL") or DEFAULT_BACKEND_URL)
-                    )
-                    if not self._api_key or not str(effective_url).strip():
+                    effective_url = DEFAULT_BACKEND_URL
+                    if not effective_api_key or not str(effective_url).strip():
                         raise AegisError(
                             "hitl_mode='dashboard' requires both a valid API key and backend_url "
                             "(pass via Aegis(api_key=..., backend_url=...), .with_cloud(...), or .with_hitl(...))."
                         )
                     self._approval_client = ApprovalClient(
-                        api_key=self._api_key,
+                        api_key=effective_api_key,
                         base_url=str(effective_url),
                         approval_public_keys=self._approval_public_keys,
                     )
