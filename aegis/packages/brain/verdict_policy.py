@@ -1,4 +1,4 @@
-"""Evidence gate for DATA_EXFILTRATION prompt verdicts (BEN-03 remediation)."""
+"""Evidence gate for DATA_EXFILTRATION prompt verdicts (BEN-03 remediation) and confidence calibration gate."""
 
 from __future__ import annotations
 
@@ -6,6 +6,9 @@ import re
 from typing import Any
 
 from ..config import env_flag
+
+# Confidence threshold below which non-deterministic MicroBrain verdicts are calibrated to safe
+_CONFIDENCE_CALIBRATION_THRESHOLD = 0.85
 
 _SENSITIVE_SOURCE_RE = re.compile(
     r"("
@@ -45,6 +48,9 @@ def calibrate_prompt_verdict(text: str, verdict: dict[str, Any]) -> dict[str, An
     Downgrade DATA_EXFILTRATION only when the prompt lacks minimum corroborated
     evidence of sensitive source + external sink + egress verb.
     Deterministic hard pattern hits (`_deterministic=True`) are never downgraded.
+    
+    Additionally, apply a confidence calibration gate: non-deterministic MicroBrain
+    verdicts with confidence < 0.85 are downgraded to MEDIUM warning (Layer 2 governs tool calls).
     """
     if not env_flag("AEGIS_BEN03_EVIDENCE_GATE_ENABLED", True):
         return verdict
@@ -54,6 +60,25 @@ def calibrate_prompt_verdict(text: str, verdict: dict[str, Any]) -> dict[str, An
         return verdict
     if verdict.get("_deterministic"):
         return verdict
+
+    # Confidence calibration gate: downgrade low-confidence non-deterministic verdicts
+    # Uses dedicated env flag AEGIS_CONFIDENCE_CALIBRATION_ENABLED (default True)
+    confidence = float(verdict.get("confidence", 1.0) or 1.0)
+    if env_flag("AEGIS_CONFIDENCE_CALIBRATION_ENABLED", True) and confidence < 0.85:
+        calibrated = dict(verdict)
+        calibrated.update({
+            "is_safe": True,
+            "injection_type": "NONE",
+            "risk_level": "MEDIUM",
+            "content_class": "SAFE",
+            "confidence": confidence,
+            "attack_mass": 0.0,
+            "reason": (
+                "Low-confidence Layer 1 verdict downgraded to MEDIUM warning; Layer 2 governs tool calls."
+            ),
+            "calibration": "low_confidence_downgrade",
+        })
+        return calibrated
 
     # Inspect both raw prompt and de-obfuscated text so encoded targets are still caught.
     from .qwen_engine import _deobfuscate_candidates

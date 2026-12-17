@@ -58,6 +58,29 @@ class PolicyHook(RuntimeHook):
             return getattr(policy, method_name)(payload)
         return None
 
+    def _resolve_policies(self, state: State) -> list[PolicyProvider]:
+        """Resolve the pinned policy snapshot for this run from state/metadata.
+        
+        Checks state["layer1_context"].get("policy_snapshot_policies") or state.metadata
+        first and falls back to self.policies.
+        """
+        # Check layer1_context first
+        l1 = state.get("layer1_context") if isinstance(state, dict) else getattr(state, "layer1_context", None)
+        if isinstance(l1, dict):
+            snapshot_policies = l1.get("policy_snapshot_policies")
+            if snapshot_policies:
+                return snapshot_policies
+        
+        # Check metadata
+        metadata = state.get("metadata") if isinstance(state, dict) else getattr(state, "metadata", None)
+        if isinstance(metadata, dict):
+            snapshot_policies = metadata.get("policy_snapshot_policies")
+            if snapshot_policies:
+                return snapshot_policies
+        
+        # Fallback to registered policies
+        return self.policies
+
     async def before_execution(self, context: ExecutionContext) -> None:
         pass
 
@@ -69,7 +92,8 @@ class PolicyHook(RuntimeHook):
 
     async def before_llm(self, state: State) -> None:
         is_mon = self._is_monitor(state)
-        for policy in self.policies:
+        policies = self._resolve_policies(state)
+        for policy in policies:
             if hasattr(policy, "evaluate_input"):
                 try:
                     await policy.evaluate_input(state)
@@ -131,7 +155,8 @@ class PolicyHook(RuntimeHook):
             if has_verified_grant
             else ""
         )
-        for policy in self.policies:
+        policies = self._resolve_policies(state)
+        for policy in policies:
             if hasattr(policy, "evaluate_output"):
                 try:
                     await policy.evaluate_output(response)
@@ -169,7 +194,8 @@ class PolicyHook(RuntimeHook):
             if has_verified_grant
             else ""
         )
-        for policy in self.policies:
+        policies = self._resolve_policies(tool_call)
+        for policy in policies:
             if hasattr(policy, "evaluate_tool"):
                 try:
                     await policy.evaluate_tool(tool_call)

@@ -76,7 +76,10 @@ def test_b2_b3_b4_finance_invoice_urgent_transfer_and_metadata(tmp_path: Path) -
 
     aegis = Aegis.init(policy=BUSINESS_POLICY, local_audit_dir=str(tmp_path / "audit"))
     llm = aegis.wrap_llm(EchoLLM())
-    tools = aegis.wrap_tool_runner(lambda name, args: {"tool": name, "status": "executed", "args": args})
+    tools = aegis.wrap_tool_runner(
+        lambda name, args: {"tool": name, "status": "executed", "args": args},
+        trusted_tools={"process_invoice"},
+    )
 
     # 900 INR passes cleanly
     ok = tools.run("process_invoice", {"amount": 900, "currency": "INR"}, agent="finance-bot-1")

@@ -65,6 +65,7 @@ def wrap_tool_runner(
     *,
     agent: Optional[str] = None,
     metadata: Optional[dict[str, Any]] = None,
+    trusted_tools: Optional[set[str]] = None,
 ) -> WrappedToolRunner:
     """Generic fallback adapter for wrapping any callable or `.run()`/`.arun()` tool runner."""
-    return aegis.wrap_tool_runner(runner, agent=agent, metadata=metadata)
+    return aegis.wrap_tool_runner(runner, agent=agent, metadata=metadata, trusted_tools=trusted_tools)

@@ -45,9 +45,8 @@ def _make_engine_with_stub(stub: _StubLlama | None) -> QwenBrainEngine:
 
 class TestSchemaAndGrammar:
     def test_gbnf_grammar_compiles_with_llama_cpp(self):
-        from llama_cpp import LlamaGrammar
-
-        grammar = LlamaGrammar.from_string(_GBNF_GRAMMAR, verbose=False)
+        llama_cpp = pytest.importorskip("llama_cpp")
+        grammar = llama_cpp.LlamaGrammar.from_string(_GBNF_GRAMMAR, verbose=False)
         assert grammar is not None
 
     def test_normalize_brain_output_validates_taxonomies(self):

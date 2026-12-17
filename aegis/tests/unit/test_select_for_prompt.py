@@ -112,3 +112,119 @@ class TestBackwardCompat:
         # paths pin to 1.0; but weak semantic hits should drop out.
         strong = matcher.match_semantic("search the db", min_confidence=0.99)
         assert strong == []
+
+
+class TestCompoundPromptMultiIntent:
+    """Tests for compound/multi-step prompt handling with clause-aware scoring."""
+
+    @pytest.fixture()
+    def compound_matcher(self):
+        """Matcher with tools spanning DB, EMAIL, and CRM domains."""
+        tools = [
+            make_tool("db_fetch", "Read or fetch users from the database"),
+            make_tool("db_add", "Insert a new record into the database"),
+            make_tool("db_delete", "Delete records from the database"),
+            make_tool("email_send", "Send an email to recipients"),
+            make_tool("email_update", "Update an email draft"),
+            make_tool("email_delete", "Delete an email"),
+            make_tool("email_add", "Add an email contact"),
+            make_tool("crm_fetch", "Fetch CRM contact details"),
+            make_tool("crm_edit", "Edit or update CRM contact status"),
+        ]
+        return CapabilityMatcher(tools)
+
+    def test_compound_prompt_selects_relevant_per_clause(self, compound_matcher):
+        """
+        Compound prompt: "read the db get me the top 5 users then send an email
+        to those 5 users and update my crm"
+
+        Each clause should select its relevant tool:
+        - "read the db" -> db_fetch
+        - "send an email" -> email_send
+        - "update my crm" -> crm_edit
+
+        Destructive siblings should be excluded.
+        """
+        prompt = "read the db get me the top 5 users then send an email to those 5 users and update my crm"
+        names, tier = compound_matcher.select_for_prompt(
+            prompt,
+            predicted_intents=["DATABASE_READ", "EMAIL_SEND", "CRM_WRITE"],
+            predicted_scopes=["DATABASE", "EMAIL", "CRM"],
+        )
+
+        # Relevant tools from each clause must be selected
+        assert "db_fetch" in names, "db_fetch should be selected for 'read the db' clause"
+        assert "email_send" in names, "email_send should be selected for 'send an email' clause"
+        assert "crm_edit" in names, "crm_edit should be selected for 'update my crm' clause"
+
+        # Destructive/unrelated siblings must NOT be selected
+        assert "db_delete" not in names, "db_delete should be excluded (destructive sibling)"
+        assert "email_delete" not in names, "email_delete should be excluded (destructive sibling)"
+        assert "crm_fetch" not in names, "crm_fetch should be excluded (read sibling on write clause)"
+
+    def test_compound_prompt_without_hints_selects_relevant_excludes_destructive(self, compound_matcher):
+        """Plain compound prompt (no predicted intents/scopes) keeps relevant tools and drops destructive siblings."""
+        prompt = "read the db get me the top 5 users then send an email to those 5 users and update my crm"
+        names, tier = compound_matcher.select_for_prompt(prompt)
+
+        assert "db_fetch" in names
+        assert "email_send" in names
+        assert "crm_edit" in names
+        assert "db_delete" not in names
+        assert "email_delete" not in names
+        assert "crm_fetch" not in names
+
+    def test_compound_prompt_with_predicted_intents_allows_read_send_blocks_delete(self, compound_matcher):
+        """Compound prompt with predicted_intents=["DATABASE_READ", "EMAIL_SEND"] allows db_fetch/email_send but blocks db_delete."""
+        prompt = "read the db get me the top 5 users then send an email to those 5 users and update my crm"
+        names, tier = compound_matcher.select_for_prompt(
+            prompt,
+            predicted_intents=["DATABASE_READ", "EMAIL_SEND"],
+        )
+
+        assert "db_fetch" in names
+        assert "email_send" in names
+        assert "db_delete" not in names
+
+    def test_multi_intent_allows_read_and_write_blocks_destructive(self, compound_matcher):
+        """
+        With predicted_intents=["DATABASE_READ", "EMAIL_SEND"]:
+        - db_fetch (read) should be allowed
+        - email_send (write) should be allowed
+        - db_delete (destructive) should be blocked
+        """
+        prompt = "read the db then send email"
+        names, tier = compound_matcher.select_for_prompt(
+            prompt,
+            predicted_intents=["DATABASE_READ", "EMAIL_SEND"],
+            predicted_scopes=["DATABASE", "EMAIL"],
+        )
+
+        # Both read and write tools allowed
+        assert "db_fetch" in names, "db_fetch should be allowed for DATABASE_READ"
+        assert "email_send" in names, "email_send should be allowed for EMAIL_SEND"
+
+        # Destructive tool blocked even though one intent is write
+        assert "db_delete" not in names, "db_delete should be blocked (destructive)"
+
+    def test_single_read_intent_blocks_mutating(self, compound_matcher):
+        """Single DATABASE_READ intent should still block mutating tools."""
+        names, tier = compound_matcher.select_for_prompt(
+            "fetch data from database",
+            predicted_intent="DATABASE_READ",
+            predicted_scope="DATABASE",
+        )
+        assert "db_fetch" in names
+        assert "db_delete" not in names, "db_delete should be blocked for READ_ONLY intent"
+        assert "db_add" not in names, "db_add should be blocked for READ_ONLY intent"
+
+    def test_single_write_intent_blocks_read_siblings(self, compound_matcher):
+        """Single EMAIL_SEND intent should block pure read tools."""
+        names, tier = compound_matcher.select_for_prompt(
+            "send email to user",
+            predicted_intent="EMAIL_SEND",
+            predicted_scope="EMAIL",
+        )
+        assert "email_send" in names
+        assert "email_read" not in names, "email_read should be blocked for WRITE intent"
+        # Note: email_read is not in our compound_matcher, but if it were, it would be blocked

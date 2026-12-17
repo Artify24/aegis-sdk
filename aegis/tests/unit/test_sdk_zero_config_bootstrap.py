@@ -95,7 +95,7 @@ def test_aegis_bootstraps_keys_ledger_override_and_policies_from_api_key(tmp_pat
     )
 
     agent = (
-        Aegis("zero-cfg-agent", api_key="agk_live_only_key", hitl_mode="dashboard")
+        Aegis("zero-cfg-agent", api_key="agk_live_only_key", hitl_mode="dashboard", approval_public_keys={})
         .with_hitl("dashboard", client=approval_client)
         .with_provider(_Prov())
         .with_brain(_Brain())

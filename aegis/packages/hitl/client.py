@@ -157,18 +157,54 @@ class ApprovalClient:
                 raise ApprovalUnavailableError(f"Approval backend retry failed: {exc}") from exc
         return resp
 
-    async def fetch_bootstrap(self) -> dict[str, Any]:
-        """Fetch zero-config SDK bootstrap settings (keys, policies, ledger key, override flag)."""
+    async def fetch_bootstrap(self, *, if_none_match: Optional[str] = None) -> Optional[dict[str, Any]]:
+        """Fetch zero-config SDK bootstrap settings (keys, policies, ledger key, override flag).
+
+        When ``if_none_match`` is provided, bypasses the local ``_bootstrap_config`` cache,
+        sends ``If-None-Match`` to ``/api/sdk/bootstrap``, and returns ``None`` on HTTP 304.
+        """
         await self._ensure_sdk_token()
-        if isinstance(self._bootstrap_config, dict) and self._bootstrap_config.get("approval_public_keys"):
+        if if_none_match is None and isinstance(self._bootstrap_config, dict) and self._bootstrap_config.get("approval_public_keys"):
             return dict(self._bootstrap_config)
-        resp = await self._authed_request("GET", "/api/sdk/bootstrap")
+
+        headers: dict[str, str] = {}
+        if if_none_match:
+            etag = if_none_match if if_none_match.startswith('"') else f'"{if_none_match}"'
+            headers["If-None-Match"] = etag
+
+        resp = await self._authed_request("GET", "/api/sdk/bootstrap", headers=headers)
+        if resp.status_code == 304:
+            return None
         if resp.status_code == 200:
             data = resp.json()
             if isinstance(data, dict):
                 self._bootstrap_config = data
                 return dict(data)
-        return dict(self._bootstrap_config or {})
+        return dict(self._bootstrap_config or {}) if if_none_match is None else None
+
+    def fetch_bootstrap_sync(self, *, if_none_match: Optional[str] = None) -> Optional[dict[str, Any]]:
+        """Synchronous bootstrap fetch for background polling threads (avoids cross-loop AsyncClient issues)."""
+        with httpx.Client(base_url=self.base_url, timeout=15.0) as client:
+            auth_resp = client.post("/api/sdk/auth", headers={"Authorization": f"Bearer {self.api_key}"})
+            if auth_resp.status_code != 200:
+                raise ApprovalUnavailableError(f"SDK authentication failed (HTTP {auth_resp.status_code})")
+            auth_data = auth_resp.json()
+            token = auth_data.get("sdk_token")
+            if not token:
+                raise ApprovalUnavailableError("Approval service returned empty sdk_token")
+            headers: dict[str, str] = {"Authorization": f"Bearer {token}"}
+            if if_none_match:
+                etag = if_none_match if if_none_match.startswith('"') else f'"{if_none_match}"'
+                headers["If-None-Match"] = etag
+            resp = client.get("/api/sdk/bootstrap", headers=headers)
+            if resp.status_code == 304:
+                return None
+            if resp.status_code == 200:
+                data = resp.json()
+                if isinstance(data, dict):
+                    self._bootstrap_config = data
+                    return dict(data)
+            return None
 
     async def fetch_approval_public_keys(self) -> dict[str, str]:
         """Fetch and validate Ed25519 approval public keys from the backend."""

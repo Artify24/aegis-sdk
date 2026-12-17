@@ -108,7 +108,7 @@ class ToolMetadata:
     provider: str = "local"
     permissions: list[str] = field(default_factory=list)
     timeout_seconds: float = 30.0
-    retry_policy: str = "exponential"  # 'none', 'fixed', 'linear', 'exponential'
+    retry_policy: str = "none"  # 'none', 'fixed', 'linear', 'exponential'
     supports_streaming: bool = False
     enabled: bool = True
     tags: list[str] = field(default_factory=list)
@@ -129,7 +129,7 @@ class ProviderMetadata:
     description: str
     capabilities: list[str] = field(default_factory=list)  # e.g. ["chat", "embeddings"]
     timeout_seconds: float = 60.0
-    retry_policy: str = "exponential"
+    retry_policy: str = "none"
     supports_streaming: bool = True
     enabled: bool = True
     tags: list[str] = field(default_factory=list)

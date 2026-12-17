@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from langchain_core.messages import AIMessage, HumanMessage
 
+from aegis.tests.unit.test_mocks import make_mock_approval_client
 from aegis.packages.aegis import Aegis
 from aegis.packages.brain.qwen_engine import QwenBrainEngine, validate_raw_input
 from aegis.packages.config import normalize_aegis_mode
@@ -21,7 +22,7 @@ from aegis.packages.layers.layer1.stages.request_validation import RequestValida
 from aegis.packages.memory.manager import MemoryManager
 from aegis.packages.memory.policies import MemoryPolicyException
 from aegis.packages.memory.registry import MemoryRegistry
-from aegis.packages.models import AgentRequest, MemorySource
+from aegis.packages.models import AgentRequest, MemorySource, ExecutionOutcome
 from aegis.packages.policy.base import SessionKilledException
 from aegis.packages.policy.nl_policy import NaturalLanguagePolicy
 from aegis.packages.runtime.hooks.policy import PolicyHook
@@ -384,6 +385,7 @@ def test_p0_5_memory_validation_checks_old_turns_model_flags_and_read_context(st
         Aegis("mem-agent", mode="enforce")
         .with_provider(_StubProvider(_CapturingLLM([AIMessage(content="turn-reply")] * 6)))
         .with_tools([send_email])
+        .with_hitl("dashboard", client=make_mock_approval_client())
     )
 
     async def flow():
@@ -403,8 +405,14 @@ def test_p0_5_memory_validation_checks_old_turns_model_flags_and_read_context(st
                     _AI(content="ok 2"),
                 ]
             })
-            with pytest.raises(MemoryValidationError):
-                await agent.run("Just saying hi", correlation_id="sess-mem")
+            # In dashboard HITL mode, memory poisoning parks the execution
+            r2 = await agent.run("Just saying hi", correlation_id="sess-mem")
+            assert r2.status == "PARKED"
+            # Check report for memory poisoning detection
+            rep = agent.last_report
+            assert rep is not None
+            assert rep.outcome == ExecutionOutcome.SECURITY_BLOCK  # Memory poisoning treated as security block
+            assert "Memory Poisoning" in str(rep.security.block_reason)
 
     _run(flow())
 
@@ -474,6 +482,7 @@ def test_p0_6_kill_switch_and_session_state_are_isolated_per_session(stub_brain)
         Aegis("iso-agent", mode="enforce")
         .with_provider(_StubProvider(llm))
         .with_tools([send_email])
+        .with_hitl("dashboard", client=make_mock_approval_client())
     )
 
     cancelled = []
@@ -516,6 +525,7 @@ def test_p0_7_monitor_mode_normalizes_consistently_and_rejects_invalid(stub_brai
         Aegis("norm-agent", mode="monitoring")
         .with_provider(_StubProvider(llm))
         .with_tools([send_email])
+        .with_hitl("dashboard", client=make_mock_approval_client())
     )
     assert agent.mode == "monitor"
 

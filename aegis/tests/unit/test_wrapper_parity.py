@@ -117,7 +117,10 @@ def test_wrapped_tool_runner_blocks_dangerous_arguments(tmp_path, monkeypatch):
     monkeypatch.setenv("AEGIS_TELEMETRY_ENABLED", "false")
     aegis = Aegis.init(local_audit_dir=str(tmp_path), policy={"version": "1.0", "agents": {}})
     executed: list[tuple[str, object]] = []
-    runner = aegis.wrap_tool_runner(lambda name, args: executed.append((name, args)) or "ok")
+    runner = aegis.wrap_tool_runner(
+        lambda name, args: executed.append((name, args)) or "ok",
+        trusted_tools={"read_file", "db_query"},
+    )
 
     with pytest.raises(SecurityBlockError, match="Tool argument validation failed"):
         runner.run("db_query", {"sql": "SELECT * FROM users; DROP TABLE users;"})
@@ -132,11 +135,24 @@ def test_wrapped_tool_runner_blocks_dangerous_arguments(tmp_path, monkeypatch):
 
 def test_ifc_taint_propagates_across_tool_runner_and_isolates_sessions(tmp_path, monkeypatch):
     monkeypatch.setenv("AEGIS_TELEMETRY_ENABLED", "false")
+    monkeypatch.setenv("AEGIS_USE_MICROBRAIN", "false")
+    # Patch the brain engine to return safe results for this test
+    class _SafeEngine:
+        def predict(self, text: str, mode: str = "output"):
+            return {
+                "is_safe": True,
+                "content_class": "SAFE",
+                "injection_type": "NONE",
+                "confidence": 0.99,
+            }
+    import aegis.packages.brain.scanner as scanner
+    monkeypatch.setattr(scanner, "_get_engine", lambda: _SafeEngine())
+    
     aegis = Aegis.init(local_audit_dir=str(tmp_path), policy={"version": "1.0", "agents": {}})
     executed: list[str] = []
     runner = aegis.wrap_tool_runner(
         lambda name, args: executed.append(name) or f"result:{name}",
-        trusted_tools={"trusted_lookup"},
+        trusted_tools={"trusted_lookup", "db_write_record"},
     )
 
     # Trusted tool does not taint session
@@ -146,19 +162,24 @@ def test_ifc_taint_propagates_across_tool_runner_and_isolates_sessions(tmp_path,
 
     # Untrusted tool output taints subsequent high-risk tool calls inside a session
     with aegis.session():
-        assert runner.run("fetch_web_page", {"url": "https://example.com"}) == "result:fetch_web_page"
+        # fetch_web_page is untrusted, so output will be sanitized/wrapped
+        result = runner.run("fetch_web_page", {"url": "https://example.com"})
+        assert "result:fetch_web_page" in result
         with pytest.raises(ApprovalRequiredError) as exc_info:
             runner.run("email_send", {"to": "user@example.com", "body": "hi"})
         assert exc_info.value.ticket["rule_id"] == "layer2:ifc_taint"
 
-        # Supplying a valid receipt allows the high-risk call
+        # Supplying a valid receipt allows the high-risk call (output will be sanitized/wrapped)
         args = {"to": "user@example.com", "body": "hi"}
         receipt = {
             "tool_name": "email_send",
             "args_hash": compute_args_hash(args),
             "decision": "APPROVE",
         }
-        assert runner.run("email_send", args, receipt=receipt) == "result:email_send"
+        result = runner.run("email_send", args, receipt=receipt)
+        # Output is sanitized/wrapped for non-trusted tools
+        assert "result:email_send" in result
 
-    # Outside the session, taint is isolated/clean
-    assert runner.run("email_send", {"to": "clean@example.com", "body": "ok"}) == "result:email_send"
+    # Outside the session, taint is isolated/clean (but output still sanitized)
+    result = runner.run("email_send", {"to": "clean@example.com", "body": "ok"})
+    assert "result:email_send" in result

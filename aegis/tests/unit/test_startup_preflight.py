@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from aegis.tests.unit.test_mocks import make_mock_approval_client
 from aegis import (
     Aegis,
     AegisState,
@@ -14,6 +15,7 @@ from aegis import (
 )
 from aegis.packages.brain import model_store as ms
 from aegis.packages.brain import qwen_engine as qe
+from aegis.packages.brain import server_runtime as sr
 
 
 class _StubProvider:
@@ -36,15 +38,15 @@ class TestInitializePreflightErrors:
         fake_gguf.write_bytes(b"ok")
         monkeypatch.setattr(ms, "ensure_model", lambda **kw: str(fake_gguf))
         monkeypatch.setattr(
-            qe,
-            "_import_llama_cpp",
-            lambda *, strict=True: (_ for _ in ()).throw(
-                BrainDependencyError("Missing llama-cpp-python; run pip install aegis-security-sdk.")
+            sr,
+            "ensure_llama_server",
+            lambda *, download=None: (_ for _ in ()).throw(
+                BrainDependencyError("Local MicroBrain requires `llama-server`.")
             ),
         )
 
         agent = Aegis("missing-dep").with_provider(_StubProvider())
-        with pytest.raises(BrainDependencyError, match="pip install aegis-security-sdk"):
+        with pytest.raises(BrainDependencyError, match="llama-server"):
             asyncio.run(agent.initialize())
         assert agent.state is AegisState.ERRORED
 
@@ -78,8 +80,10 @@ class TestSharedModelAcrossManyAgents:
 
         load_count = 0
 
-        class _FakeLlama:
-            def __init__(self, model_path, n_ctx=2048, n_threads=4, verbose=False):
+        class _FakeLlamaServer:
+            is_llama_server = True
+
+            def __init__(self, *, server_bin, model_path, n_ctx=2048, n_threads=4, verbose=False):
                 nonlocal load_count
                 load_count += 1
                 self.model_path = model_path
@@ -96,22 +100,22 @@ class TestSharedModelAcrossManyAgents:
                     }]
                 }
 
-        class _FakeGrammar:
-            @staticmethod
-            def from_string(text, verbose=False):
-                return "grammar"
-
         with qe._MODEL_CACHE_LOCK:
             saved_cache = dict(qe._MODEL_CACHE)
             qe._MODEL_CACHE.clear()
 
         try:
-            monkeypatch.setattr(qe, "_import_llama_cpp", lambda *, strict=True: (_FakeLlama, _FakeGrammar))
+            monkeypatch.setattr(sr, "ensure_llama_server", lambda *, download=None: "/tmp/llama-server")
+            monkeypatch.setattr(sr, "LlamaServerClient", _FakeLlamaServer)
 
             async def _init_and_run_100():
                 agents = []
                 for idx in range(100):
-                    ag = Aegis(f"agent-{idx}").with_provider(_StubProvider())
+                    ag = (
+                        Aegis(f"agent-{idx}")
+                        .with_provider(_StubProvider())
+                        .with_hitl("dashboard", client=make_mock_approval_client())
+                    )
                     await ag.initialize()
                     await ag.start()
                     agents.append(ag)

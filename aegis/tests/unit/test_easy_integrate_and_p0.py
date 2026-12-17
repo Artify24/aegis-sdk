@@ -172,7 +172,9 @@ def test_a2_wildcard_100_agents_and_validation() -> None:
     assert policy.apply_tool_caps("finance-readonly", ["read_ledger", "wire_transfer"]) == ["read_ledger"]
 
 
-def test_a1_a3_a4_a6_wrap_llm_minimization_hallucination_block_and_tool_approvals(tmp_path: Path) -> None:
+def test_a1_a3_a4_a6_wrap_llm_minimization_hallucination_block_and_tool_approvals(tmp_path: Path, monkeypatch) -> None:
+    from aegis.tests.unit.test_mocks import make_mock_approval_client
+
     class FakeLLM:
         def __init__(self, bound=None, fake_tool_call=None):
             self.bound = bound or []
@@ -185,6 +187,8 @@ def test_a1_a3_a4_a6_wrap_llm_minimization_hallucination_block_and_tool_approval
             tc = self.fake_tool_call or [{"name": "get_weather", "args": {"city": "NYC"}}]
             return SimpleNamespace(content="ok", tool_calls=tc, bound_seen=[t["name"] for t in self.bound])
 
+    # Use mock approval client for testing (no real API key needed)
+    mock_client = make_mock_approval_client()
     aegis = Aegis.init(
         policy={
             "version": "1.0",
@@ -192,6 +196,7 @@ def test_a1_a3_a4_a6_wrap_llm_minimization_hallucination_block_and_tool_approval
             "agents": {"*": {}},
         },
         local_audit_dir=str(tmp_path / "audit"),
+        approval_client=mock_client,
     )
 
     tools = [
@@ -235,7 +240,12 @@ def test_a1_a3_a4_a6_wrap_llm_minimization_hallucination_block_and_tool_approval
     assert fake_agent.model.invoke("weather").bound_seen == ["get_weather"]
 
     # 5. Tool wrapper: denied tool, approval-required with signed receipt, and allowed tool
-    runner = wrap_tool_runner(lambda name, args: {"ok": name, "args": args}, aegis, agent="finance-1")
+    runner = wrap_tool_runner(
+        lambda name, args: {"ok": name, "args": args},
+        aegis,
+        agent="finance-1",
+        trusted_tools={"wire_transfer", "get_weather"},
+    )
     with pytest.raises(SecurityBlockError):
         runner.run("shell_exec", {"cmd": "id"})
 
@@ -246,4 +256,5 @@ def test_a1_a3_a4_a6_wrap_llm_minimization_hallucination_block_and_tool_approval
     assert "args" not in ticket and ticket["args_hash"]
 
     receipt = {"tool_name": "wire_transfer", "args_hash": ticket["args_hash"], "decision": "APPROVE"}
-    assert runner.run("wire_transfer", {"amount": 100}, receipt=receipt)["ok"] == "wire_transfer"
+    result = runner.run("wire_transfer", {"amount": 100}, receipt=receipt)
+    assert result["ok"] == "wire_transfer"

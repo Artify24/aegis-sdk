@@ -252,10 +252,10 @@ class Aegis:
     def _normalize_hitl_mode(mode: str | None) -> str:
         raw = (mode if mode is not None else os.getenv("AEGIS_HITL_MODE", "dashboard")) or "dashboard"
         m = str(raw).strip().lower()
-        if m in ("dashboard", "off"):
+        if m == "dashboard":
             return m
         raise ValueError(
-            f"Unsupported HITL mode {mode!r}. Supported modes: 'dashboard', 'off'."
+            "HITL mode is permanently locked to 'dashboard' and cannot be changed."
         )
 
     def __init__(
@@ -919,11 +919,8 @@ class Aegis:
             )
             has_cloud_key = bool(effective_api_key)
             telemetry_enabled = os.getenv("AEGIS_TELEMETRY_ENABLED", "").strip().lower() not in ("false", "0")
-            if not self._hitl_mode_explicit:
-                if has_cloud_key and telemetry_enabled:
-                    self._hitl_mode = "dashboard"
-                elif not has_cloud_key:
-                    self._hitl_mode = "off"
+            # HITL mode is permanently locked to 'dashboard'
+            self._hitl_mode = "dashboard"
 
             if self._parked_ledger is None and self._parking_enabled:
                 ledger_key = os.getenv("AEGIS_PARK_LEDGER_KEY", "").strip()
@@ -978,6 +975,7 @@ class Aegis:
                 from .hitl.binding import load_approval_public_keys
                 from .hitl.client import ApprovalClient
                 from .observability.store import DEFAULT_BACKEND_URL
+                from .policy.cache import PolicyCache
 
                 if self._approval_client is None:
                     effective_url = DEFAULT_BACKEND_URL
@@ -1043,24 +1041,24 @@ class Aegis:
                     }
                 effective_public_keys = load_approval_public_keys(merged_explicit)
 
-                self._bootstrap_task = None
+                # Always await initial bootstrap (not background) to get policies and keys
                 if hasattr(self._approval_client, "fetch_bootstrap"):
-                    if effective_public_keys:
-                        # Keys already available locally: prefetch bootstrap config in background
-                        async def _bg_bootstrap() -> None:
-                            try:
-                                data = await self._approval_client.fetch_bootstrap()
-                                _apply_bootstrap(data)
-                            except Exception as boot_err:
-                                logger.debug("Background bootstrap failed: %s", boot_err)
-                        self._bootstrap_task = asyncio.create_task(_bg_bootstrap())
-                    else:
-                        # Zero-config mode: await bootstrap to obtain public keys, ledger key, and policies
-                        try:
-                            data = await self._approval_client.fetch_bootstrap()
-                            _apply_bootstrap(data)
-                        except Exception as boot_err:
-                            logger.debug("Automatic SDK bootstrap failed: %s", boot_err)
+                    try:
+                        bootstrap_data = await self._approval_client.fetch_bootstrap()
+                        if bootstrap_data:
+                            _apply_bootstrap(bootstrap_data)
+                    except Exception as boot_err:
+                        logger.debug("Initial SDK bootstrap failed: %s", boot_err)
+
+                # Initialize PolicyCache with base policies and approval client
+                self._policy_cache = PolicyCache(
+                    base_policies=self._policies,
+                    approval_client=self._approval_client,
+                    poll_interval_seconds=20.0,
+                )
+                # Apply initial bootstrap data to cache
+                if bootstrap_data:
+                    self._policy_cache.apply_bootstrap_data(bootstrap_data)
 
                 if not effective_public_keys and hasattr(self._approval_client, "fetch_approval_public_keys"):
                     try:
@@ -1078,6 +1076,9 @@ class Aegis:
                     )
                 if hasattr(self._approval_client, "set_approval_public_keys"):
                     self._approval_client.set_approval_public_keys(effective_public_keys)
+
+                # Start background sync only after initialization succeeds
+                await self._policy_cache.start_background_sync_async()
 
             self._runtime = RuntimeFactory.build(
                 provider=self._provider,
@@ -1208,6 +1209,19 @@ class Aegis:
         if allowed_tools is not None:
             metadata['allowed_tools'] = allowed_tools
 
+        # Pin PolicySnapshot per run
+        if hasattr(self, "_policy_cache") and self._policy_cache is not None:
+            snap = self._policy_cache.current()
+            metadata["policy_hash"] = snap.policy_hash
+            metadata["policy_snapshot_version"] = snap.version
+            # Include snapshot policies in metadata for PolicyHook
+            if snap.nl_policies:
+                from .policy.nl_policy import NaturalLanguagePolicy
+                snapshot_policies = list(self._policies) + [NaturalLanguagePolicy(rule=snap.nl_policies)]
+                metadata["policy_snapshot_policies"] = snapshot_policies
+            else:
+                metadata["policy_snapshot_policies"] = list(self._policies)
+
         context = ExecutionContext(
             request=request,
             execution_id=execution_id,
@@ -1309,6 +1323,13 @@ class Aegis:
                     await bootstrap_task
                 except Exception:
                     logger.debug("Background bootstrap task raised during shutdown", exc_info=True)
+
+            # Stop PolicyCache background sync
+            if hasattr(self, "_policy_cache") and self._policy_cache is not None:
+                try:
+                    await self._policy_cache.stop_background_sync_async()
+                except Exception:
+                    logger.debug("PolicyCache background sync shutdown error", exc_info=True)
 
             if hasattr(self._runtime, "shutdown"):
                 await self._runtime.shutdown()

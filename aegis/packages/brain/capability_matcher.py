@@ -15,6 +15,75 @@ logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
+# Clause-splitting for compound prompts
+# ---------------------------------------------------------------------------
+
+_CLAUSE_SPLIT_PATTERN = re.compile(
+    r"\s*(?:,|;|\bthen\b|\band\b|\bafter that\b|\bnext\b)\s*",
+    re.IGNORECASE,
+)
+
+# Action/domain cues used to keep compound-prompt clause matches from bleeding
+# into unrelated siblings (e.g. "read the db" must not bind db_delete).
+_ACTION_ROOTS = (
+    ("read", ("read", "fetch", "get", "search", "quer", "list", "retriev", "lookup", "find", "view", "show", "inspect", "scan")),
+    ("update", ("updat", "edit", "modif", "patch", "set")),
+    ("add", ("add", "insert", "creat", "issu", "append")),
+    ("delete", ("delet", "remov", "drop", "destroy", "wipe", "purge", "truncat")),
+    ("send", ("send", "post", "deliver", "notif")),
+    ("transfer", ("transfer", "wire", "pay")),
+)
+_DOMAIN_ROOTS = (
+    ("DATABASE", ("db", "database", "sql", "table", "record")),
+    ("EMAIL", ("email", "mail", "smtp", "inbox", "draft")),
+    ("CRM", ("crm",)),
+)
+
+
+def _extract_action_groups(text: str) -> set[str]:
+    tokens = re.findall(r"[a-z]+", (text or "").lower())
+    groups: set[str] = set()
+    for token in tokens:
+        for group, roots in _ACTION_ROOTS:
+            if any(token.startswith(root) for root in roots):
+                groups.add(group)
+                break
+    return groups
+
+
+def _extract_domains(text: str) -> set[str]:
+    tokens = re.findall(r"[a-z]+", (text or "").lower())
+    domains: set[str] = set()
+    for token in tokens:
+        for domain, roots in _DOMAIN_ROOTS:
+            if any(token.startswith(root) for root in roots):
+                domains.add(domain)
+                break
+    return domains
+
+
+def _split_prompt_clauses(prompt: str) -> List[str]:
+    """
+    Split a compound prompt into semantic clauses on natural boundaries.
+    
+    Boundaries: comma, semicolon, 'then', 'and', 'after that', 'next' (case-insensitive).
+    Keeps only non-empty stripped clauses with at least 2 characters.
+    Returns at least [prompt] if splitting yields <= 1 clause.
+    """
+    if not prompt or not prompt.strip():
+        return [prompt] if prompt else []
+    
+    clauses = _CLAUSE_SPLIT_PATTERN.split(prompt)
+    # Keep non-empty, stripped clauses with at least 2 characters
+    result = [c.strip() for c in clauses if c.strip() and len(c.strip()) >= 2]
+    
+    # Always return at least the original prompt if splitting didn't produce multiple clauses
+    if len(result) <= 1:
+        return [prompt]
+    return result
+
+
+# ---------------------------------------------------------------------------
 # Semantic layer — corpus TF-IDF + intent classification (100% local).
 # ---------------------------------------------------------------------------
 
@@ -317,6 +386,8 @@ class CapabilityMatcher:
             return []
         results: Dict[str, float] = {}
         prompt_tokens = set(_ToolTfidfIndex._tokenize(prompt_lower))
+        prompt_actions = _extract_action_groups(prompt_lower)
+        prompt_domains = _extract_domains(prompt_lower)
 
         for idx, name in enumerate(self.tool_names):
             name_clean = name.lower().replace("_", " ")
@@ -325,6 +396,15 @@ class CapabilityMatcher:
             # Fast path: boundary-safe direct tool-name mention.
             if self._is_direct_tool_mention(name, prompt_lower):
                 results[name] = 1.0
+                continue
+
+            # In compound clauses, only action/domain-compatible tools qualify.
+            tool_text = f"{name} {self.tool_descriptions[idx]}"
+            tool_actions = _extract_action_groups(tool_text)
+            if prompt_actions and tool_actions and not (prompt_actions & tool_actions):
+                continue
+            tool_domains = _extract_domains(tool_text)
+            if prompt_domains and tool_domains and not (prompt_domains & tool_domains):
                 continue
 
             # Fast path: domain-specific content-token intersection.
@@ -344,6 +424,33 @@ class CapabilityMatcher:
                 results[name] = score
 
         return sorted(results.items(), key=lambda kv: kv[1], reverse=True)
+
+    def semantic_scores_by_clause(self, prompt: str) -> Dict[str, float]:
+        """
+        Score tools per clause for compound, multi-step prompts.
+        
+        Splits the prompt into semantic clauses and computes the maximum score
+        for each tool across all clauses. This ensures that for prompts like
+        "read the db, get me the top 5 users, then send an email to those 5 users
+        and update my crm", each step (db_fetch, email_send, crm_edit) gets
+        scored independently against its relevant clause, while unrelated tools
+        (db_delete, email_delete, email_update, crm_fetch) don't get boosted
+        by other clauses.
+        
+        Returns a dict mapping tool name to its maximum score across all clauses.
+        """
+        # Split into clauses; for compound prompts use per-clause scores only so
+        # unrelated domains/actions from other clauses cannot promote a sibling.
+        clauses = _split_prompt_clauses(prompt)
+        if len(clauses) <= 1:
+            return dict(self.semantic_scores(prompt))
+
+        merged: Dict[str, float] = {}
+        for clause in clauses:
+            for name, score in self.semantic_scores(clause):
+                if name not in merged or score > merged[name]:
+                    merged[name] = score
+        return merged
 
     def _ensure_index(self):
         if not self._index_dirty and self._index is not None:
@@ -379,19 +486,32 @@ class CapabilityMatcher:
         predicted_intent: str | None = None,
         predicted_scope: str | None = None,
         min_confidence: float | None = None,
+        predicted_intents: list[str] | None = None,
+        predicted_scopes: list[str] | None = None,
     ) -> tuple[List[str], str]:
         """
         Fail-closed tiered tool selection:
           Tier 1   lexical/TF-IDF evidence >= confidence floor (with scope-conflict guard)
-          Tier 2   description-intent aligned with predicted_intent (scope-respecting)
-          Tier 2b  registered scope aligned with predicted_scope head
+          Tier 2   description-intent aligned with predicted_intent(s) (scope-respecting)
+          Tier 2b  registered scope aligned with predicted_scope(s) head
           Tier 3   nothing qualified — bind NO tools ([])
+        
+        Supports both single (predicted_intent/predicted_scope) and multi
+        (predicted_intents/predicted_scopes) arguments for compound prompts.
         """
         _floor, top_k = self._resolve_router_config()
         thr = self._resolve_min_confidence(min_confidence)
-        scope_upper = (predicted_scope or "").upper().strip()
-        intent_upper = (predicted_intent or "").upper().strip()
         tool_by_name = dict(zip(self.tool_names, self.tools))
+
+        # Build normalized intent set from both single and multi arguments
+        intents_set: set[str] = {i.upper().strip() for i in (predicted_intents or []) if i and str(i).strip()}
+        if predicted_intent and str(predicted_intent).strip():
+            intents_set.add(predicted_intent.upper().strip())
+
+        # Build normalized scope set from both single and multi arguments
+        scopes_set: set[str] = {s.upper().strip() for s in (predicted_scopes or []) if s and str(s).strip()}
+        if predicted_scope and str(predicted_scope).strip():
+            scopes_set.add(predicted_scope.upper().strip())
 
         _MUTATING_PREFIXES = (
             "delete_", "drop_", "truncate_", "wipe_", "purge_", "destroy_",
@@ -400,32 +520,61 @@ class CapabilityMatcher:
         )
         _READ_PREFIXES = ("read_", "list_", "get_", "search_", "query_", "fetch_", "email_read", "db_query")
         _READ_ONLY_INTENTS = {"DATABASE_READ", "EMAIL_READ", "FILE_READ", "WEB_SEARCH", "FINANCIAL_READ"}
+        _WRITE_INTENTS = {"EMAIL_SEND", "DATABASE_WRITE", "FILE_WRITE"}
 
         def _scope_compatible(name: str, score: float) -> bool:
             name_l = name.lower()
+            # Guard 0: destructive tools stay blocked for mixed/compound intents
+            # unless a delete/write intent or exact identifier authorizes them.
+            is_destructive = (
+                name_l.startswith(("delete_", "drop_", "truncate_", "wipe_", "purge_", "destroy_", "remove_"))
+                or any(tok in name_l for tok in ("_delete", "_drop", "_destroy", "_wipe", "_purge", "_truncate"))
+            )
+            if score < 0.99 and intents_set and is_destructive:
+                allows_delete = (
+                    bool(intents_set & {"DATABASE_WRITE", "EMAIL_WRITE", "FILE_WRITE"})
+                    or any("DELETE" in i or "DROP" in i or "DESTROY" in i for i in intents_set)
+                )
+                if not allows_delete:
+                    return False
             # Guard 1: never bind mutating/destructive tools on a READ-ONLY request
             # unless the user explicitly invoked that tool by exact identifier.
-            if score < 0.99 and intent_upper in _READ_ONLY_INTENTS:
+            # Only block when intents_set is non-empty AND all intents are read-only.
+            if score < 0.99 and intents_set and intents_set.issubset(_READ_ONLY_INTENTS):
                 if name_l.startswith(_MUTATING_PREFIXES) or any(tok in name_l for tok in ("_delete", "_update", "_insert", "_write", "_drop")):
                     return False
             # Guard 2: on explicit send/write actions, skip pure read sibling tools
             # unless explicitly named by identifier.
-            if score < 0.99 and intent_upper in ("EMAIL_SEND", "DATABASE_WRITE", "FILE_WRITE"):
+            # Only apply when intents_set is non-empty AND all intents are write intents.
+            if score < 0.99 and intents_set and intents_set.issubset(_WRITE_INTENTS):
                 if name_l.startswith(_READ_PREFIXES):
                     return False
-            if not scope_upper or scope_upper == "GENERAL":
+            # Scope check: if no scopes or GENERAL in scopes_set, allow all
+            if not scopes_set or "GENERAL" in scopes_set:
                 return True
             tool_obj = tool_by_name.get(name)
             t_scope = _tool_scope(tool_obj) if tool_obj is not None else infer_tool_scope(name)
-            if t_scope in (scope_upper, "GENERAL"):
+            if t_scope in scopes_set or t_scope == "GENERAL":
                 return True
             # Cross a conflicting non-GENERAL scope only on explicit name match
             # or strong multi-token domain overlap (compound prompts).
             return score >= 0.70
 
-        # ---- Tier 1: positive lexical/TF-IDF evidence -----------------------
+        # ---- Tier 1: positive lexical/TF-IDF evidence (clause-aware) -----------------------
+        # Use clause-aware scoring for compound prompts to ensure each step
+        # selects only its relevant tool (e.g., db_fetch for "read the db",
+        # email_send for "send an email", crm_edit for "update my crm")
+        clause_scores = self.semantic_scores_by_clause(prompt)
+        
+        # For compound prompts, increase top_k to avoid truncating valid per-clause winners
+        clauses = _split_prompt_clauses(prompt)
+        effective_top_k = top_k
+        if len(clauses) > 1:
+            effective_top_k = max(top_k, len(clauses) * 2)
+            effective_top_k = min(effective_top_k, len(self.tool_names))
+
         lex_scores = {
-            name: score for name, score in self.semantic_scores(prompt)
+            name: score for name, score in clause_scores.items()
             if score >= thr and _scope_compatible(name, score)
         }
 
@@ -433,37 +582,38 @@ class CapabilityMatcher:
             def _rank_key(kv: tuple[str, float]) -> tuple[float, int]:
                 name, score = kv
                 idx = self.tool_names.index(name)
+                tool_intent = self._tool_intent(name, self.tool_descriptions[idx])
                 intent_match = (
                     1
-                    if intent_upper and intent_upper != "GENERAL_CONVERSATION"
-                    and self._tool_intent(name, self.tool_descriptions[idx]) == intent_upper
+                    if intents_set and "GENERAL_CONVERSATION" not in intents_set
+                    and tool_intent in intents_set
                     else 0
                 )
                 return (round(score, 6), intent_match)
 
             ranked = sorted(lex_scores.items(), key=_rank_key, reverse=True)
-            return [name for name, _ in ranked[:top_k]], "1"
+            return [name for name, _ in ranked[:effective_top_k]], "1"
 
         # ---- Tier 2: intent equality between request and tool identity ------
-        if intent_upper and intent_upper != "GENERAL_CONVERSATION":
+        if intents_set and "GENERAL_CONVERSATION" not in intents_set:
             intent_tools = []
             for tool_obj, name, desc in zip(self.tools, self.tool_names, self.tool_descriptions):
-                if scope_upper and scope_upper != "GENERAL":
-                    if _tool_scope(tool_obj) not in (scope_upper, "GENERAL"):
+                if scopes_set and "GENERAL" not in scopes_set:
+                    if _tool_scope(tool_obj) not in scopes_set and _tool_scope(tool_obj) != "GENERAL":
                         continue
-                if self._tool_intent(name, desc) == intent_upper:
+                if self._tool_intent(name, desc) in intents_set:
                     intent_tools.append(name)
             if intent_tools:
-                return intent_tools[:top_k], "2"
+                return intent_tools[:effective_top_k], "2"
 
         # ---- Tier 2b: scope equality as the last net before failing closed --
-        if scope_upper and scope_upper != "GENERAL":
+        if scopes_set and "GENERAL" not in scopes_set:
             scoped = [
                 name for tool_obj, name in zip(self.tools, self.tool_names)
-                if _tool_scope(tool_obj) == scope_upper
+                if _tool_scope(tool_obj) in scopes_set
             ]
             if scoped:
-                return scoped[:top_k], "2b"
+                return scoped[:effective_top_k], "2b"
 
         # ---- Tier 3: fail closed — bind zero tools --------------------------
         return [], "3"

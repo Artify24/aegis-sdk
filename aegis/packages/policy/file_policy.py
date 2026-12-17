@@ -358,6 +358,114 @@ class FilePolicySet:
             policy_hash=policy_hash,
         )
 
+    def with_remote_rules(self, remote_policies: list[dict[str, Any]]) -> "FilePolicySet":
+        """Return a new FilePolicySet with remote policies merged into the default (*) profile's rules.
+        
+        Does not mutate self; returns a new instance preserving local rules/agents/budgets
+        while appending remote NL rules to the default profile's rules list.
+        """
+        # Convert remote policies to NL rule strings
+        nl_rules: list[str] = []
+        for p in remote_policies:
+            if not isinstance(p, dict):
+                continue
+            name = p.get("name", "") or ""
+            description = p.get("description", "") or ""
+            rule = f"{name}: {description}".strip(": ")
+            if rule:
+                nl_rules.append(rule)
+        
+        if not nl_rules:
+            # No new rules to add, return self for efficiency (immutable)
+            return self
+        
+        # Create a new default profile with appended remote rules
+        # Preserve all existing default profile settings
+        new_default_rules = list(dict.fromkeys([*self.default_profile.rules, *nl_rules]))
+        new_default_profile = AgentPolicyProfile(
+            agent_pattern="default",
+            mode=self.default_profile.mode,
+            enforcement=self.default_profile.enforcement,
+            inherit=self.default_profile.inherit,
+            rules=new_default_rules,
+            require_approval_when=list(self.default_profile.require_approval_when),
+            block_when=list(self.default_profile.block_when),
+            deny_tools=list(self.default_profile.deny_tools),
+            require_approval=list(self.default_profile.require_approval),
+            allow_tools=self.default_profile.allow_tools,
+            unavailable_backend_behavior=self.default_profile.unavailable_backend_behavior,
+        )
+        
+        # Rebuild agents dict with new default profile as base for inheritance
+        new_agents: dict[str, AgentPolicyProfile] = {}
+        for pattern, prof in self.agents.items():
+            # Re-merge each agent profile with the new default profile
+            inherit_default = prof.inherit == "default"
+            base_rules = list(new_default_profile.rules) if inherit_default else []
+            base_req = list(new_default_profile.require_approval_when) if inherit_default else []
+            base_blk = list(new_default_profile.block_when) if inherit_default else []
+            base_deny = list(new_default_profile.deny_tools) if inherit_default else []
+            base_req_legacy = list(new_default_profile.require_approval) if inherit_default else []
+            
+            merged = AgentPolicyProfile(
+                agent_pattern=pattern,
+                mode=prof.mode,
+                enforcement=prof.enforcement,
+                inherit=prof.inherit,
+                rules=list(dict.fromkeys([*base_rules, *prof.rules])),
+                require_approval_when=[*base_req, *prof.require_approval_when],
+                block_when=[*base_blk, *prof.block_when],
+                deny_tools=list(dict.fromkeys([*base_deny, *prof.deny_tools])),
+                require_approval=list(dict.fromkeys([*base_req_legacy, *prof.require_approval])),
+                allow_tools=prof.allow_tools,
+                unavailable_backend_behavior=prof.unavailable_backend_behavior,
+            )
+            new_agents[pattern] = merged
+        
+        # Create new FilePolicySet with updated default profile and agents
+        # Note: policy_hash will be recomputed based on the new effective configuration
+        new_data = {
+            "version": self.version,
+            "default": {
+                "mode": new_default_profile.mode,
+                "enforcement": new_default_profile.enforcement,
+                "inherit": new_default_profile.inherit,
+                "rules": new_default_profile.rules,
+                "require_approval_when": new_default_profile.require_approval_when,
+                "block_when": new_default_profile.block_when,
+                "deny_tools": new_default_profile.deny_tools,
+                "require_approval": new_default_profile.require_approval,
+                "allow_tools": new_default_profile.allow_tools,
+                "unavailable_backend_behavior": new_default_profile.unavailable_backend_behavior,
+            },
+            "agents": {
+                pattern: {
+                    "mode": prof.mode,
+                    "enforcement": prof.enforcement,
+                    "inherit": prof.inherit,
+                    "rules": prof.rules,
+                    "require_approval_when": prof.require_approval_when,
+                    "block_when": prof.block_when,
+                    "deny_tools": prof.deny_tools,
+                    "require_approval": prof.require_approval,
+                    "allow_tools": prof.allow_tools,
+                    "unavailable_backend_behavior": prof.unavailable_backend_behavior,
+                }
+                for pattern, prof in new_agents.items()
+            },
+        }
+        
+        # Recompute canonical hash from the new effective configuration
+        canonical = json.dumps(new_data, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        new_policy_hash = hashlib.sha256(canonical).hexdigest()
+        
+        return FilePolicySet(
+            version=self.version,
+            default_profile=new_default_profile,
+            agents=new_agents,
+            policy_hash=new_policy_hash,
+        )
+
     def resolve_agent(self, agent_id: Optional[str]) -> AgentPolicyProfile:
         """Resolve effective profile using exact > longest wildcard > '*' > default (O(1) cached)."""
         target = (agent_id or "default").strip() or "default"

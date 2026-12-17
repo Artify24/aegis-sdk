@@ -45,17 +45,6 @@ from .schema import (
 logger = logging.getLogger(__name__)
 
 
-def _import_llama_cpp(*, strict: bool = True) -> tuple[Any, Any]:
-    """Lazy-import `llama_cpp` so importing `aegis` has zero native load side effects."""
-    try:
-        from llama_cpp import Llama, LlamaGrammar
-        return Llama, LlamaGrammar
-    except Exception as exc:
-        if strict:
-            raise BrainDependencyError(format_missing_dependency_message(str(exc))) from exc
-        return None, None
-
-
 def _gbnf_union(vals: tuple[str, ...]) -> str:
     return " | ".join(f'"\\"{v}\\""' for v in vals)
 
@@ -361,11 +350,6 @@ class QwenBrainEngine:
             logger.debug("QwenBrainEngine non-strict model check unavailable: %s", exc)
             return self
 
-        LlamaCls, _ = _import_llama_cpp(strict=strict)
-        if LlamaCls is None:
-            logger.error("llama-cpp-python is not installed; brain engine will fail closed.")
-            return self
-
         self.model_path = resolved_path
         cache_key = (os.path.abspath(resolved_path), self.n_ctx, self.n_threads)
         with _MODEL_CACHE_LOCK:
@@ -375,12 +359,22 @@ class QwenBrainEngine:
                 return self
 
             try:
-                llm_inst = LlamaCls(
+                from .server_runtime import LlamaServerClient, ensure_llama_server
+
+                server_bin = ensure_llama_server(download=effective_download)
+                llm_inst = LlamaServerClient(
+                    server_bin=server_bin,
                     model_path=resolved_path,
                     n_ctx=self.n_ctx,
                     n_threads=self.n_threads,
                     verbose=self.verbose,
                 )
+            except BrainDependencyError:
+                self.llm = None
+                if strict:
+                    raise
+                logger.error("Local Qwen GGUF backend unavailable; brain engine will fail closed.")
+                return self
             except Exception as exc:
                 self.llm = None
                 if strict:
@@ -466,15 +460,8 @@ class QwenBrainEngine:
                 "temperature": 0.0,
                 "stop": ["<|im_end|>"],
                 "echo": False,
+                "grammar": _GBNF_GRAMMAR,
             }
-            # Compile a fresh LlamaGrammar per invocation to avoid reusing mutable
-            # C++ sampler grammar state across multiple llama_cpp calls.
-            _, LlamaGrammarCls = _import_llama_cpp(strict=False)
-            if LlamaGrammarCls is not None:
-                try:
-                    call_kwargs["grammar"] = LlamaGrammarCls.from_string(_GBNF_GRAMMAR, verbose=False)
-                except Exception as g_err:
-                    logger.debug("Skipping GBNF grammar build: %s", g_err)
 
             llm_lock = getattr(self, "_llm_lock", None)
             last_normalized: Optional[Dict[str, Any]] = None

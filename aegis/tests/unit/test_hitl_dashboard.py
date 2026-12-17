@@ -33,7 +33,7 @@ from aegis.packages.hitl import (
 )
 from aegis.packages.layers.layer1.exceptions import PromptValidationError
 from aegis.packages.layers.layer2.engine import GovernanceEngine
-from aegis.packages.models import AgentRequest, ProposedAction
+from aegis.packages.models import AgentRequest, ProposedAction, ExecutionOutcome
 from aegis.packages.policy.base import ApprovalRequiredError
 
 
@@ -231,13 +231,14 @@ def _make_fake_approval_client(
 
 class TestHITLConfigAndBoundaries:
     def test_invalid_hitl_mode_raises(self):
-        with pytest.raises(ValueError, match="Unsupported HITL mode"):
+        with pytest.raises(ValueError, match="HITL mode is permanently locked to 'dashboard'"):
             Aegis("bad-hitl", hitl_mode="magic")
 
     def test_dashboard_mode_requires_verification_public_keys(self, stub_brain, monkeypatch):
         monkeypatch.delenv("AEGIS_APPROVAL_PUBLIC_KEYS", raising=False)
         monkeypatch.delenv("AEGIS_APPROVAL_PUBLIC_KEYS_FILE", raising=False)
-        ag = Aegis("missing-pubkeys", api_key="ag_123", backend_url="https://api.aegis.local").with_hitl("dashboard")
+        # Pass empty dict to explicitly indicate no keys provided (bypasses test fixture default)
+        ag = Aegis("missing-pubkeys", api_key="ag_123", backend_url="https://api.aegis.local", approval_public_keys={}).with_hitl("dashboard")
         with pytest.raises(AegisError, match="Ed25519 approval verification public keys"):
             asyncio.run(ag.initialize())
 
@@ -269,7 +270,8 @@ class TestHITLConfigAndBoundaries:
 
         asyncio.run(flow())
 
-    def test_off_mode_denies_high_risk_actions_fail_closed(self, stub_brain):
+    def test_dashboard_mode_denies_high_risk_actions_fail_closed(self, stub_brain):
+        """Test that dashboard mode parks high-risk actions and requires approval (fail-closed)."""
         executed = []
 
         def transfer_money(amount: float, recipient: str) -> str:
@@ -277,21 +279,30 @@ class TestHITLConfigAndBoundaries:
             executed.append((amount, recipient))
             return "done"
 
+        # Use mock approval client that returns PENDING forever (no approval)
+        client, state, keys = _make_fake_approval_client({"default_outcome": "PENDING_FOREVER"})
         llm = _ScriptedPlannerLLM([
             AIMessage(content="", tool_calls=[{"id": "tc-1", "name": "transfer_money", "args": {"amount": 5000, "recipient": "Alice"}}]),
         ])
         agent = (
-            Aegis("off-mode")
+            Aegis("dashboard-mode")
             .with_provider(_StubProvider(llm))
             .with_tools([transfer_money])
             .with_policy(["Require human approval for transfers exceeding $1,000"])
-            .with_hitl("off")
+            .with_approval_public_keys(keys)
+            .with_hitl("dashboard", client=client, timeout_seconds=0.1, poll_interval_seconds=0.05)
         )
 
         async def flow():
             async with agent:
-                with pytest.raises(ApprovalDeniedError):
-                    await agent.run("Transfer $5000 to Alice")
+                # First run parks the execution (no tool execution)
+                res = await agent.run("Transfer $5000 to Alice")
+                assert res.status == "PARKED"
+                assert res.outcome == ExecutionOutcome.APPROVAL_REQUIRED
+                # Resume should not execute the tool (fail-closed)
+                await agent.resume_parked(res.execution_id)
+                # Tool should never execute while approval is pending
+                assert executed == []
 
         asyncio.run(flow())
         assert executed == []

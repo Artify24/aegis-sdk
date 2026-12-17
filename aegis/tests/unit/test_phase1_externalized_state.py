@@ -10,6 +10,7 @@ from typing import Any
 from langchain_core.messages import AIMessage, HumanMessage
 import pytest
 
+from aegis.tests.unit.test_mocks import make_mock_approval_client
 from aegis import Aegis
 from aegis.packages.hitl.parked import ParkedAction, ParkedBatch
 from aegis.packages.hitl.pending_store import PendingHitlRecord
@@ -520,11 +521,18 @@ def test_prod_guard_and_aegis_mongo_wiring():
         def get_chat_model(self, **kwargs):
             return _DummyLLM()
 
+    # Use mock client without park_ledger_key to allow distributed ledger creation
+    mock_client = make_mock_approval_client(bootstrap_data={
+        "policies": [],
+        "approval_public_keys": {"test-key-1": "test-pub-key"},
+        "security_override_enabled": True,
+    })
     agent = (
         Aegis("mongo-agent")
         .with_provider(_Prov())
         .with_brain(_Brain())
         .with_state_backend("mongo", mongo_db=db, encryption_key="mongo-enc-key", environment="production")
+        .with_hitl("dashboard", client=mock_client)
     )
 
     async def flow():

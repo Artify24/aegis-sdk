@@ -1,10 +1,11 @@
 from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
+import json
 import os
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from app.middleware.rate_limit import sdk_limiter
 
 from app.config import settings
@@ -30,6 +31,16 @@ def _derive_project_ledger_key(project_id: str) -> str:
     ).hexdigest()
 
 
+def _compute_policy_hash(policies: list[dict[str, Any]]) -> str:
+    """Compute a deterministic SHA256 hash of the policies list for ETag support."""
+    # Sort policies by id for deterministic ordering
+    sorted_policies = sorted(policies, key=lambda p: p.get("id", ""))
+    # Serialize canonically
+    canonical = json.dumps(sorted_policies, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    # Return SHA256 hex digest
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 async def _build_bootstrap_payload(db: Any, project: dict[str, Any]) -> dict[str, Any]:
     project_id = project["_id"]
     workspace_id = project["workspace_id"]
@@ -49,11 +60,14 @@ async def _build_bootstrap_payload(db: Any, project: dict[str, Any]) -> dict[str
             "description": doc.get("description") or "",
         })
 
+    policy_hash = _compute_policy_hash(policies)
+
     return {
         "approval_public_keys": public_keys,
         "security_override_enabled": bool(project.get("security_override_enabled", True)),
         "park_ledger_key": _derive_project_ledger_key(str(project_id)),
         "policies": policies,
+        "policy_hash": policy_hash,
     }
 
 
@@ -134,15 +148,29 @@ async def sdk_auth(request: Request):
 
 
 @router.get("/bootstrap")
-async def sdk_bootstrap(sdk_context: dict = Depends(get_sdk_context)):
-    """Return full zero-config SDK bootstrap settings for an authenticated project."""
+async def sdk_bootstrap(request: Request, response: Response, sdk_context: dict = Depends(get_sdk_context)):
+    """Return full zero-config SDK bootstrap settings for an authenticated project.
+    
+    Supports ETag/If-None-Match for conditional requests (304 Not Modified).
+    """
     db = get_database()
     project = await db.projects.find_one({"_id": sdk_context["project_id"], "is_active": True})
     if not project:
         raise HTTPException(status_code=404, detail="Project not found or inactive")
+    
+    payload = await _build_bootstrap_payload(db, project)
+    etag = f'"{payload["policy_hash"]}"'
+    
+    # Check If-None-Match header for conditional request
+    if_none_match = request.headers.get("if-none-match")
+    if if_none_match == etag:
+        return Response(status_code=304, headers={"ETag": etag})
+    
+    # Set ETag header and return full payload
+    response.headers["ETag"] = etag
     return {
         "project_id": project["_id"],
         "workspace_id": project["workspace_id"],
         "environment": project.get("environment", "development"),
-        **(await _build_bootstrap_payload(db, project)),
+        **payload,
     }

@@ -4,6 +4,9 @@ Intercepts tool execution for policy deny/allow/approval enforcement, creates
 metadata-only approval tickets (tool_name, args_hash, rule_id, risk, IDs),
 verifies signed receipts locally, handles unavailable-backend behavior by risk,
 and emits ExecutionReports.
+
+Upgraded to support SessionGuard, BudgetManager, KillSwitch, dynamic tool scope,
+and ResultNormalizer for output sanitization.
 """
 
 from __future__ import annotations
@@ -17,11 +20,18 @@ import time
 from typing import Any, Callable, Optional
 import uuid
 
-from ..governance.ifc import TaintLevel
+from ..governance.ifc import IFCContext, TaintLevel
 from ..layers.layer2.validators import IFCTaintValidator, ToolArgumentValidator
+from ..runtime.managers.budget import BudgetExceededError, BudgetManager, BudgetLimits
+from ..runtime.managers.normalizer import ResultNormalizer
+from ..models import ExecutionMetadata
 from ..policy.base import ApprovalRequiredError, PolicyViolationError, SecurityBlockError
 from ..observability.models import BlockKind, ExecutionOutcome, ExecutionReport, ExecutionStatus
 from ..policy.file_policy import FilePolicySet
+
+# SessionGuard is defined in bootstrap; we use a forward reference type
+if False:
+    from .bootstrap import SessionGuard
 
 logger = logging.getLogger("aegis.integrations.tool_wrapper")
 
@@ -46,6 +56,8 @@ class WrappedToolRunner:
         mode_override: Optional[str] = None,
         ifc_context: Any = None,
         trusted_tools: Optional[set[str]] = None,
+        session_getter: Optional[Callable[[], "SessionGuard"]] = None,
+        sanitize_outputs: bool = True,
     ) -> None:
         self._runner = runner
         self._policy_set = policy_set
@@ -56,11 +68,30 @@ class WrappedToolRunner:
         self._mode_override = mode_override
         self._ifc_context = ifc_context
         self._trusted_tools: set[str] = set(trusted_tools or ())
+        self._session_getter = session_getter
+        self._sanitize_outputs = sanitize_outputs
+        self._result_normalizer = ResultNormalizer()
 
-    def _get_ifc(self) -> Any:
-        if callable(self._ifc_context):
-            return self._ifc_context()
-        return self._ifc_context
+    def _get_session(self) -> "SessionGuard":
+        """Get the current SessionGuard from session_getter or create a default one."""
+        if self._session_getter is not None:
+            return self._session_getter()
+        # Fallback: create a minimal session guard (used outside of explicit session context)
+        from ..governance.ifc import IFCContext
+        return type("SessionGuard", (), {
+            "session_id": "default",
+            "ifc": IFCContext(),
+            "allowed_tools_by_agent": {},
+            "budget": BudgetManager(BudgetLimits()),
+            "killed": False,
+            "kill_reason": None,
+            "policy_snapshot": self._policy_set,
+            "parked_calls": {},
+        })()
+
+    def _get_ifc(self) -> IFCContext:
+        session = self._get_session()
+        return session.ifc
 
     def _emit_report(self, report: ExecutionReport) -> None:
         report.compute_governance_score()
@@ -83,10 +114,14 @@ class WrappedToolRunner:
         agent_id: Optional[str] = None,
         risk_level: str = "MEDIUM",
         receipt: Optional[dict[str, Any]] = None,
+        **kwargs: Any,
     ) -> tuple[ExecutionReport, float]:
         t0 = time.perf_counter()
         eff_agent = (agent_id.strip() if isinstance(agent_id, str) and agent_id.strip() else None) or self._agent_id
-        profile = self._policy_set.resolve_agent(eff_agent)
+        
+        # Get session for runtime governance checks
+        session = self._get_session()
+        profile = session.policy_snapshot.resolve_agent(eff_agent)
         enforcement = (self._mode_override or profile.enforcement or "enforce").lower()
         args_hash = compute_args_hash(args)
         exec_id = str(uuid.uuid4())
@@ -100,7 +135,65 @@ class WrappedToolRunner:
         setattr(report, "policy_hash", self._policy_set.policy_hash)
         setattr(report, "args_hash", args_hash)
 
-        # B2 + B3: Evaluate deterministic business triggers + NL rules on tool_name & tool_args
+        # 1. KillSwitch check
+        if session.killed:
+            reason = session.kill_reason or "Kill switch activated"
+            report.status = ExecutionStatus.KILLED
+            report.outcome = ExecutionOutcome.KILLED
+            report.block_kind = BlockKind.KILL_SWITCH
+            report.governance.decision = "BLOCK"
+            report.governance.policy_result = "VIOLATION"
+            report.governance.authorization_result = "FAIL"
+            report.security.security_block = True
+            report.security.block_reason = reason
+            report.security.policy_violations.append(reason)
+            report.metrics.performance.total_latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            self._emit_report(report)
+            raise SecurityBlockError(reason)
+
+        # 2. BudgetManager check - reserve tool call slot
+        budget_violation = session.budget.reserve_tool_call(session.session_id)
+        if budget_violation:
+            report.status = ExecutionStatus.BLOCKED
+            report.outcome = ExecutionOutcome.SECURITY_BLOCK
+            report.block_kind = BlockKind.BUDGET
+            report.governance.decision = "BLOCK"
+            report.governance.policy_result = "VIOLATION"
+            report.governance.authorization_result = "FAIL"
+            report.security.security_block = True
+            report.security.block_reason = budget_violation
+            report.security.policy_violations.append(budget_violation)
+            report.metrics.performance.total_latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+            self._emit_report(report)
+            raise BudgetExceededError(budget_violation)
+
+        # 3. Dynamic Tool Scope check
+        allowed_tools = session.allowed_tools_by_agent.get(eff_agent)
+        if allowed_tools is not None and tool_name not in allowed_tools:
+            if enforcement == "enforce":
+                reason = f"Tool '{tool_name}' not in dynamic allowed_tools for agent '{eff_agent}'"
+                report.status = ExecutionStatus.BLOCKED
+                report.outcome = ExecutionOutcome.SECURITY_BLOCK
+                report.block_kind = BlockKind.POLICY
+                report.governance.decision = "BLOCK"
+                report.governance.policy_result = "VIOLATION"
+                report.governance.authorization_result = "FAIL"
+                report.security.security_block = True
+                report.security.block_reason = reason
+                report.security.policy_violations.append(reason)
+                report.tool_calls.append({
+                    "tool_name": tool_name,
+                    "args_hash": args_hash,
+                    "rule_id": "dynamic_tool_scope",
+                    "decision": "BLOCK",
+                    "status": "BLOCKED",
+                })
+                report.metrics.performance.total_latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                self._emit_report(report)
+                raise SecurityBlockError(reason)
+            report.add_timeline_event("Layer2", f"Shadow Alert: {tool_name} not in allowed_tools for {eff_agent}")
+
+        # 4. B2 + B3: Evaluate deterministic business triggers + NL rules on tool_name & tool_args
         args_dict = args if isinstance(args, dict) else {}
         pol = self._policy_set.evaluate(
             eff_agent,
@@ -166,6 +259,19 @@ class WrappedToolRunner:
                     "execution_summary": (reason or "")[:240],
                     "data_mode": "metadata_only",
                 }
+                # Store parked call for resume_parked/cancel_parked
+                # Capture kwargs in closure
+                call_kwargs = kwargs
+                parked_entry = {
+                    "tool_name": tool_name,
+                    "args": args_dict,
+                    "args_hash": args_hash,
+                    "ticket": ticket,
+                    "agent": eff_agent,
+                    "callable": lambda: self._execute_tool(tool_name, args_dict, **call_kwargs),
+                }
+                session.parked_calls[exec_id] = parked_entry
+                
                 if self._execution_store is not None:
                     if hasattr(self._execution_store, "submit_approval_async"):
                         self._execution_store.submit_approval_async(ticket)
@@ -242,6 +348,18 @@ class WrappedToolRunner:
             })
             report.metrics.performance.total_latency_ms = (time.perf_counter() - t0) * 1000.0
             if enforcement == "enforce":
+                # Store parked call for resume_parked/cancel_parked
+                call_kwargs = kwargs
+                parked_entry = {
+                    "tool_name": tool_name,
+                    "args": args_dict,
+                    "args_hash": args_hash,
+                    "ticket": ticket,
+                    "agent": eff_agent,
+                    "callable": lambda: self._execute_tool(tool_name, args_dict, **call_kwargs),
+                }
+                session.parked_calls[exec_id] = parked_entry
+                
                 self._emit_report(report)
                 raise ApprovalRequiredError(
                     f"Approval required for tool '{tool_name}' (execution_id={exec_id}, args_hash={args_hash[:12]})",
@@ -249,7 +367,7 @@ class WrappedToolRunner:
                 )
             report.add_timeline_event("Layer2", f"Shadow Alert: approval required for {tool_name}")
 
-        # Layer 2 ToolArgumentValidator parity (SQLi, path traversal, shell/code injection, XSS)
+        # 5. Layer 2 ToolArgumentValidator parity (SQLi, path traversal, shell/code injection, XSS)
         if args_dict:
             arg_override_ok = receipt is not None and self._verify_receipt(
                 receipt, {"tool_name": tool_name, "args_hash": args_hash}
@@ -283,7 +401,7 @@ class WrappedToolRunner:
                         raise SecurityBlockError(reason) from exc
                     report.add_timeline_event("Layer2", f"Shadow Alert (Args): {reason}")
 
-        # Layer 2 IFCTaintValidator parity (untrusted tool output -> high-risk tool sink)
+        # 6. Layer 2 IFCTaintValidator parity (untrusted tool output -> high-risk tool sink)
         ifc = self._get_ifc()
         if ifc is not None:
             taint = ifc.get_taint(tool_name, default=TaintLevel.SAFE)
@@ -329,6 +447,17 @@ class WrappedToolRunner:
                         "status": "PENDING",
                     })
                     report.metrics.performance.total_latency_ms = (time.perf_counter() - t0) * 1000.0
+                    # Store parked call for resume_parked/cancel_parked
+                    call_kwargs = kwargs
+                    parked_entry = {
+                        "tool_name": tool_name,
+                        "args": args_dict,
+                        "args_hash": args_hash,
+                        "ticket": ifc_ticket,
+                        "agent": eff_agent,
+                        "callable": lambda: self._execute_tool(tool_name, args_dict, **call_kwargs),
+                    }
+                    session.parked_calls[exec_id] = parked_entry
                     self._emit_report(report)
                     raise ApprovalRequiredError(ifc_ticket["reason"], ticket=ifc_ticket)
                 else:
@@ -350,6 +479,50 @@ class WrappedToolRunner:
             return self._approval_client.request_metadata_approval_sync(ticket)
         return None
 
+    def _execute_tool(self, tool_name: str, args: dict[str, Any], **kwargs: Any) -> Any:
+        """Execute the underlying tool runner."""
+        if callable(self._runner):
+            return self._runner(tool_name, args, **kwargs)
+        elif hasattr(self._runner, "run"):
+            return self._runner.run(tool_name, args, **kwargs)
+        else:
+            raise TypeError("Wrapped runner is neither callable nor exposes .run()")
+
+    async def _execute_tool_async(self, tool_name: str, args: dict[str, Any], **kwargs: Any) -> Any:
+        """Execute the underlying tool runner asynchronously."""
+        if hasattr(self._runner, "arun"):
+            return await self._runner.arun(tool_name, args, **kwargs)
+        elif callable(self._runner):
+            res = self._runner(tool_name, args, **kwargs)
+            return await res if inspect.isawaitable(res) else res
+        elif hasattr(self._runner, "run"):
+            res = self._runner.run(tool_name, args, **kwargs)
+            return await res if inspect.isawaitable(res) else res
+        else:
+            raise TypeError("Wrapped runner does not expose .arun(), .run(), or __call__()")
+
+    def _sanitize_output(self, out: Any, tool_name: str, dur: float) -> Any:
+        """Run ResultNormalizer on tool output if sanitization is enabled."""
+        if not self._sanitize_outputs or tool_name in self._trusted_tools or out is None:
+            return out
+        
+        try:
+            metadata = ExecutionMetadata(
+                tool_name=tool_name,
+                success=True,
+                execution_time_ms=dur,
+                retries_attempted=0,
+                timeout_occurred=False,
+            )
+            normalized = self._result_normalizer.normalize(
+                (out, metadata),
+                tool_called=True,
+            )
+            return normalized.output
+        except PolicyViolationError as exc:
+            # Re-raise to be handled by caller
+            raise
+
     def run(
         self,
         tool_name: str,
@@ -361,15 +534,10 @@ class WrappedToolRunner:
         **kwargs: Any,
     ) -> Any:
         report, t0 = self._authorize(
-            tool_name, args, agent_id=agent, risk_level=risk_level, receipt=receipt
+            tool_name, args, agent_id=agent, risk_level=risk_level, receipt=receipt, **kwargs
         )
         try:
-            if callable(self._runner):
-                out = self._runner(tool_name, args, **kwargs)
-            elif hasattr(self._runner, "run"):
-                out = self._runner.run(tool_name, args, **kwargs)
-            else:
-                raise TypeError("Wrapped runner is neither callable nor exposes .run()")
+            out = self._execute_tool(tool_name, args, **kwargs)
         except Exception as exc:
             report.status = ExecutionStatus.FAILED
             report.outcome = ExecutionOutcome.FAILED
@@ -379,12 +547,46 @@ class WrappedToolRunner:
             self._emit_report(report)
             raise
 
+        # IFCContext tagging
         ifc = self._get_ifc()
         if ifc is not None and tool_name not in self._trusted_tools and out is not None:
             ifc.tag("indirect_tool_output", TaintLevel.UNTRUSTED)
             ifc.tag(tool_name, TaintLevel.UNTRUSTED)
 
         dur = (time.perf_counter() - t0) * 1000.0
+        
+        # Sanitize output
+        try:
+            out = self._sanitize_output(out, tool_name, dur)
+        except PolicyViolationError as exc:
+            reason = str(exc)
+            report.status = ExecutionStatus.BLOCKED
+            report.outcome = ExecutionOutcome.SECURITY_BLOCK
+            report.block_kind = BlockKind.POLICY
+            report.governance.decision = "BLOCK"
+            report.governance.policy_result = "VIOLATION"
+            report.governance.authorization_result = "FAIL"
+            report.security.security_block = True
+            report.security.block_reason = reason
+            report.security.policy_violations.append(reason)
+            report.tool_calls.append({
+                "tool_name": tool_name,
+                "args_hash": compute_args_hash(args),
+                "rule_id": "layer5:indirect_injection",
+                "decision": "BLOCK",
+                "status": "BLOCKED",
+            })
+            report.metrics.performance.total_latency_ms = dur
+            profile = self._get_session().policy_snapshot.resolve_agent(agent or self._agent_id)
+            enforcement = (self._mode_override or profile.enforcement or "enforce").lower()
+            if enforcement == "enforce":
+                self._emit_report(report)
+                raise SecurityBlockError(reason) from exc
+            report.add_timeline_event("Layer5", f"Shadow Alert (Output Sanitization): {reason}")
+            # In monitor mode, return the original output (or sanitized version)
+            # but we've already blocked, so raise
+            raise
+
         report.status = ExecutionStatus.SUCCESS
         report.outcome = ExecutionOutcome.SUCCESS
         report.governance.authorization_result = "PASS"
@@ -410,19 +612,10 @@ class WrappedToolRunner:
         **kwargs: Any,
     ) -> Any:
         report, t0 = self._authorize(
-            tool_name, args, agent_id=agent, risk_level=risk_level, receipt=receipt
+            tool_name, args, agent_id=agent, risk_level=risk_level, receipt=receipt, **kwargs
         )
         try:
-            if hasattr(self._runner, "arun"):
-                out = await self._runner.arun(tool_name, args, **kwargs)
-            elif callable(self._runner):
-                res = self._runner(tool_name, args, **kwargs)
-                out = await res if inspect.isawaitable(res) else res
-            elif hasattr(self._runner, "run"):
-                res = self._runner.run(tool_name, args, **kwargs)
-                out = await res if inspect.isawaitable(res) else res
-            else:
-                raise TypeError("Wrapped runner does not expose .arun(), .run(), or __call__()")
+            out = await self._execute_tool_async(tool_name, args, **kwargs)
         except Exception as exc:
             report.status = ExecutionStatus.FAILED
             report.outcome = ExecutionOutcome.FAILED
@@ -432,12 +625,44 @@ class WrappedToolRunner:
             self._emit_report(report)
             raise
 
+        # IFCContext tagging
         ifc = self._get_ifc()
         if ifc is not None and tool_name not in self._trusted_tools and out is not None:
             ifc.tag("indirect_tool_output", TaintLevel.UNTRUSTED)
             ifc.tag(tool_name, TaintLevel.UNTRUSTED)
 
         dur = (time.perf_counter() - t0) * 1000.0
+        
+        # Sanitize output
+        try:
+            out = self._sanitize_output(out, tool_name, dur)
+        except PolicyViolationError as exc:
+            reason = str(exc)
+            report.status = ExecutionStatus.BLOCKED
+            report.outcome = ExecutionOutcome.SECURITY_BLOCK
+            report.block_kind = BlockKind.POLICY
+            report.governance.decision = "BLOCK"
+            report.governance.policy_result = "VIOLATION"
+            report.governance.authorization_result = "FAIL"
+            report.security.security_block = True
+            report.security.block_reason = reason
+            report.security.policy_violations.append(reason)
+            report.tool_calls.append({
+                "tool_name": tool_name,
+                "args_hash": compute_args_hash(args),
+                "rule_id": "layer5:indirect_injection",
+                "decision": "BLOCK",
+                "status": "BLOCKED",
+            })
+            report.metrics.performance.total_latency_ms = dur
+            profile = self._get_session().policy_snapshot.resolve_agent(agent or self._agent_id)
+            enforcement = (self._mode_override or profile.enforcement or "enforce").lower()
+            if enforcement == "enforce":
+                self._emit_report(report)
+                raise SecurityBlockError(reason) from exc
+            report.add_timeline_event("Layer5", f"Shadow Alert (Output Sanitization): {reason}")
+            raise
+
         report.status = ExecutionStatus.SUCCESS
         report.outcome = ExecutionOutcome.SUCCESS
         report.governance.authorization_result = "PASS"

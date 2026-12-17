@@ -3,6 +3,7 @@ import asyncio
 
 import pytest
 
+from aegis.tests.unit.test_mocks import make_mock_approval_client
 from aegis.packages.runtime.managers.budget import (
     BudgetExceededError,
     BudgetLimits,
@@ -87,6 +88,7 @@ class TestKernelBudgetEnforcement:
                 .with_provider(LocalSecurityGatewayProvider())
                 .with_tools([get_weather])
                 .with_budget(max_executions=1)
+                .with_hitl("dashboard", client=make_mock_approval_client())
             )
             async with agent:
                 await agent.run("What is two plus two?")          # execution #1
