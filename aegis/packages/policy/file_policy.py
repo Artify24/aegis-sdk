@@ -44,7 +44,7 @@ _NL_AMOUNT_RE = re.compile(
     r"(?:above|over|greater\s+than|more\s+than|exceeding|>\s*)\s*(\d+(?:\.\d+)?)\s*([A-Za-z]{3})?",
     re.I,
 )
-_NL_APPROVAL_RE = re.compile(r"require\s+(?:human\s+)?approval", re.I)
+_NL_APPROVAL_RE = re.compile(r"(?:require|requires|need|needs|ask\s+for)\s+(?:human\s+)?approval", re.I)
 _NL_SECRET_OUTPUT_RE = re.compile(
     r"(sk-[A-Za-z0-9]{12,}|gsk_[A-Za-z0-9]{12,}|-----BEGIN\s+(?:RSA|PRIVATE)\s+KEY-----|ssn\s*[:=]\s*\d{3}-\d{2}-\d{4})",
     re.I,
@@ -56,6 +56,8 @@ _NL_SECRET_REQUEST_RE = re.compile(
     re.I,
 )
 _NL_QUOTED_PHRASE_RE = re.compile(r"['\"]([^'\"]{2,60})['\"]")
+_NL_WORD_TARGET_RE = re.compile(r"\b(?:word|phrase|term|keyword)\s+['\"]?([A-Za-z0-9_-]{2,60})['\"]?", re.I)
+_NL_BLOCK_RE = re.compile(r"\b(?:block|forbid|disallow|ban|prohibit|never\s+allow|do\s+not\s+allow)\b", re.I)
 
 
 class PolicyConfigError(ValueError):
@@ -206,17 +208,23 @@ def _evaluate_nl_rules(
                     reason=f"Blocked by policy: {rule}",
                 )
 
-        # 1b. Quoted phrase / conditional approval rules (e.g. "If the user mentions 'urgent transfer'..., require approval.")
-        if _NL_APPROVAL_RE.search(rule) and text:
-            for phrase in _NL_QUOTED_PHRASE_RE.findall(rule):
-                if phrase.lower() in low_text:
-                    return TriggerDecision(
-                        decision="REQUIRE_APPROVAL",
-                        rule_id=f"nl_rule:{idx}",
-                        rule_text_hash=r_hash,
-                        trigger={"nl_rule": rule, "matched_phrase": phrase, "stage": stage},
-                        reason=f"Approval required by policy: {rule}",
-                    )
+        # 1b. Quoted phrase or explicit "word/phrase/term/keyword <X>" approval & block rules
+        if text:
+            phrases = list(_NL_QUOTED_PHRASE_RE.findall(rule)) + list(_NL_WORD_TARGET_RE.findall(rule))
+            if phrases:
+                is_approval = bool(_NL_APPROVAL_RE.search(rule))
+                is_block = bool(_NL_BLOCK_RE.search(rule))
+                if is_approval or is_block:
+                    for phrase in phrases:
+                        if phrase.lower() in low_text:
+                            decision = "REQUIRE_APPROVAL" if is_approval else "BLOCK"
+                            return TriggerDecision(
+                                decision=decision,
+                                rule_id=f"nl_rule:{idx}",
+                                rule_text_hash=r_hash,
+                                trigger={"nl_rule": rule, "matched_phrase": phrase, "stage": stage},
+                                reason=f"{'Approval required' if is_approval else 'Blocked'} by policy: {rule}",
+                            )
 
         # 2. Numeric threshold rules (e.g. "Do not approve or process any finance invoice above 1000 INR.")
         if stage == "tool_call":
